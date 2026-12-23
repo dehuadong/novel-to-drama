@@ -226,7 +226,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         board=storyboard_payload()
         board_data={k:v for k,v in board.items() if k not in ("id","kind","uses")}
         board_data.update(scene_id="SC000001",ordered_shots=[{"shot_id":"SC000001-SH0001","duration_budget_ms":45000,
-            "phase_ids":["PHASE-001"],"locator":{"heading":"BOARD-001","block":0},"professional_refs":[],"sound_refs":[],
+            "phase_ids":["PHASE-001"],"locator":{"heading":"SC000001-SH0001｜放杯","block":0},"professional_refs":[],"sound_refs":[],
             "camera":{"shot_size":"中景","equivalent_focal_mm":50,"angle":"平视","movement":"固定","purpose":"人物动作"}}],
             entry_state={},exit_state={},style_ref={},white_block_check={"trigger_codes":[],"required":False,"evidence_locator":"BOARD-001"})
         segment=segment_payload()
@@ -254,7 +254,29 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             pair(self.root,"P10","asset_supplement","p10-assets","characters/protagonists.md",articles,revision="asset-r1",
                  prompt_text={"CHAR-001": portrait("林晚").replace("林晚", "甲")}),
             pair(self.root,"P10","asset_inventory","p10-inventory","inventory.md",[inv],revision="asset-r1"),
-            pair(self.root,"P11","storyboard","p11-storyboard","SC000001.md",[rec("BOARD-001","storyboard",board_data)],revision="story-r2"),
+            _write_pair(self.root, "P11", "storyboard", "p11-storyboard", "SC000001.md",
+                        [_rec_at("BOARD-001", "storyboard", "SC000001｜放杯", 0, board_data)],
+                        """## SC000001｜放杯
+导演意图：让等待落在杯子上。
+节拍：甲放杯后抬眼。
+资产：图1甲的身份母版。
+空间与初始站位：甲立于桌侧，右手持杯。
+白模：单人未触发。
+光影基准：窗光从西侧照入。
+声线来源：本场取室内底声。
+## SC000001-SH0001｜放杯
+时间预算：45秒，估算，相位PHASE-001
+叙事任务：看见甲从迟疑到动手。
+摄影：中景，50毫米，正面平视，固定观察。
+构图：手和杯在前，目光落向窗外。
+调度：甲停在桌侧，面向西窗。
+表演与动作：甲缓慢放下杯，手指松开后抬眼。
+光影：窗光落在杯沿。
+声音：杯底轻叩木桌。
+台词：无
+剪辑：在抬眼后保持。
+场出口与衔接：杯留桌面，甲望向窗外。
+""", revision="story-r2"),
             _write_pair(self.root,"P12","reference_plan","p12-reference-plan","SC000001-wiring.md",[plan_rec],_wiring_markdown(prompt0,refs),revision="plan-r1"),
             _write_pair(self.root,"P12","generation_segments","p12-segments","SC000001-video.md",[rec("SEG000001","generation_segment",seg_data)],"## SEG000001\n\n"+chr(96)*3+"text\n"+prompt0+"\n"+chr(96)*3+"\n",revision="segment-r1"),
             pair(self.root,"P10","asset_supplement","other-line-assets","characters/protagonists.md",[asset("CHAR-001",["other-line"])],revision="other-r1",wl="line-b")]

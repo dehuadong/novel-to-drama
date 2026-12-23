@@ -3,6 +3,7 @@
 This module validates explicit references and state transitions only. It does not
 infer story facts, camera geometry, blocking quality, or creative correctness.
 """
+import re
 from copy import deepcopy
 from decimal import Decimal
 from math import isfinite
@@ -316,3 +317,115 @@ def apply_events(initial_states, events):
             updated[field] = transition["to"]
         states[instance] = updated
     return {"states": states, "diagnostics": diagnostics}
+
+
+SHOT_FIELDS = ("时间预算", "叙事任务", "摄影", "构图", "调度", "表演与动作", "光影", "声音", "台词", "剪辑")
+SCENE_FIELDS = ("导演意图", "节拍", "资产", "空间与初始站位", "白模", "光影基准", "声线来源")
+_LABEL = re.compile(r"^(" + "|".join(SHOT_FIELDS + SCENE_FIELDS + ("场出口与衔接",)) + r")[：:] *(.*)$")
+_EMPTY = re.compile(r"(?:同上|略|待定|待补|占位|沿用(?:已确认)?设计|见上|无|[-—…]+|N/A)[。！ ]*", re.I)
+
+
+def storyboard_body(source, row, *, returns=None):
+    """Read the scene file independently of the scene locator's section depth."""
+    from production_records import markdown_index
+    from production_state import Error
+    loc, board = row["source_locator"], row["payload"]
+    scene, shots = board["scene_id"], board["ordered_shots"]
+    shot_id, line = None, loc.get("line", 1)
+
+    def reject(field, actual, expected, task="N2D-P11-T04"):
+        evidence = dict(path=loc["path"], record_id=row["id"], revision=row["version"]["revision"],
+                        scene=scene, shot=shot_id, line=line, task=task)
+        message = f"{scene} {shot_id or '场头'} {field} L{line} → {task}"
+        raise Error("STORYBOARD_BODY_INVALID", message,
+                    diagnostic=dict(field=field, actual=actual, limit=expected, evidence=evidence,
+                                    reason=message, responsible_owner="storyboard-development",
+                                    required_method=f"按 N2D-P11-TPL-SHOT 修复并复验，返回 {task}"))
+
+    def substantive(name, value):
+        if not value or re.search(r"<!--|\[REF:|〔|〕|\{\{|N2D-RECORD", value):
+            reject(name, value, "本场本镜的实际内容")
+        if (_EMPTY.fullmatch(value) and not (name in ("声音", "台词") and value == "无")):
+            reject(name, value, "本场本镜的实际内容")
+
+    lines, headings, fences = markdown_index(source, scene)
+    hidden = {i for start, end, _ in fences for i in range(start, end+1)}
+    titles = [(n, h) for n, _, h in headings if re.match(r"SC\d{6}(?!-SH)", h)]
+    if (len(titles) != 1 or not loc["path"].endswith("/" + scene + ".md")
+            or not re.fullmatch(scene + r"[｜|]\s*\S.*", titles[0][1])
+            or loc["locator"] != {"heading": titles[0][1], "block": 0}):
+        reject("场号与剧情标题", titles, scene, "N2D-P11-T01")
+    start, title = titles[0]
+    substantive("剧情标题", title[9:].strip())
+    marks = [(n, h, h[:15]) for n, _, h in headings if re.match(r"SC\d{6}-SH\d{4}(?!\d)", h)]
+    expected = [shot["shot_id"] for shot in shots]
+    actual = [mark[2] for mark in marks]
+    sequence = [f"{scene}-SH{i+1:04d}" for i in range(len(expected))]
+    if not expected or actual != expected or expected != sequence:
+        if expected != sequence:
+            shot_id = next(a for a, b in zip(expected, sequence) if a != b)
+            reject("镜序", expected, sequence)
+        i = next((i for i, pair in enumerate(zip(expected, actual)) if pair[0] != pair[1]),
+                 min(len(expected), len(actual)))
+        shot_id = expected[i] if i < len(expected) else actual[i] if i < len(actual) else None
+        line = marks[i][0]+1 if i < len(marks) else len(lines)
+        reject("镜序", actual, expected)
+    if start >= marks[0][0]:
+        reject("场头", title, "先场后镜")
+
+    def labels(begin, end):
+        return [(i, m[1], m[2].strip()) for i in range(begin, end)
+                if i not in hidden and (m := _LABEL.fullmatch(lines[i].strip()))]
+
+    header = labels(start+1, marks[0][0])
+    if tuple(k for _, k, _ in header) != SCENE_FIELDS:
+        reject("场头", [k for _, k, _ in header], SCENE_FIELDS, "N2D-P11-T01")
+    facts = {}
+    for index, name, value in header:
+        line = index+1
+        substantive(name, value)
+        facts[name] = value
+    if not re.search(r"图[1-9]\d*\s*[^\W\d_]", facts["资产"]):
+        reject("资产", facts["资产"], "固定图号和主体", "N2D-P11-T01")
+    if board["white_block_check"]["required"] and not re.search(r"图[1-9]\d*", facts["白模"]):
+        reject("白模", facts["白模"], "命中时须有匹配图号", "N2D-P11-T02")
+
+    consumed = set()
+    for i, (shot, (begin, heading, shot_id)) in enumerate(zip(shots, marks)):
+        line = begin+1
+        if shot["locator"] != {"heading": heading, "block": 0}:
+            reject("locator", shot["locator"], heading)
+        end = marks[i+1][0] if i+1 < len(marks) else len(lines)
+        boundary = next((n for n, _, _ in headings if begin < n < end), end)
+        fields = labels(begin+1, boundary)
+        required = SHOT_FIELDS + (("场出口与衔接",) if i+1 == len(shots) else ())
+        for j, name in enumerate(required):
+            if j >= len(fields) or fields[j][1] != name:
+                reject(name, [k for _, k, _ in fields], required)
+            line = fields[j][0]+1
+            substantive(name, fields[j][2])
+        if len(fields) != len(required):
+            reject("重复栏", [k for _, k, _ in fields], required)
+        values = {k: v for _, k, v in fields}
+        line = fields[0][0]+1
+        timing = re.match(r"^(\d+(?:\.\d+)?)\s*(毫秒|ms|秒|s)(?![a-z])", values["时间预算"])
+        if not timing or Decimal(timing[1]) * (1 if timing[2] in ("毫秒", "ms") else 1000) != shot["duration_budget_ms"]:
+            reject("时间预算", values["时间预算"], shot["duration_budget_ms"], "N2D-P11-T03")
+        phases = shot["phase_ids"]
+        declared = values["时间预算"].partition("相位")
+        if (declared[2].strip().split("、") if declared[1] else []) != phases:
+            reject("相位", values["时间预算"], phases, "N2D-P11-T03")
+        for ref in shot["professional_refs"]:
+            if not isinstance(ref, dict) or not all(isinstance(ref.get(k), str) and ref[k].strip()
+                                                    for k in ("task_id", "instance_id", "field", "excerpt")):
+                reject("professional_refs", ref, "任务、实例、镜栏和正文摘句")
+            key = ref["task_id"], ref["instance_id"], shot_id, ref["field"], ref["excerpt"]
+            if (ref["field"] not in SHOT_FIELDS or ref["excerpt"] not in values[ref["field"]]
+                    or key in consumed or (returns is not None and key not in returns)):
+                reject("professional_refs", key, "同一实例回传至本镜实际栏位", ref["task_id"])
+            consumed.add(key)
+    if returns is not None and returns != consumed:
+        missing = next(iter(returns - consumed))
+        shot_id = missing[2]
+        reject("professional_refs", missing, "原任务尚未落到正文", missing[0])
+    return "".join(lines[start:]).strip()

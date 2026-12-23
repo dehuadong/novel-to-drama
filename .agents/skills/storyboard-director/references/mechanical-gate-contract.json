@@ -294,6 +294,17 @@
       "judgement": "UNVERIFIED"
     },
     {
+      "gate_id": "P11-STORYBOARD-BODY",
+      "codes": [
+        "STORYBOARD_BODY_INVALID",
+        "STORYBOARD_RETURN_PENDING"
+      ],
+      "requirement_source": "storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT",
+      "responsible_owner": "storyboard-development",
+      "required_method": "逐场比对场头、全部镜号与十栏原文、相位及横向回传，修复后重验原镜与段镜映射",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P11-STORYBOARD-DECISION",
       "codes": [
         "NEEDS_DECISION",

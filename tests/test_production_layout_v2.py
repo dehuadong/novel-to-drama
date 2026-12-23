@@ -65,6 +65,36 @@ def pair(root, phase, kind, artifact, filename, records, revision="r1", wl="line
     doc = root / md
     doc.parent.mkdir(parents=True, exist_ok=True)
     body = "".join(f"## {record['locator']['heading']}\n\n```text\n{(prompt_text or {}).get(record['id'], '实际提示词 '+record['id'])}\n```\n\n" for record in records)
+    if kind == "storyboard" and records and (records[0]["id"] == "BOARD-001" or
+                                             records[0]["id"].startswith("BOARD-SC")):
+        board = records[0]
+        title = board["data"]["scene_id"] + "｜放杯"
+        board["locator"] = {"heading": title, "block": 0}
+        board["data"]["white_block_check"]["evidence_locator"] = board["locator"]
+        body = f"""## {title}
+导演意图：交代甲放下杯子后的迟疑。
+节拍：放杯，收手。
+资产：图1 茶棚，图2 甲，图4 杯。
+空间与初始站位：甲站桌左，手握杯。
+白模：未触发。
+光影基准：左侧窗光。
+声线来源：本场无对白。
+"""
+        for shot, action in zip(board["data"]["ordered_shots"], ("甲放杯到桌上", "甲手指停住再缩回")):
+            shot["locator"] = {"heading": shot["shot_id"], "block": 0}
+            body += f"""## {shot['shot_id']}
+时间预算：3秒，估算，相位{'、'.join(shot['phase_ids'])}
+叙事任务：{action}，显出犹豫。
+摄影：固定平视中景，50mm。
+构图：杯居右下。
+调度：甲在桌左。
+表演与动作：{action}。
+光影：侧窗光照亮杯沿。
+声音：室内底噪。
+台词：无
+剪辑：动作结束切出。
+"""
+        body += "场出口与衔接：杯留桌上。\n"
     if "权威源" not in body:
         body = (f"> 权威源：{authority(kind, md, records)}\n"
                 "> 输入来源：storyboard-development SC000001 revision r1；P10 已确认风格与资产\n"
@@ -161,6 +191,46 @@ class LayoutTests(unittest.TestCase):
         state=json.loads(self.state.read_text());state["artifacts"]=artifacts;dump(self.input,state)
         args=["update-state","--config",self.config,"--input",self.input,"--staging-dir",self.staging]
         return self.run_cli(*args,*(["--apply"] if apply else []),expected=expected)
+    def test_complete_scene_body(self):
+        from test_p12_deliverable_contract import build, board_md
+        from production_project import records
+        from production_storyboard import storyboard_body
+        from production_state import ConfigError
+        root = self.base / "scene"
+        build(root)
+        rows = records(root / "production-project.json", "line-a")[2]
+        row = next(r for r in rows if r["kind"] == "storyboard")
+        text = board_md()
+        self.assertEqual(storyboard_body(text, row), text.strip())
+        tail = "## SC000001-SH0002"
+        for damage in (text.split("导演意图")[0], text.split("## SC000001-SH")[0],
+                       text.split(tail)[0], text.replace(tail, "## SC000002-SH0002"),
+                       text.replace("纸面轻响。", "<!--待补-->"),
+                       text.replace("5秒", "6秒"), text.replace("PH1、PH2", "PH2、PH1"),
+                       text.replace("桌沿压低前景，门口人影由虚转实。", ""),
+                       text.replace("周砚垂眼，指节压紧油纸，林晚停住手。", "同上"),
+                       text.replace("剪辑：", "声音："), text + tail + "｜重复",
+                       text.replace(tail, "~~~text\n" + tail) + "~~~\n"):
+            with self.assertRaises(ConfigError) as caught:
+                storyboard_body(damage, row)
+            self.assertEqual(caught.exception.code, "STORYBOARD_BODY_INVALID")
+            self.assertEqual(caught.exception.diagnostic["evidence"]["scene"], "SC000001")
+            self.assertEqual(storyboard_body(text, row), text.strip())
+
+        quiet = text.split(tail)[0].split("叙事任务：")[0] + """叙事任务：等候未果，空门外始终无人。
+摄影：中景，35毫米，平视固定。
+构图：门框压在前景，远处空无一人。
+调度：空镜无人，桌椅原位。
+表演与动作：门外雨线持续落下。
+光影：门槛反光稳定。
+声音：雨声不断。
+台词：无
+剪辑：雨声接下场。
+场出口与衔接：空门保持，无人进出。
+"""
+        row["payload"]["ordered_shots"].pop()
+        self.assertIn("空镜无人", storyboard_body(quiet, row))
+
     def test_publish_dry_run_query_compile_and_tamper(self):
         fixtures=self.fixtures()
         self.publish(fixtures,False)

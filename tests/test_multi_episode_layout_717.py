@@ -25,12 +25,13 @@ def inventory_data(unit_ids, scene_ids, scene_unit_map=None):
 
 
 def storyboard_record(scene):
-    return rec("BOARD-" + scene, "storyboard", {
-        "scene_id": scene, "ordered_shots": [], "entry_state": {}, "state_events": [],
-        "exit_state": {}, "style_ref": {},
-        "white_block_check": {"trigger_codes": [], "required": False,
-                              "evidence_locator": {"heading": "BOARD-" + scene, "block": 0}},
-    })
+    from test_p11_panel_delivery_files import board_record
+    record = board_record()
+    record["id"] = "BOARD-" + scene
+    record["data"]["scene_id"] = scene
+    for shot in record["data"]["ordered_shots"]:
+        shot["shot_id"] = shot["shot_id"].replace("SC000001", scene)
+    return record
 
 
 class MultiEpisodeLayoutTests(unittest.TestCase):

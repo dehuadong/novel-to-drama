@@ -259,6 +259,35 @@ def _scope_ref_key(refs):
     return tuple(sorted(result))
 
 
+def read_storyboard_body(root, data, state, rows, board, source, *, current_job=None):
+    from production_storyboard import storyboard_body
+    from production_records import digest
+    from production_state import ConfigError
+    if digest(source.encode("utf-8")) != board["version"]["sha256"]:
+        raise ConfigError("STALE_REFERENCE", board["source_locator"]["path"])
+    from audit_contract import storyboard_returns
+    returned = storyboard_returns(root, data, state, rows, board, current_job=current_job)
+    return storyboard_body(source, board, returns=returned)
+
+
+def storyboard_body_checks(root, data, state, wl, rows):
+    from production_gate_contract import error_diagnostic
+    from production_state import ConfigError, inside
+    checks = []
+    for row in rows:
+        if row["kind"] != "storyboard" or row["scope"]["workline"] != wl:
+            continue
+        loc = row["source_locator"]
+        check = dict(id="P11-STORYBOARD-BODY", record_id=row["id"], status="PASS", evidence=loc)
+        try:
+            source = inside(root, loc["path"]).read_bytes().decode("utf-8")
+            read_storyboard_body(root, data, state, rows, row, source)
+        except ConfigError as exc:
+            check.update(status="FAIL", diagnostic=error_diagnostic("compile.storyboard", exc, {}))
+        checks.append(check)
+    return checks
+
+
 def storyboard_acceptance_checks(data, state, workline, rows):
     """Check the recorded P11 delivery decision and per-kind panel scope coverage."""
     from production_decisions import decision_for, phase_scope
@@ -554,7 +583,17 @@ def _board_speech(root, board, speakers):
     body = path.read_text(encoding="utf-8")
     used = set()
     for shot in board["payload"]["ordered_shots"]:
-        text, first = locator_text(body, shot["locator"])
+        try:
+            text, first = locator_text(body, shot["locator"])
+        except ValueError:
+            # The complete body gate diagnoses the missing heading at the owning shot.
+            continue
+        if shot["locator"]["heading"].startswith(shot["shot_id"]):
+            lines = text.splitlines()
+            begin = next((i for i, s in enumerate(lines) if re.match(r"^台词[：:]", s.strip())), len(lines))
+            end = next((i for i, s in enumerate(lines) if re.match(r"^剪辑[：:]", s.strip())), len(lines))
+            first += begin
+            text = re.sub(r"^台词[：:]\s*", "", "\n".join(lines[begin:end]).strip())
         for line in speech_candidates(text, first):
             original = text.splitlines()[line["first_line"]-first]
             token = re.search(r"SC[0-9]{6}-SH[0-9]{4}", original)
@@ -642,7 +681,7 @@ def _consume_speech(expected, actual, phase, report):
     return consumed
 
 
-def source_checks(root, data, phase, source, rows):
+def source_checks(root, data, phase, source, rows, *, only_scene=None):
     """Return the earliest due obligation and its downstream impact for each source location."""
     from production_gate_contract import enrich_envelope
     from production_video import _ref_points_to, _same_ref_target
@@ -665,6 +704,9 @@ def source_checks(root, data, phase, source, rows):
                       detail=f"{wl} {stage} {position}")
         if item.get("unit"):
             detail["unit"] = item["unit"]
+        if stage == "P11" and code.startswith("SOURCE_SPEECH"):
+            detail["evidence"].update(field="台词", task="N2D-P11-T04", candidate_shots=actual)
+            detail["required_method"] = "返回 N2D-P11-T04 按原稿行与镜序逐句核台词，再查段镜映射"
         enrich_envelope([detail])
         detail["status"] = status
         checks.append(dict(id="PRODUCTION-SOURCE-COVERAGE", status=status, diagnostic=detail))
@@ -692,6 +734,8 @@ def source_checks(root, data, phase, source, rows):
     groups = {}
     for scene in assigned:
         ident = scene["scene_id"]
+        if only_scene and ident != only_scene:
+            continue
         unit = scene["unit"] or mapping.get(ident)
         if not unit and len(inv.get("unit_ids", [])) == 1:
             unit = inv["unit_ids"][0]
@@ -725,7 +769,9 @@ def source_checks(root, data, phase, source, rows):
         board = boards.get(ident)
         if "P11" in due:
             speakers = {x["speaker"] for x in expected}
-            matched = _consume_speech(expected, list(_board_speech(root, board, speakers)), "P11", report)
+            def report_line(stage, code, item, actual):
+                report(stage, code, dict(item, scene_id=ident, unit=unit), actual)
+            matched = _consume_speech(expected, list(_board_speech(root, board, speakers)), "P11", report_line)
             for line, part in matched:
                 line.setdefault("shots", []).append(part["target"])
         key = unit, ident
@@ -874,6 +920,7 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
             if phase == "P10":
                 checks.extend(visual_release_checks(root, workline, indexed, readiness))
             if phase == "P11":
+                checks.extend(storyboard_body_checks(root, data, state, workline, scoped))
                 checks.extend(storyboard_acceptance_checks(data, state, workline, indexed))
             if phase not in ("P10", "P11"):
                 checks.extend(video_release_checks(config_path, data, workline, phase, state=state))

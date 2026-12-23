@@ -112,6 +112,12 @@ def locator_text(source, locator):
     heading, block = locator["heading"], locator["block"]
     if not isinstance(heading, str) or not heading.strip() or type(block) is not int or block < 0:
         fail("INVALID_LOCATOR", locator)
+    lines, headings, blocks = markdown_index(source, heading)
+    return _locate(lines, headings, blocks, heading, block)
+
+
+def markdown_index(source, heading):
+    """Shared heading boundaries, excluding fenced examples."""
     lines, headings, blocks, fence = source.splitlines(keepends=True), [], [], None
     for i, line in enumerate(lines):
         token = re.match(r"^ {0,3}(`{3,}|~{3,})([^\n]*)", line)
@@ -127,6 +133,10 @@ def locator_text(source, locator):
                 headings.append((i, len(m[1]), m[2]))
     if fence:
         fail("UNCLOSED_FENCE", heading)
+    return lines, headings, blocks
+
+
+def _locate(lines, headings, blocks, heading, block):
     matches = [h for h in headings if h[2] == heading]
     if len(matches) != 1:
         fail("INVALID_LOCATOR", heading)
@@ -136,7 +146,7 @@ def locator_text(source, locator):
         return "".join(lines[start:end]).strip(), start + 1
     choices = [(a, b) for a, b, lang in blocks if start < a < end and lang in ("", "text", "plaintext")]
     if block > len(choices):
-        fail("INVALID_LOCATOR", locator)
+        fail("INVALID_LOCATOR", {"heading": heading, "block": block})
     a, b = choices[block-1]
     text = "".join(lines[a+1:b]).strip()
     if not text:
