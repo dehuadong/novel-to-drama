@@ -162,6 +162,10 @@ def panel_delivery(root, boards, plan, duties, rows, decisions):
     from production_records import panel_selection_kind, markdown_index
     owners = {s["shot_id"]: b["payload"]["scene_id"] for b in boards for s in b["payload"]["ordered_shots"]}
     scenes = {b["payload"]["scene_id"]: b for b in boards}
+    beats_by_scene = {r["payload"]["scene_id"]: {
+        beat.get("id") if isinstance(beat, dict) else beat for beat in r["payload"].get("beats", [])}
+        for r in rows if r["kind"] == "storyboard" and r["scope"] == boards[0]["scope"]}
+    known_beats = set().union(*beats_by_scene.values())
     required = {sc: [] for sc in scenes}
     active, requested = {}, {}
     summary = dict(production=[], story_deduction=[], exemptions=[], semantic_status="NEEDS_REVIEW")
@@ -173,13 +177,16 @@ def panel_delivery(root, boards, plan, duties, rows, decisions):
         _need(isinstance(selections, list) and all(isinstance(s, dict)
               and s.get("selection_kind") in ("production", "story_deduction", "line_art", "action_previs")
               and _scope_ref_key(s.get("scope_refs")) for s in selections), sid, "决定范围")
-        for span in seg["spans"]:
-            sc = owners[span["shot_ref"]]
-            beats = scenes[sc]["payload"].get("beats", [])
-            names = {b["id"] if isinstance(b, dict) else b for b in beats}
-            for selection in selections:
-                if selection["selection_kind"] == "story_deduction" and any(
-                        x["kind"] == "beat" and x["id"] in names for x in selection["scope_refs"]):
+        for selection in selections:
+            if selection["selection_kind"] != "story_deduction":
+                continue
+            targets = selection["scope_refs"]
+            _need(all(x["kind"] == "beat" for x in targets), sid, "点名剧情格必须引用节拍")
+            named = {x["id"] for x in targets}
+            missing = named - known_beats
+            _need(not missing, sid, f"正式场稿缺点名节拍 {sorted(missing)}")
+            for sc in scenes:
+                if named & beats_by_scene[sc]:
                     requested[sc] = dec
         if choice["production"]:
             required[owners[seg["spans"][0]["shot_ref"]]].append(seg)
@@ -200,8 +207,8 @@ def panel_delivery(root, boards, plan, duties, rows, decisions):
                       and r["payload"]["scene_id"] == scene for r in rows), path, "无正式场稿")
             continue
         _need(kind and kind == row["payload"].get("selection_kind"), path, "按类型和场号登记")
-        if kind == "manual_previs":
-            continue  # old records can be inspected but never discharge a duty
+        if kind not in ("production", "story_deduction"):
+            continue  # local diagnostics and history cannot discharge a sheet
         files.setdefault((scene, kind), []).append(row)
     for scene, board in scenes.items():
         payload = board["payload"]
@@ -236,7 +243,7 @@ def panel_delivery(root, boards, plan, duties, rows, decisions):
                 named = {x["id"] for d in enabled for s in d["value"]["selections"]
                          if s["selection_kind"] == kind for x in s["scope_refs"] if x["kind"] == "beat"}
                 declared = {x["id"] for x in cover["scope_refs"] if x["kind"] == "beat"}
-                local = {b.get("id") if isinstance(b, dict) else b for b in payload.get("beats", [])}
+                local = beats_by_scene[scene]
                 _need(named & local <= declared and declared and declared <= local, scene, "点名节拍未覆盖")
                 summary["story_deduction"].append(dict(_story(source, cells, cover, scene), scene_id=scene))
                 continue

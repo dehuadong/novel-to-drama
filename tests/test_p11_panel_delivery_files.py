@@ -219,9 +219,6 @@ class TypedPanelFileTests(unittest.TestCase):
         validate_state_pairs(self.root, self.artifacts)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 def production_pair(root, segments, images):
     from test_production_layout_v2 import ref
     from test_p12_deliverable_contract import _mutate_pair
@@ -462,6 +459,9 @@ class PlannedPanels(unittest.TestCase):
             self.compile()
 
     def test_story_grid(self):
+        self.exercise_story_grid()
+
+    def exercise_story_grid(self):
         from test_production_layout_v2 import ref
         def trigger(obj):
             obj["records"][0]["data"]["story_deduction"] = dict(trigger="重场",reason="放杯后迟疑，决定离开")
@@ -674,3 +674,22 @@ class PlannedPanels(unittest.TestCase):
             read()
         rows.pop()
         self.assertEqual(len(read()["production"]),3)
+
+
+    def test_named_beat_must_exist_and_be_delivered(self):
+        value = self.state["decisions"][-1]["value"]
+        target = dict(kind="beat", id="MISSING")
+        value["selections"].append(dict(selection_kind="story_deduction",scope_refs=[target]))
+        self.save()
+        with self.assertRaisesRegex(ConfigError, "MISSING"):
+            self.compile()
+        self.assertIn("PANEL_DELIVERY_INVALID", [c.get("diagnostic",{}).get("code") for c in self.checks()])
+        target.update(id="BEAT-1")
+        self.save()
+        with self.assertRaisesRegex(ConfigError, "story_deduction"):
+            self.compile()
+        self.exercise_story_grid()
+
+
+if __name__ == "__main__":
+    unittest.main()
