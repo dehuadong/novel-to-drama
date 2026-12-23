@@ -1204,11 +1204,13 @@
       "id": "N2D-P12-T02",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "5",
+      "definition_version": "6",
       "required_resources": [
         "n2d-p12-t02",
         "n2d-p12-m04",
         "n2d-p12-m03",
+        "n2d-p11-m08",
+        "n2d-p10-figure-register",
         "n2d-p12-m01",
         "style-translation"
       ],
@@ -1222,12 +1224,13 @@
       "id": "N2D-P12-T03",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "5",
+      "definition_version": "6",
       "required_resources": [
         "n2d-p12-t03",
         "n2d-p12-m05",
         "n2d-p12-m06",
         "n2d-p12-m07",
+        "n2d-p12-m03",
         "n2d-p12-m01",
         "style-translation"
       ],
@@ -1242,7 +1245,7 @@
       "id": "N2D-P12-T04",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "6",
+      "definition_version": "7",
       "required_resources": [
         "n2d-p12-t04",
         "n2d-p12-m08",
@@ -1334,9 +1337,10 @@
       "id": "N2D-P12-T05",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "6",
+      "definition_version": "7",
       "required_resources": [
         "n2d-p12-t05",
+        "n2d-p12-m03",
         "n2d-p12-m08",
         "n2d-p12-m05",
         "n2d-p12-m01",

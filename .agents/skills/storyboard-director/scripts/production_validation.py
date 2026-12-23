@@ -169,12 +169,20 @@ def video_release_checks(config_path, data, workline, phase, *, state=None):
                                             row["source_locator"]["artifact_id"], row["id"],
                                             state_override=state)
         except (ConfigError, ValueError, KeyError, TypeError) as exc:
+            if getattr(exc, "code", "") in ("P12_PANEL_FEED_INVALID", "PANEL_DELIVERY_INVALID", "BOARD_SCOPE_PENDING"):
+                from production_gate_contract import error_diagnostic
+                checks.append(dict(id="P12-PANEL-FEED", record_id=row["id"],
+                                   status="UNVERIFIED" if exc.code == "BOARD_SCOPE_PENDING" else "FAIL",
+                                   diagnostic=error_diagnostic("video-check", exc, data)))
+                continue
             checks.append({"id": "VIDEO_CAPACITY", "status": "FAIL", "record_id": row["id"],
                            "diagnostic": {"code": getattr(exc, "code", "VIDEO_CAPACITY_FAILED"),
                                           "detail": str(exc)},
                            **({"capacity_match": exc.capacity_match}
                               if getattr(exc, "capacity_match", None) is not None else {})})
         else:
+            checks.append(dict(id="P12-PANEL-FEED", record_id=row["id"], status="PASS",
+                               evidence=result["p12_contract"]["panel_feed"]))
             capacity = result.get("capacity_match", {})
             checks.append({"id": "VIDEO_CAPACITY",
                            "status": "PASS" if capacity.get("status") == "satisfied" else "FAIL",

@@ -38,6 +38,11 @@ class EntryRecovery(unittest.TestCase):
                        scene_unit_map={"SC000001":"EP0001","SC000002":"EP0002"})
             inv["white_block_checks"].append(dict(inv["white_block_checks"][0],scene_id="SC000002"))
         _mutate_pair(self.root,self.arts["p10-inventory"],inventory)
+        for art in self.arts.values():
+            if art["phase_anchor"] == "N2D-P12":
+                saved = json.loads((self.root/art["record_path"]).read_text())["records"]
+                art.update(write_pair(self.root, art["artifact_id"], "P12", art["kind"],
+                    art["path"].replace("SC000001","EP0001"), saved, (self.root/art["path"]).read_text()))
         a=self.arts["p11-board"]
         rows=json.loads((self.root/a["record_path"]).read_text())["records"]
         md=(self.root/a["path"]).read_text()
@@ -117,7 +122,7 @@ class EntryRecovery(unittest.TestCase):
                         slot["figure_number"]=7
             text=adapt((self.root/a["path"]).read_text())
             state["artifacts"].append(write_pair(self.root,adapt(a["artifact_id"]),"P12",a["kind"],
-                                                 a["path"].replace("SC000001","EP0002"),rows,text))
+                                                 a["path"].replace("EP0001","EP0002"),rows,text))
         self.path.write_text(json.dumps(state))
         result=compile_registered("video",self.config,WL,"p12-next","SEG000002")[0]
         self.assertEqual(result["p12_contract"]["figure_numbers"],[1,2,3,4,7])

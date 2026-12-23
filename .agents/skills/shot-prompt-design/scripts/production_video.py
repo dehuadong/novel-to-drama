@@ -197,8 +197,9 @@ def _validate_span_shot_map(segment, spans, diagnostics):
                 and ints and (min(a for a, _ in ints), max(b for _, b in ints))
                 != (local["start_ms"], local["end_ms"])):
             diagnostics.append(_diag("P12_SPAN_SHOT_MAP_INTERVAL", shot_ref))
-        want_phases = {phase for span in by_span[shot_ref] for phase in (span.get("phase_refs") or []) if isinstance(phase, str)}
-        got_phases = {phase for phase in (entry.get("phase_refs") or []) if isinstance(phase, str)}
+        want_phases = list(dict.fromkeys(phase for span in by_span[shot_ref]
+                                        for phase in (span.get("phase_refs") or []) if isinstance(phase, str)))
+        got_phases = entry.get("phase_refs", [])
         if want_phases != got_phases:
             diagnostics.append(_diag("P12_SPAN_SHOT_MAP_PHASES", shot_ref))
     return
@@ -853,7 +854,16 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
         if not isinstance(item, dict):
             continue
         if "source" not in item:
-            row = resolve(item.get("ref"), f"reference_plan[{index}].ref", {"asset", "variant", "image_target"}, allow_shared=True)
+            grid = item.get("representation") == "CLEAN_GRID"
+            kinds = {"panel"} if grid else {"asset", "variant", "image_target"}
+            row = resolve(item.get("ref"), f"reference_plan[{index}].ref", kinds, allow_shared=not grid)
+            if grid and row is not None:
+                p = row["payload"]
+                if (p.get("selection_kind") != "production" or p.get("cell") != 1
+                        or p.get("segment_id") != segment["id"] or item.get("media_type") != "image"):
+                    diagnostics.append(_diag("P12_PANEL_FEED_INVALID", "仅本段纯图板首格可指代整板"))
+                propagate_index_diagnostics(row, "P11 production panel")
+                continue
             if row is not None:
                 asset_count += 1
                 propagate_index_diagnostics(row, "P10 referenced asset")
@@ -1321,6 +1331,8 @@ def validate_feed_translation(sections, protected_texts=None):
         if compact in _PLACEHOLDER_VALUES:
             _p12("P12_FEED_PLACEHOLDER", title + " 只有空占位")
         for pattern, code, message in (
+                (re.compile(r"照板生成|按板生成|面板号|出口帧六项|第[0-9]+格[：:]|(?:重音|状态锁|运镜锁|道具单实例锁)[：:]|\bGRID-[0-9]+"),
+                 "P12_FEED_PROCESS_LANGUAGE", "板格或检查标签须转为具体画面与声音"),
                 (_FEED_STAGE_REFERENCE, "P12_INTERNAL_STAGE_REFERENCE", "正文包含阶段编号或流程指代"),
                 (_FEED_INTERNAL_TOKEN, "P12_INTERNAL_STAGE_REFERENCE", "正文包含内部标识或字段名"),
                 (_LEGACY_MEDIA_TOKEN, "P12_LEGACY_ANCHOR_SYNTAX", "旧 @图N 需改为 @图片N"),
@@ -1527,12 +1539,12 @@ def _layout_ok(n, block):
         return any(word in compact for word in ("两格", "2格", "横向", "横排", "单行", "并排"))
     if n == 3:
         return any(word in compact for word in ("三格", "3格", "横向", "横排", "单行", "并排"))
-    matrix = {4: [("2×2", "2x2", "2*2", "两行两列", "二行二列", "2行2列", "2列2行")],
-              6: [("2×3", "3×2", "2x3", "3x2", "两行三列", "三行两列", "2行3列", "3行2列")],
-              8: [("2×4", "4×2", "2x4", "4x2", "两行四列", "四行两列")],
-              9: [("3×3", "3x3", "3*3", "三行三列", "3行3列")],
-              10: [("2×5", "5×2", "2x5", "5x2", "两行五列", "五行两列")],
-              12: [("3×4", "4×3", "3x4", "4x3", "三行四列", "四行三列")]}
+    matrix = {4: ("2×2", "2x2", "2*2", "两行两列", "二行二列", "2行2列", "2列2行"),
+              6: ("2×3", "3×2", "2x3", "3x2", "两行三列", "三行两列", "2行3列", "3行2列"),
+              8: ("2×4", "4×2", "2x4", "4x2", "两行四列", "四行两列"),
+              9: ("3×3", "3x3", "3*3", "三行三列", "3行3列"),
+              10: ("2×5", "5×2", "2x5", "5x2", "两行五列", "五行两列"),
+              12: ("3×4", "4×3", "3x4", "4x3", "三行四列", "四行三列")}
     if n == 5:
         return any(word in compact for word in ("上3下2", "上三下二", "3上2下", "上排3", "上排三"))
     if n == 7:
@@ -2016,7 +2028,157 @@ def _check_marker(lines, identity_figures, entry_figure, color, location, name, 
              f"核对人物图 {sorted(identity_figures)}、站位图和{color}人偶")
 
 
-def validate_registered_delivery(root, config_data, state, workline, video_row, prompt, rows, script_text=None):
+def _panel_check(ok, sid, field, actual, expected):
+    if not ok:
+        raise ConfigError("P12_PANEL_FEED_INVALID", f"{sid} {field}：{actual}，应为 {expected}",
+                          diagnostic=dict(field=field, evidence=sid, actual=actual, limit=expected))
+
+
+def _board_media(root, sid, ref, item, bindings, model):
+    """Evidence consistency only. A file signature cannot establish picture content."""
+    from production_state import inside, read
+    from production_resources import model_capability
+
+    status = item["status"]
+    alias = "@图片" + str(item["figure_number"])
+    links = [b for b in bindings if b["logical_id"] == item["logical_id"]]
+    if status == "mounted":
+        _panel_check(len(links) == 1 and links[0]["local_token"] == alias
+                     and links[0]["segment_id"] == sid, sid, "reference_bindings", links, alias)
+    else:
+        _panel_check(not links, sid, "reference_bindings", links, "未挂载")
+    media = item.get("media_evidence")
+    if status == "planned":
+        _panel_check("media_evidence" not in item, sid, "media_evidence", media, "计划不声称实物")
+        return
+    _panel_check(isinstance(media, dict) and media.get("segment_id") == sid
+                 and media.get("panel_ref") == ref and media.get("media_type") == "image",
+                 sid, "media_evidence", media, ref)
+    path = inside(root, media.get("path"))
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        _p12("P12_PANEL_FEED_INVALID", f"{sid} 图片不可读：{media['path']}")
+    image = ((raw.startswith(b"\x89PNG\r\n\x1a\n") and raw[12:16] == b"IHDR"
+              and b"IDAT" in raw and raw[-8:-4] == b"IEND")
+             or (raw.startswith(b"\xff\xd8\xff") and b"\xff\xda" in raw and raw.endswith(b"\xff\xd9"))
+             or (raw.startswith(b"RIFF") and raw[8:12] == b"WEBP"
+                 and int.from_bytes(raw[4:8], "little") == len(raw)-8 and b"VP8" in raw[12:]))
+    digest = hashlib.sha256(raw).hexdigest()
+    _panel_check(image and digest == media.get("sha256"), sid, "media_evidence.sha256",
+                 media.get("sha256"), "图片类型和实物摘要一致")
+    if status == "provided_unverified":
+        _panel_check("review" not in media, sid, "review", media.get("review"), "待核图面")
+        return
+    review = media.get("review")
+    _panel_check(isinstance(review, dict) and review.get("format") == "CLEAN_GRID"
+                 and all(isinstance(review.get(k), str) and review[k].strip() for k in ("reviewer", "finding")),
+                 sid, "review", review, "纯图核图人及逐格比对依据")
+    if status == "mounted":
+        slot = item["actual_slot"]
+        limit = ((model_capability(model) or {}).get("max_reference_counts") or {}).get("image")
+        match = re.fullmatch(r"@图片([1-9][0-9]*)", str(slot))
+        _panel_check(match and type(limit) is int and int(match[1]) <= limit,
+                     sid, "actual_slot", slot, f"平台图片槽 1..{limit}")
+        receipt = inside(root, item["mount_evidence"])
+        try:
+            proof = read(receipt)
+        except (ValueError, OSError):
+            proof = None
+        expected = dict(segment_id=sid, panel_ref=ref, media_type="image", sha256=digest,
+                        logical_id=item["logical_id"], local_token=alias, actual_slot=slot)
+        _panel_check(isinstance(proof, dict) and isinstance(proof.get("receipt_id"), str)
+                     and proof["receipt_id"].strip() and all(proof.get(k) == v for k,v in expected.items()),
+                     sid, "mount_evidence", item["mount_evidence"], expected)
+
+
+def validate_panel_feed(root, config, state, rows, boards, plan, video, wiring, text, timeline, table):
+    """Trace registered P11 cells to the already parsed P12 shot lines in source order."""
+    from production_decisions import board_duties
+    from production_records import plan_boards
+    from production_preview import panel_delivery
+
+    sid, scope, segment = video["id"], video["scope"], video["payload"]
+    unit, _ = plan_boards(rows, scope, boards[0]["payload"]["scene_id"])
+    filename = video["source_locator"]["path"].rsplit("/", 1)[-1]
+    _panel_check(filename == unit + "-video.md", sid, "unit", filename, unit)
+    duties = {key: board_duties(config, state,
+                               scope["workline"], unit, seg, boards)
+              for key, seg in plan["segments"].items()}
+    manifest = panel_delivery(root, boards, plan, duties, rows, state["decisions"])
+    sheet = next((s for s in manifest["production"] if s.get("segment_id") == sid), None)
+    exemption = next((s for s in manifest["exemptions"] if s.get("segment_id") == sid), None)
+    cells = {r["id"]: r for r in rows if r["kind"] == "panel" and r["scope"] == scope}
+    items = [i for i in wiring["reference_plan"] if i.get("representation") == "CLEAN_GRID"]
+    _panel_check(len(items) <= int(bool(sheet)), sid, "CLEAN_GRID", len(items), "至多一张本段生产板")
+    status = "无图"
+    if sheet:
+        from production_validation import read_storyboard_body
+        from production_state import inside
+        origin = boards[0]
+        source = inside(root, origin["source_locator"]["path"]).read_bytes().decode("utf-8")
+        read_storyboard_body(root, config, state, rows, origin, source)
+    if items:
+        item = items[0]
+        first = cells[sheet["panels"][0]]
+        ref = item["ref"]
+        number = item["figure_number"]
+        figure = next((f for r in rows if r["kind"] == "inventory" and r["scope"] == scope
+                       for f in r["payload"]["image_figures"] if f["figure_number"] == number), None)
+        _panel_check(_ref_points_to(ref, first) and figure and figure["state"] == "active"
+                     and figure["image_target_ref"] == ref, sid, "image_figures", ref, first["id"])
+        human = next(r for r in table if r["稳定参考号"] == f"图{number}")
+        controls = ["构图", "人物关系", "动作节拍", "镜序"]
+        excludes = ["线稿风格", "分格线", "拼贴", "身份", "首尾帧"]
+        role = dict(target="本段生产故事板", controls=controls, excludes=excludes)
+        _panel_check(item["roles"] == [role] and item["excluded_roles"] == excludes
+                     and item["necessity"] == "optional" and human["只控制什么"] == "、".join(controls)
+                     and human["不控制什么"] == "、".join(excludes),
+                     sid, "roles", item["roles"], role)
+        labels = {"planned": ("待制作", "待生成", "计划"), "provided_unverified": ("待核验", "已提供未核验", "外部已提供未核验"),
+                  "verified": ("已核验",), "mounted": ("已挂载",)}
+        _panel_check(human["状态"] in labels[item["status"]]
+                     and human["素材中文名称"] == "本段生产故事板" and human["实际来源/目标标题"] == sheet["heading"]
+                     and human["实际平台绑定"] == item.get("actual_slot", "未挂载"),
+                     sid, "清图接线", human, sheet["heading"])
+        _board_media(root, sid, ref, item, wiring["reference_bindings"], segment["model_key"])
+        status = f"图{number} " + item["status"]
+
+    if not items:
+        _panel_check(not re.search(r"本段生产故事板.{0,15}(?:已挂载|已上传|已核验|已看图)", text),
+                     sid, "media", "无图却声称已核图或挂载", "无图")
+    mapping = wiring.get("panel_map", [])
+    spans = segment["ordered_spans"]
+    _panel_check(len(mapping) == (len(spans) if sheet else 0), sid, "panel_map", len(mapping),
+                 len(spans) if sheet else 0)
+    rendered = [line.strip() for line in text.splitlines() if line.strip().startswith("逐格承接｜")]
+    expected, trace = [], []
+    cursor = 0
+    for pid in sheet["panels"] if sheet else []:
+        row = cells[pid]
+        for occurrence in row["payload"]["occurrences"]:
+            link, span = mapping[cursor], spans[cursor]
+            local = link["local_shot_number"]
+            _panel_check(_ref_points_to(link["panel_ref"], row) and link["panel_ref"]["scope"] == scope
+                         and link["span_id"] == span.get("span_id") and local <= len(timeline)
+                         and segment["shot_map"][local-1]["shot_ref"] == occurrence["shot_ref"]
+                         and timeline[local-1]["number"] == local, sid, f"panel_map[{cursor}]", link,
+                         [pid, span.get("span_id"), occurrence["shot_ref"]])
+            expected.append(f"逐格承接｜{sheet['heading']}｜第{row['payload']['cell']}格｜镜头{local}｜{link['duty']}｜{status}")
+            trace.append(dict(**link, occurrence=occurrence, local_interval=span["local_interval"],
+                              shot_size=timeline[local-1]["size"]))
+            cursor += 1
+    _panel_check(rendered == expected, sid, "逐格承接", rendered, expected)
+    intentions = plan["segments"][sid]["intents"]
+    landing = {key: [shot["local_shot_number"] for shot in segment["shot_map"]
+                     if shot["shot_ref"] == intent["shot_ref"]] for key, intent in intentions.items()}
+    _panel_check(all(landing.values()), sid, "intents", landing, "五项段意图均落到本段镜行")
+    return dict(sheet=sheet, exemption=exemption, media=status, trace=trace, intent_shots=landing,
+                semantic_status="NEEDS_REVIEW")
+
+
+def validate_registered_delivery(root, config_data, state, workline, video_row, prompt, rows,
+                                 script_text=None, *, board_context):
     """Validate the three registered P12 deliverables of one segment/UNIT.
 
     The Markdown body is the single source of professional text; the JSON
@@ -2246,7 +2408,9 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
     previs_section, _ = locator_text(previs_source, previs_row["source_locator"]["locator"])
     previs_summary = validate_previs_document(previs_section, previs_row["payload"], segment_id, timeline, shot_map)
 
-    return {"status": "OK", "frame": frame, "sections": len(sections), "style_slots": len(STYLE_SLOTS),
+    feed = validate_panel_feed(root, config_data, state, rows, *board_context, video_row, plan_payload,
+                               wiring_section, timeline, table_rows)
+    return {"status": "OK", "panel_feed": feed, "frame": frame, "sections": len(sections), "style_slots": len(STYLE_SLOTS),
             "performance_slots": len(PERFORMANCE_SLOTS), "lighting_baselines": len(lighting),
             "shots": len(timeline), "anchors": len(anchors), "figure_numbers": anchor_figures,
             "voice_locks": lock_count, "wiring_rows": len(table_rows),
