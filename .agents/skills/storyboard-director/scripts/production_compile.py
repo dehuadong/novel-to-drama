@@ -246,7 +246,17 @@ def consume_plan(segment, sid, scope, data, state, rows):
         if not any(r["id"] == ref["record_id"] and r["source_locator"]["artifact_id"] == ref["artifact_id"]
                    and r["payload"]["scene_id"] == span["shot_ref"].split("-")[0] for r in sources):
             raise ConfigError("BOARD_PLAN_MISMATCH", f"{sid} {key}")
+    from production_validation import require_entries
     compare_plan(segment, sid, authorized)
+    require_entries(authorized)
+    for entry in authorized["entries"]:
+        if entry["segment_id"] != sid or entry["scheme"] == "fused":
+            continue
+        span = spans[entry["occurrence"]-1]
+        matches = [c for c in segment.get("white_block_checks",[])
+                   if c["entry_span_id"] == span["span_id"] and c["scene_id"] == entry["scene_id"]]
+        if len(matches) != 1 or matches[0]["entry_white_ref"] != entry["ref"]:
+            raise ConfigError("WHITE_BLOCK_ENTRY_STATE_MISMATCH", f"{sid} {span['span_id']}")
 
 
 def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *, decisions=None, state=None):
@@ -469,6 +479,9 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
             raise ConfigError("STALE_STYLE_SOURCE",str(r))
         result["style_source"]=style["source_locator"]|style["version"]
         result["style_inheritance_status"]="RECORD_MATCHED"
+    if kind == "storyboard":
+        from production_validation import board_plan
+        result["entries"] = board_plan(data,state,rows,row)[1]["entries"]
     if kind == "video":
         result.update(registered_video_payload(row,rows,data,prompt, diagnostics,
                                                decisions=state.get("decisions", []), state=state))

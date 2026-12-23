@@ -634,3 +634,40 @@ def verify_plan_text(boards, plan, bodies):
             values = bodies[link["shot_ref"]]
             if link["excerpt"] not in values[link["field"]]:
                 _plan_error(sid, name, link, "实际镜栏原文")
+
+
+def entry_signature(state):
+    """Physical facts only. Marker continuity is checked separately across the workline."""
+    import json
+    def ordered(items, omit=()):
+        return sorted(json.dumps({k: v for k, v in item.items() if k not in omit},
+                                 ensure_ascii=False, sort_keys=True)
+                      for item in items)
+    return (state["scene_ref"], state["geometry_anchors"], state.get("geometry_revision"),
+            ordered(state["occupants"], ("marker_color", "marker_carrier", "gaze_target")),
+            ordered(state["prop_positions"]))
+
+
+def entry_points(boards, segments, unit):
+    """Project each occurrence on its source clock, including a return to a prior scene."""
+    from production_records import white_state_at, validate_placement
+    scenes = {r["payload"]["scene_id"]: r["payload"] for r in boards}
+    for sid, segment in segments.items():
+        previous = None
+        for index, span in enumerate(segment["spans"], 1):
+            scene = span["shot_ref"].split("-SH")[0]
+            board = scenes[scene]
+            check = board["white_block_check"]
+            if not check["required"]:
+                previous = None
+                continue
+            state = white_state_at(board, dict(span, source_interval=span))
+            validate_placement(state)
+            signature = (scene, entry_signature(state))
+            if signature != previous:
+                yield dict(unit=unit, segment_id=sid, occurrence=index, scene_id=scene,
+                           shot_ref=span["shot_ref"], phase_refs=span["phase_refs"],
+                           start_ms=span["start_ms"], revision=segment["revision"],
+                           state=state, binding=span.get("entry_ref"),
+                           scheme=check.get("scene_scheme"))
+            previous = signature

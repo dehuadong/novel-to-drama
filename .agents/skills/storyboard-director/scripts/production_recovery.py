@@ -1,4 +1,4 @@
-"""Guarded P12-to-P11 handoff and exact P12 task recovery.
+"""Guarded camera and placement handoffs with exact task recovery.
 
 This is deliberately limited to the existing production-state.json contract.
 It does not create a workflow engine, task ledger, or history log.
@@ -97,6 +97,10 @@ def _recovery_entries(open_questions):
 
 def handoff(config, workline, request):
     """Pause the exact P12 task and atomically hand control to its P11 source task."""
+    if isinstance(request,dict) and request.get("source_task") == "N2D-P10-T04":
+        if request.get("upstream_authorized") is not True:
+            raise ConfigError("UPSTREAM_AUTHORIZATION_REQUIRED", "P10 增补须在授权范围内")
+        return _entry_recovery(config, workline, request=request)
     if not isinstance(request, dict):
         raise ConfigError("INVALID_HANDOFF", "request must be an object")
     if request.get("upstream_authorized") is not True:
@@ -218,9 +222,11 @@ def handoff(config, workline, request):
 def resume(config, workline, recovery_id, *, upstream_complete=False, impact_reviewed=False):
     """Resume only after the named P11 source changed and its explicit consumers were reviewed."""
     if upstream_complete is not True:
-        raise ConfigError("UPSTREAM_COMPLETION_REQUIRED", "P11 task completion must be explicitly confirmed")
+        raise ConfigError("UPSTREAM_COMPLETION_REQUIRED", "upstream task completion must be explicitly confirmed")
     if impact_reviewed is not True:
         raise ConfigError("IMPACT_REVIEW_REQUIRED", "project affected results must be reviewed")
+    if isinstance(recovery_id, str) and recovery_id.startswith("entry:"):
+        return _entry_recovery(config, workline, recovery_id=recovery_id)
     if not isinstance(recovery_id, str) or not recovery_id.strip():
         raise ConfigError("MISSING_RECOVERY_ID", "recovery id required")
 
@@ -322,3 +328,110 @@ def audit_return(state, issues, due, unit, tasks):
             "open_questions": state.get("open_questions", []),
             "recheck": affected, "then": "HOLD" if blocked else "REPAIR" if issues else
             "RELOCATE" if not task_id or not locator else "RETURN_TO_TASK"}
+
+
+def _entry_snapshot(root, rows, workline):
+    """Pin existing figure meanings even when the containing pair gains a new block."""
+    import hashlib
+    from production_records import locator_text
+    local = [r for r in rows if r["scope"]["workline"] == workline]
+    inventory = next((r["payload"] for r in local if r["kind"] == "inventory"),None)
+    if not inventory:
+        raise ConfigError("WHITE_BLOCK_REQUIRED","inventory")
+    pinned = {}
+    for row in local:
+        if row["kind"] != "image_target":
+            continue
+        loc = row["source_locator"]
+        text = inside(root,loc["path"]).read_text(encoding="utf-8")
+        prompt, _ = locator_text(text,loc["locator"])
+        body = json.dumps([row["payload"],loc["artifact_id"],loc["locator"],prompt],sort_keys=True)
+        pinned[row["id"]] = hashlib.sha256(body.encode()).hexdigest()
+    return inventory["image_figures"], pinned
+
+
+def _entry_recovery(config, wl, request=None, recovery_id=None):
+    """Return through the original P11 occurrence. Do not advance or accept a phase."""
+    from production_compile import compile_registered
+    from production_validation import board_plan
+    data, root, path, raw, state = _state(config,wl)
+    opening = request is not None
+    pending = _recovery_entries(state["open_questions"])
+    upstream = "N2D-P10-T04"
+    if state["status"] != "in_progress":
+        raise ConfigError("TASK_NOT_ACTIVE", state["status"])
+    if opening:
+        if pending or HORIZONTAL_KIND in _managed(state):
+            raise ConfigError("RECOVERY_ALREADY_PENDING", wl)
+        if (state["current_task"] not in ("N2D-P11-T04","N2D-P11-T05","N2D-P12-T01","N2D-P12-T03")
+                or request.get("original_task") != state["current_task"]):
+            raise ConfigError("ACTIVE_TASK_MISMATCH", str(state["current_task"]))
+        for k in ("unit","segment_id","source_record","completed_boundary"):
+            if not isinstance(request.get(k),str) or not request[k].strip():
+                raise ConfigError("MISSING_FIELD",k)
+        if type(request.get("occurrence")) is not int:
+            raise ConfigError("MISSING_FIELD","occurrence")
+        item = {k:request[k] for k in ("original_task","unit","segment_id","source_record","occurrence","completed_boundary")}
+    else:
+        if len(pending) != 1 or pending[0][1].get("recovery_id") != recovery_id:
+            raise ConfigError("RECOVERY_CONTEXT_NOT_UNIQUE",recovery_id)
+        serialized,item = pending[0]
+        if (state["current_task"] != upstream or item["workline"] != wl
+                or item["range"] != state["range"] or item["source_task"] != upstream):
+            raise ConfigError("RECOVERY_SCOPE_MISMATCH",recovery_id)
+    _,_,rows,diagnostics = records(config,wl)
+    blocking = [d for d in diagnostics if d["code"] != "DEPENDENCY_COVERAGE_UNVERIFIED"]
+    if blocking:
+        raise ConfigError("PROJECT_INDEX_BLOCKED", str(blocking))
+    local = [r for r in rows if r["scope"]["workline"] == wl]
+    source = _storyboard_for_shot(local,item["source_record"])
+    boards, plan = board_plan(data,state,rows,source)
+    entries = plan["entries"]
+    matches = [e for e in entries if e["unit"] == item["unit"] and e["segment_id"] == item["segment_id"]
+               and e["occurrence"] == item["occurrence"] and e["shot_ref"] == item["source_record"]]
+    if len(matches) != 1:
+        raise ConfigError("RECOVERY_SCOPE_MISMATCH",str(item["source_record"]))
+    point = matches[0]
+    loc = source["source_locator"]
+    locator = {k:point[k] for k in ("unit","scene_id","segment_id","occurrence","shot_ref","phase_refs","start_ms","revision")}
+    locator.update(path=loc["path"],completed_boundary=item["completed_boundary"])
+    figures, pinned = _entry_snapshot(root, rows, wl)
+    protected = {a["artifact_id"]:a["record_sha256"] for a in state["artifacts"]
+                 if a["workline"] == wl and a["phase_anchor"] != "N2D-P10"}
+    fused = point["scheme"] == "fused"
+    geometry = point["action"] == "rebuild_geometry"
+    context = dict(scene_master=geometry,scene_five=False,prop_single=False,prop_four=False,
+                   empty_white=geometry and not fused,scene_design=True,prop_design=False,
+                   static_vfx=False,continuity_review=True,state_variant=not geometry,
+                   complex_space=True,derivative_variants=not geometry,standing_white=not fused,scene_fused=fused)
+    methods = task(upstream,context=context)["resources"]
+    if opening:
+        if point["action"] == "reuse":
+            raise ConfigError("WHITE_BLOCK_ENTRY_STATE_MISMATCH","已有匹配目标，先复用")
+        recovery_id = "entry:" + ":".join(map(str,(wl,item["unit"],item["segment_id"],item["occurrence"])))
+        item.update(kind=RECOVERY_KIND,workline=wl,range=state["range"],source_task=upstream,
+                    recovery_id=recovery_id,locator=locator,figures=figures,pinned=pinned,protected=protected)
+        state["open_questions"].append(json.dumps(item,ensure_ascii=False,sort_keys=True))
+        phase, tid = "P10", upstream
+    else:
+        if (locator != item["locator"] or protected != item["protected"]
+                or any(pinned.get(key) != value for key,value in item["pinned"].items())
+                or any(f not in figures for f in item["figures"])):
+            raise ConfigError("RECOVERY_SCOPE_MISMATCH",recovery_id)
+        if point["action"] != "reuse" or point["figure_number"] <= max(
+                (f["figure_number"] for f in item["figures"]),default=0):
+            raise ConfigError("WHITE_BLOCK_REQUIRED",str(locator))
+        link = point["ref"]
+        compile_registered("image",config,wl,link["artifact_id"],link["record_id"])
+        compile_registered("storyboard",config,wl,loc["artifact_id"],source["id"])
+        state["open_questions"].remove(serialized)
+        tid = item["original_task"]
+        phase = tid.split("-")[1]
+    state.update(current_phase=phase,current_task=tid)
+    checked_state(data,state,root,wl)
+    with lock(Path(config).absolute()):
+        _write_state(path,raw,state)
+    return dict(scope=source["scope"],records=boards,coverage=dict(records=len(boards),entries=len(entries)),
+                diagnostics=[],recovery=item,entry=point,active_task=dict(phase=phase,task=tid),
+                resume_locator=locator,checked_entries=entries,
+                assembled_resources={upstream:[r["id"] for r in methods]})

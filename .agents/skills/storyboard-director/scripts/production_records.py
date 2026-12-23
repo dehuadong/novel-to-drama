@@ -655,6 +655,7 @@ def validate_data(kind, data, record_id=None):
                     fail("INVALID_WHITE_BLOCK", o)
             if fused:
                 _validate_layout(data, w)
+            validate_placement(w, target=True)
     elif kind == "storyboard":
         white_check(data["white_block_check"])
         if not re.fullmatch(SCENE, data["scene_id"]):
@@ -1030,6 +1031,113 @@ def require_phase_delivery(phase, wl, owned, inventory):
             require_file(folder + "review.md")
 
 
+def validate_placement(layout, *, target=False):
+    """Validate placements, including grouped extras and a single instance per prop."""
+    anchors = layout["geometry_anchors"]
+    people, props = layout["occupants"], layout["prop_positions"]
+    if not isinstance(anchors, list) or not all(isinstance(a,str) and a.strip() for a in anchors) or len(set(anchors)) < 2:
+        fail("INVALID_WHITE_BLOCK", "geometry_anchors")
+    if not isinstance(people,list) or not isinstance(props,list):
+        fail("INVALID_WHITE_BLOCK", "occupants/prop_positions")
+    regions = {}
+    for actor in people:
+        require(actor, "identity_ref location_anchors facing head_facing pose held_prop_refs", "occupant")
+        points = actor["location_anchors"]
+        if isinstance(points, list) and any(a not in anchors for a in points):
+            fail("WHITE_BLOCK_GEOMETRY_MISMATCH", points)
+        if (not isinstance(points, list) or len(set(points)) < 2
+                or not isinstance(actor["held_prop_refs"], list)
+                or not all(isinstance(actor[k],str) and actor[k].strip() for k in ("facing","head_facing","pose"))):
+            fail("INVALID_WHITE_BLOCK", actor)
+        if target and actor.get("marker_carrier", "身体") not in ("身体","色座"):
+            fail("INVALID_WHITE_BLOCK", "marker_carrier")
+        count = actor.get("group_count", 1)
+        if type(count) is not int or count < 1 or ("group_count" in actor and actor["held_prop_refs"]):
+            fail("INVALID_WHITE_BLOCK", "group_count")
+        region = actor.get("region")
+        if region is not None:
+            if not isinstance(region,str) or not region.strip():
+                fail("INVALID_WHITE_BLOCK", "region")
+            regions[region] = regions.get(region,0) + count
+    if any("group_count" in o for o in people) or "region_counts" in layout or "total_count" in layout:
+        counts = layout.get("region_counts")
+        if (not isinstance(counts,dict) or not all(type(n) is int and n > 0 for n in counts.values())
+                or not all("region" in o for o in people) or counts != regions
+                or type(layout.get("total_count")) is not int or layout["total_count"] != sum(regions.values())):
+            fail("INVALID_WHITE_BLOCK", "region_counts")
+    for pos in props:
+        require(pos,"prop_ref holder_ref position","prop_positions")
+        prop = pos["prop_ref"]
+        if sum(other.get("prop_ref") == prop for other in props) != 1:
+            fail("INVALID_WHITE_BLOCK", "duplicate prop")
+        holders = [o["identity_ref"] for o in people if prop in o["held_prop_refs"]]
+        if holders != ([pos["holder_ref"]] if pos["holder_ref"] else []):
+            fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH", "holder_ref")
+        if holders and (not isinstance(pos.get("hand"),str) or not pos["hand"].strip()):
+            fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH", "hand")
+    for actor in people:
+        held = actor["held_prop_refs"]
+        if any(held.count(r) > 1 for r in held):
+            fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH", "duplicate held prop")
+    for actor in people:
+        if any(sum(pos["prop_ref"] == r for pos in props) != 1 for r in actor["held_prop_refs"]):
+            fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH", "held_prop_refs")
+
+
+def match_entries(rows, boards, plan, unit):
+    """Resolve the existing inventory only. Never manufacture a figure or choose between ties."""
+    from production_storyboard import entry_points
+    scope = boards[0]["scope"]
+    local = [r for r in rows if r["scope"] == scope]
+    inventory = next((r["payload"] for r in local if r["kind"] == "inventory"), {})
+    targets = {(r["source_locator"]["artifact_id"],r["id"]): r for r in local if r["kind"] == "image_target"}
+    schemes = {c["scene_id"]:c.get("scene_scheme") for c in inventory.get("white_block_checks", [])}
+    entries = []
+    for point in entry_points(boards,plan["segments"],unit):
+        state = point["state"]
+        scheme = schemes.get(point["scene_id"]) or point["scheme"]
+        candidates, geometry = [], False
+        for figure in inventory.get("image_figures", []):
+            link = figure["image_target_ref"]
+            row = targets.get((link["artifact_id"],link["record_id"]))
+            if (figure["state"] != "active" or not row or link["scope"] != scope
+                    or link["revision"] != row["version"]["revision"]
+                    or link.get("sha256",row["version"]["sha256"]) != row["version"]["sha256"]):
+                continue
+            target = row["payload"]
+            if unit not in target.get("unit_ids",[unit]):
+                continue
+            fused = target["template_id"] == "SCENE-FUSED"
+            if fused != (scheme == "fused"):
+                continue
+            layout = target.get("scene_layout" if fused else "white_block")
+            if not layout or layout["scene_ref"] != state["scene_ref"] or layout["geometry_anchors"] != state["geometry_anchors"]:
+                continue
+            if state.get("geometry_revision") and layout.get("geometry_revision") != state["geometry_revision"]:
+                continue
+            geometry = True
+            try:
+                require_matching_white(state,target)
+            except Error as exc:
+                if exc.code not in ("WHITE_BLOCK_ENTRY_TYPE_MISMATCH","WHITE_BLOCK_ENTRY_STATE_MISMATCH"):
+                    raise
+                continue
+            candidates.append(dict(ref=link,figure_number=figure["figure_number"]))
+        point["scheme"] = scheme
+        binding = point.pop("binding")
+        if binding is not None:
+            candidates = [item for item in candidates if item["ref"] == binding]
+            if not candidates:
+                fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH", (unit,point["segment_id"],point["occurrence"],binding))
+        if len(candidates) > 1:
+            fail("WHITE_STATE_ENTRY_UNVERIFIED", (unit,point["segment_id"],"entry_ref"))
+        point["action"] = "reuse" if candidates else "supplement" if geometry else "rebuild_geometry"
+        if candidates:
+            point.update(candidates[0])
+        entries.append(point)
+    return entries
+
+
 def white_state_at(board, span):
     """Project a P11 entry state through existing ordered, preconditioned events.
 
@@ -1046,6 +1154,7 @@ def white_state_at(board, span):
     span_phases = span.get("phase_refs",[])
     first_phase = phases.get(span_phases[0]) if span_phases else None
     at = span["source_interval"]["start_ms"]
+    clock = {}
     selected = []
     for event in board["state_events"]:
         view = event.get("shot_or_phase_ref",{})
@@ -1054,12 +1163,20 @@ def white_state_at(board, span):
             owner_index = shot_indices.get(ident)
             owner_phase = None
         elif view.get("kind") == "phase":
-            owner_index = next((i for i,s in enumerate(board["ordered_shots"]) if ident in s["phase_ids"]),None)
+            owners = [i for i,s in enumerate(board["ordered_shots"]) if ident in s["phase_ids"]]
+            owner_index = owners[0] if len(owners) == 1 else None
             owner_phase = phases.get(ident) if owner_index == current_index else None
         else:
             fail("WHITE_STATE_EVENT_UNLOCATED",event)
         if owner_index is None:
             fail("WHITE_STATE_EVENT_UNLOCATED",event)
+        if "at_ms" in event:
+            time = event["at_ms"]
+            duration = board["ordered_shots"][owner_index].get("duration_budget_ms")
+            if (type(time) is not int or time < clock.get(owner_index,0)
+                    or type(duration) is not int or time > duration):
+                fail("WHITE_STATE_ENTRY_UNVERIFIED", event)
+            clock[owner_index] = time
         if owner_index < current_index:
             selected.append(event)
         elif owner_index == current_index:
@@ -1089,23 +1206,27 @@ def white_state_at(board, span):
     result = apply_events(occupants | props,selected)
     if result["diagnostics"]:
         fail("WHITE_STATE_EVENT_UNVERIFIED",result["diagnostics"])
-    return {"scene_ref":entry["scene_ref"],"geometry_anchors":entry["geometry_anchors"],
+    return {**{k:entry[k] for k in ("geometry_revision","region_counts","total_count") if k in entry},
+            "scene_ref":entry["scene_ref"],"geometry_anchors":entry["geometry_anchors"],
             "occupants":[result["states"][k] for k in occupants],
             "prop_positions":[result["states"][k] for k in props]}
 
 
 def require_matching_white(state, target):
-    w = target["white_block"]
+    from production_storyboard import entry_signature
+    fused = target["template_id"] == "SCENE-FUSED"
+    w = target["scene_layout" if fused else "white_block"]
     if state["scene_ref"] != w["scene_ref"] or state["geometry_anchors"] != w["geometry_anchors"]:
         fail("WHITE_BLOCK_GEOMETRY_MISMATCH",w["state_key"])
     expected_template = "WHITE-BLOCK" if state["occupants"] or state["prop_positions"] else "WHITE-EMPTY"
-    if target["template_id"] != expected_template:
+    if not fused and target["template_id"] != expected_template:
         fail("WHITE_BLOCK_ENTRY_TYPE_MISMATCH",expected_template)
-    def keyed(items,key,ignored=()):
-        return {json.dumps(item[key],sort_keys=True):{k:v for k,v in item.items() if k not in ignored} for item in items}
-    if (keyed(state["occupants"],"identity_ref",("marker_color",)) != keyed(w["occupants"],"identity_ref",("marker_color",)) or
-        keyed(state["prop_positions"],"prop_ref") != keyed(w["prop_positions"],"prop_ref")):
+    if entry_signature(state) != entry_signature(w):
         fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH",w["state_key"])
+    for actor in state["occupants"]:
+        marker = next(o for o in w["occupants"] if o["identity_ref"] == actor["identity_ref"])
+        if any(k in actor and actor[k] != marker.get(k, "身体") for k in ("marker_color","marker_carrier")):
+            fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH", w["state_key"])
 
 
 def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), aspect_ratio=None):
@@ -1187,8 +1308,7 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                     fail("INVALID_WHITE_BLOCK_SOURCE", check["scene_id"])
         selected.add(identity(check["scene_ref"]))
 
-    marker_by_scene = {}
-    identities_by_color = {}
+    marker_by_actor = {}
     for owner in rows:
         if owner["scope"]["workline"] != wl:
             continue
@@ -1256,36 +1376,44 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                 if base["payload"]["white_block"]["geometry_anchors"] != w["geometry_anchors"]:
                     fail("WHITE_BLOCK_GEOMETRY_MISMATCH", w["state_key"])
             if fused or w["base_white_ref"]:
-                scene_id = identity(w["scene_ref"])
+                entry_colors, entry_people = {}, set()
                 for occupant in w["occupants"]:
                     actor = resolve(occupant["identity_ref"], owner, {"asset", "variant"})
                     if fused and (actor["payload"]["category"] not in CATEGORIES[:5]
                                   or actor["version"]["revision"] != occupant["identity_ref"]["revision"]):
                         fail("INVALID_SCENE_SOURCE", occupant["identity_ref"])
+                    if "group_count" in occupant and actor["payload"]["category"] not in ("ensembles","extras"):
+                        fail("INVALID_WHITE_BLOCK", "group_count requires background extras")
                     ident = identity(occupant["identity_ref"])
-                    color = occupant["marker_color"]
-                    key = (scene_id, ident)
-                    if key in marker_by_scene and marker_by_scene[key] != color:
-                        fail("WHITE_BLOCK_COLOR_CHANGED", key)
-                    marker_by_scene[key] = color
-                    if "group_count" not in occupant:
-                        key = (scene_id, color)
-                        if key in identities_by_color and identities_by_color[key] != ident:
-                            fail("WHITE_BLOCK_COLOR_COLLISION", key)
-                        identities_by_color[key] = ident
+                    if actor["kind"] == "variant":
+                        ident = identity(actor["payload"]["parent_asset_ref"])
+
+                    if ident in entry_people:
+                        fail("INVALID_WHITE_BLOCK", "duplicate identity or variant")
+                    entry_people.add(ident)
+                    color = occupant["marker_color"].strip().casefold()
+                    if active.get((wl,owner["source_locator"]["artifact_id"],owner["id"])) == owner["version"]["revision"]:
+                        if marker_by_actor.setdefault(ident,color) != color:
+                            fail("WHITE_BLOCK_COLOR_CHANGED", ident)
+                    if entry_colors.setdefault(color,ident) != ident:
+                        fail("WHITE_BLOCK_COLOR_COLLISION", color)
         elif owner["kind"] == "generation_segment":
             boards = {r["payload"]["scene_id"]:r for r in rows if r["kind"]=="storyboard" and r["scope"]==owner["scope"]}
             plan = resolve(p["reference_plan_ref"],owner,{"reference_plan"})
             expected = []
             spans = p["ordered_spans"]
-            last_scene = None
+            from production_storyboard import entry_signature
+            previous = None
             for span in spans:
                 scene = span.get("shot_ref","").split("-SH")[0]
                 if scene not in boards:
                     fail("P11_SHOT_NOT_FOUND",span)
-                if scene != last_scene:
+                board = boards[scene]["payload"]
+                signature = (scene, entry_signature(white_state_at(board, span))
+                             if board["white_block_check"]["required"] else None)
+                if signature != previous:
                     expected.append((scene,span.get("span_id")))
-                last_scene = scene
+                previous = signature
             checks = p["white_block_checks"]
             if [(c["scene_id"],c["entry_span_id"]) for c in checks] != expected or any(not i for _,i in expected):
                 fail("WHITE_BLOCK_ENTRY_COVERAGE",expected)

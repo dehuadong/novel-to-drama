@@ -600,7 +600,10 @@
     {
       "gate_id": "P11-WHITE-ENTRY-STATE",
       "codes": [
-        "WHITE_BLOCK_ENTRY_STATE_MISMATCH"
+        "WHITE_BLOCK_ENTRY_STATE_MISMATCH",
+        "WHITE_STATE_ENTRY_UNVERIFIED",
+        "WHITE_STATE_EVENT_UNVERIFIED",
+        "WHITE_STATE_EVENT_UNLOCATED"
       ],
       "requirement_source": "storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07",
       "responsible_owner": "storyboard-development",
@@ -608,7 +611,7 @@
       "judgement": "hard",
       "audit_id": "P10-774",
       "implementation": "production_records.require_matching_white",
-      "tests": "tests/test_p12_deliverable_contract.py::test_white_block_wrong_entry_state_is_rejected; tests/test_p12_deliverable_contract.py::test_wb06_supplement_and_resume_original_segment"
+      "tests": "tests/test_p12_deliverable_contract.py::test_white_block_wrong_entry_state_is_rejected; tests/test_p12_deliverable_contract.py::test_wb06_supplement_and_resume_original_segment; tests/test_entry_recovery.py::test_timed_entries; tests/test_entry_recovery.py::test_recovery"
     },
     {
       "gate_id": "P12-WHITE-TRIGGERS",
