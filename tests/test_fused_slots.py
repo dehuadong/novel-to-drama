@@ -315,3 +315,60 @@ class FusedSlots(unittest.TestCase):
             self.assertIn("entry_layout_ref", parts["n2d-p12-m03"])
             self.assertIn("原位替换", parts["n2d-p12-m05"])
             self.assertIn("上一段实际截图", parts["n2d-p12-m06"])
+
+
+class ThreeSchemes(unittest.TestCase):
+    def test_registered_static_paths(self):
+        from production_templates import compile_derivative, DERIVATIVE_FIELDS
+        from production_video import validate_registered_delivery
+        from production_project import records
+        from production_compile import consume_plan
+        for scheme, expected in (("single",[1,2,3,4]), ("separate",[2,3,4,6,7]), ("fused",[2,3,4,6])):
+            t=delivery.WhiteBlockContractTests()
+            self.addCleanup(t.doCleanups)
+            t.setUp()
+            if scheme=="fused": fuse(t)
+            else:
+                if scheme=="single": t.state=delivery.build(t.root)
+                t.state["decisions"].append(user_decision("scheme","scene_scheme",scheme,dict(project=PROJECT)))
+                master=ref("p10-scenes","SCENE-1-T")
+                link=ref("p10-scenes","VIEWS") if scheme=="separate" else master
+                def inv(o):
+                    d=o["records"][0]["data"]
+                    check=d["white_block_checks"][0]
+                    check.update(scene_scheme=scheme,decision_id="scheme",geometry_revision="g1",selection_basis="已选茶棚方案",scene_ref=link)
+                    if scheme=="separate":
+                        check.update(entry_white_ref=ref("p10-white","SCENE-1-BLOCK"))
+                        d["image_figures"].append(dict(figure_number=7,image_target_ref=link,state="active"))
+                t.rewrite("p10-inventory",mutate=inv)
+                h="图7｜渡口茶棚｜五视图"
+                def scene(o):
+                    target=o["records"][-1]
+                    target["locator"]["block"]=1
+                    target["data"].update(geometry_revision="g1")
+                    if scheme=="separate":
+                        o["records"].append(make_record("VIEWS","image_target",h,1,dict(target["data"],template_id="SCENE-5",creation_mode="derivative",source_refs=[master])))
+                text=t.paired_text("p10-scenes")
+                if scheme=="separate":
+                    fields=("changes","composition",*DERIVATIVE_FIELDS["SCENE-5"])
+                    views=("只变观察位置","五格同棚","西南侧俯看北门与木桌","北门朝南，西窗在右","南墙朝北，西窗在左","西窗朝东看桌","东柱朝西看窗","北侧天光照木桌")
+                    prompt = compile_derivative("SCENE-5", fields, dict(zip(fields, views)), None)["prompt"]
+                    text += f"\n## {h}\n\n{delivery.FENCE}text\n{prompt}\n{delivery.FENCE}\n"
+                    t.rewrite("p12-video",md_text=t.paired_text("p12-video").replace("@图片1","@图片7"))
+                    def wire(obj):
+                        obj["records"][0]["data"]["reference_plan"][0].update(
+                            ref=link, figure_number=7, representation="五视图")
+                    table = t.paired_text("p12-wiring").replace("图1","图7").replace("茶棚母版","茶棚五视图")
+                    t.rewrite("p12-wiring", md_text=table, mutate=wire)
+                t.rewrite("p10-scenes",md_text=text,mutate=scene)
+            target={"single":"SCENE-1-T","separate":"VIEWS","fused":"FUSED"}[scheme]
+            image=compile_registered("image",t.config,WL,"p10-scenes",target)[0]
+            result=compile_registered("video",t.config,WL,"p12-video",SID)[0]
+            data,_,rows,_=records(t.config,WL)
+            row=next(r for r in rows if r["id"]==SID)
+            plan=consume_plan(row["payload"],SID,row["scope"],data,t.state,rows)
+            direct=validate_registered_delivery(t.root,data,t.state,WL,row,result["prompt"],rows,(t.root/"script.md").read_text(),board_context=plan)
+            self.assertEqual(direct,result["p12_contract"])
+            self.assertEqual(image["record_id"],target)
+            self.assertEqual(direct["figure_numbers"],expected)
+            self.assertEqual(direct["reference_usage"]["mounted"]["image"],0)
