@@ -416,6 +416,7 @@ def storyboard_body(source, row, *, returns=None, bodies=None):
                               if n not in hidden and lines[n].startswith("段意图 ")]
             values["段末"] = [lines[n].strip() for n in range(fields[9][0]+1, len(lines))
                               if n not in hidden and lines[n].startswith("段落镜 ")]
+            values["白模"] = facts["白模"]
             bodies[shot_id] = values
         timing = re.match(r"^(\d+(?:\.\d+)?)\s*(毫秒|ms|秒|s)(?![a-z])", values["时间预算"])
         if not timing or Decimal(timing[1]) * (1 if timing[2] in ("毫秒", "ms") else 1000) != shot["duration_budget_ms"]:
@@ -634,6 +635,24 @@ def verify_plan_text(boards, plan, bodies):
             values = bodies[link["shot_ref"]]
             if link["excerpt"] not in values[link["field"]]:
                 _plan_error(sid, name, link, "实际镜栏原文")
+
+
+def verify_entry_text(entries, bodies):
+    """Reconcile the scene summary and each changed placement with the source shot."""
+    from production_state import Error
+    previous = {}
+    for entry in entries:
+        scene = entry["scene_id"]
+        values = bodies[entry["shot_ref"]]
+        figure = entry["figure_number"]
+        text = values["调度"]
+        if scene not in previous or previous[scene] == figure:
+            text += " " + values["白模"]
+        if ("待补站位" in text or not re.search(rf"图{figure}(?![0-9])", text)):
+            where = {k:entry[k] for k in ("unit","segment_id","occurrence","shot_ref","start_ms")}
+            raise Error("WHITE_BLOCK_ENTRY_STATE_MISMATCH", f"{where} 请回原镜登记图{figure}",
+                        diagnostic=dict(field="调度",actual=text,limit=f"图{figure}",evidence=where))
+        previous[scene] = figure
 
 
 def entry_signature(state):

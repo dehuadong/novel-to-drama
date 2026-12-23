@@ -361,6 +361,8 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
     if state["status"] != "in_progress":
         raise ConfigError("TASK_NOT_ACTIVE", state["status"])
     if opening:
+        if any(p["phase"] == "P10" and p["lifecycle"] == "accepted" for p in state["phases"]):
+            raise ConfigError("ACCEPTED_STATE_CHANGED", "增补前先按授权重开 P10")
         if pending or HORIZONTAL_KIND in _managed(state):
             raise ConfigError("RECOVERY_ALREADY_PENDING", wl)
         if (state["current_task"] not in ("N2D-P11-T04","N2D-P11-T05","N2D-P12-T01","N2D-P12-T03")
@@ -399,7 +401,7 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
     protected = {a["artifact_id"]:a["record_sha256"] for a in state["artifacts"]
                  if a["workline"] == wl and a["phase_anchor"] != "N2D-P10"}
     fused = point["scheme"] == "fused"
-    geometry = point["action"] == "rebuild_geometry"
+    geometry = point["action"] == "rebuild_geometry" if opening else item["rebuild_geometry"]
     context = dict(scene_master=geometry,scene_five=False,prop_single=False,prop_four=False,
                    empty_white=geometry and not fused,scene_design=True,prop_design=False,
                    static_vfx=False,continuity_review=True,state_variant=not geometry,
@@ -410,7 +412,8 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
             raise ConfigError("WHITE_BLOCK_ENTRY_STATE_MISMATCH","已有匹配目标，先复用")
         recovery_id = "entry:" + ":".join(map(str,(wl,item["unit"],item["segment_id"],item["occurrence"])))
         item.update(kind=RECOVERY_KIND,workline=wl,range=state["range"],source_task=upstream,
-                    recovery_id=recovery_id,locator=locator,figures=figures,pinned=pinned,protected=protected)
+                    recovery_id=recovery_id,locator=locator,figures=figures,pinned=pinned,protected=protected,
+                    rebuild_geometry=geometry)
         state["open_questions"].append(json.dumps(item,ensure_ascii=False,sort_keys=True))
         phase, tid = "P10", upstream
     else:
@@ -422,8 +425,15 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
                 (f["figure_number"] for f in item["figures"]),default=0):
             raise ConfigError("WHITE_BLOCK_REQUIRED",str(locator))
         link = point["ref"]
-        compile_registered("image",config,wl,link["artifact_id"],link["record_id"])
-        compile_registered("storyboard",config,wl,loc["artifact_id"],source["id"])
+        image, _ = compile_registered("image",config,wl,link["artifact_id"],link["record_id"])
+        for pos in point["state"]["prop_positions"]:
+            for field in ("position","hand") if pos["holder_ref"] else ("position",):
+                if pos[field] not in image["prompt"]:
+                    raise ConfigError("WHITE_BLOCK_ENTRY_STATE_MISMATCH", f"图{point['figure_number']} {field} 缺对应落点")
+        # All source pairs remain pinned until control returns to the original task.
+        # The new number is written by the P11 owner, never by the P10 handoff.
+        from production_validation import require_entries
+        require_entries(plan)
         state["open_questions"].remove(serialized)
         tid = item["original_task"]
         phase = tid.split("-")[1]
@@ -434,4 +444,5 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
     return dict(scope=source["scope"],records=boards,coverage=dict(records=len(boards),entries=len(entries)),
                 diagnostics=[],recovery=item,entry=point,active_task=dict(phase=phase,task=tid),
                 resume_locator=locator,checked_entries=entries,
+                next_check="N2D-P11-T04: 回原镜登记图号，复核相邻入口后再交 P12",
                 assembled_resources={upstream:[r["id"] for r in methods]})

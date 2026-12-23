@@ -79,6 +79,24 @@ class EntryRecovery(unittest.TestCase):
         _mutate_pair(self.root,inv,register,(self.root/inv["path"]).read_text()+"\n图7｜渡口茶棚｜初始站位白模\n")
         self.path.write_text(json.dumps(state))
 
+    def bind_second(self, result):
+        state=json.loads(self.path.read_text())
+        art=next(a for a in state["artifacts"] if a["artifact_id"]=="p11-next")
+        def compile_scene():
+            return compile_registered("storyboard",self.config,WL,"p11-next","SECOND")[0]
+        with self.assertRaisesRegex(Error,"登记图7"):
+            compile_scene()
+        text=(self.root/art["path"]).read_text().replace("待补站位","图7入口站位 r1").replace(
+            "调度：林晚", "调度：SEG000002 第1次入口，账簿位于中央木桌东侧，图7 r1。林晚")
+        def bind(obj):
+            obj["records"][0]["data"]["segment_plan"][0]["spans"][0]["entry_ref"]=result["entry"]["ref"]
+        _mutate_pair(self.root,art,bind,text)
+        self.path.write_text(json.dumps(state))
+        actual=compile_scene()
+        self.assertEqual(actual["entries"][0]["figure_number"],7)
+        self.assertIn("图7入口站位",actual["prompt"])
+        self.assertNotIn("待补站位",actual["prompt"])
+
     def consume_second(self):
         state=json.loads(self.path.read_text())
         def adapt(value):
@@ -129,6 +147,7 @@ class EntryRecovery(unittest.TestCase):
         self.assertEqual(result["active_task"]["task"],"N2D-P11-T04")
         self.assertEqual(result["resume_locator"]["shot_ref"],"SC000002-SH0001")
         self.assertEqual(result["entry"]["figure_number"],7)
+        self.bind_second(result)
         self.consume_second()
         self.assertEqual(before,untouched())
         self.assertEqual(compile_registered("video",self.config,WL,"p12-video","SEG000001")[0]["p12_contract"]["figure_numbers"],[1,2,3,4,6])
@@ -272,6 +291,8 @@ class EntryRecovery(unittest.TestCase):
         self.supplement()
         result=cli("resume","--id",out["recovery"]["recovery_id"],"--upstream-complete","--impact-reviewed")
         self.assertEqual(result["active_task"]["task"],"N2D-P12-T01")
+        self.bind_second(result)
+        self.consume_second()
         self.assertEqual(result["resume_locator"]["completed_boundary"],self.request["completed_boundary"])
 
     def test_fused_and_unit_scope(self):
@@ -332,8 +353,49 @@ class EntryRecovery(unittest.TestCase):
         with self.assertRaises(Error) as caught:
             finish()
         self.assertEqual(caught.exception.code,"RECOVERY_SCOPE_MISMATCH")
+        update(original.replace("中央木桌东侧","中央木桌西侧"))
+        with self.assertRaisesRegex(Error,"position"):
+            finish()
         update(original.split("## 图7")[0]+"## 图7｜渡口茶棚｜初始站位白模\n\n```text\n待补\n```\n")
         with self.assertRaises(Error):
             finish()
         update(original)
         self.assertEqual(finish()["entry"]["figure_number"],7)
+
+    def test_adjacent_entries_rechecked(self):
+        self.setup_units()
+        state=json.loads(self.path.read_text())
+        source=next(a for a in state["artifacts"] if a["artifact_id"]=="p11-next")
+        def change(obj):
+            data=obj["records"][0]["data"]
+            data["entry_state"]["prop_positions"][0]["position"]="中央木桌桌面"
+            data["state_events"]=[dict(id="shift",story_order=1,instance_ref="PROP-1-T",
+                shot_or_phase_ref=dict(kind="shot",id="SC000002-SH0001"),
+                changes={"position":{"from":"中央木桌桌面","to":"中央木桌东侧"}})]
+            first=data["segment_plan"][0]
+            next_seg=deepcopy(first)
+            next_seg.update(id="SEG000003",order=2,entry="账簿移至东侧",handoff="停在桌东，位置保持",
+                            spans=[first["spans"].pop()])
+            first["exit"]=next_seg["entry"]
+            for seg,i,excerpts in [(first,0,["认出来人","转向北门","固定保留门口","脚步停下","收步时切近"]),
+                                   (next_seg,1,["回避","停在桌东","观察周砚","衣料轻响","留0.4秒静默"])]:
+                for link,excerpt in zip(seg["intents"].values(),excerpts):
+                    link.update(shot_ref=data["ordered_shots"][i]["shot_id"],excerpt=excerpt,reason="观察"+excerpt)
+            data["segment_plan"].append(next_seg)
+        from test_n2d_p12_integration import with_intents
+        before=json.loads((self.root/source["record_path"]).read_text())
+        change(before)
+        text=(self.root/source["path"]).read_text().replace("入口账簿移至中央木桌东侧，待补站位","图6入口站位")
+        text=text.replace("开口时松手","开口时把账簿推到桌东后松手")
+        text=text.replace("调度：周砚","调度：图7账簿停在中央木桌东侧，周砚")
+        text=text.replace("借雨转移话题","借雨回避追问")
+        _mutate_pair(self.root,source,change,with_intents(text,before["records"][0]["data"]["segment_plan"]))
+        self.path.write_text(json.dumps(state))
+        out=handoff(self.config,WL,dict(self.request,source_record="SC000002-SH0002",segment_id="SEG000003"))
+        self.assertEqual([e["action"] for e in out["checked_entries"]],["reuse","supplement"])
+        self.supplement()
+        returned=resume(self.config,WL,out["recovery"]["recovery_id"],upstream_complete=True,impact_reviewed=True)
+        self.assertEqual([(e["segment_id"],e["figure_number"]) for e in returned["checked_entries"]],
+                         [("SEG000002",6),("SEG000003",7)])
+        compiled=compile_registered("storyboard",self.config,WL,"p11-next","SECOND")[0]
+        self.assertEqual(compiled["entries"],returned["checked_entries"])

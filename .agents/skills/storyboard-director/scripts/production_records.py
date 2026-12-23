@@ -1037,7 +1037,8 @@ def validate_placement(layout, *, target=False):
     people, props = layout["occupants"], layout["prop_positions"]
     if not isinstance(anchors, list) or not all(isinstance(a,str) and a.strip() for a in anchors) or len(set(anchors)) < 2:
         fail("INVALID_WHITE_BLOCK", "geometry_anchors")
-    if not isinstance(people,list) or not isinstance(props,list):
+    if (not isinstance(people,list) or not isinstance(props,list)
+            or any(not isinstance(p,dict) for p in people + props)):
         fail("INVALID_WHITE_BLOCK", "occupants/prop_positions")
     regions = {}
     for actor in people:
@@ -1068,6 +1069,8 @@ def validate_placement(layout, *, target=False):
     for pos in props:
         require(pos,"prop_ref holder_ref position","prop_positions")
         prop = pos["prop_ref"]
+        if not isinstance(pos["position"],str) or not pos["position"].strip():
+            fail("INVALID_WHITE_BLOCK", "position")
         if sum(other.get("prop_ref") == prop for other in props) != 1:
             fail("INVALID_WHITE_BLOCK", "duplicate prop")
         holders = [o["identity_ref"] for o in people if prop in o["held_prop_refs"]]
@@ -1079,7 +1082,6 @@ def validate_placement(layout, *, target=False):
         held = actor["held_prop_refs"]
         if any(held.count(r) > 1 for r in held):
             fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH", "duplicate held prop")
-    for actor in people:
         if any(sum(pos["prop_ref"] == r for pos in props) != 1 for r in actor["held_prop_refs"]):
             fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH", "held_prop_refs")
 
@@ -1113,7 +1115,7 @@ def match_entries(rows, boards, plan, unit):
             layout = target.get("scene_layout" if fused else "white_block")
             if not layout or layout["scene_ref"] != state["scene_ref"] or layout["geometry_anchors"] != state["geometry_anchors"]:
                 continue
-            if state.get("geometry_revision") and layout.get("geometry_revision") != state["geometry_revision"]:
+            if state.get("geometry_revision") != layout.get("geometry_revision"):
                 continue
             geometry = True
             try:

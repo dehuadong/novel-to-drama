@@ -288,7 +288,7 @@ def read_storyboard_body(root, data, state, rows, board, source, *, current_job=
     bodies = {}
     prompt = storyboard_body(source, board, returns=returned, bodies=bodies)
     from production_state import inside
-    from production_storyboard import verify_plan_text
+    from production_storyboard import verify_plan_text, verify_entry_text
     boards, plan = board_plan(data, state, rows, board)
     for other in boards:
         if other["id"] == board["id"]:
@@ -296,6 +296,7 @@ def read_storyboard_body(root, data, state, rows, board, source, *, current_job=
         text = inside(root, other["source_locator"]["path"]).read_bytes().decode("utf-8")
         storyboard_body(text, other, returns=storyboard_returns(root, data, state, rows, other), bodies=bodies)
     require_entries(plan)
+    verify_entry_text(plan["entries"], bodies)
     verify_plan_text(boards, plan, bodies)
     return prompt
 
