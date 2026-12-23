@@ -47,8 +47,6 @@ def episode_project(case):
     script = root/"script.md"
     script.write_text("第一场 SC000001：甲放杯后抬眼。\n第二场 SC000002：甲再放杯，抬眼。", encoding="utf-8")
     data["artifact_refs"][0]["sha256"] = hashlib.sha256(script.read_bytes()).hexdigest()
-    state["decisions"].append(user_decision("boards", "storyboard_artifact", False,
-                              dict(project="demo", workline=WL, phase="P11")))
     for stage in state["phases"][:-1]:
         stage.update(lifecycle="accepted",review_status="accepted")
     state["decisions"].extend(user_decision(k, k, v, {"project": "demo"})

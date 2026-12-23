@@ -32,8 +32,6 @@ def fixture(root):
     ds = state["decisions"]
     for key, value in [("video_model", model), ("authorization", "approved"), ("scope", "all")]:
         ds.append(user_decision(key, key, value, {"project": PROJECT}))
-    ds.append(user_decision("panel", "storyboard_artifact", False,
-                            dict(project=PROJECT, phase="P11", workline=WL)))
     ds.append(user_decision("units", "delivery_units",
                             {"scope": "all", "units": [{"id": "SC000001", "range": "all"}]},
                             dict(project=PROJECT, workline=WL, revision="script-r1")))

@@ -361,7 +361,9 @@ class LayoutTests(unittest.TestCase):
         config["production_spec"] = spec
         dump(self.config, config)
         state = json.loads(self.state.read_text())
-        state["decisions"] = [user_decision("FRAME", "production_requirements", spec, {"project": "demo"})]
+        state["decisions"] = [user_decision("FRAME", "production_requirements", spec, {"project": "demo"}),
+                              user_decision("TEXT", "storyboard_artifact", False,
+                                            {"project": "demo", "workline": "line-a", "phase": "P11"})]
         dump(self.state, state)
         style = rec("STYLE", "style", {"style_ref": {
             "id": "01", "version": "1", "branch": "live_action",
