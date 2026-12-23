@@ -232,6 +232,23 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
     raise ConfigError("UNSUPPORTED_COMPILE_KIND", str(kind))
 
 
+def consume_plan(segment, sid, scope, data, state, rows):
+    from production_validation import board_plan
+    from production_video import compare_plan
+    spans = segment["ordered_spans"]
+    origin = next((r for r in rows if r["kind"] == "storyboard" and r["scope"] == scope
+                   and r["payload"].get("scene_id") == spans[0]["shot_ref"].split("-")[0]), None)
+    if not origin:
+        raise ConfigError("BOARD_PLAN_INVALID", f"{sid} 缺首镜场")
+    sources, authorized = board_plan(data, state or {}, rows, origin)
+    for key, span in (("entry_state_ref", spans[0]), ("exit_state_ref", spans[-1])):
+        ref = segment[key]
+        if not any(r["id"] == ref["record_id"] and r["source_locator"]["artifact_id"] == ref["artifact_id"]
+                   and r["payload"]["scene_id"] == span["shot_ref"].split("-")[0] for r in sources):
+            raise ConfigError("BOARD_PLAN_MISMATCH", f"{sid} {key}")
+    compare_plan(segment, sid, authorized)
+
+
 def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *, decisions=None, state=None):
     """Build the existing segment validation input from the single registered wiring record.
 
@@ -305,6 +322,7 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *,
             raise ConfigError("P11_SHOT_INTERVAL_MISMATCH",span["shot_ref"])
         if not set(span.get("phase_refs",[])) <= set(shot["phase_ids"]):
             raise ConfigError("P11_PHASE_MISMATCH",span["shot_ref"])
+    consume_plan(segment, row["id"], row["scope"], data, state, rows)
     diagnostics = validation["diagnostics"] + [d for d in capacity["diagnostics"] if d not in validation["diagnostics"]]
     for item in source_check["diagnostics"]:
         if item not in diagnostics:

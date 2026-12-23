@@ -66,7 +66,7 @@
 - “只查原因”走诊断，“按判据验收”走审查，两者不写回。“把这段改好”核实明确授权范围后走诊改。设计、诊改、审查分别使用该行三项正式任务。
 - 局部叙事问题直接进入 DIR-T02 或 DIR-T03，不要求先运行整场链，也不强制重跑 `storyboard-development` 五项纵向任务；明确要求新建导演叙事设计时进入 DIR-T01。
 - 混合动作场面仍分别调用 REAL、MARTIAL、FANTASY；例如“诊断落地失衡、轻功转身和法阵持续三处问题”分别调用 `N2D-P11-REAL-T02`、`N2D-P11-MARTIAL-T02`、`N2D-P11-FANTASY-T02`。普通听戏归 ACT，纯焦点调整归 CAM，镜间切点归 EDIT，真实站位归 BLOCK。
-- 仅调整生成段边界归`shot-prompt-design`；配音归`audio-editing-design`，音效、混音等声音执行同样由`audio-editing-design`负责。
+- 调整实际生成段边界归`storyboard-development`（`storyboard-development/SKILL.md#N2D-P11-T04`），仅调整模型时间映射归`shot-prompt-design`（`shot-prompt-design/SKILL.md#N2D-P12-T01`）；配音归`audio-editing-design`，音效、混音等声音执行同样由`audio-editing-design`负责。
 
 ## 资源装配与授权
 

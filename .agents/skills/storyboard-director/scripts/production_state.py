@@ -166,6 +166,13 @@ def _refresh_questions(data, state):
     questions = [q for q in state["open_questions"] if q not in managed]
     state["open_questions"] = questions + ["P0-B:" + key for key in
                                           facts["missing"] + facts["unconfirmed_spec"]]
+    if "P11" in data["scope"]["enabled_phases"]:
+        from production_decisions import board_scope
+        facts["boards"] = board_scope(data, state, state.get("workline"))
+        question = "P0-B:storyboard_artifact"
+        state["open_questions"] = [q for q in state["open_questions"] if q != question]
+        if facts["boards"]["status"] == "NEEDS_DECISION":
+            state["open_questions"].append(question)
     return facts
 
 

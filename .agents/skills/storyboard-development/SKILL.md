@@ -56,9 +56,9 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 ### N2D-P11-T04｜分镜与故事板、预演
 
-**交付范围先确认。** 在本入口确认后才填 `storyboard_artifact` 和装配条件资源。用户以自然语言选择，无需提供内部编号。
+**交付范围先确认。** 必读 N2D-P11-BOARD-SCOPE，先复用开工决定，核本段适用性后才填 `storyboard_artifact` 和装配条件资源。用户以自然语言选择，无需提供内部编号。
 
-1. 查同工作线、批次、场次及版本的用户决定，适用则复用，纯诊断不重开交付选择。P0-B 只继承用户明确提出的要求。历史缺件、旧布尔值、沉默或缺参数都不是仅文字的决定。
+1. 查同工作线、批次、场次及版本的用户决定，适用则复用，纯诊断不重开交付选择。P0-B 只继承用户明确提出的要求，独立任务沿用相同判据。历史缺件、旧布尔值、沉默或缺参数都不是仅文字的决定。
 2. 无决定时，依剧本、节拍、空间与动作说明推荐范围、用途和风险。即使推荐只交文字也要请用户确认。各类可组合，不预设数量或全场覆盖。
    - 生产故事板核对逐镜画面或选定关键画面，列所选镜头或相位及依据。
    - 剧情推演格核对因果，列所选节拍与叙事瞬间。
@@ -69,9 +69,9 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 4. 用户可选文字、采纳推荐、自定组合或明确授权你代选。只执行确认的类型和范围。“都要”仍须逐类确定范围，代选记录授权边界及理由。新批次、工作线、版本变化、扩围、撤回或冲突只重开受影响部分。
 5. 在任务记录和 `state.decisions` 保存 decision_id、key、source=user、evidence、decided_at、revision、scope（project/phase/workline）、value 及场镜版本依据。解决对应未决项。仅文字时 value=false、storyboard_artifact=false，不得有 storyboard_panels。选附件时由实际决定映射 true，value 为 `{storyboard_artifact:true, basis:"user_confirmed"|"user_delegated", selections:[{selection_kind, scope_refs:[{kind,id}]}]}`。布尔值或资源可读不能代替确认。
 
-按每场的剧情转折把节拍落到镜头。先问谁知道什么、做了什么、谁如何反应，再选机位和切点。镜头逐一绑定同名标题，按 N2D-P11-TPL-SHOT 从场头复读到出口。横向设计或授权修订必须回查该实例的实际落栏。诊断与独审保留原结论。
+先按 N2D-P11-M07 从场稿生成唯一段计划并检查五项导演意图，再决定应交附件。关闭两板也要核计划。按每场的剧情转折把节拍落到镜头。先问谁知道什么、做了什么、谁如何反应，再选机位和切点。镜头逐一绑定同名标题，按 N2D-P11-TPL-SHOT 从场头复读到出口。横向设计或授权修订必须回查该实例的实际落栏。诊断与独审保留原结论。
 
-逐镜写主稿及状态增量，必读 N2D-P11-M07 和 N2D-P11-TPL-SHOT。动态事实须合读 N2D-P11-WORLD-STATE-CONTRACT 与 N2D-P11-TPL-STATE。按模板写可见可听结果。无独立静态特效时据实说明，只写确有的可见变化。结构记录与正文一致，供 `shot-prompt-design` 默认人工预演使用，仅文字也不得省略。确认无事件才写“无”，未知留末次事实与待核区间。镜内对白不足调镜头预算，段内不足回生成段规划，保留原词。分镜不代写视频提示词。下游读取 `shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`、`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06` 和 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07` 转译，不反改源镜。后期声桥和声画预算交 `audio-editing-design`。
+逐镜写主稿及状态增量，必读 N2D-P11-M07 和 N2D-P11-TPL-SHOT。动态事实须合读 N2D-P11-WORLD-STATE-CONTRACT 与 N2D-P11-TPL-STATE。按模板写可见可听结果。无独立静态特效时据实说明，只写确有的可见变化。结构记录与正文一致，供 `shot-prompt-design` 默认人工预演使用，仅文字也不得省略。确认无事件才写“无”，未知留末次事实与待核区间。镜内对白不足调镜头预算，段内不足回生成段规划，由本任务重算段界，保留原词。分镜不代写视频提示词。下游读取 `shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`、`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06` 和 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07` 转译，不反改源镜。后期声桥和声画预算交 `audio-editing-design`。
 
 涉及切点、组接、反应镜或转场时调用 `editing-and-transition-design`（`editing-and-transition-design/SKILL.md#N2D-P11-EDIT-T01`），局部诊改调用 `editing-and-transition-design`（`editing-and-transition-design/SKILL.md#N2D-P11-EDIT-T02`）。先核相邻镜视线、方向和状态，镜序由导演确认。纯状态登记回 N2D-P11-M07。纯诊断不写回，获准修订按横向调用契约复验并恢复原任务。
 
@@ -79,7 +79,7 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 ### N2D-P11-T05｜专业审查与交接
 
-先按 N2D-P11-T01 复核场头来源。只变画幅也须逐镜看起幅、关键相位和终幅，复查框内站位、视线、运动、遮挡、构图与邻镜连续性。保留合法横版人物板和原图号。标出受影响的镜号、相位与生成段，保留旧稿，复核前不交接。局部只回相关对象与方法。
+必读 N2D-P11-M07 核完整段序、五项意图和关系镜告警。先按 N2D-P11-T01 复核场头来源。只变画幅也须逐镜看起幅、关键相位和终幅，复查框内站位、视线、运动、遮挡、构图与邻镜连续性。保留合法横版人物板和原图号。标出受影响的镜号、相位与生成段，保留旧稿，复核前不交接。局部只回相关对象与方法。
 先按 N2D-P11-TPL-SHOT 用 compile storyboard 回读每个正式场文件，再做 P11 阶段 check。逐镜对照画面、原句和听者反应，核回传建议是否解决原问题，分开验附件。失败按场、镜、栏回原任务，修复后重读该场、复核邻镜和已存在的生成段映射。不得借复验修改独审或替用户改选。
 
 必取 `resource n2d-p11-tpl-shot`（N2D-P11-TPL-SHOT），按同版 ordered_shots 核时间窗、场集小计及交接区间。特殊片长诉求保留用户原意，无法兼顾剧情和演法时列出差额与影响交用户决定，不擅改剧本或倒推初始化时长。
@@ -92,7 +92,7 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 按 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE` 核风格继承，读 N2D-P11-M09 及专业审查契约。汇总九域证据，核对剧情、节拍、空间、摄影、表演、动作、连续性、声音与预算。空间任务必须明确填写 complex_space，摄影任务必须明确填写 real_action、martial_action、fantasy_action、style_fit，复核各项触发依据及必读资源。按 N2D-P11-T04 查用户决定和当前 revision，逐类核文件、selection_kind 与 panel_coverage.scope_refs，逐格核 source_refs 的源镜、节拍、相位，以文件内并集核整类覆盖。旧结论、越界、缺件或未决不能放行。
 
-独立结论不替代整场取舍。审查只读，获准返修后才按横向调用契约转责任包诊改，导演叙事修订调用 `director-narrative-design`（`director-narrative-design/SKILL.md#N2D-P11-DIR-T02`）。复验跨镜冲突并恢复原任务。通过验收后交 `shot-prompt-design`，生成段规划后回填映射，复核受影响镜头，不改已批准剧情。
+独立结论不替代整场取舍。审查只读，获准返修后才按横向调用契约转责任包诊改，导演叙事修订调用 `director-narrative-design`（`director-narrative-design/SKILL.md#N2D-P11-DIR-T02`）。复验跨镜冲突并恢复原任务。通过验收后交 `shot-prompt-design`，只读映射已批准段计划，复核受影响镜头，不改已批准剧情。
 
 ## 归档、查找与恢复
 
@@ -102,7 +102,7 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 静态造型有误调用 `visual-asset-prompt-design`（`visual-asset-prompt-design/SKILL.md#N2D-P10-T03`），场景拓扑、道具或静态特效有误调用 `visual-asset-prompt-design`（`visual-asset-prompt-design/SKILL.md#N2D-P10-T04`）。暂停相关部分，读对应专业方法，按授权修回配置指定的资产根与类别文件，更新真实登记并运行 `project affected`。区分已覆盖与未知，回原场、节拍、镜或事件复验。
 
-下游反馈先按事实源选专业诊改。仅有纵向定位时，节拍回 N2D-P11-T01，站位或表演回 N2D-P11-T02，摄影或机制回 N2D-P11-T03，逐镜或状态回 N2D-P11-T04。生成段拆分、时间映射或模型表达留在 `shot-prompt-design`。在原任务保留任务 ID、源路径和版本、生成段、场镜相位、已完成边界、问题、责任源与恢复条件。更新获准修订的源稿及 revision，查影响、复验受影响引用和连续性，再回原文件原段重装继续，不改冻结事实。
+下游反馈先按事实源选专业诊改。仅有纵向定位时，节拍回 N2D-P11-T01，站位或表演回 N2D-P11-T02，摄影或机制回 N2D-P11-T03，逐镜或状态回 N2D-P11-T04。实际改段回 N2D-P11-T04，模型时间映射或表达留在 `shot-prompt-design`。在原任务保留任务 ID、源路径和版本、生成段、场镜相位、已完成边界、问题、责任源与恢复条件。更新获准修订的源稿及 revision，查影响、复验受影响引用和连续性，再回原文件原段重装继续，不改冻结事实。
 
 ## P11正式协调模块与模板资源
 

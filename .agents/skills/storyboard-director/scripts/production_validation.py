@@ -141,6 +141,24 @@ def video_release_checks(config_path, data, workline, phase, *, state=None):
     _, _, rows, _ = read_records(config_path, workline, state_override=state)
     segments = [r for r in rows if r["kind"] == "generation_segment"
                 and r["scope"].get("workline") == workline]
+    from production_records import plan_boards
+    expected, actual = {}, {}
+    for board in rows:
+        if board["kind"] != "storyboard" or board["scope"].get("workline") != workline:
+            continue
+        try:
+            unit, sources = plan_boards(rows, board["scope"], board["payload"]["scene_id"])
+            if sources[0]["id"] == board["id"]:
+                expected[unit] = list(board_plan(data, state or {}, rows, board)[1]["segments"])
+        except ConfigError as exc:
+            checks.append(dict(id="BOARD-PLAN", status="FAIL", diagnostic=dict(code=exc.code, detail=str(exc))))
+    for row in segments:
+        unit = row["source_locator"]["path"].split("/")[-1].split("-")[0]
+        actual.setdefault(unit, []).append(row["id"])
+    if actual != expected:
+        checks.append(dict(id="BOARD-PLAN", status="FAIL", diagnostic=dict(
+            code="BOARD_PLAN_MISMATCH", field="segment_order", actual=actual, limit=expected,
+            detail="按单元核完整段序，补齐后复验相邻段")))
     if not segments:
         checks.append({"id": "VIDEO_CAPACITY", "status": "UNVERIFIED",
                        "diagnostic": {"code": "NO_GENERATION_SEGMENTS",
@@ -267,7 +285,30 @@ def read_storyboard_body(root, data, state, rows, board, source, *, current_job=
         raise ConfigError("STALE_REFERENCE", board["source_locator"]["path"])
     from audit_contract import storyboard_returns
     returned = storyboard_returns(root, data, state, rows, board, current_job=current_job)
-    return storyboard_body(source, board, returns=returned)
+    bodies = {}
+    prompt = storyboard_body(source, board, returns=returned, bodies=bodies)
+    from production_state import inside
+    from production_storyboard import verify_plan_text
+    boards, plan = board_plan(data, state, rows, board)
+    for other in boards:
+        if other["id"] == board["id"]:
+            continue
+        text = inside(root, other["source_locator"]["path"]).read_bytes().decode("utf-8")
+        storyboard_body(text, other, returns=storyboard_returns(root, data, state, rows, other), bodies=bodies)
+    verify_plan_text(boards, plan, bodies)
+    return prompt
+
+
+def board_plan(data, state, rows, board):
+    from production_records import plan_boards
+    from production_resources import model_capability
+    from production_storyboard import segment_plan
+    unit, boards = plan_boards(rows, board["scope"], board["payload"]["scene_id"])
+    reference = data.get("production_spec", {}).get("video_model") or {}
+    model = reference.get("model_key") or board["payload"].get("model_key")
+    limit = (model_capability(model) or {}).get("max_duration_seconds")
+    plan = segment_plan(boards, limit and limit*1000, decisions=state.get("decisions", []), unit=unit)
+    return boards, plan
 
 
 def storyboard_body_checks(root, data, state, wl, rows):
@@ -282,8 +323,20 @@ def storyboard_body_checks(root, data, state, wl, rows):
         try:
             source = inside(root, loc["path"]).read_bytes().decode("utf-8")
             read_storyboard_body(root, data, state, rows, row, source)
+            boards, plan = board_plan(data, state, rows, row)
+            if boards[0]["id"] == row["id"]:
+                from production_decisions import board_duties
+                from production_records import plan_boards
+                unit, _ = plan_boards(rows, row["scope"], row["payload"]["scene_id"])
+                duties = {sid: board_duties(data, state, wl, unit, seg, boards)
+                          for sid,seg in plan["segments"].items()}
+                checks.append(dict(id="BOARD-PLAN", status="PASS", duties=duties, segments=list(plan["segments"]),
+                                   narrative_ms=plan["narrative_ms"]))
+                for notice in plan["notices"]:
+                    checks.append(dict(id="BOARD-PLAN", status="WARN", diagnostic=notice))
         except ConfigError as exc:
-            check.update(status="FAIL", diagnostic=error_diagnostic("compile.storyboard", exc, {}))
+            status = "UNVERIFIED" if exc.code in ("BOARD_SCOPE_PENDING", "BOARD_PLAN_UNKNOWN") else "FAIL"
+            check.update(status=status, diagnostic=error_diagnostic("compile.storyboard", exc, {}))
         checks.append(check)
     return checks
 

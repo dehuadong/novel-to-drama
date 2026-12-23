@@ -37,6 +37,17 @@ _OUTPUT_FOLDERS = {"P10": "P10-assets", "P11": "P11-storyboards", "P12": "P12-vi
                    "P13": "P13-audio-prompts", "P14": "P14-delivery"}
 
 
+def with_intents(text, segments):
+    lines = [line for line in text.splitlines(True) if not line.startswith(("段意图 ", "段落镜 "))]
+    for seg in segments:
+        items = seg["intents"].items()
+        title = "段意图 " + seg["id"] + "".join(f"｜{k}：{v['reason']}" for k,v in items)
+        footer = "段落镜 " + seg["id"] + "".join(f"｜{k}：{v['shot_ref']}·{v['field']}" for k,v in items)
+        lines.insert(next(i for i,t in enumerate(lines) if t.startswith("## SC") and "-SH" in t), title+"\n")
+        lines.insert(next(i for i,t in enumerate(lines) if t.startswith("场出口与衔接")), footer+"\n")
+    return "".join(lines)
+
+
 def _write_pair(root, phase, kind, artifact, filename, records, md_text, revision="r1", wl="line-a"):
     """Write a paired I02 MD/JSON artifact at the fixed layout (LF bytes on Windows).
     """
@@ -46,6 +57,8 @@ def _write_pair(root, phase, kind, artifact, filename, records, md_text, revisio
     md_path, json_path = root / md, root / record_path
     md_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.parent.mkdir(parents=True, exist_ok=True)
+    if kind == "storyboard" and records[0]["data"].get("segment_plan"):
+        md_text = with_intents(md_text, records[0]["data"]["segment_plan"])
     if "权威源" not in md_text:
         from test_production_layout_v2 import authority
         md_text = "> 权威源：" + authority(kind, str(md_path), records) + "\n" + _P12_TEST_HEADER.split("\n", 1)[1] + md_text
@@ -114,6 +127,21 @@ def _previs_artifact(root, prompt, style_ref, shot_map, revision="segment-r1"):
                        [record], md, revision="previs-r1")
 
 
+def cup_plan(bounds):
+    key = "SC000001-SH0001"
+    def link(field, excerpt, reason):
+        return dict(shot_ref=key, field=field, excerpt=excerpt, reason=reason)
+    return [dict(id=f"SEG{i:06}", order=i, revision="story-r2", strategy="连续动作",
+                 cut="手指离杯后保持", handoff="保持杯位置与向窗视线", entry=f"杯位{a}", exit=f"杯位{b}",
+                 spans=[dict(shot_ref=key,start_ms=a,end_ms=b,phase_refs=["PHASE-001"],handoff="轴内维持视线")],
+                 intents={"视角":link("叙事任务","迟疑","从动作感受犹豫"),
+                          "轴线":link("调度","面向西窗","以西窗定轴"),
+                          "核心动机":link("摄影","固定观察","手与目光同框"),
+                          "声画节奏":link("声音","轻叩","强调落杯"),
+                          "段缝":link("剪辑","保持","留出判断时间")})
+            for i,(a,b) in enumerate(zip(bounds,bounds[1:]),1)]
+
+
 def storyboard_payload():
     return {
         "id": "BOARD-001", "kind": "storyboard", "schema_version": 1,
@@ -137,7 +165,7 @@ def segment_payload():
         "scope": {"project": "demo", "workline": "line-a"},
         "source_versions": {"storyboard": "story-r2"},
         "segment": {
-            "id": "SEG000001",
+            "id": "SEG000001", "plan_revision":"story-r2",
             "model_key": "happywan",
             "planned_generation_duration_ms": 6000,
             "entry_state_ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
@@ -225,10 +253,11 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                          "reference_roles":["identity"],"source_refs":[],"asset_ref":ref(aid,rev,parent,wl)})
         board=storyboard_payload()
         board_data={k:v for k,v in board.items() if k not in ("id","kind","uses")}
-        board_data.update(scene_id="SC000001",ordered_shots=[{"shot_id":"SC000001-SH0001","duration_budget_ms":45000,
+        board_data.update(scene_id="SC000001",ordered_shots=[{"shot_id":"SC000001-SH0001","duration_budget_ms":6000,"speech":[],
             "phase_ids":["PHASE-001"],"locator":{"heading":"SC000001-SH0001｜放杯","block":0},"professional_refs":[],"sound_refs":[],
             "camera":{"shot_size":"中景","equivalent_focal_mm":50,"angle":"平视","movement":"固定","purpose":"人物动作"}}],
             entry_state={},exit_state={},style_ref={},white_block_check={"trigger_codes":[],"required":False,"evidence_locator":"BOARD-001"})
+        board_data.update(model_key="happywan", segment_plan=cup_plan([0,6000]))
         segment=segment_payload()
         seg_data=deepcopy(segment["segment"])
         seg_data.pop("id")
@@ -265,7 +294,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
 光影基准：窗光从西侧照入。
 声线来源：本场取室内底声。
 ## SC000001-SH0001｜放杯
-时间预算：45秒，估算，相位PHASE-001
+时间预算：6秒，估算，相位PHASE-001
 叙事任务：看见甲从迟疑到动手。
 摄影：中景，50毫米，正面平视，固定观察。
 构图：手和杯在前，目光落向窗外。
@@ -295,6 +324,12 @@ class P10P11P12IntegrationTests(unittest.TestCase):
     def _second_delivery_segment(self, state):
         # Keep each segment's plan, prompt and preview independently addressable.
         for art in state["artifacts"]:
+            if art["kind"] == "storyboard":
+                rows = json.loads((self.root/art["record_path"]).read_text())["records"]
+                rows[0]["data"]["ordered_shots"][0]["duration_budget_ms"] = 12000
+                rows[0]["data"]["segment_plan"] = cup_plan([0,6000,12000])
+                text = (self.root/art["path"]).read_text().replace("时间预算：6秒","时间预算：12秒")
+                art.update(_write_pair(self.root,"P11",art["kind"],art["artifact_id"],"SC000001.md",rows,text,art["revision"]))
             if art["phase_anchor"] != "N2D-P12":
                 continue
             raw = (self.root / art["record_path"]).read_text(encoding="utf-8")
@@ -303,6 +338,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             def second(text):
                 return text.replace("SEG000001", "SEG000002").replace("REFPLAN-001", "REFPLAN-002")
             records.append(json.loads(second(json.dumps(records[0]))))
+            if art["kind"] == "generation_segments":
+                records[1]["data"]["ordered_spans"][0]["source_interval"].update(start_ms=6000,end_ms=12000)
             continuation = second(md[md.index("## SEG000001"):])
             continuation = (continuation.replace("右手持杯", "杯留在桌面，右手已松开")
                             .replace("把杯放向桌面", "抬眼望向西窗")
@@ -1253,8 +1290,22 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data = segment_payload()
         del data["segment"]["model_key"]
         span = data["segment"]["ordered_spans"][0]
+        def source_window(start):
+            file = self.root/"production-state.json"
+            state = json.loads(file.read_text())
+            art = next(a for a in state["artifacts"] if a["kind"]=="storyboard")
+            rows = json.loads((self.root/art["record_path"]).read_text())["records"]
+            rows[0]["data"]["ordered_shots"][0]["duration_budget_ms"] = 45000
+            plans = cup_plan([0, 27000, 33000, 39000, 45000])
+            target = next(s for s in plans if s["spans"][0]["start_ms"] == start)
+            target["id"], plans[0]["id"] = plans[0]["id"], target["id"]
+            rows[0]["data"]["segment_plan"] = plans
+            text = (self.root/art["path"]).read_text().replace("时间预算：6秒","时间预算：45秒")
+            art.update(_write_pair(self.root,"P11",art["kind"],art["artifact_id"],"SC000001.md",rows,text,art["revision"]))
+            file.write_text(json.dumps(state))
         # Two adjacent six-second windows in one 45-second source shot.
         for start in (27000, 33000):
+            source_window(start)
             span["source_interval"].update(start_ms=start, end_ms=start + 6000)
             result = self.assert_video_cli(("compile", "video"), data, 0)["result"]
             self.assertEqual(result["p12_contract"]["shots"], 1)
@@ -1262,6 +1313,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         span["source_interval"].update(start_ms=39001, end_ms=45001)
         rejected = self.assert_video_cli(("compile", "video"), data, 1)
         self.assertEqual(rejected["diagnostics"][0]["code"], "P11_SHOT_INTERVAL_MISMATCH")
+        source_window(39000)
         span["source_interval"].update(start_ms=39000, end_ms=45000)
         self.assert_video_cli(("video-check",), data, 0)
 

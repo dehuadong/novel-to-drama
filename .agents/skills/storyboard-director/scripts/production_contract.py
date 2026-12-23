@@ -376,7 +376,10 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
     if not old:
         raise Error("INIT_REQUIRED", rel)
     refs = list(dict.fromkeys(d["decision_id"] for d in basis)) + [f"集目见全片 {wl} 工作线"]
-    managed(rel, old, unit_page(wl, units[uid], refs, limit, data["scope"]["enabled_phases"]))
+    from production_decisions import board_scope
+    phases = data["scope"]["enabled_phases"]
+    boards = board_scope(data, state, wl, uid) if "P11" in phases else None
+    managed(rel, old, unit_page(wl, units[uid], refs, limit, phases, boards))
     if not isinstance(request, dict) or set(request) - {"context", "objects", "inputs", "budget", "review", "speakers"}:
         raise Error("INVALID_CONTRACT_INPUT", tid)
     if not isinstance(request.get("speakers", []), list) or any(
@@ -393,7 +396,15 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
               "speakers": request.get("speakers"), "context": request.get("context", {}), "review": request.get("review", ""),
               "inputs_version": _snapshot([data, state, request, old])}
     try:
-        methods, warnings, capacity = assemble(tid, result["context"], data, state, wl)
+        if tid in ("N2D-P11-T04","N2D-P12-T01"):
+            choice = boards or board_scope(data, state, wl, uid)
+            result["boards"] = choice
+            if choice["status"] != "READY":
+                raise Error("NEEDS_DECISION", "storyboard_artifact")
+            if tid == "N2D-P11-T04" and "storyboard_artifact" not in result["context"]:
+                result["context"] = dict(result["context"], storyboard_artifact=choice["production"])
+                request = dict(request, context=result["context"])
+        methods, warnings, capacity = assemble(tid, result["context"], data, state, wl, uid)
         result.update(methods=methods, warnings=warnings)
         if capacity and capacity != "satisfied":
             result["pending"].append("MODEL_CAPACITY:" + capacity)

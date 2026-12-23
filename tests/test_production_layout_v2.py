@@ -94,7 +94,23 @@ def pair(root, phase, kind, artifact, filename, records, revision="r1", wl="line
 台词：无
 剪辑：动作结束切出。
 """
+        if board["id"].startswith("BOARD-SC") or board["data"]["ordered_shots"][0]["duration_budget_ms"] == 3000:
+            shots = board["data"]["ordered_shots"]
+            for shot in shots:
+                shot["speech"] = []
+            def link(field, excerpt):
+                return dict(shot_ref=shots[0]["shot_id"], field=field, excerpt=excerpt, reason="观察放杯的迟疑")
+            board["data"].update(model_key="happywan",segment_plan=[dict(
+                id="SEG000001",revision=revision,order=1,strategy="硬切",cut="收手后切出",
+                entry="持杯",exit="杯留桌面",spans=[dict(shot_ref=s["shot_id"], start_ms=0,
+                end_ms=3000,phase_refs=s["phase_ids"]) for s in shots],
+                intents={"视角":link("叙事任务","犹豫"),"轴线":link("调度","桌左"),
+                         "核心动机":link("摄影","固定"),"声画节奏":link("声音","室内底噪"),
+                         "段缝":link("剪辑","切出")})])
         body += "场出口与衔接：杯留桌上。\n"
+        if board["data"].get("segment_plan"):
+            from test_n2d_p12_integration import with_intents
+            body = with_intents(body, board["data"]["segment_plan"])
     if "权威源" not in body:
         body = (f"> 权威源：{authority(kind, md, records)}\n"
                 "> 输入来源：storyboard-development SC000001 revision r1；P10 已确认风格与资产\n"
@@ -205,10 +221,10 @@ class LayoutTests(unittest.TestCase):
         tail = "## SC000001-SH0002"
         for damage in (text.split("导演意图")[0], text.split("## SC000001-SH")[0],
                        text.split(tail)[0], text.replace(tail, "## SC000002-SH0002"),
-                       text.replace("纸面轻响。", "<!--待补-->"),
+                       text.replace("衣料轻响。", "<!--待补-->"),
                        text.replace("5秒", "6秒"), text.replace("PH1、PH2", "PH2、PH1"),
                        text.replace("桌沿压低前景，门口人影由虚转实。", ""),
-                       text.replace("周砚垂眼，指节压紧油纸，林晚停住手。", "同上"),
+                       text.replace("周砚垂眼，右手悬停在账簿上方，林晚停住手。", "同上"),
                        text.replace("剪辑：", "声音："), text + tail + "｜重复",
                        text.replace(tail, "~~~text\n" + tail) + "~~~\n"):
             with self.assertRaises(ConfigError) as caught:
@@ -406,6 +422,14 @@ class LayoutTests(unittest.TestCase):
                    "第1格：〔镜1 中景〕甲坐在桌旁，杯在桌面。\n"
                    "格内不渲染文字、镜号或水印。\n"+fence+"\n")
         video_md="## SEG000001\n\n"+fence+"text\n"+prompt+"\n"+fence+"\n"
+        from test_n2d_p12_integration import cup_plan
+        planned = cup_plan([0,6000,16000])
+        for entry in planned:
+            entry["revision"] = "r1"
+            entry["spans"][0]["phase_refs"] = ["PH1"]
+        board["data"].update(segment_plan=planned,model_key="happywan")
+        board["data"]["ordered_shots"][0]["speech"] = []
+        segment["data"]["plan_revision"] = "r1"
         fixtures=[pair(self.staging,"P11","storyboard","board","SC000001.md",[board]),
                   _write_pair(self.staging,"P12","reference_plan","wiring","SC000001-wiring.md",[plan],wiring_md),
                   _write_pair(self.staging,"P12","generation_segments","video","SC000001-video.md",[segment],video_md),

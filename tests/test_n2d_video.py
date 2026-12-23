@@ -735,6 +735,8 @@ class VideoCLITests(unittest.TestCase):
         segments=json.loads((root/video["record_path"]).read_text())["records"]
         shots=boards[0]["data"]["ordered_shots"]
         shots.append(dict(deepcopy(shots[0]),shot_id="SC000001-SH0002",phase_ids=[]))
+        for shot in shots:
+            shot["duration_budget_ms"] = 3000
         spans=segments[0]["data"]["ordered_spans"]
         spans[0]["source_interval"]["end_ms"]=3000
         spans[0]["local_interval"]["end_ms"]=3000

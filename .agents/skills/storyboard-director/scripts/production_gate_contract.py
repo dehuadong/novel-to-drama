@@ -115,7 +115,8 @@ def error_diagnostic(operation, exc, data):
     owner = "visual-asset-prompt-design"
     refs = owner + "/references/"
     facts = getattr(exc, "diagnostic", {})
-    if code in ("IMAGE_BODY_INVALID", "STORYBOARD_BODY_INVALID", "STORYBOARD_RETURN_PENDING"):
+    if code in ("IMAGE_BODY_INVALID", "STORYBOARD_BODY_INVALID", "STORYBOARD_RETURN_PENDING",
+                "BOARD_PLAN_INVALID", "BOARD_PLAN_MISMATCH", "BOARD_PLAN_UNKNOWN", "BOARD_SCOPE_INVALID", "BOARD_SCOPE_PENDING"):
         result = {**diag, **facts}
         _decorate(result)
         return result

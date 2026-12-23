@@ -57,9 +57,9 @@ def pack(spans, shared, budget):
             "total_output": len(batches) * budget["output"]}
 
 
-def assemble(tid, context, data, state, wl):
+def assemble(tid, context, data, state, wl, unit=None):
     result = task(tid, context=context, project_config=data, state=state,
-                  decisions=state["decisions"], decision_scope={"workline": wl})
+                  decisions=state["decisions"], decision_scope={"workline": wl, "unit": unit})
     required = result["required_resources"]
     selected = {r["resource_id"] for r in result["conditional_resources"] if condition(r["condition"], context)}
     methods = []
