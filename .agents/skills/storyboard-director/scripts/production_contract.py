@@ -393,6 +393,15 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
               "speakers": request.get("speakers"), "context": request.get("context", {}), "review": request.get("review", ""),
               "inputs_version": _snapshot([data, state, request, old])}
     try:
+        if tid in ("N2D-P11-T04","N2D-P12-T01"):
+            from production_decisions import board_scope
+            choice = board_scope(data, state, wl, uid)
+            result["boards"] = choice
+            if choice["status"] != "READY":
+                raise Error("NEEDS_DECISION", "storyboard_artifact")
+            if tid == "N2D-P11-T04" and "storyboard_artifact" not in result["context"]:
+                result["context"] = dict(result["context"], storyboard_artifact=choice["production"])
+                request = dict(request, context=result["context"])
         methods, warnings, capacity = assemble(tid, result["context"], data, state, wl)
         result.update(methods=methods, warnings=warnings)
         if capacity and capacity != "satisfied":

@@ -259,7 +259,7 @@ def board_md():
 表演与动作：林晚捏住桌沿，开口时松手，周砚收步。
 光影：北门冷光照亮周砚肩头。
 声音：雨声里脚步停下。
-台词：林晚：“你总算来了。”（对周砚，低声，1至3秒）
+台词：林晚：“你总算来了。”（对周砚，低声，1至3秒，主重音总算）
 剪辑：周砚收步时切近。
 ## SC000001-SH0002｜回避
 时间预算：5秒，估算，相位PH3
@@ -270,8 +270,8 @@ def board_md():
 表演与动作：周砚垂眼，指节压紧油纸，林晚停住手。
 光影：门光沿指节滑过。
 声音：雨声压低，纸面轻响。
-台词：周砚：“船家说今晚有雨。”（对林晚，平声，0至2秒）
-周砚内心声：“账册不能给他看。”（压低，2至4秒）
+台词：周砚：“船家说今晚有雨。”（对林晚，平声，0至2秒，主重音雨）
+周砚内心声：“账册不能给他看。”（压低，2至4秒，主重音不能）
 剪辑：停在收紧的手上，留一秒静默。
 场出口与衔接：二人隔桌，账册仍在周砚手下。
 """
@@ -380,6 +380,23 @@ def build(root, *, extra_edit=None):
         "white_block_check": {"trigger_codes": [], "required": False,
                               "evidence_locator": {"heading": "SC000001｜夜渡茶棚", "block": 0}},
     })
+    shots = board["data"]["ordered_shots"]
+    for shot in shots:
+        shot["present"] = ["林晚", "周砚"]
+    shots[0]["speech"] = [dict(quote="你总算来了。", stress="总算", reaction="周砚收步", start_ms=1000, end_ms=3000)]
+    shots[1]["speech"] = [dict(quote="船家说今晚有雨。", stress="雨", reaction="林晚停住手", start_ms=0, end_ms=2000),
+                          dict(quote="账册不能给他看。", stress="不能", reaction="指节压紧油纸", start_ms=2000, end_ms=4000)]
+    def intent(index, field, excerpt, reason):
+        return dict(shot_ref=shots[index]["shot_id"], field=field, excerpt=excerpt, reason=reason)
+    board["data"].update(model_key="seedance25", segment_plan=[dict(
+        id="SEG000001", order=1, revision="r1", strategy="动作硬切", cut="压紧账册后留白",
+        entry="桌西等候", exit="周砚手压账册",
+        spans=[dict(shot_ref=s["shot_id"], start_ms=0, end_ms=5000, phase_refs=s["phase_ids"]) for s in shots],
+        intents={"视角":intent(0,"叙事任务","随她认出来人","观众只比林晚多听到脚步"),
+                 "轴线":intent(0,"调度","转向北门","入口在她正前方"),
+                 "核心动机":intent(1,"摄影","观察周砚","缩近揭示回避"),
+                 "声画节奏":intent(1,"声音","纸面轻响","压住真话"),
+                 "段缝":intent(1,"剪辑","留一秒静默","保留疑问")})])
     artifacts.append(write_pair(root, "p11-board", "P11", "storyboard",
                                 "P11-storyboards/line-a/SC000001.md", [board], board_md()))
 
@@ -454,6 +471,7 @@ def build(root, *, extra_edit=None):
     ]
     sound_records = "\n\n".join("## %s\n\n" % s["id"] + FENCE + "text\n音频事件语义条目。\n" + FENCE for s in sounds)
     segment_data = {
+        "plan_revision": "r1",
         "model_key": "seedance25", "planned_generation_duration_ms": 10000,
         "entry_state_ref": ref("p11-board", "BOARD"),
         "exit_state_ref": ref("p11-board", "BOARD"),

@@ -372,6 +372,13 @@
       "include_nested_anchors": true
     },
     {
+      "id": "n2d-p11-board-scope",
+      "path": "storyboard-development/references/storyboard-and-previs.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BOARD-SCOPE"
+    },
+    {
       "id": "n2d-p11-m08",
       "path": "storyboard-development/references/storyboard-and-previs.md",
       "kind": "markdown",

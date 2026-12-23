@@ -759,7 +759,8 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
             storyboard_refs.append(row)
     if storyboard_refs:
         unique = {(r["id"], r["source_locator"]["artifact_id"], r["version"]["revision"]) for r in storyboard_refs}
-        if len(unique) != 1:
+        cross = len({s["shot_ref"].split("-")[0] for s in segment["ordered_spans"]}) > 1
+        if len(unique) != 1 and not cross:
             diagnostics.append(_diag("STORYBOARD_BOUNDARY_SOURCE_MISMATCH",
                                      "entry and exit state references must resolve to one P11 source"))
     storyboard = storyboard_refs[0] if storyboard_refs else None
@@ -790,6 +791,16 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
         if isinstance(p11.get("ordered_shots"), list):
             # Indexed production records use ordered_shots/phase_ids; authoritative when both shapes exist.
             shot_rows = p11["ordered_shots"]
+            if cross:
+                from production_records import plan_boards
+                from production_state import Error
+                try:
+                    _, sources = plan_boards(records, scope, p11["scene_id"])
+                    shot_rows = [s for source in sources for s in source["payload"]["ordered_shots"]]
+                except Error as exc:
+                    diagnostics.append(_diag(exc.code, str(exc)))
+                if storyboard_refs[-1]["payload"].get("scene_id") != segment["ordered_spans"][-1]["shot_ref"].split("-")[0]:
+                    diagnostics.append(_diag("STORYBOARD_BOUNDARY_SOURCE_MISMATCH", "exit scene"))
             phase_rows = []
             shots = {item.get("shot_id"): item for item in shot_rows if isinstance(item, dict)}
             phases = {}
@@ -2479,3 +2490,24 @@ def _validate_sound_events(segment, rows, timeline, shot_map, script_text=None,
     return {"events": len(events), "dialogue_events": len(dialogue_events),
             "dialogue": stats, "generation_dialogue": len(generated),
             "post_dialogue": len(post)}
+
+def compare_plan(segment, sid, plan):
+    """Consume each P11 occurrence once, preserving its source clock and phase order."""
+    from production_state import Error
+    expected = plan["segments"].get(sid)
+    spans = segment.get("ordered_spans", [])
+    def mismatch(field, actual, limit):
+        raise Error("BOARD_PLAN_MISMATCH", f"{sid} {field} 与 P11 段计划不符",
+                    diagnostic=dict(field=field, evidence=sid, actual=actual, limit=limit))
+    if not expected:
+        mismatch("segment", sid, list(plan["segments"]))
+    if len(spans) != len(expected["spans"]):
+        mismatch("ordered_spans", len(spans), len(expected["spans"]))
+    for i, (item, source) in enumerate(zip(spans, expected["spans"]), 1):
+        interval = item["source_interval"]
+        actual = [item["shot_ref"], interval["start_ms"], interval["end_ms"], item["phase_refs"]]
+        wanted = [source[k] for k in ("shot_ref","start_ms","end_ms","phase_refs")]
+        if actual != wanted:
+            mismatch(f"ordered_spans[{i}]", actual, wanted)
+    if segment.get("plan_revision") != expected["revision"]:
+        mismatch("plan_revision", segment.get("plan_revision"), expected["revision"])

@@ -605,6 +605,11 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
     unknown_context = sorted(set(context) - known_context)
     if unknown_context:
         raise ConfigError("INVALID_TASK_CONTEXT", ", ".join(unknown_context))
+    if task_id == "N2D-P11-T04" and "storyboard_artifact" not in context and project_config:
+        from production_decisions import board_scope
+        choice = board_scope(project_config, state or {}, (decision_scope or {}).get("workline"))
+        if choice["status"] == "READY":
+            context = dict(context, storyboard_artifact=choice["production"])
     for key, choices in entry.get("context_choices", {}).items():
         if key in context and any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
             continue

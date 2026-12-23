@@ -325,7 +325,7 @@ _LABEL = re.compile(r"^(" + "|".join(SHOT_FIELDS + SCENE_FIELDS + ("场出口与
 _EMPTY = re.compile(r"(?:同上|略|待定|待补|占位|沿用(?:已确认)?设计|见上|无|[-—…]+|N/A)[。！ ]*", re.I)
 
 
-def storyboard_body(source, row, *, returns=None):
+def storyboard_body(source, row, *, returns=None, bodies=None):
     """Read the scene file independently of the scene locator's section depth."""
     from production_records import markdown_index
     from production_state import Error
@@ -408,6 +408,10 @@ def storyboard_body(source, row, *, returns=None):
             reject("重复栏", [k for _, k, _ in fields], required)
         values = {k: v for _, k, v in fields}
         line = fields[0][0]+1
+        if bodies is not None:
+            values["台词"] += "".join(lines[fields[8][0]+1:fields[9][0]]).strip()
+            values["重音"] = "".join(line for line in values["台词"].splitlines() if "主重音" in line)
+            bodies[shot_id] = values
         timing = re.match(r"^(\d+(?:\.\d+)?)\s*(毫秒|ms|秒|s)(?![a-z])", values["时间预算"])
         if not timing or Decimal(timing[1]) * (1 if timing[2] in ("毫秒", "ms") else 1000) != shot["duration_budget_ms"]:
             reject("时间预算", values["时间预算"], shot["duration_budget_ms"], "N2D-P11-T03")
@@ -429,3 +433,177 @@ def storyboard_body(source, row, *, returns=None):
         shot_id = missing[2]
         reject("professional_refs", missing, "原任务尚未落到正文", missing[0])
     return "".join(lines[start:]).strip()
+
+
+INTENT_FIELDS = {"视角": ("叙事任务", "构图"), "轴线": ("调度", "构图"),
+                 "核心动机": ("摄影", "剪辑"), "声画节奏": ("声音", "表演与动作"), "段缝": ("剪辑",)}
+
+
+def _present(value):
+    return isinstance(value, str) and value.strip() and not _EMPTY.fullmatch(value.strip())
+
+
+def _plan_error(where, field, actual, expected):
+    from production_state import Error
+    message = f"{where} {field}：{actual}，应为 {expected}"
+    raise Error("BOARD_PLAN_INVALID", message, diagnostic=dict(
+        field=field, evidence=where, actual=actual, limit=expected, reason=message,
+        responsible_owner="storyboard-development", required_method="按 N2D-P11-M07 重核源镜与相邻段，恢复原段复验"))
+
+
+def segment_plan(boards, limit_ms, *, decisions=(), unit=None):
+    """Expand the ordered source scenes independently of video and panel availability."""
+    from production_decisions import decision_for
+    from production_state import Error
+    if limit_ms is None:
+        raise Error("BOARD_PLAN_UNKNOWN", f"{unit} 未核模型时长")
+    if not boards:
+        _plan_error(unit, "scene", [], "同版正式场稿")
+    scope = boards[0]["scope"]
+    shots, owners, segments = {}, {}, []
+    for row in boards:
+        data = row["payload"]
+        scene = data["scene_id"]
+        if row["scope"] != scope or not isinstance(data.get("segment_plan"), list):
+            _plan_error(scene, "segment_plan", None, "同工作线首镜场的段计划，续场可为空列表")
+        for shot in data["ordered_shots"]:
+            key = shot["shot_id"]
+            if key in shots or not key.startswith(scene + "-SH"):
+                _plan_error(scene, "shot_id", key, "本场唯一源镜")
+            shots[key], owners[key] = shot, row
+        segments.extend((row, seg) for seg in data["segment_plan"])
+    order = list(shots)
+    cursor = end = narrative_ms = 0
+    phases, result, notices = [], {}, []
+    previous = None
+    for seq, (owner, seg) in enumerate(segments, 1):
+        if not isinstance(seg, dict):
+            _plan_error(unit, "segment_plan", seq, "段记录")
+        sid = seg.get("id")
+        where = f"{unit}/{owner['payload']['scene_id']}/{sid}"
+        if (not isinstance(sid, str) or not re.fullmatch(r"SEG[0-9]{6}", sid)
+                or sid in result or seg.get("order") != seq or type(seg["order"]) is not int):
+            _plan_error(where, "id/order", sid, seq)
+        for name in ("strategy", "cut", "entry", "exit", "revision"):
+            if not _present(seg.get(name)):
+                _plan_error(where, name, seg.get(name), "可定位的段界依据")
+        if seg["revision"] != owner["version"]["revision"]:
+            _plan_error(where, "revision", seg["revision"], owner["version"]["revision"])
+        if previous and (seg["entry"] != previous["exit"] or not _present(seg.get("handoff"))):
+            _plan_error(where, "handoff", seg["entry"], previous["exit"])
+        spans = seg.get("spans")
+        if not isinstance(spans, list) or not spans:
+            _plan_error(where, "spans", spans, "非空源镜区间")
+        elapsed, dialogue, people, relation = 0, set(), set(), False
+        for number, span in enumerate(spans, 1):
+            pos = f"{where}/{number}"
+            if not isinstance(span, dict):
+                _plan_error(pos, "span", span, "源镜出现项")
+            key = span.get("shot_ref")
+            if cursor == len(order) or order[cursor] != key:
+                _plan_error(pos, "shot_ref", key, order[cursor:cursor+1])
+            shot, source = shots[key], owners[key]
+            if number == 1 and source is not owner:
+                _plan_error(pos, "owner", owner["id"], source["id"])
+            if source is not owner:
+                ref = dict(scope=scope, artifact_id=source["source_locator"]["artifact_id"],
+                           record_id=source["id"], revision=source["version"]["revision"])
+                if span.get("board_ref") != ref:
+                    _plan_error(pos, "board_ref", span.get("board_ref"), ref)
+            a, b = span.get("start_ms"), span.get("end_ms")
+            duration = shot.get("duration_budget_ms")
+            if (any(type(n) is not int for n in (a,b,duration)) or not 0 <= a < b <= duration
+                    or a > end or b <= end):
+                _plan_error(pos, key, [a,b], [end,duration])
+            if a < end:
+                target = dict(scope, phase="P11", unit=unit, segment=sid, revision=seg["revision"])
+                grant = decision_for(list(decisions), "segment_overlap", target)
+                expected = dict(shot_ref=key, start_ms=a, end_ms=end, purpose=span.get("purpose"))
+                if (number != 1 or not grant or grant["scope"] != target or not _present(span.get("purpose"))
+                        or grant["decision_id"] != span.get("decision_id") or grant["value"] != expected):
+                    _plan_error(pos, "overlap", [a,end], "用户批准的跨段重复区间与用途")
+            if (a or b != duration) and not _present(span.get("handoff")):
+                _plan_error(pos, "handoff", key, "镜内断点的动作及声音交接")
+            ids = span.get("phase_refs")
+            if not isinstance(ids, list) or any(p not in shot["phase_ids"] for p in ids):
+                _plan_error(pos, "phase_refs", ids, shot["phase_ids"])
+            for p in ids:
+                if not phases or phases[-1] != p:
+                    phases.append(p)
+            speech = shot.get("speech")
+            if not isinstance(speech, list):
+                raise Error("BOARD_PLAN_UNKNOWN", f"{pos} 未核发声窗")
+            for event in speech:
+                if (not isinstance(event, dict) or any(type(event.get(t)) is not int for t in ("start_ms","end_ms"))
+                        or not 0 <= event["start_ms"] < event["end_ms"] <= duration):
+                    _plan_error(pos, "speech", event, "镜内实际发声窗")
+                if event["start_ms"] < b and event["end_ms"] > a:
+                    if event["start_ms"] < a or event["end_ms"] > b:
+                        _plan_error(pos, "speech", event, "不得切断发声")
+                    dialogue.add(key)
+                    present = shot.get("present")
+                    if not isinstance(present, list) or not present or not all(map(_present, present)):
+                        raise Error("BOARD_PLAN_UNKNOWN", f"{pos} 未核台词镜在场关系")
+                    people.update(present)
+            visible = shot.get("present", [])
+            if not isinstance(visible, list) or not all(map(_present, visible)):
+                _plan_error(pos, "present", visible, "本镜在场者")
+            relation |= shot.get("relation") in ("过肩反打","双人同框") and len(set(visible)) >= 2
+            elapsed += b-a
+            narrative_ms += b-end
+            end = b
+            if end == duration:
+                if phases != shot["phase_ids"]:
+                    _plan_error(pos, "phase_refs", phases, shot["phase_ids"])
+                cursor, end, phases = cursor+1, 0, []
+        if elapsed > limit_ms:
+            _plan_error(where, "duration_ms", elapsed, limit_ms)
+        if len(dialogue) >= 6 and not relation:
+            exception = seg.get("exception")
+            if exception is not None and (exception not in ("对镜独白","远程通话","对方离场")
+                                          or not _present(seg.get("basis"))):
+                _plan_error(where, "exception", exception, "情境及源镜依据")
+            if not exception and len(people) >= 2:
+                notices.append(dict(code="BOARD_RELATION_MISSING",status="WARN", field="relation", evidence=where,
+                                    actual=len(dialogue), limit=6, reason="复核过肩反打或同框，核听者视线与反应"))
+        intents = seg.get("intents")
+        if not isinstance(intents, dict) or intents.keys() != INTENT_FIELDS.keys():
+            _plan_error(where, "intents", intents, list(INTENT_FIELDS))
+        for name, link in intents.items():
+            if (not isinstance(link, dict) or link.get("shot_ref") not in [s["shot_ref"] for s in spans]
+                    or link.get("field") not in INTENT_FIELDS[name]
+                    or not all(_present(link.get(k)) for k in ("reason","excerpt"))):
+                _plan_error(where, name, link, "段内镜号、决定、对应栏位及实际摘句")
+        result[sid] = seg
+        previous = seg
+    if cursor != len(order) or not result:
+        _plan_error(unit, "coverage", [order[cursor:],end], "按场镜顺序完整覆盖")
+    return dict(segments=result, narrative_ms=narrative_ms, notices=notices)
+
+
+def verify_plan_text(boards, plan, bodies):
+    """Resolve intent and performance evidence in the actual human-readable shot fields."""
+    for row in boards:
+        for shot in row["payload"]["ordered_shots"]:
+            key = shot["shot_id"]
+            values = bodies[key]
+            lines = values["台词"]
+            events = shot["speech"]
+            if (lines == "无") != (not events):
+                _plan_error(key, "speech", lines, "逐句发声窗，空镜无台词")
+            offset = 0
+            for event in events:
+                quote, stress = event.get("quote"), event.get("stress")
+                if _present(quote) and lines.find(quote, offset) < 0:
+                    from production_state import Error
+                    raise Error("SOURCE_SPEECH_MISSING", f"{key} 原句缺失 {quote}")
+                if (not _present(quote) or not _present(stress) or stress not in quote
+                        or lines.find(quote, offset) < 0 or "主重音"+stress not in values["重音"]
+                        or not _present(event.get("reaction")) or event["reaction"] not in values["表演与动作"]):
+                    _plan_error(key, "stress/reaction", event, "原句主重音及反应摘句")
+                offset = lines.index(quote, offset) + len(quote)
+    for sid, segment in plan["segments"].items():
+        for name, link in segment["intents"].items():
+            values = bodies[link["shot_ref"]]
+            if link["excerpt"] not in values[link["field"]]:
+                _plan_error(sid, name, link, "实际镜栏原文")

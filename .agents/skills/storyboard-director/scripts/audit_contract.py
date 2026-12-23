@@ -92,6 +92,10 @@ def evidence(data, state, wl):
         model = resolve_execution_model(data, decisions, state, wl)
         model_id = data["production_spec"]["video_model"].get("decision_id")
         basis.extend(d for d in decisions if d["decision_id"] == model_id)
+    if "P11" in data["scope"]["enabled_phases"]:
+        from production_decisions import board_scope
+        boards = board_scope(data, state, wl)
+        basis.extend(d for d in decisions if d["decision_id"] == boards["decision_id"])
     return basis, model.get("key"), (model.get("capabilities") or {}).get("max_duration_seconds")
 
 
@@ -116,7 +120,7 @@ def segment_plan(item, limit):
     duration = item.get("duration_ms")
     if not duration or not limit:
         reason = "未给时长" if not duration else "单段能力未核"
-        result = f"{reason}，段数待核，P11 核时窗、P12 核段界"
+        result = f"{reason}，段数待核，P11 由时窗定段界，P12 只读复核"
     else:
         step = limit * 1000
         count = (duration + step - 1) // step
@@ -141,7 +145,7 @@ def brief(data, locks, models):
         "按已知时长与单段上限向上取整。跨段保持动作与声画衔接，逐集记录边界。\n\n" +
         table(["工作线", "执行路径", "单段上限"], models),
         "按实装资源和切片估算，超限切批。未执行，待核。",
-        "按启用阶段逐集展开任务与实际文件。见[总索引](总索引.md)。建档不代表完成。",
+        "逐段核生产板与镜行，逐场核剧情格，投喂逐格消费，终稿核预演。关闭仍交文字、段计划和依据。见[总索引](总索引.md)。建档不代表完成。",
         "仅核建档输入、决定适用域与文件结构。专业机检未执行。",
         "仅在授权范围、预算可用且当前门满足时续跑。遇缺项回补，遇待决保留断点。"])
 
@@ -283,6 +287,7 @@ def plan(path, wl, uid, *, single=False, audit=False):
     if Path(script["path"]).is_relative_to(directory):
         raise Error("PATH_COLLISION", script["path"])
     locks, models, rows, files, original = {}, [], [], {}, {}
+    boards = {}
 
     def load(rel):
         original[rel] = snapshot(safe(directory, rel))
@@ -322,6 +327,12 @@ def plan(path, wl, uid, *, single=False, audit=False):
                 continue
             old = load(rel)
             opened = old is not None or (line, key) == (wl, uid)
+            if opened and "P11" in data["scope"]["enabled_phases"]:
+                from production_decisions import board_scope
+                choice = board_scope(data, state, line, key)
+                boards[f"{line}/{key}"] = choice
+                if choice["decision_id"]:
+                    locks[choice["decision_id"]] = next(d for d in state["decisions"] if d["decision_id"] == choice["decision_id"])
             if opened:
                 body = unit_page(line, item, list(dict.fromkeys(refs)), limit, data["scope"]["enabled_phases"])
                 content = managed(rel, old, body, "## 专业依据、例外与回补\n\n## 机检回执与复验")
@@ -371,7 +382,7 @@ def plan(path, wl, uid, *, single=False, audit=False):
     if target.exists() and not target.is_dir():
         raise Error("PATH_COLLISION", export)
     return {"inputs": _snapshot([data, state, script["sha256"], original]),
-            "directory": str(directory), "export": export, "documents": files,
+            "boards": boards, "directory": str(directory), "export": export, "documents": files,
             "changes": [k for k in files if files[k] != original[k]],
             "script_revision": script["revision"], "applied": False}, original
 

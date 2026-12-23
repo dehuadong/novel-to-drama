@@ -294,6 +294,39 @@
       "judgement": "UNVERIFIED"
     },
     {
+      "gate_id": "BOARD-SCOPE",
+      "codes": [
+        "BOARD_SCOPE_PENDING",
+        "BOARD_SCOPE_INVALID"
+      ],
+      "requirement_source": "storyboard-development/references/storyboard-and-previs.md#N2D-P11-BOARD-SCOPE",
+      "responsible_owner": "storyboard-director",
+      "required_method": "核本版两板决定与逐段例外，回开工补证后复验本段",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "BOARD-PLAN",
+      "codes": [
+        "BOARD_PLAN_INVALID",
+        "BOARD_PLAN_UNKNOWN",
+        "BOARD_RELATION_MISSING"
+      ],
+      "requirement_source": "storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07",
+      "responsible_owner": "storyboard-development",
+      "required_method": "核同版场稿、逐镜意图及区间，重算受影响段与相邻缝",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "BOARD-PLAN-READ",
+      "codes": [
+        "BOARD_PLAN_MISMATCH"
+      ],
+      "requirement_source": "shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "复查实际段映射，确需改段回分镜重算后重读",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P11-STORYBOARD-BODY",
       "codes": [
         "STORYBOARD_BODY_INVALID",

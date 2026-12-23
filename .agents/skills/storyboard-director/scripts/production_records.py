@@ -1457,3 +1457,19 @@ class AuditView(dict):
         mapping = inventory.get("scene_unit_map", {})
         return dict(inventory, unit_ids=[self.unit], scene_ids=[
             sc for sc in inventory["scene_ids"] if mapping.get(sc, self.unit) == self.unit])
+
+
+def plan_boards(rows, scope, scene):
+    """Select by authorized inventory order, including scenes with no segment start."""
+    local = [r for r in rows if r["scope"] == scope]
+    sources = [r for r in local if r["kind"] == "storyboard"]
+    inventory = next((r["payload"] for r in local if r["kind"] == "inventory"), {})
+    mapping = inventory.get("scene_unit_map", {})
+    units = inventory.get("unit_ids", [])
+    unit = mapping.get(scene, units[0] if len(units) == 1 else scene)
+    expected = [sc for sc in inventory.get("scene_ids", [scene]) if mapping.get(sc, unit) == unit]
+    by_scene = {r["payload"]["scene_id"]: r for r in sources}
+    if (len(by_scene) != len(sources) or scene not in expected or len(units) > 1 and not mapping
+            or not set(expected) <= by_scene.keys()):
+        fail("BOARD_PLAN_INVALID", [unit, scene, sorted(set(expected)-by_scene.keys())])
+    return unit, [by_scene[sc] for sc in expected]

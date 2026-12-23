@@ -387,6 +387,9 @@ def main(argv=None):
                 if project_data is not None:
                     from production_video import validate_segment_sources
                     integrated = validate_segment_sources(data, indexed, index_diagnostics)
+                    if integrated["status"] != "ERROR":
+                        from production_compile import consume_plan
+                        consume_plan(data["segment"], data["segment"].get("id"), data["scope"], project_data, project_state, indexed)
                     validation["diagnostics"].extend(integrated["diagnostics"])
                     errors = [d for d in validation["diagnostics"] if d.get("severity") == "error"]
                     warnings = [d for d in validation["diagnostics"] if d.get("severity") == "warning"]
@@ -568,6 +571,9 @@ def main(argv=None):
             if project_data is not None:
                 from production_video import validate_segment_sources
                 integrated = validate_segment_sources(data, project_records, project_diagnostics)
+                if integrated["status"] != "ERROR":
+                    from production_compile import consume_plan
+                    consume_plan(data["segment"], data["segment"].get("id"), data["scope"], project_data, project_state, project_records)
                 for item in integrated["diagnostics"]:
                     if item not in result["diagnostics"]:
                         result["diagnostics"].append(item)

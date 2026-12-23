@@ -415,6 +415,27 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
         self.addCleanup(fixture.doCleanups)
         fixture.setUp()
 
+        # Exercise the final five seconds of a long shot before the next shot.
+        def move_window(obj):
+            obj["records"][0]["data"]["ordered_spans"][0]["source_interval"].update(start_ms=55000,end_ms=60000)
+        fixture.rewrite("p12-video", mutate=move_window)
+        def plan_windows(obj):
+            board = obj["records"][0]["data"]
+            last = board["segment_plan"][0]
+            first = last["spans"][0]
+            first.update(start_ms=55000,end_ms=60000,handoff="松手后同轴接续")
+            prefix = []
+            for number,(a,b) in enumerate(((0,30000),(30000,55000)),1):
+                part = dict(deepcopy(last), id=f"SEG{number+1:06}", order=number,
+                            spans=[dict(first,start_ms=a,end_ms=b,phase_refs=["PH1"])],
+                            entry="林晚等待",exit="林晚等待", handoff="同轴等待")
+                for link in part["intents"].values():
+                    link["shot_ref"] = first["shot_ref"]
+                prefix.append(part)
+            last.update(order=3,entry="林晚等待",handoff="同轴接续")
+            board["segment_plan"] = prefix+[last]
+            board["ordered_shots"][0]["speech"][0].update(start_ms=56000,end_ms=58000)
+        fixture.rewrite("p11-board", mutate=plan_windows)
         def compile_window(budget, phases, expected):
             def edit(obj):
                 first = obj["records"][0]["data"]["ordered_shots"][0]
@@ -427,7 +448,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             self.assertEqual(board.read_bytes(), before)
             return result
 
-        # The first source window is [0, 5000) of one long shot, not its entire budget.
+        # Only the final window of the source shot belongs to this segment.
         original = compile_window(60000, ["PH1", "PH2"], 0)
         self.assertEqual(original["result"]["p12_contract"]["shots"], 2)
         short = compile_window(4999, ["PH1", "PH2"], 1)
