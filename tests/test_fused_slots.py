@@ -67,7 +67,12 @@ def fuse(t, outdoor=False):
             state.update(geometry_revision="g1", occupants=[{k:v for k,v in actor.items()
                          if not k.startswith("marker_")} for actor in layout["occupants"]],
                          prop_positions=layout["prop_positions"])
-    t.rewrite("p10-props", mutate=lambda o:o["records"][-1]["locator"].update(block=1))
+    def locate_images(obj):
+        for row in obj["records"]:
+            if row["kind"] == "image_target":
+                row["locator"]["block"] = 1
+    for name in ("p10-props", "p10-protagonists"):
+        t.rewrite(name, mutate=locate_images)
     t.rewrite("p11-board", mutate=board, md_text=t.paired_text("p11-board").replace(
         "按用户指定，图5空场与图6入口站位", "图6入口站位，深色木梁"))
     def wiring(obj):
@@ -137,6 +142,9 @@ class FusedSlots(unittest.TestCase):
         t.rewrite("p11-board", mutate=camera)
         md = md.replace("南侧略低平视","南侧低机位仰拍")
         t.rewrite("p12-video",md_text=md)
+        with self.assertRaisesRegex(Error, "木板顶"):
+            self.compile()
+        t.rewrite("p12-video",md_text=md.replace("画面主体：","画面主体：上方没有木板顶，",1))
         with self.assertRaisesRegex(Error, "木板顶"):
             self.compile()
         t.rewrite("p12-video",md_text=md.replace("画面主体：","画面主体：上方露出木板顶，",1))
@@ -220,6 +228,9 @@ class FusedSlots(unittest.TestCase):
                 if not ok:
                     self.assertIn("P12_WHITE_BLOCK_COLOR_BINDING",str(result))
             report = cli("audit_contract.py","--all","--phase","P12")["reports"][0]
+            unit = cli("audit_contract.py","--workline",WL,"--unit","SC000001","--phase","P12")["reports"][0]
+            self.assertEqual([o for o in report["objects"] if o["record_id"]==SID],
+                             [o for o in unit["objects"] if o["record_id"]==SID])
             obj = next(o for o in report["objects"] if o["record_id"]==SID)
             self.assertEqual("reference_usage" in obj.get("result",{}),ok)
             self.assertEqual("P12_WHITE_BLOCK_COLOR_BINDING" in str(report["issues"]),not ok)
@@ -234,6 +245,8 @@ class FusedSlots(unittest.TestCase):
         t.rewrite("p12-video",md_text=original.replace("机位沿","上一段截图覆盖本段入口。机位沿"))
         with self.assertRaisesRegex(Error,"截图"):
             self.compile()
+        t.rewrite("p12-video",md_text=original.replace("机位沿","上一段截图不得覆盖本段入口。机位沿"))
+        self.compile()
         t.rewrite("p12-video",md_text=original)
         self.compile()
 

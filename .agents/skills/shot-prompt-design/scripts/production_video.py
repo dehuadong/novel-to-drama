@@ -2109,7 +2109,7 @@ def _reference_usage(root, sid, segment, wiring, table, rows, workline):
 
 
 def _fused_surface(layout, figure, check, segment, items, table, anchors, timeline,
-                   sections, location, index, workline):
+                   sections, location, index, workline, dialogue):
     item = next(i for i in items if i.get("figure_number") == figure)
     row = next(r for r in table if r["稳定参考号"] == f"图{figure}")
     controls = "、".join(t for role in item["roles"] for t in role["controls"])
@@ -2122,7 +2122,8 @@ def _fused_surface(layout, figure, check, segment, items, table, anchors, timeli
                          and re.search("站位|坐标", duty) and not _claims_motion(duty)
                          and not re.search("外貌|身份|动作|镜序|轨迹|走位", duty),
                          location, "融合图职责", duty, "空间、材质与初始站位")
-    positive = [part for text in contexts for part in re.split("[，,]", text) if not _NEGATIVE.search(part)]
+    positive = [part for text in contexts for part in re.split("[，,]", text)
+                if not re.search("不要|不用|并非|禁止|取消|不保留|不出现|不得|移除|没有|去掉", part)]
     _reference_check(all(any(f in part for part in positive) for f in facts)
                      and not any(_claims_motion(text) for text in contexts),
                      location, "场景资产", contexts, facts)
@@ -2160,9 +2161,13 @@ def _fused_surface(layout, figure, check, segment, items, table, anchors, timeli
                 break
             shot = next(m for m in segment["shot_map"] if m["shot_ref"] == spans[i]["shot_ref"])
             number = shot["local_shot_number"]
-            line = timeline[number-1]["raw"].split("声音：")[0]
-            if re.search("仰拍|仰视|向上仰", line.split("画面主体：")[0]):
-                _reference_check(layout["ceiling"] in line, location, f"镜头{number}", line, layout["ceiling"])
+            line = timeline[number-1]
+            if re.search("仰拍|仰视|向上仰", line["angle"] + line["movement"]):
+                subject = line["subject"]
+                visible = _mask_spans(subject, _protected_spans(subject, dialogue))
+                _reference_check(any(layout["ceiling"] in part and not _NEGATIVE.search(part)
+                                     for part in re.split("[。；;，,]", visible)),
+                                 location, f"镜头{number}", subject, layout["ceiling"])
 
 
 def _media(root, sid, ref, item, bindings, model, *, panel=False):
@@ -2181,7 +2186,7 @@ def _media(root, sid, ref, item, bindings, model, *, panel=False):
     if status == "mounted":
         check(re.fullmatch(prefix + "[1-9][0-9]*", alias), sid, "local_token", alias, prefix)
         check(len(links) == 1 and links[0]["local_token"] == alias
-                     and links[0]["segment_id"] == sid, sid, "reference_bindings", links, alias)
+              and links[0]["segment_id"] == sid, sid, "reference_bindings", links, alias)
     elif "figure_number" in item:
         check(not links, sid, "reference_bindings", links, "未挂载")
     media = item.get("media_evidence")
@@ -2189,8 +2194,8 @@ def _media(root, sid, ref, item, bindings, model, *, panel=False):
         check("media_evidence" not in item, sid, "media_evidence", media, "计划不声称实物")
         return
     check(isinstance(media, dict) and media.get("segment_id") == sid
-                 and media.get(ref_key) == ref and media.get("media_type") == kind,
-                 sid, "media_evidence", media, ref)
+          and media.get(ref_key) == ref and media.get("media_type") == kind,
+          sid, "media_evidence", media, ref)
     check(isinstance(media.get("path"), str), sid, "path", media.get("path"), "项目内素材路径")
     path = inside(root, media["path"])
     try:
@@ -2224,8 +2229,8 @@ def _media(root, sid, ref, item, bindings, model, *, panel=False):
             proof = read(receipt)
         except (ValueError, OSError):
             proof = None
-        expected = dict(segment_id=sid, media_type=kind, **{ref_key: ref}, sha256=digest,
-                        logical_id=item["logical_id"], local_token=alias, actual_slot=slot)
+        expected = dict(segment_id=sid, media_type=kind, sha256=digest,
+                        logical_id=item["logical_id"], local_token=alias, actual_slot=slot, **{ref_key: ref})
         check(isinstance(proof, dict) and isinstance(proof.get("receipt_id"), str)
                      and proof["receipt_id"].strip() and all(proof.get(k) == v for k,v in expected.items()),
                      sid, "mount_evidence", item["mount_evidence"], expected)
@@ -2530,13 +2535,14 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
             white_block = white_row["payload"]["scene_layout" if fused else "white_block"]
             if fused:
                 _fused_surface(white_block, figure, check, segment, plan_items, table_rows,
-                               anchors, timeline, sections, location, by_identity, workline)
+                               anchors, timeline, sections, location, by_identity, workline, protected_dialogue)
             for occupant in white_block.get("occupants", []) or []:
                 color = str(occupant.get("marker_color") or "")
                 if "group_count" in occupant:
                     if not any(color and color in line and figure in map(int, _IMAGE_ALIAS.findall(line))
-                               and not _NEGATIVE.search(line) and occupant["region"] in line
-                               and str(occupant["group_count"]) + "人" in line for line in core_lines):
+                               and not _NEGATIVE.search(line) and occupant.get("region", "") in line
+                               and re.search(r"(?<![0-9])" + str(occupant["group_count"]) + "人", line)
+                               for line in core_lines):
                         _p12("P12_WHITE_BLOCK_COLOR_BINDING", "群像颜色绑定缺失：" + color)
                     continue
                 ident = occupant.get("identity_ref") or {}
@@ -2565,7 +2571,8 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
         prose = _mask_spans(sections[title], _protected_spans(sections[title], protected_dialogue))
         for clause in re.split("[。；;！!\\n]", prose):
             conflict = re.search(r"(?:上段|前段|上一段|前一段).{0,8}(?:截图|尾帧).{0,12}(?:覆盖|重定|决定|控制)(?:本段|新)?(?:入口|站位|初态)", clause)
-            if conflict and not _NEGATIVE.search(clause[:conflict.start()]):
+            if conflict and not _NEGATIVE.search(conflict.group()) and not _NEGATIVE.search(
+                    re.split("[，,]", clause[:conflict.start()])[-1]):
                 _reference_check(False, segment_id, title, clause, "截图仅核前段末态，复查当前入口")
     return {"status": "OK", "reference_usage": usage, "panel_feed": feed, "frame": frame, "sections": len(sections), "style_slots": len(STYLE_SLOTS),
             "performance_slots": len(PERFORMANCE_SLOTS), "lighting_baselines": len(lighting),
