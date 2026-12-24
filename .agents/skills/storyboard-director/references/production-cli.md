@@ -79,7 +79,7 @@ Agent 按上述责任方法和已有版本/记录机制形成经专业判断的�
 
 ## 初始化与状态命令
 
-`init/config/state/update-state/recover` 的 JSON 结果使用 status、result 或 code/message；成功 0，失败 1。初始化和状态更新默认 dry-run，显式 --apply 才写入；recover 只读取配置与状态。其他制作命令保留 scope、input_versions、diagnostics 和 coverage 封套；0 成功、1 错误、2 未决或部分完成。
+`init/config/state/update-state/recover` 的 JSON 结果使用 status、result 或 code/message；成功 0，失败 1。初始化和状态更新默认 dry-run，显式 --apply 才写入；普通 recover 只读取配置与状态。其他制作命令保留 scope、input_versions、diagnostics 和 coverage 封套；0 成功、1 错误、2 未决或部分完成。
 
 首次建项把已取得的决定按 production-state.schema.json 的 decisions 数组写入临时输入 ANSWERS。每条保留 decision_id、key、value、scope、source=user、evidence、decided_at、revision。scope 中 project 必须匹配，局部授权不能扩大。先预览，展示实际差异，用户确认后将返回的 preview_id 原样替换 TOKEN 并提交。
 
@@ -105,6 +105,24 @@ readiness.scope 标识项目、阶段、工作线与阶段修订，resume 记录
 任何新写成 accepted 的阶段都先按真实登记记录重算门禁：`update-state` 用候选状态重跑该阶段检查及其已 accepted 上游，staged publish 在临时发布副本中重跑同一入口；任何非 PASS 检查返回 `ACCEPTANCE_GATE_FAILED` 且不写状态。`state.decisions` 每条记录必须有 decision_id、key、value、scope、source=user、evidence、带时区的 decided_at 与 revision；同作用域同键按 decided_at 取最新（制作规格逐字段，同刻冲突待核），值变为空/`withdrawn` 即撤回。`video_model`、`scope/production_requirements/authorization` 与 `storyboard_artifact` 都从这些记录取值；证据字段不能由默认、推测或“继续”代填。
 
 `storyboard_artifact` 的 `value=false` 只确认文字分镜，不增加附件。另行委托的专项保留在同一决定对象的 selections 中。`value=true` 时 `value` 必须是 `{storyboard_artifact:true, basis:"user_confirmed"|"user_delegated", selections:[{selection_kind, scope_refs:[{kind,id}]}]}`；每个已登记分类型面板的 `panel_coverage.decision_ref` 必须等于该 decision_id，`basis` 必须等于已确认 basis，专项范围须逐项匹配。生产板从实际段计划推导应交镜序，逐格复验正文，剧情格逐场核销，不能只交所选子集。决策 scope 可含 `revision`；它与当前 P11 阶段 revision 不符，或同 key 出现更晚的撤回记录时，旧确认失效。
+
+### N2D-INVENTORY-PATH-REPAIR｜仅修复已登记盘点路径
+
+普通 recover 报 INVALID_DELIVERY_PATH 时，先查配置、原状态中的工作线和唯一 asset_inventory 登记。只有当前 P10 尚未签收、无受管返修，且错误局限于同目录正文文件名时，才能做以下预检。不得打开误指文件、搜索同名材料或直接替换状态。
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" recover --config FILE --repair-inventory-path --workline WL --artifact ID
+```
+
+从 result 核对 scope、原任务 current_task、原状态 status 和 value 内旧路径、唯一标准路径 P10-assets/WL/inventory.md、版本及摘要。按原登记找到 records/WL/P10/inventory.json，核正文和记录摘要、定位、身份、来源及版本。P10-INVENTORY-REPAIR 只核路径修复资格。缺件、摘要不符或引用过期回原资产责任方核实同版实物，不重算摘要迁就错误。越界、其他损坏、已签收或有受管任务时停止写入并报告原位置。
+
+只有用户明确允许制作写入且另行授权这次具体差异，才执行应用。核原 authorization 与配置 authorization_note 一致，确认授权原意涵盖写入。只读、一般继续、风格决定均不能代替。将本次决定及适用的后续决定作为项目外独立 JSON 数组 PROOF，不写入坏状态。每条保留用户证据 evidence、带时区 decided_at、唯一 decision_id、source=user、key=repair_inventory_path。scope 和 value 原样取自本次预检，revision 取 value.revision。不得由预检自动生成用户决定。用当前有效决定号替换 DECISION，用 value.state_sha256 替换 SHA。
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" recover --config FILE --repair-inventory-path --workline WL --artifact ID --expected-state-sha256 SHA --decisions PROOF --decision-id DECISION --apply
+```
+
+旧预览、撤回、并发或证据不符均不得写入。复读失败回滚，先核原状态再处理。成功核 applied、decision_id 和 after_sha256，只允许盘点 path 改变。保留回执，重跑普通 recover、project context、原集盘点核销及 check --phase P10。复核原用户决定、实物及开口问题，回原任务继续。路径恢复不代表阶段通过或签收。
 
 ### 分集建档
 

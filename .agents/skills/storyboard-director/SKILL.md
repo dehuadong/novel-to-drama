@@ -22,6 +22,8 @@ description: 统筹用户已授权剧本的 P10—P14 AI影视制作提示词开
 
 ## 启动与恢复
 
+已登记盘点正文路径无效时，必须先读 references/production-cli.md#N2D-INVENTORY-PATH-REPAIR，按权限先预检再决定能否只修复定位。
+
 首次接手、建项或调整制作范围时执行 P0-B。已存在制作项目先用 recover 核配置、状态和有效决定，再读指定剧本及登记的同版产物。只问仍影响本次执行的缺项。正式视觉设计前必须按 references/p0-production-contract.md 核验用户确认与范围。
 
 P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
