@@ -489,6 +489,12 @@ class FirstEntry(unittest.TestCase):
 
     def test_first_round_trip(self):
         ident = self.start()
+        from production_recovery import audit_return
+        audit = audit_return(json.loads(self.path.read_text()), [], ["P10"], "EP0001", [])
+        self.assertEqual(audit["then"], "HOLD")
+        self.assertEqual(audit["original_task"], self.req["original_task"])
+        self.assertEqual(audit["locator"], {k:self.req[k] for k in
+                         ("workline","unit","scene_id","revision","completed_boundary")})
         with self.assertRaises(Error):
             self.finish(ident)
         self.register(ident)

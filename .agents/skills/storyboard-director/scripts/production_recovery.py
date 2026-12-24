@@ -321,7 +321,10 @@ def audit_return(state, issues, due, unit, tasks):
     replayed = [t for t in tasks if t["task"] == task_id]
     locator = context.get("locator")
     if context.get("kind") == RECOVERY_KIND:
-        locator = {key: context.get(key) for key in ("path", "segment_id", "source_record")}
+        if context.get("mode") == "first_entry":
+            locator = {key: context[key] for key in ("workline", "unit", "scene_id", "revision", "completed_boundary")}
+        else:
+            locator = {key: context.get(key) for key in ("path", "segment_id", "source_record")}
     if not context and len(replayed) == 1 and len(replayed[0]["targets"]) == 1:
         # A re-located target is not proof of how far its author had progressed.
         locator = replayed[0]["targets"][0]
