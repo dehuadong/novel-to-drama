@@ -1037,7 +1037,8 @@ def require_phase_delivery(phase, wl, owned, inventory, *, state=None, boards=No
             if (prefix + name in paths) != bool(count):
                 fail("ASSET_CATEGORY_COVERAGE", prefix + name)
         for check in inventory["white_block_checks"]:
-            if check.get("pending_entry"):
+            board = (boards or {}).get((wl, check["scene_id"]), {})
+            if check.get("pending_entry") or board.get("blocking_draft") and not check.get("director_basis"):
                 fail("SCENE_ENTRY_PENDING", check["scene_id"])
         if any(c["required"] and c.get("scene_scheme") != "fused" for c in inventory["white_block_checks"]):
             require_file("white-blocks.md", "WHITE_BLOCK_REQUIRED")
@@ -1045,6 +1046,8 @@ def require_phase_delivery(phase, wl, owned, inventory, *, state=None, boards=No
         if not any(a["kind"] == "storyboard" for a in owned):
             fail("INCOMPLETE_PHASE_DELIVERY", prefix + "storyboard")
         for scene in inventory["scene_ids"] if inventory else ():
+            if (boards or {}).get((wl, scene), {}).get("blocking_draft"):
+                fail("BLOCKING_DRAFT_ONLY", scene)
             require_file((mapping[scene] + "/" if mapping is not None else "") + scene + ".md")
     elif phase == "P12":
         units.update(path.split("/")[-1].rsplit("-", 1)[0] for path in paths)
@@ -1316,9 +1319,19 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                 or scene.get("environment") != w["environment"]):
             fail("INVALID_SCENE_SOURCE", w["scene_ref"])
 
+    drafts = {r["payload"]["scene_id"]:r for r in rows if r["kind"] == "storyboard"
+              and r["scope"]["workline"] == wl and r["payload"].get("blocking_draft")}
     schemes = {}
     selected = set()
     for check in inventory.get("white_block_checks", []):
+        draft = drafts.get(check["scene_id"])
+        if draft and not check.get("pending_entry"):
+            from production_blocking import verify_returned_entry
+            link = check.get("entry_white_ref") or check.get("entry_layout_ref")
+            if not link:
+                fail("WHITE_BLOCK_REQUIRED", check["scene_id"])
+            unit = inventory.get("scene_unit_map", {}).get(check["scene_id"], inventory["unit_ids"][0])
+            verify_returned_entry(draft, check, current(link, by_line[wl]), unit)
         if "scene_scheme" not in check:
             continue
         owner = by_line[wl]

@@ -624,14 +624,14 @@ def main(argv=None):
                 if not args.input:
                     raise ConfigError("MISSING_FIELD", "input")
                 from production_recovery import handoff
-                result = handoff(args.config, args.workline, load_input(args.input))
+                result = handoff(args.config, args.workline, load_input(args.input), apply=args.apply)
             else:
                 if not args.id:
                     raise ConfigError("MISSING_FIELD", "recovery id")
                 from production_recovery import resume
                 result = resume(args.config, args.workline, args.id,
                                 upstream_complete=args.upstream_complete,
-                                impact_reviewed=args.impact_reviewed)
+                                impact_reviewed=args.impact_reviewed, apply=args.apply)
             envelope["result"] = result
             envelope["scope"] = result["scope"]
             envelope["coverage"] = result["coverage"]

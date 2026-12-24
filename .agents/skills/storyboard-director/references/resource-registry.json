@@ -159,10 +159,17 @@
       "anchor": "N2D-P10-M08"
     },
     {
+      "id": "n2d-first-entry",
+      "path": "storyboard-director/references/production-cli.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-FIRST-ENTRY"
+    },
+    {
       "id": "n2d-p10-white-check",
       "path": "visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P10-WHITE-CHECK"
     },
     {
@@ -303,7 +310,7 @@
       "id": "n2d-p10-t04",
       "path": "visual-asset-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P10-T04",
       "dependencies": ["production-delivery-contract"]
     },
@@ -311,7 +318,7 @@
       "id": "n2d-p10-t05",
       "path": "visual-asset-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P10-T05",
       "dependencies": ["production-delivery-contract"]
     },
@@ -327,7 +334,7 @@
       "id": "n2d-p11-t02",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P11-T02",
       "dependencies": ["production-delivery-contract"]
     },
@@ -335,7 +342,7 @@
       "id": "n2d-p11-t03",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P11-T03",
       "dependencies": ["production-delivery-contract"]
     },
@@ -343,7 +350,7 @@
       "id": "n2d-p11-t04",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "5",
+      "version": "6",
       "anchor": "N2D-P11-T04",
       "dependencies": ["production-delivery-contract"]
     },

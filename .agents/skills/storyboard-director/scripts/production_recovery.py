@@ -95,8 +95,11 @@ def _recovery_entries(open_questions):
     return found
 
 
-def handoff(config, workline, request):
+def handoff(config, workline, request, *, apply=False):
     """Pause the exact P12 task and atomically hand control to its P11 source task."""
+    if isinstance(request, dict) and request.get("mode") == "first_entry":
+        from production_blocking import first_entry
+        return first_entry(config, workline, request=request, apply=apply)
     if isinstance(request,dict) and request.get("source_task") == "N2D-P10-T04":
         if request.get("upstream_authorized") is not True:
             raise ConfigError("UPSTREAM_AUTHORIZATION_REQUIRED", "P10 增补须在授权范围内")
@@ -219,12 +222,15 @@ def handoff(config, workline, request):
     }
 
 
-def resume(config, workline, recovery_id, *, upstream_complete=False, impact_reviewed=False):
+def resume(config, workline, recovery_id, *, upstream_complete=False, impact_reviewed=False, apply=False):
     """Resume only after the named P11 source changed and its explicit consumers were reviewed."""
     if upstream_complete is not True:
         raise ConfigError("UPSTREAM_COMPLETION_REQUIRED", "upstream task completion must be explicitly confirmed")
     if impact_reviewed is not True:
         raise ConfigError("IMPACT_REVIEW_REQUIRED", "project affected results must be reviewed")
+    if isinstance(recovery_id, str) and recovery_id.startswith("first:"):
+        from production_blocking import first_entry
+        return first_entry(config, workline, recovery_id=recovery_id, apply=apply)
     if isinstance(recovery_id, str) and recovery_id.startswith("entry:"):
         return _entry_recovery(config, workline, recovery_id=recovery_id)
     if not isinstance(recovery_id, str) or not recovery_id.strip():
