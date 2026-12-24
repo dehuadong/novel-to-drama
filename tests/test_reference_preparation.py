@@ -96,6 +96,24 @@ class ReferencePreparationTests(unittest.TestCase):
                 self.assertIn("声音：" + sound + "\n\n【音效】\n" + bed, prompt)
                 self.assertNotIn("静音", prompt)
 
+    def test_user_cut_before_detail_and_turn_projection(self):
+        data = payload()
+        body = data["sections"]
+        body["核心人物"] = "甲的外貌参考 @图片1，左格正面、中格右侧面、右格背面，同一人本人右耳戴银坠。"
+        body["站位声明"] = "甲站在桌前，右手持信，背向镜头。"
+        body["时间轴分镜"] = (
+            "00:00-00:03 [镜头1] 全景 · 35mm等效 · 平视 · 固定（看清转身）。"
+            "画面主体：甲从背对镜头转向正面，本人右侧经过镜头，银坠从画面右侧转到画面左侧。"
+            "镜内相位 00:01.000–00:02.000：甲转身。声音：衣袖轻擦。\n"
+            "00:03-00:06 [镜头2] 近景 · 50mm等效 · 平视 · 固定（辨认红印）。"
+            "画面主体：甲将信举到脸侧，右拇指移开，第4秒露出牛皮纸面半月形红印。声音：纸面轻响。")
+        body["音效"] = "庭院雨声持续。"
+        body["强制禁止项"] = "银坠不换耳，信封不翻面。"
+        result = compile_video(data)
+        self.assertEqual(result["prompt_structure"]["shots"], 2)
+        self.assertIn(body["时间轴分镜"], result["prompt"])
+        self.assertEqual(result["semantic_status"], "NEEDS_REVIEW")
+
     def test_isolated_resources(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
