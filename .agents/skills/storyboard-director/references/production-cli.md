@@ -124,6 +124,20 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" recover --config
 
 旧预览、撤回、并发或证据不符均不得写入。复读失败回滚，先核原状态再处理。成功核 applied、decision_id 和 after_sha256，只允许盘点 path 改变。保留回执，重跑普通 recover、project context、原集盘点核销及 check --phase P10。复核原用户决定、实物及开口问题，回原任务继续。路径恢复不代表阶段通过或签收。
 
+### N2D-FIRST-ENTRY｜首次站位调度与回传
+
+仅限正在执行的 `visual-asset-prompt-design/SKILL.md#N2D-P10-T04` 或 `visual-asset-prompt-design/SKILL.md#N2D-P10-T05`。先读 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`。无站位需求走原流程，已有场稿先复用或按已有段入口增补，不用本分支。两端下列命令默认预检，复核后对同一命令加 `--apply` 才写入。
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project handoff --config FILE --workline WORKLINE --input REQUEST.json
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project resume --config FILE --workline WORKLINE --id RECOVERY_ID --upstream-complete --impact-reviewed
+```
+
+1. REQUEST.json 填 mode=first_entry，project、workline、range、revision 原样取项目、工作线、已准范围和剧本修订。填 unit、scene_id、original_task、completed_boundary、question，写清已完成到哪里及待核事实。master 是场景母版图记录 ID，geometry_revision 取母版，scene_scheme 和 decision_id 取有效选择。camera 对应 `storyboard-development/SKILL.md#N2D-P11-T03` 的 real_action、martial_action、fantasy_action、style_fit 四个布尔条件。不得预填段、镜或出现序号。查用户制作授权确实覆盖该场导演准备才填 upstream_authorized=true，不能据此扩大项目权限。
+2. 按 recovery.basis.figures 的图号、正文和记录逐项打开复核。把预检 recovery.basis_id 原样填入 basis_id，换版后重新预检。应用时补 static_review 对象，键为各图记录 ID，值写本场可用依据和限制。缺项回资产责任源，复验同场，互不依赖的场次可先做。保留已应用回执的 recovery.recovery_id。
+3. 调用 `storyboard-development/SKILL.md#N2D-P11-T02`，按 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 写原路径 P11-storyboards/工作线/单元/场号.md 和配对记录。场头写原任务与边界、来源、几何版本及分区，白模栏只引已核实的空场或实景母版图号。镜行写双锚、朝向、占手、落点与可见性，段意图与段落镜定位源镜、相位和出现次序。记录 blocking_draft 填恢复 ID，uses 引同版剧本和实际静态来源，white_block_check 保持触发码与 scene_scheme。entry_state 引母版并写 geometry_revision，按实际事件和 segment_plan.spans 回算入口。仅用 update-state 暂存发布这一场，不写正式板或视频记录。
+4. 对照正文与配对记录复核影响后恢复。checked_entries 按段和出现序号返回源镜、相位与入口状态，resume_locator 返回原任务及边界。依据有误修正原稿再复核，换版须重新核准，不改状态绕行。按白模方法回填首入口，盘点升版后沿真实依赖逐项同步风格、静态图与场稿引用，使用同批次版本重新核入口，复验全套资产。完整签收后正式分镜沿原场稿升版，重核全场、段界、入口与两板，移除 blocking_draft 后才交正式稿。事实变更按授权重开并按段回补。
+
 ### 分集建档
 
 按 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 从已确认的集目构造决定。例中项目、范围、修订、时间与证据须替换为实际值，只登记已授权单元。首次随 ANSWERS 传入，已有项目按上述状态更新规则核实决定。

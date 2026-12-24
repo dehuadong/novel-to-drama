@@ -406,3 +406,191 @@ class EntryRecovery(unittest.TestCase):
                          [("SEG000002",6),("SEG000003",7)])
         compiled=compile_registered("storyboard",self.config,WL,"p11-next","SECOND")[0]
         self.assertEqual(compiled["entries"],returned["checked_entries"])
+
+
+class FirstEntry(unittest.TestCase):
+    """Start without any registered scene, segment or standing image."""
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.config = self.root / "production-project.json"
+        self.path = self.root / "production-state.json"
+        state = build_white(self.root)
+        arts = {a["artifact_id"]:a for a in state["artifacts"]}
+        self.board = arts["p11-board"]
+        state.update(current_phase="P10", current_task="N2D-P10-T04",
+                     artifacts=[a for a in arts.values() if a["phase_anchor"] == "N2D-P10"
+                                and a["artifact_id"] != "p10-white"])
+        data = json.loads(self.config.read_text())
+        data["scope"]["authorization_note"] = "授权全稿调度"
+        self.config.write_text(json.dumps(data))
+        scope = dict(project=data["production_project_id"])
+        self.req = dict(mode="first_entry", upstream_authorized=True, **scope, workline=WL,
+                        unit="EP0001", scene_id="SC000001", original_task=state["current_task"],
+                        revision="script-r1", completed_boundary="母版核毕", question="需源镜遮挡依据",
+                        master="SCENE-1-T", geometry_revision="g1", scene_scheme="fused",
+                        decision_id="scene_scheme", range=state["range"],
+                        camera=dict(real_action=False, martial_action=False, fantasy_action=False, style_fit=False))
+        roster = dict(scope=state["range"], units=[dict(id="EP0001", range="L1-4")])
+        for key, value in dict(authorization="授权全稿调度", scope=state["range"], delivery_units=roster,
+                               scene_scheme="fused", visual_style=dict(id="fixture-confirmed",version="1")).items():
+            target = dict(scope, workline=WL, revision="script-r1") if key == "delivery_units" else scope
+            state["decisions"].append(dict(state["decisions"][0], key=key, value=value, scope=target,
+                                           decision_id=key, evidence="授权两方入场调度与融合方案"))
+        def inventory(obj):
+            inv = obj["records"][0]["data"]
+            inv.update(unit_ids=["EP0001"], scene_unit_map={"SC000001":"EP0001"},
+                       image_figures=inv["image_figures"][:4])
+            inv["white_block_checks"][0].update(trigger_codes=["WB03"], pending_entry="待源镜")
+        def scene(obj):
+            obj["records"][-1]["data"].update(geometry_revision="g1", geometry_anchors=["中央木桌","北侧门","西窗"])
+        _mutate_pair(self.root, arts["p10-inventory"], inventory)
+        _mutate_pair(self.root, arts["p10-scenes"], scene, (self.root/arts["p10-scenes"]["path"]).read_text().replace("北门西窗","北侧门、西窗、中央木桌"))
+        def locate(obj):
+            for row in obj["records"]:
+                if row["kind"] == "image_target":
+                    row["locator"]["block"] = 1
+        for name in ("p10-scenes", "p10-protagonists", "p10-props"):
+            _mutate_pair(self.root, arts[name], locate)
+        self.path.write_text(json.dumps(state))
+
+    def start(self):
+        before = self.path.read_bytes()
+        result = handoff(self.config, WL, self.req)
+        self.assertFalse(result["applied"])
+        self.assertEqual(before, self.path.read_bytes())
+        self.assertFalse(result["records"])
+        self.req["basis_id"] = result["recovery"]["basis_id"]
+        self.req["static_review"] = {k:"桌与窗可辨，账簿可持" for k in result["recovery"]["basis"]["figures"]}
+        return handoff(self.config, WL, self.req, apply=True)["recovery"]["recovery_id"]
+
+    def register(self, ident):
+        state = json.loads(self.path.read_text())
+        obj = json.loads((self.root/self.board["record_path"]).read_text())
+        md = (self.root/self.board["path"]).read_text().replace("图5空场与图6入口站位","图1母版，待融合")
+        board = obj["records"][0]["data"]
+        board.update(blocking_draft=ident)
+        self.board_id = obj["records"][0]["id"]
+        from production_state import read_script
+        data = json.loads(self.config.read_text())
+        script = read_script(self.root, data)
+        obj["records"][0]["uses"] = [board["entry_state"]["scene_ref"],
+            dict(scope=dict(project=data["production_project_id"]),artifact_id="script-input",
+                 record_id="SCRIPT",revision=script["revision"],sha256=script["sha256"])]
+        board["white_block_check"].update(trigger_codes=["WB03"], scene_scheme="fused")
+        board["entry_state"]["geometry_revision"] = "g1"
+        state["artifacts"].append(write_pair(self.root,"p11-board","P11","storyboard",
+            "P11-storyboards/line-a/EP0001/SC000001.md",obj["records"],md))
+        self.path.write_text(json.dumps(state))
+
+    def finish(self, ident, apply=True):
+        return resume(self.config, WL, ident, upstream_complete=True, impact_reviewed=True, apply=apply)
+
+    def test_first_round_trip(self):
+        ident = self.start()
+        from production_recovery import audit_return
+        audit = audit_return(json.loads(self.path.read_text()), [], ["P10"], "EP0001", [])
+        self.assertEqual(audit["then"], "HOLD")
+        self.assertEqual(audit["original_task"], self.req["original_task"])
+        self.assertEqual(audit["locator"], {k:self.req[k] for k in
+                         ("workline","unit","scene_id","revision","completed_boundary")})
+        with self.assertRaises(Error):
+            self.finish(ident)
+        self.register(ident)
+        before = self.path.read_bytes()
+        preview = self.finish(ident, False)
+        self.assertEqual(before, self.path.read_bytes())
+        result = self.finish(ident)
+        self.assertEqual(preview["checked_entries"], result["checked_entries"])
+        self.assertEqual(result["checked_entries"][0]["shot_ref"], "SC000001-SH0001")
+        self.assertEqual(result["resume_locator"]["completed_boundary"], "母版核毕")
+        self.assertEqual(result["active_task"]["task"], self.req["original_task"])
+        self.assertTrue(all(p["lifecycle"]=="pending" for p in json.loads(self.path.read_text())["phases"]))
+        with self.assertRaises(Error):
+            self.finish(ident)
+
+    def test_scope_and_reentry(self):
+        for change in (dict(upstream_authorized=False), dict(scene_id="SC000002"), dict(master="CHAR-1-T"),
+                       dict(decision_id="stale"), dict(original_task="N2D-P10-T05"),
+                       dict(geometry_revision="g2"), dict(segment_id="SEG000001")):
+            before = self.path.read_bytes()
+            with self.subTest(change=change), self.assertRaises(Error):
+                handoff(self.config, WL, dict(self.req, **change), apply=True)
+            self.assertEqual(before, self.path.read_bytes())
+        ident = self.start()
+        with self.assertRaisesRegex(Error, WL):
+            handoff(self.config, WL, self.req, apply=True)
+        self.register(ident)
+        with self.assertRaises(Error) as caught:
+            compile_registered("storyboard", self.config, WL, "p11-board", self.board_id)
+        self.assertEqual(caught.exception.code, "BLOCKING_DRAFT_ONLY")
+        state = json.loads(self.path.read_text())
+        state["decisions"][-1]["revision"] = "2"
+        self.path.write_text(json.dumps(state))
+        with self.assertRaises(Error) as caught:
+            self.finish(ident)
+        self.assertEqual(caught.exception.code, "RECOVERY_SCOPE_MISMATCH")
+
+    def test_two_units_without_staging_need_no_handoff(self):
+        from production_records import require_phase_delivery
+        state = json.loads(self.path.read_text())
+        inv = next(a for a in state["artifacts"] if a["kind"] == "asset_inventory")
+        def ordinary(obj):
+            data = obj["records"][0]["data"]
+            data.update(unit_ids=["EP0001","EP0002"], scene_ids=["SC000001","SC000002"],
+                        scene_unit_map={"SC000001":"EP0001","SC000002":"EP0002"})
+            data["category_counts"]["white-blocks"] = 0
+            data["white_block_checks"] = [
+                dict(scene_id=scene, trigger_codes=[], required=False, evidence_locator="单人固定机位")
+                for scene in data["scene_ids"]]
+        _mutate_pair(self.root, inv, ordinary)
+        grant = next(d for d in state["decisions"] if d["key"] == "delivery_units")
+        grant["value"]["units"] = [dict(id="EP0001", range="L1-2"),dict(id="EP0002", range="L3-4")]
+        self.path.write_text(json.dumps(state))
+        data = json.loads((self.root/inv["record_path"]).read_text())["records"][0]["data"]
+        require_phase_delivery("P10", WL, state["artifacts"], data)
+        before = self.path.read_bytes()
+        for unit, scene in zip(data["unit_ids"], data["scene_ids"]):
+            with self.assertRaises(Error) as caught:
+                handoff(self.config, WL, dict(self.req,unit=unit,scene_id=scene))
+            self.assertEqual(caught.exception.diagnostic.get("field"), "pending_entry")
+        self.assertEqual(before, self.path.read_bytes())
+
+    def test_no_advance_or_unscoped_draft(self):
+        from production_state import checked_state, protect_managed_context
+        ident = self.start()
+        self.register(ident)
+        state = json.loads(self.path.read_text())
+        data = json.loads(self.config.read_text())
+        with self.assertRaises(Error) as caught:
+            protect_managed_context(state, dict(state, current_phase="P12"))
+        self.assertEqual(caught.exception.code, "MANAGED_TASK_TRANSITION_REQUIRED")
+        other = deepcopy(state)
+        other["artifacts"].pop(0)
+        with self.assertRaises(Error) as caught:
+            checked_state(data, other, self.root)
+        self.assertEqual(caught.exception.code, "BLOCKING_DRAFT_ONLY")
+        self.finish(ident)
+        with self.assertRaises(Error) as caught:
+            compile_registered("storyboard", self.config, WL, "p11-board", self.board_id)
+        self.assertEqual(caught.exception.code, "BLOCKING_DRAFT_ONLY")
+
+    def test_missing_static_and_unconfirmed_review(self):
+        preview = handoff(self.config, WL, self.req)
+        self.req["basis_id"] = preview["recovery"]["basis_id"]
+        with self.assertRaises(Error) as stale:
+            handoff(self.config, WL, dict(self.req, completed_boundary="已改边界"), apply=True)
+        self.assertEqual(stale.exception.diagnostic["field"], "basis_id")
+        with self.assertRaises(Error) as caught:
+            handoff(self.config, WL, self.req, apply=True)
+        self.assertEqual(caught.exception.diagnostic["field"], "static_review")
+        state = json.loads(self.path.read_text())
+        art = next(a for a in state["artifacts"] if a["artifact_id"] == "p10-scenes")
+        path = self.root/art["path"]
+        original = path.read_bytes()
+        path.unlink()
+        with self.assertRaises(Error):
+            handoff(self.config, WL, self.req)
+        path.write_bytes(original)
+        self.assertFalse(handoff(self.config, WL, self.req)["applied"])

@@ -72,6 +72,10 @@
 
 同一入口复用，有匹配空场只补缺失站位。关键道具换手须匹配新入口。缺导演事实回 `storyboard-development`。缺匹配目标由原任务调用 N2D-P10-T04 增补并登记，复验后恢复原任务。制作、补齐或核验必读 N2D-P10-M08 并直读 `references/asset-sheets-and-isometric-blocking.md` 末节「白模参考与状态增补」。
 
+首次需要站位或融合入口，先查有无同版场稿可复用。缺导演事实时保留触发码，在 pending_entry 写清缺项及责任方，不填已选图字段。按 `storyboard-director/references/production-cli.md#N2D-FIRST-ENTRY` 核 P10-STATIC-FOR-BLOCKING。逐图对照人物身份、已定风格、母版双地标与通路，查五视图的反向遮挡和空场尺度，核道具持握、静态特效边界与相关引用。图稿只能证明设计意图，未实拍或未上传须说明限制。用户只授权静态制作时只报缺项，不交接。
+
+回传后以源镜相位取值，按下节匹配或增补。把首入口回执的 director_basis 原样登记到本场 white_block_checks，按已定方案填实际引用、几何版本、决定及选择依据，成功匹配才清除此场 pending_entry。复算同集图号与完整资产交付，未通过不签收。director_basis 只定位当时的源镜与物理事实，不把后出的图反写为草稿的输入。
+
 ## 白模参考与状态增补
 
 从 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT` 取实际入口与变更依据，核同工作线稳定身份、双地标、身体与头部方向、遮挡、占手和唯一道具。身体或色座由 marker_carrier 明示，旧身体色记录保持可读。颜色与背景接近时用可辨色座，实读正文确认载体和对应人物。相同人物换装后追溯原身份，跨场不擅改色。不同入口互不共同出场者可复用颜色。

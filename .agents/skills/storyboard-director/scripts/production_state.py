@@ -357,6 +357,10 @@ def checked_state(data, state, root=None, requested_workline=None):
                     raise Error("PATH_COLLISION", str(target))
         from production_records import validate_state_pairs
         validate_state_pairs(root, state["artifacts"], state, requested_workline)
+        context = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
+        if context.get("mode") == "first_entry":
+            from production_blocking import guard_draft
+            guard_draft(state, root, context)
     return state
 
 

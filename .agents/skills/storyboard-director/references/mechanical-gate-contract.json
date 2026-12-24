@@ -562,6 +562,22 @@
       "judgement": "hard"
     },
     {
+      "gate_id": "P10-STATIC-FOR-BLOCKING",
+      "codes": ["BLOCKING_STATIC_INVALID"],
+      "requirement_source": "visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "从获准集场复查静态图、依赖与用户决定，缺源镜事实回 storyboard-development/SKILL.md#N2D-P11-T02，按原边界重验。",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P11-BLOCKING-DRAFT",
+      "codes": ["BLOCKING_DRAFT_ONLY"],
+      "requirement_source": "storyboard-development/SKILL.md#N2D-P11-T02",
+      "responsible_owner": "storyboard-development",
+      "required_method": "仅登记当前集场的调度草稿，按原边界回传，等资产签收后再核正式交付。",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P10-WHITE-DELIVERY",
       "codes": [
         "WHITE_BLOCK_REQUIRED"

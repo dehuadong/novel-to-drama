@@ -36,6 +36,8 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 ### N2D-P11-T02｜空间、站位与表演
 
+首次入口准备仅限 `storyboard-director/references/production-cli.md#N2D-FIRST-ENTRY` 已交接的单场。以下已验收资产要求适用于正式分镜。准备时只用核实过的静态来源，沿 N2D-P11-T02、N2D-P11-T03、N2D-P11-T04 形成受限草稿。先锁双地标与障碍，逐人标进出、朝向、姿态与分区，逐件追到左右手、共持、松手先后和唯一落点。逐镜核视轴、视线、反打及近景遮挡，写出有意遮挡何时解除。动作、术法照常按触发条件调用专业方法。
+
 引用已验收的场景、道具及风格版本，读 N2D-P11-M07 和 N2D-P11-TPL-SPACE。涉及动态事实必读 N2D-P11-WORLD-STATE-CONTRACT 和 N2D-P11-TPL-STATE。取 `resource n2d-p10-white-check`（`visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`），逐场核对 WB01—WB07，再填 complex_space。任一命中填 true，读 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 和 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`。否则填 false 并记依据。查阅不新增交付目标。
 
 - 站位、朝向、路径、遮挡、群像、道具承托与交接，调用 `scene-blocking-design`（设计 `scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T01`，局部诊改 `scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T02`）。
@@ -44,6 +46,8 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 两者并存先定空间约束，再设计可见表演。群像不能替代个体反应，表演不改世界坐标。纯诊断不写回，获准修订按横向调用契约复验并恢复原任务。
 
 ### N2D-P11-T03｜摄影、动作与术法镜头
+
+首次入口准备只核本场机位与动作的可见性，需补角时保留原轴线和揭示顺序。按 N2D-P11-T02 的受限范围回传。
 
 逐镜或相位明确四项布尔值。
 
@@ -55,6 +59,8 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 混合机制可同时命中，不按题材、服饰或画风互斥。普通走动、递物调用 `acting-performance-design`，静态特效、普通烟火不自动触发。纯摄影不重做机制。读 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE` 继承已选风格，style_fit 只控制适配。纯诊断不写回，获准修订复验并恢复原任务。
 
 ### N2D-P11-T04｜分镜与故事板、预演
+
+首次入口准备按 N2D-P11-T02 的受限范围写同一场稿的段界候选。用源镜切入前已发生的事件求值，接触未结束保留共同承托，跨集紧接先核上场出口。此时不交正式板、不进入视频制作。
 
 定段后必须读 world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT 的实际入口与回补方法。逐段从同版源镜起点推算，跨场、同场再入及位置或持物改变后分别核。入口事实不清回 N2D-P11-T02，视角与遮挡不清回 N2D-P11-T03，缺匹配图交 `visual-asset-prompt-design/SKILL.md#N2D-P10-T04`。
 
