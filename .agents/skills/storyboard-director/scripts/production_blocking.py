@@ -9,7 +9,7 @@ from production_contract import figure_scope
 from production_decisions import decision_for, project_readiness, require_scene_scheme
 from production_project import records, source_view
 from production_records import confirmed_style_medium, digest, ref
-from production_resources import model_capability, task
+from production_resources import model_capability, task, resource
 from production_state import Error, RECOVERY_KIND, _managed, checked_state, inside, lock, read_script
 
 FIRST = "first_entry"
@@ -41,15 +41,16 @@ def reference(row):
 def static_basis(config, data, root, state, item, rows):
     from production_compile import compile_registered
     from production_validation import source_checks
+    resource("n2d-p10-white-check")
     wl, unit, scene = item["workline"], item["unit"], item["scene_id"]
     scope = dict(project=data["production_project_id"], workline=wl)
     script = read_script(root, data)
-    for key, value in dict(**scope, revision=script["revision"], range=state["range"]).items():
+    for key, value in dict(scope, revision=script["revision"], range=state["range"]).items():
         require(item.get(key) == value, key, item.get(key), value)
     for phase in ("P10", "P11"):
         phase_state = one((p for p in state["phases"] if p["phase"] == phase), phase)
         ready = project_readiness(data, state, phase, wl)
-        require(phase_state["lifecycle"] != "accepted" and ready["status"] == "READY",
+        require(phase_state["lifecycle"] not in ("accepted", "ready_for_review") and ready["status"] == "READY",
                 phase, [phase_state, ready["status"]], "已授权、未签收")
     units, _ = catalog(data, state, wl)
     require(unit in units, "unit", unit, list(units))
@@ -93,8 +94,14 @@ def static_basis(config, data, root, state, item, rows):
                           any(link["record_id"] == master["id"] for link in r["payload"]["source_refs"])), template)
             selected[target["id"]] = target
             if template == "WHITE-EMPTY":
-                anchors = target["payload"]["white_block"]["geometry_anchors"]
-    require(isinstance(anchors, list) and len(set(anchors)) >= 2, "geometry_anchors", anchors, "双地标")
+                white = target["payload"]["white_block"]
+                require(white["scene_ref"] == reference(master), "white_block.scene_ref", white["scene_ref"], master["id"])
+                anchors = white["geometry_anchors"]
+            else:
+                require(target["payload"].get("geometry_revision") == item["geometry_revision"],
+                        "SCENE-5", target["id"], item["geometry_revision"])
+    require(isinstance(anchors, list) and all(isinstance(x, str) and x.strip() for x in anchors)
+            and len(set(anchors)) >= 2, "geometry_anchors", anchors, "双地标")
     # A unit-specific image can narrow a project-wide asset (e.g. a later episode prop).
     targeted = {r["payload"]["asset_id"] for r in rows if r["kind"] == "image_target"}
     applicable = {r["payload"]["asset_id"] for r in available.values()}
@@ -148,7 +155,7 @@ def draft_entries(data, root, state, item, basis, board):
             and all(r in links or r in (script,basis["style"]) for r in uses), "uses", board["id"], "同版剧本与静态图")
     for point in entries:
         layout = point["state"]
-        require(not point["binding"] and point["phase_refs"] and
+        require(point["binding"] is None and point["phase_refs"] and
                 layout["scene_ref"] == allowed[item["master"]]["ref"] and
                 layout.get("geometry_revision") == item["geometry_revision"] and
                 layout["geometry_anchors"] == basis["anchors"], "entry", point["shot_ref"], item["master"])
@@ -177,7 +184,7 @@ def first_entry(config, wl, *, request=None, recovery_id=None, apply=False):
             keys = ("project", "workline", "range", "unit", "scene_id", "original_task", "revision",
                     "question", "completed_boundary", "master", "scene_scheme", "geometry_revision", "decision_id")
             require(all(isinstance(item.get(k), str) and item[k].strip() for k in keys)
-                    and set(item) <= set(keys) | {"mode","upstream_authorized","camera","static_review"},
+                    and set(item) <= set(keys) | {"mode","upstream_authorized","camera","static_review","basis_id"},
                     "request", sorted(item), list(keys))
             if item.get("upstream_authorized") is not True or item["workline"] != wl:
                 raise Error("UPSTREAM_AUTHORIZATION_REQUIRED", wl)
@@ -200,19 +207,25 @@ def first_entry(config, wl, *, request=None, recovery_id=None, apply=False):
         require(len(boards) == int(not opening), "existing_board", len(boards), int(not opening))
         basis = static_basis(config, data, root, state, item, rows)
         methods = {}
+        versions = {}
         for tid, context in ((DIRECTOR, {"complex_space":True}), ("N2D-P11-T03",item.get("camera")),
                              ("N2D-P11-T04",{})):
             result = task(tid, context=context, project_config=data, state=state, decisions=state["decisions"],
                           decision_scope=dict(workline=wl, unit=item["unit"]))
             methods[tid] = [r["id"] for r in result["resources"]]
+            versions.update({r["id"]: fingerprint(r["content"]) for r in result["resources"]})
+        basis["method_versions"] = versions
         entries = []
         if opening:
+            expected_basis = fingerprint([basis, item["original_task"], item["scene_id"], item["unit"],
+                                          item["master"], item["camera"], item["completed_boundary"]])
             if apply:
+                require(item.get("basis_id") == expected_basis, "basis_id", item.get("basis_id"), expected_basis)
                 review = item.get("static_review")
                 require(isinstance(review, dict) and review.keys() == basis["figures"].keys()
                         and all(isinstance(v,str) and v.strip() for v in review.values()),
                         "static_review", item["scene_id"], sorted(basis["figures"]))
-            item.update(basis=basis, protected=state["artifacts"], methods=methods)
+            item.update(basis_id=expected_basis, basis=basis, protected=fingerprint(state["artifacts"]), methods=methods)
             state["open_questions"].append(json.dumps(item, ensure_ascii=False, sort_keys=True))
             tid = DIRECTOR
         else:
@@ -235,15 +248,15 @@ def first_entry(config, wl, *, request=None, recovery_id=None, apply=False):
 def guard_draft(state, root, item):
     """Both staged and normal registration pass this check before writing."""
     from production_records import read_pair
-    protected = item["protected"]
-    extra = [a for a in state["artifacts"] if a not in protected]
+    expected = f'P11-storyboards/{item["workline"]}/{item["unit"]}/{item["scene_id"]}.md'
+    protected = [a for a in state["artifacts"] if a["path"] != expected]
+    extra = [a for a in state["artifacts"] if a["path"] == expected]
     if (state.get("current_task") != DIRECTOR or len(extra) > 1
-            or any(a not in state["artifacts"] for a in protected)):
+            or fingerprint(protected) != item["protected"]):
         raise Error("BLOCKING_DRAFT_ONLY", item["scene_id"])
     if extra:
         art = extra[0]
-        expected = f'P11-storyboards/{item["workline"]}/{item["unit"]}/{item["scene_id"]}.md'
-        if art["kind"] != "storyboard" or art["path"] != expected:
+        if art["kind"] != "storyboard":
             raise Error("BLOCKING_DRAFT_ONLY", expected)
         _, obj = read_pair(root, art)
         rows = obj["records"]
@@ -262,7 +275,11 @@ def verify_returned_entry(board, check, target, unit):
     from production_records import require_matching_white
     from production_storyboard import entry_points
     payload = board["payload"]
-    segments = {s["id"]:s for s in payload["segment_plan"]}
+    plans = payload.get("segment_plan")
+    if not isinstance(plans, list) or not plans or any(not isinstance(s, dict) or
+            not isinstance(s.get("id"), str) or not isinstance(s.get("spans"), list) for s in plans):
+        raise Error("BOARD_PLAN_INVALID", check["scene_id"])
+    segments = {s["id"]:s for s in plans}
     point = next(entry_points([board], segments, unit), None)
     if (not point or check.get("director_basis") != director_basis(board, point)
             or check.get("scene_scheme") != point["scheme"]

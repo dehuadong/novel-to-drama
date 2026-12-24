@@ -471,7 +471,10 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
     if kind in ("video", "preview", "storyboard", "package"):
         from production_state import read_json, _managed, RECOVERY_KIND
         active = state_override or read_json(root / data["state_file"])
-        if _managed(active).get(RECOVERY_KIND, (None, {}))[1].get("mode") == "first_entry":
+        if (_managed(active).get(RECOVERY_KIND, (None, {}))[1].get("mode") == "first_entry"
+                or any(r["kind"] == "storyboard" and r["payload"].get("blocking_draft")
+                       and r["scope"]["workline"] == workline and
+                       (kind != "storyboard" or r["id"] == record) for r in rows)):
             raise ConfigError("BLOCKING_DRAFT_ONLY", kind)
     matches = [r for r in rows if r["scope"]["workline"] == workline
                and r["source_locator"]["artifact_id"] == artifact and r["id"] == record]

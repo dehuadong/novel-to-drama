@@ -927,6 +927,8 @@ def source_checks(root, data, phase, source, rows, *, only_scene=None):
     notes = _source_notes(root, [r for r in local if r["source_locator"]["path"][:3] in due])
     assigned = _source_map(source, inv, known, notes, report)
     mapping = inv.get("scene_unit_map", {})
+    if phase == "P10" and only_scene and not any(s["scene_id"] == only_scene for s in assigned):
+        report("P10", "SOURCE_SCENE_MISSING", dict(scene_id=only_scene), [s["scene_id"] for s in assigned])
     if "P10" in due:
         assets = {r["payload"]["asset_id"] for r in local if r["kind"] in ("asset","variant")}
         if len(inventories) != 1 or set(inv.get("asset_ids", [])) - assets:

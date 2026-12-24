@@ -683,6 +683,32 @@
       "tests": "tests/test_n2d_templates.py::test_white_style_failure_routes_to_asset_method_and_recompiles"
     },
     {
+      "gate_id": "P11-BLOCKING-DRAFT",
+      "codes": [
+        "BLOCKING_DRAFT_ONLY"
+      ],
+      "requirement_source": "storyboard-development/SKILL.md#N2D-P11-T02",
+      "responsible_owner": "storyboard-development",
+      "required_method": "仅登记当前集场的调度草稿，按原边界回传，等资产签收后再核正式交付。",
+      "judgement": "hard",
+      "audit_id": "P11-1021",
+      "implementation": "production_blocking.guard_draft",
+      "tests": "tests/test_entry_recovery.py::test_first_round_trip; tests/test_entry_recovery.py::test_scope_and_reentry"
+    },
+    {
+      "gate_id": "P10-STATIC-FOR-BLOCKING",
+      "codes": [
+        "BLOCKING_STATIC_INVALID"
+      ],
+      "requirement_source": "visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "从获准集场复查静态图、依赖与用户决定，缺源镜事实回 storyboard-development/SKILL.md#N2D-P11-T02，按原边界重验。",
+      "judgement": "hard",
+      "audit_id": "P10-1021",
+      "implementation": "production_blocking.static_basis",
+      "tests": "tests/test_entry_recovery.py::test_first_round_trip; tests/test_entry_recovery.py::test_scope_and_reentry"
+    },
+    {
       "gate_id": "P10-WHITE-DELIVERY",
       "codes": [
         "WHITE_BLOCK_REQUIRED"

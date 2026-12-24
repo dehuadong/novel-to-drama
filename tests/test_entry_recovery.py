@@ -461,6 +461,7 @@ class FirstEntry(unittest.TestCase):
         self.assertFalse(result["applied"])
         self.assertEqual(before, self.path.read_bytes())
         self.assertFalse(result["records"])
+        self.req["basis_id"] = result["recovery"]["basis_id"]
         self.req["static_review"] = {k:"桌与窗可辨，账簿可持" for k in result["recovery"]["basis"]["figures"]}
         return handoff(self.config, WL, self.req, apply=True)["recovery"]["recovery_id"]
 
@@ -470,6 +471,7 @@ class FirstEntry(unittest.TestCase):
         md = (self.root/self.board["path"]).read_text().replace("图5空场与图6入口站位","图1母版，待融合")
         board = obj["records"][0]["data"]
         board.update(blocking_draft=ident)
+        self.board_id = obj["records"][0]["id"]
         from production_state import read_script
         data = json.loads(self.config.read_text())
         script = read_script(self.root, data)
@@ -515,7 +517,7 @@ class FirstEntry(unittest.TestCase):
             handoff(self.config, WL, self.req, apply=True)
         self.register(ident)
         with self.assertRaises(Error) as caught:
-            compile_registered("storyboard", self.config, WL, "p11-board", "BOARD-001")
+            compile_registered("storyboard", self.config, WL, "p11-board", self.board_id)
         self.assertEqual(caught.exception.code, "BLOCKING_DRAFT_ONLY")
         state = json.loads(self.path.read_text())
         state["decisions"][-1]["revision"] = "2"
@@ -523,3 +525,66 @@ class FirstEntry(unittest.TestCase):
         with self.assertRaises(Error) as caught:
             self.finish(ident)
         self.assertEqual(caught.exception.code, "RECOVERY_SCOPE_MISMATCH")
+
+    def test_two_units_without_staging_need_no_handoff(self):
+        from production_records import require_phase_delivery
+        state = json.loads(self.path.read_text())
+        inv = next(a for a in state["artifacts"] if a["kind"] == "asset_inventory")
+        def ordinary(obj):
+            data = obj["records"][0]["data"]
+            data.update(unit_ids=["EP0001","EP0002"], scene_ids=["SC000001","SC000002"],
+                        scene_unit_map={"SC000001":"EP0001","SC000002":"EP0002"})
+            data["category_counts"]["white-blocks"] = 0
+            data["white_block_checks"] = [
+                dict(scene_id=scene, trigger_codes=[], required=False, evidence_locator="单人固定机位")
+                for scene in data["scene_ids"]]
+        _mutate_pair(self.root, inv, ordinary)
+        grant = next(d for d in state["decisions"] if d["key"] == "delivery_units")
+        grant["value"]["units"] = [dict(id="EP0001", range="L1-2"),dict(id="EP0002", range="L3-4")]
+        self.path.write_text(json.dumps(state))
+        data = json.loads((self.root/inv["record_path"]).read_text())["records"][0]["data"]
+        require_phase_delivery("P10", WL, state["artifacts"], data)
+        before = self.path.read_bytes()
+        for unit, scene in zip(data["unit_ids"], data["scene_ids"]):
+            with self.assertRaises(Error) as caught:
+                handoff(self.config, WL, dict(self.req,unit=unit,scene_id=scene))
+            self.assertEqual(caught.exception.diagnostic.get("field"), "pending_entry")
+        self.assertEqual(before, self.path.read_bytes())
+
+    def test_no_advance_or_unscoped_draft(self):
+        from production_state import checked_state, protect_managed_context
+        ident = self.start()
+        self.register(ident)
+        state = json.loads(self.path.read_text())
+        data = json.loads(self.config.read_text())
+        with self.assertRaises(Error) as caught:
+            protect_managed_context(state, dict(state, current_phase="P12"))
+        self.assertEqual(caught.exception.code, "MANAGED_TASK_TRANSITION_REQUIRED")
+        other = deepcopy(state)
+        other["artifacts"].pop(0)
+        with self.assertRaises(Error) as caught:
+            checked_state(data, other, self.root)
+        self.assertEqual(caught.exception.code, "BLOCKING_DRAFT_ONLY")
+        self.finish(ident)
+        with self.assertRaises(Error) as caught:
+            compile_registered("storyboard", self.config, WL, "p11-board", self.board_id)
+        self.assertEqual(caught.exception.code, "BLOCKING_DRAFT_ONLY")
+
+    def test_missing_static_and_unconfirmed_review(self):
+        preview = handoff(self.config, WL, self.req)
+        self.req["basis_id"] = preview["recovery"]["basis_id"]
+        with self.assertRaises(Error) as stale:
+            handoff(self.config, WL, dict(self.req, completed_boundary="已改边界"), apply=True)
+        self.assertEqual(stale.exception.diagnostic["field"], "basis_id")
+        with self.assertRaises(Error) as caught:
+            handoff(self.config, WL, self.req, apply=True)
+        self.assertEqual(caught.exception.diagnostic["field"], "static_review")
+        state = json.loads(self.path.read_text())
+        art = next(a for a in state["artifacts"] if a["artifact_id"] == "p10-scenes")
+        path = self.root/art["path"]
+        original = path.read_bytes()
+        path.unlink()
+        with self.assertRaises(Error):
+            handoff(self.config, WL, self.req)
+        path.write_bytes(original)
+        self.assertFalse(handoff(self.config, WL, self.req)["applied"])
