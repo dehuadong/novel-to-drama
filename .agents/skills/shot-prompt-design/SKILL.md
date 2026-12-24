@@ -47,6 +47,7 @@ description: 将已验收的P11导演设计与分镜编译为视频生成提示�
 
 读取 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`（N2D-STYLE-TRANSLATE），继承已确认风格及参考职责。固定必读 `shot-prompt-design/references/storyboard-previsualization.md#N2D-P12-M04`（人工预演）；按同版决定区分生产板与终稿预演范围。调用 `shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03`，复用 `visual-asset-prompt-design` 资产身份、版本、已登记固定图号及参考职责，复用 `storyboard-development` 镜头/相位映射。不得在 `shot-prompt-design` 重新分配或改写图号。投喂正文使用用户可读别名：图像为 `@图片N`（N 就是 inventory 既有固定图号，不按分段或上传顺序重编号），视频、音频沿用 reference_bindings 中 `@视频N`、`@音频N` 与 logical_id 的绑定。稳定 ID、「图N」只用于登记与接线，不直接进入模型正文。别名不是上传槽位证明：计划态素材仍可使用，实际平台绑定仅在取得真实媒体并核实槽后按接线单登记。区分素材状态、计划引用和实际挂载；不得虚构 actual_slot、文件或已挂载状态；无真实音频参考不造音频号。
 
+按 N2D-P12-M03 从本镜缺失的证据选择素材，先看现有视角与动作窗，再定并用范围。把选定的画面和获准声音写到对应镜行。
 先按 `storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08` 实读本段生产板，再按 N2D-P12-M03 从板格接到每个源镜出现项。无图仍逐格转写。仅有效免板段按 N2D-P12-M02 直接接镜。生产板、可选纯图参考和终稿人工预演分别核对。
 
 每次接线必读 N2D-P12-M03 的三种场景接线和 N2D-P12-M06 的入口核对。逐入口选择已获准的普通实景、实景配独立白模或融合图，复核入口引用、固定图号、实际槽及回执。按 N2D-P12-M03 的表头生成 `UNIT-wiring.md`：`稳定参考号｜素材中文名称｜种类｜实际来源/目标标题｜只控制什么｜不控制什么｜状态｜实际平台绑定`。每素材逐段一行、每项写明具体职责和不承担职责、与正文图号双向核对；静态图号精确承接 inventory 的 image_target，生产板图号按 N2D-P12-M03 核首格引用；未挂载写“未挂载”。空间白模按 N2D-P12-M06 核对入口状态及固定图号；引用的白模行只控制几何与初始站位，不控制材质、人物外貌、服装、光影或后续动态；不将预演故事板自动作为首尾帧或视频输入。
@@ -61,6 +62,7 @@ description: 将已验收的P11导演设计与分镜编译为视频生成提示�
 
 原对白逐字保留在画面主体的发声拍里：用段内时码标出实际发声区间，说话人、对象、语气、语言、口音、停顿与演法写在朗读原文外；画内生成对白按拍对口型。获准生成的画外人声按拍标明声源与画内人物不对口型；画外 VO/OS 默认后期，只在声音栏留时窗、反应与“后期加入，本段不生成人声”，原文由 `audio-editing-design` 执行，不复制进投喂正文；仅已获准段内生成时才作为发声拍写入画面主体。声音栏描述同步音效、环境和层次，不复述对白。无对白直接省略发声拍，不写空占位、独立 `台词：` 栏或新旧混写。每段核心人物按 `audio-editing-design` 已确认声线原样继承紧凑固定声线锁（即使暂不说话也锁声线，不因此造台词），画外说话者在核心人物另列不入画声音身份；有真实音频参考才写参考音频号及职责。STYLE/PERFORMANCE 是固定扩展槽，不重排或省略。空白、占位、仅卡名、「同上」、泛泛风格词不得交付；默认人工预演按 T02，不后置。
 
+同镜多源时先依 N2D-P12-M03 合看首态、接触和收势，按用户选定的切点、取声范围写入本镜。
 必读 `shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03` 的逐格接线，按 N2D-P12-M05 将导演意图转成可拍的动作与镜行，按 N2D-P12-M07 落发声窗及听者反应。
 
 每段先按 N2D-P12-M05 核成片画幅和表现形式，再对照接线与人工预演复查实际构图。每次起草九栏正文，先按 N2D-P12-M05「从已确认事实转译正文」：从已确认源稿写清首帧站位、动作变化、光影与声画，不把专业说明原文或栏目名直接当模型指令。正文不得出现阶段代号、任务 ID、字段名、工作线、流程安排，不得以“按P11”“按既定设计”“见前文”等代指本应写出的视听事实，也不得把“身份与当前造型职责”“站位身份”等空泛标签当用途。正式对白原文按来源保留。完稿遮住源稿独立复读，确认能复述首帧、动作、持物、声源与末态，再逐镜对照源稿查漏增；遗漏或无依据新增回源核实后重写，不靠增删无关字词通过机械检查。
@@ -73,6 +75,7 @@ description: 将已验收的P11导演设计与分镜编译为视频生成提示�
 
 先必读 shot-prompt-design/references/storyboard-previsualization.md#N2D-P12-M04，从冻结终稿还原应交段，逐段写四项、逐格答六问，登记摘要并核对原镜。再执行下列跨稿检查。
 
+视角缺失、动静冲突或取用范围有误时启用 reference_mapping。涉及取声同步同时启用 audio_dialogue_sync，按 N2D-P12-M08 回查原镜。
 读取 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对实际继承及局部变化。调用 `shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08`，执行六步检查、Q0/Q1/Q2分级、十二类反馈诊改及三步复验。开始诊改前，必须逐项明确填写 model_capacity、segment_boundaries、reference_mapping、seven_section_body、cross_segment_continuity、audio_dialogue_sync 六项专业对象判断；storyboard_previsualization 不再作为可跳过开关，`shot-prompt-design/references/storyboard-previsualization.md#N2D-P12-M04` 固定必读并视为本次人工预演诊断对象。对应诊断对象/工作存在时填写 true 并必须完整读取对应模块：模型能力/容量→`shot-prompt-design/references/model-adapters.md#N2D-P12-M01`；生成段边界/时间域→`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`；素材职责/引用接线→`shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03`；七段式正文结构→`shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`；跨段状态/剪辑→`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`；对白/声音同步→`shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`。该类问题不存在时填写 false，不装配对应模块；若本次 capacity_match 新发现已知不足，必须补读 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 指向的对应方法及质量审查资源，即使先前判断未识别该问题；unknown 必须补读能力证据契约。资源装配不等于自动执行修订。区分结构检查、专业审查、用户验收和真实媒体效果；计划素材未生成不构成文本交付缺陷。问题回到对应责任源：`visual-asset-prompt-design`静态资产、`storyboard-development`动态设计、`shot-prompt-design`转译/接线或剧本事实。未经授权不修改上游。
 
 涉及融合图、入口变化或上一段截图，必须同时启用 cross_segment_continuity。复核实际段时必须启用 reference_mapping、segment_boundaries、seven_section_body 和 audio_dialogue_sync，先反查源板与镜行，再做专业对读。
@@ -85,6 +88,7 @@ description: 将已验收的P11导演设计与分镜编译为视频生成提示�
 
 按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）交接风格基准及证据，不混入正文。调用 `shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08`、`shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05` 完成交付复核，并必读 `shot-prompt-design/references/storyboard-previsualization.md#N2D-P12-M04` 的人工预演交付规则；`shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05` 是九标题正文唯一来源，交付前必须逐节核对全部展开、无模板变量及“同上”。 交付前还必须遮去上游正文独立复读最终执行稿，逐镜与源稿双向查漏增；不能以源稿已通过、字段齐全或脚本 PASS 代替最终正文验收。
 
+按 N2D-P12-M08 从成稿反查素材分工、剪辑和取声授权。
 独立交付前必读 `shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03`。逐段只给复核者可复制正文和已授权的可用素材，复述首态、谁对谁做什么、动作结果、声源与出口，再对照板格及场稿。靠猜、靠计划图或靠解释才成立的镜行退回重写，复验原段和相邻接缝。不得留给终审补写。
 
 默认每 UNIT 同时交付并登记 video、wiring、previs 三对独立 MD/JSON：视频逐段独立可复制正文（题名 `SEG000001｜剧情名称｜目标时长`，其下恰一个纯文本代码块）；接线表逐段列实际使用素材及职责/排除职责/状态/实际绑定；每段人工预演按页子标题 `SEG000001｜第01页` 给出逐镜格。生成段与 `storyboard-development` 镜/相位映射、素材计划、跨段边界/剪辑意图及待确认项随对应 JSON 登记；管理说明和台账不混入模型正文。计划素材引用合法，不要求真实媒体。`audio-editing-design`只接收声线基准、段内声音事件与归属及必要后期接口，不重复维护原对白；`ai-production-prompt-development`复用`shot-prompt-design`唯一质量审查规则。
