@@ -195,17 +195,9 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
                               "actual": "交付/00_立项包.md", "status": "PENDING" if result["estimate"] else "CHECKED", "script": "audit_contract.plan"}]
         return
     if tid == "N2D-P10-T05":
-        panel_files = {a["artifact_id"] for a in state["artifacts"]
-                       if a["workline"] == wl and a["kind"] == "storyboard_panels"}
-        for row in rows:
-            if row["kind"] == "inventory":
-                for figure in row["payload"]["image_figures"]:
-                    ref = figure["image_target_ref"]
-                    if ref["scope"]["workline"] == wl and ref["artifact_id"] in panel_files:
-                        continue
-                    if figure["state"] == "active":
-                        expected.setdefault(figure["image_target_ref"]["record_id"],
-                                            ("image_target", "图" + str(figure["figure_number"])))
+        for ident, figure in result["figure_scope"].items():
+            if result["unit"] in figure["units"]:
+                expected.setdefault(ident, ("image_target", "图" + str(figure["number"])))
     found = {r["id"]: r for r in targets}
     if not result["estimate"] and phase == "P12" and tid[-3:] in ("T02", "T04", "T05"):
         for kind in result["kinds"]:
@@ -255,6 +247,189 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
         except (Error, OSError) as exc:
             obj.update(status="FAIL", reason=str(exc))
             result["failures"].append(getattr(exc, "code", "UNREADABLE") + ":" + key)
+
+
+def figure_scope(rows, units, state, wl):
+    """Resolve the complete inventory before projecting any episode. Never join a bare id."""
+    scope = {"project": state["production_project_id"], "workline": wl}
+    local = [r for r in rows if r["scope"] == scope]
+    inventory = next((r for r in local if r["kind"] == "inventory"), None)
+    if not inventory:
+        if any(r["kind"] == "image_target" for r in local):
+            raise Error("P10-FIGURE-UNIT", "inventory missing")
+        return {}
+    inv = inventory["payload"]
+    roster = set(units)
+    by_key = {(r["source_locator"]["artifact_id"], r["id"]): r for r in local}
+    if len(by_key) != len(local) or set(inv["unit_ids"]) != roster:
+        raise Error("P10-FIGURE-UNIT", f"inventory {inv['unit_ids']} / catalog {sorted(roster)}")
+
+    def lookup(ref):
+        target = by_key.get((ref["artifact_id"], ref["record_id"]))
+        if ref["scope"] != scope or not target:
+            raise Error("P10-FIGURE-UNIT", f"unresolved target {ref}")
+        if any(ref[k] != target["version"][k] for k in ("revision", "sha256") if k in ref):
+            raise Error("STALE_REFERENCE", str(ref))
+        return target
+
+    def applies(row):
+        ids = row["payload"].get("unit_ids", list(units))
+        if not ids or len(ids) != len(set(ids)) or not set(ids) <= roster:
+            raise Error("P10-FIGURE-UNIT", f"{row['id']} scope {ids} / {sorted(roster)}")
+        return set(ids)
+
+    for row in local:
+        if row["kind"] in ("asset", "variant", "image_target"):
+            applies(row)
+    figures = {}
+    for item in inv["image_figures"]:
+        if item["state"] != "active":
+            continue
+        ref = item["image_target_ref"]
+        target = lookup(ref)
+        if target["kind"] == "panel":  # validated as a production panel by validate_links
+            continue
+        ident = target["id"]
+        if target["kind"] != "image_target" or ident in figures:
+            raise Error("P10-FIGURE-UNIT", f"ambiguous image {ref}")
+        allowed = applies(target)
+        asset = lookup(target["payload"]["asset_ref"])
+        if asset["kind"] not in ("asset", "variant") or not allowed <= applies(asset):
+            raise Error("P10-FIGURE-UNIT", f"{ident} exceeds {asset['id']} scope")
+        if asset["kind"] == "variant":
+            parent = lookup(asset["payload"]["parent_asset_ref"])
+            if not applies(asset) <= applies(parent):
+                raise Error("P10-FIGURE-UNIT", f"{asset['id']} exceeds {parent['id']} scope")
+        figures[ident] = dict(number=item["figure_number"], ref=ref, units=sorted(allowed),
+                              version=target["version"], record_sha256=target["record_sha256"])
+    for row in local:
+        if row["kind"] == "image_target" and row["id"] not in figures:
+            raise Error("P10-FIGURE-UNIT", f"no active figure for {row['source_locator']}")
+    # A narrowed target cannot remove a real, already recorded consuming occurrence.
+    def require(ref, uid):
+        if ref and (uid not in roster or uid not in figures.get(lookup(ref)["id"], {}).get("units", [])):
+            raise Error("P10-FIGURE-UNIT", f"{uid} requires {ref}")
+
+    for check in inv["white_block_checks"]:
+        uid = inv.get("scene_unit_map", {}).get(check["scene_id"],
+                                                 next(iter(units)) if len(units) == 1 else check["scene_id"])
+        for key in ("scene_ref", "entry_white_ref", "entry_layout_ref"):
+            require(check.get(key), uid)
+    for row in local:
+        if row["kind"] not in ("reference_plan", "generation_segment", "storyboard"):
+            continue
+        payload = row["payload"]
+        uid = (inv.get("scene_unit_map", {}).get(payload.get("scene_id"), payload.get("scene_id"))
+               if row["kind"] == "storyboard" else Path(row["source_locator"]["path"]).name.split("-")[0])
+        if len(units) == 1:
+            uid = next(iter(units))
+        refs = list(payload.get("uses", []))
+        refs.extend(i.get("ref") for i in payload.get("reference_plan", []))
+        for check in payload.get("white_block_checks", []):
+            refs.extend(check.get(k) for k in ("entry_white_ref", "entry_layout_ref"))
+        for ref in refs:
+            if ref and ref.get("record_id") in figures:
+                require(ref, uid)
+    return figures
+
+
+FIGURE_TASKS = ("N2D-P10-T04", "N2D-P10-T05")
+CORRECTION = "图号范围更正 · "
+AUTO_REASON = "原请求未列此图，全片图号误入本集，按有效目标范围排除"
+
+
+def reconcile(text, tid, uid, figures, state, *, context=None, output=None, reviews=None):
+    """Replay append-only corrections against their exact source rows and current evidence."""
+    import html
+    history, fixed = {}, set()
+    header = job_line = condition = ""
+    job = None
+    reviews = dict(reviews or {})
+    kept = []
+    for line in text.splitlines():
+        if line.startswith("### N2D-"):
+            header, job, job_line, condition = line, None, "", ""
+        elif line.startswith("复算输入 · ") and header.startswith("### " + tid + " · "):
+            job_line = line
+            try:
+                job = json.loads(line.split(" · ", 1)[1])
+            except ValueError as exc:
+                raise Error("INVALID_CONTRACT_ROW", header) from exc
+            if not isinstance(job, dict) or not isinstance(job.get("objects", []), list) or not all(
+                    isinstance(o, dict) for o in job.get("objects", [])):
+                raise Error("INVALID_CONTRACT_ROW", header)
+        elif line.startswith("条件 · "):
+            condition = line
+        if line.startswith(CORRECTION):
+            try:
+                entry = json.loads(line[len(CORRECTION):])
+            except ValueError as exc:
+                raise Error("INVALID_FIGURE_CORRECTION", uid) from exc
+            if not isinstance(entry, dict) or entry.get("task") not in FIGURE_TASKS:
+                raise Error("INVALID_FIGURE_CORRECTION", uid)
+            if entry["task"] != tid:
+                continue
+            token = entry.get("replaces")
+            if not isinstance(token, str) or token not in history or token in fixed:
+                raise Error("INVALID_FIGURE_CORRECTION", str(token))
+            prior = history[token]
+            evidence = (job or {}).get("figure_reviews", {})
+            if (not job or not header.startswith("### " + tid + " · ") or prior["condition"] != condition
+                    or not isinstance(evidence, dict)
+                    or not isinstance(entry.get("reason"), str) or not entry["reason"].strip()
+                    or (prior["automatic"] and entry["reason"] != AUTO_REASON)
+                    or (not prior["automatic"] and (not job.get("review") or evidence.get(token) != entry["reason"]))
+                    or entry != dict(prior, reason=entry["reason"])):
+                raise Error("STALE_FIGURE_CORRECTION", token)
+            fixed.add(token)
+            continue
+        if not line.startswith("| " + tid + " | 对象 | "):
+            continue
+        cols = [html.unescape(s.strip()) for s in line.split("|")[1:-1]]
+        if len(cols) != 8 or not all(cols[:5]):
+            raise Error("INVALID_CONTRACT_ROW", line)
+        ident, kind, basis = cols[2:5]
+        fig = figures.get(ident)
+        token = _snapshot([uid, header, job_line, condition, line])
+        if (kind == "image_target" and fig and uid not in fig["units"]
+                and header.startswith("### " + tid + " · ") and isinstance(job, dict)
+                and condition == "条件 · " + cell(job.get("context", {}))):
+            if token in history:
+                raise Error("DUPLICATE_FIGURE_OBLIGATION", token)
+            explicit = any(o.get("id") == ident for o in job.get("objects", []))
+            automatic = (tid == FIGURE_TASKS[1] and not explicit and cols[5] == "待交"
+                         and basis == "图" + str(fig["number"]))
+            history[token] = dict(task=tid, unit=uid, id=ident, basis=basis, replaces=token,
+                                  condition=condition, figure=fig, automatic=automatic,
+                                  script=state["script_input"].get("sha256"))
+        kept.append((token, line, condition))
+
+    lines = []
+    for token, line, cond in kept:
+        if token in fixed or (context is not None and cond != "条件 · " + cell(context)):
+            continue
+        if token in history and output is not None:
+            entry = history[token]
+            if entry["automatic"] and not output.get("estimate"):
+                reason = AUTO_REASON
+            else:
+                reason = reviews.pop(token, None)
+                if not isinstance(reason, str) or not reason.strip():
+                    output.setdefault("review_required", []).append(entry)
+                    reason = None
+            if reason:
+                if entry["id"] in {o.get("id") for o in output.get("request", {}).get("objects", [])
+                                   if isinstance(o, dict)}:
+                    lines.append(line)
+                    continue
+                if any(p["phase"] == "P10" and p["lifecycle"] == "accepted" for p in state["phases"]):
+                    raise Error("ACCEPTED_STATE_CHANGED", "reopen P10 before correction")
+                output.setdefault("corrections", []).append(dict(entry, reason=reason))
+                continue
+        lines.append(line)
+    if reviews:
+        raise Error("INVALID_FIGURE_CORRECTION", str(list(reviews)))
+    return previous_objects("\n".join(lines), tid)
 
 
 def previous_objects(text, tid, context=None):
@@ -324,27 +499,54 @@ def report(result, parents, old):
              cell([o["status"], o.get("reason", ""), o.get("detail", {})])] for o in result["objects"]]
     if rows:
         lines.append(table(["任务", "类型", "对象", "应交", "依据", "实物", "执行", "结果"], rows))
+    if result.get("figure_scope") and tid in FIGURE_TASKS:
+        lines.append(table(["核销集", "对象", "图号", "适用集", "依据", "同版登记"],
+            [[result["unit"], cell(key), str(f["number"]), cell(f["units"]),
+              "本集适用" if result["unit"] in f["units"] else "他集专用，排除",
+              cell(f["ref"])] for key, f in result["figure_scope"].items()]))
+    for change in result.get("corrections", []):
+        lines.append(CORRECTION + json.dumps(change, ensure_ascii=False).replace("<", r"\u003c").replace("|", r"\u007c"))
     lines.append(f"返回 {tid}，按失败对象复验。专业判断与阶段签收另核。")
     return old + "\n\n" + "\n\n".join(lines) + "\n"
 
 
 def registered_duties(root, data, state, phase, wl, rows, audit_unit=None):
+    try:
+        return _registered_duties(root, data, state, phase, wl, rows, audit_unit)
+    except Error as exc:
+        if phase != "P10" or exc.code not in ("P10-FIGURE-UNIT", "INVALID_FIGURE_CORRECTION",
+                "STALE_FIGURE_CORRECTION", "DUPLICATE_FIGURE_OBLIGATION", "STALE_REFERENCE"):
+            raise
+        method = "storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT"
+        return [dict(id="P10-FIGURE-UNIT", status="FAIL", diagnostic=dict(
+            gate_id="P10-FIGURE-UNIT", code=exc.code, field="image_figures / unit_ids", actual=str(exc),
+            limit="active target in authorized scope with valid register evidence", reason=exc.code,
+            evidence={"workline": wl, "unit_filter": audit_unit}, requirement_source=method,
+            responsible_owner="storyboard-director", required_method=method))]
+
+
+def _registered_duties(root, data, state, phase, wl, rows, audit_unit):
     """The ordinary stage gate also sees objects planned before they existed."""
     units, _ = catalog(data, state, wl)
     tasks = [t for t, (stage, _) in definitions([phase]).items() if stage == phase]
     checks = []
+    figures = figure_scope(rows, units, state, wl) if phase == "P10" else {}
     for uid in units:
         if audit_unit and uid != audit_unit:
             continue
         text = snapshot(safe(root, f"交付/{wl}/分集登记/{uid}.md"))
-        if not text:
-            continue
-        if "## 任务契约与核销历史" not in text:
+        text = text or ""
+        if phase != "P10" and "## 任务契约与核销历史" not in text:
             continue
         scoped, _ = select(rows, uid, wl, len(units) == 1)
         actual = {(r["id"], r["kind"]) for r in scoped}
         for tid in tasks:
-            expected = previous_objects(text, tid)
+            expected = (reconcile(text, tid, uid, figures, state) if tid in FIGURE_TASKS
+                        else previous_objects(text, tid))
+            if tid == "N2D-P10-T05":
+                for ident, fig in figures.items():
+                    if uid in fig["units"]:
+                        expected.setdefault(ident, ("image_target", "图" + str(fig["number"])))
             for key, (kind, basis) in expected.items():
                 if (key, kind) not in actual:
                     checks.append({"id": "PLANNED_OBJECT_MISSING", "status": "FAIL",
@@ -406,8 +608,11 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
     phases = data["scope"]["enabled_phases"]
     boards = board_scope(data, state, wl, uid) if "P11" in phases else None
     managed(rel, old, unit_page(wl, units[uid], refs, limit, phases, boards))
-    if not isinstance(request, dict) or set(request) - {"context", "objects", "inputs", "budget", "review", "speakers"}:
+    if not isinstance(request, dict) or set(request) - {"context", "objects", "inputs", "budget", "review", "speakers", "figure_reviews"}:
         raise Error("INVALID_CONTRACT_INPUT", tid)
+    if "figure_reviews" in request and (tid not in FIGURE_TASKS or planning
+            or not isinstance(request["figure_reviews"], dict) or not request.get("review")):
+        raise Error("INVALID_FIGURE_CORRECTION", tid)
     if not isinstance(request.get("speakers", []), list) or any(
             not isinstance(k, str) or not k.strip() for k in request.get("speakers", [])):
         raise Error("INVALID_SPEAKERS", tid)
@@ -439,6 +644,8 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
         if capacity and capacity != "satisfied":
             result["pending"].append("MODEL_CAPACITY:" + capacity)
         _, _, all_rows, diagnostics = records(path, wl, include_reviews=True, state_override=state)
+        if tid in FIGURE_TASKS:
+            result["figure_scope"] = figure_scope(all_rows, units, state, wl)
         rows, scenes = select(all_rows, uid, wl, len(units) == 1)
         if phase == "P12" and not planning:
             from production_validation import board_plan
@@ -473,7 +680,12 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
         if not planning:
             result["pending"].extend(d["code"] for d in diagnostics if d["code"] != "NO_INDEXED_RECORDS")
         if not result["failures"]:
-            expand(result, request, rows, scenes, previous_objects(old, tid, result["context"]), path, root, source, state)
+            if tid in FIGURE_TASKS:
+                prior = reconcile(old, tid, uid, result["figure_scope"], state, context=result["context"],
+                                  output=result, reviews=request.get("figure_reviews"))
+            else:
+                prior = previous_objects(old, tid, result["context"])
+            expand(result, request, rows, scenes, prior, path, root, source, state)
             if not planning and phase != "P0-B":
                 from production_provenance import artifact_header_checks
                 for check in artifact_header_checks(root, state, wl, phase, data=data, rows=rows,
