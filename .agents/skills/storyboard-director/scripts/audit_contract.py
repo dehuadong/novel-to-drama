@@ -558,19 +558,22 @@ def storyboard_returns(root, data, state, rows, board, *, current_job=None):
     return actual
 
 
-def replay(report, text, rows, scenes, ctx):
+def replay(report, text, rows, scenes, ctx, all_rows):
     """Replay actual requests. A tick, estimate or old command cannot supply a result."""
     from production_contract import budget_inputs, definitions, previous_objects, RELEASE, routing, outputs_for
     from slice_context import assemble, estimate
     data, state, root, source, units = ctx
     wl, uid = report["workline"], report["unit"]
+    from production_contract import figure_scope, reconcile, FIGURE_TASKS
     tasks = definitions(report["due"])
+    figures = figure_scope(all_rows, units, state, wl) if "P10" in report["due"] else {}
     requests = replay_requests(text, tasks)
     actual = {(r["id"], r["kind"]) for r in rows}
     for tid, (phase, kinds) in tasks.items():
         if phase not in report["due"]:
             continue
-        expected = previous_objects(text, tid)
+        expected = (reconcile(text, tid, uid, figures, state) if tid in FIGURE_TASKS
+                    else previous_objects(text, tid))
         for ident, (kind, basis) in expected.items():
             if phase != "P0-B" and (ident, kind) not in actual:
                 finding(report, phase, "PLANNED_OBJECT_MISSING", [tid, ident, basis])
@@ -790,7 +793,10 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
                 finding(report, stage, getattr(exc, "code", "UNREADABLE"),
                         dict(object=loc, detail=str(exc), diagnostic=getattr(exc, "diagnostic", None)))
         if text:
-            replay(report, text, scoped, scenes, (data, view, root, source, units))
+            try:
+                replay(report, text, scoped, scenes, (data, view, root, source, units), rows)
+            except Error as exc:
+                finding(report, "P10", exc.code, str(exc))
         if "P10" in due and docs.get(f"{wl}/{SHARED}"):
             variants(report, docs[f"{wl}/{SHARED}"], scoped)
         if "P14" not in due:

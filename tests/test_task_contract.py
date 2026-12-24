@@ -229,3 +229,106 @@ class TaskContract(unittest.TestCase):
         self.assertRaises(st.Error,pc.execute,*self.args,"N2D-P10-T03","P10",self.image,
                           False,True,result["preview_id"])
         self.assertEqual(self.ledger.read_bytes(),before+b"manual\n")
+
+
+class FigureUnitContract(unittest.TestCase):
+    def setUp(self):
+        self.units = ["EP0001", "EP0002"]
+        self.scope = {"project": PROJECT, "workline": WL}
+        self.state = dict(production_project_id=PROJECT, phases=[], script_input={"sha256": "v1"})
+        self.rows = []
+        self.inv = self.add("inventory", "inv", unit_ids=self.units, image_figures=[], white_block_checks=[],
+                            scene_ids=["SC000001", "SC000002"],
+                            scene_unit_map=dict(zip(["SC000001", "SC000002"], self.units)))
+        self.add("asset", "base")
+        for number, ident in enumerate(["shared", "first", "second"], 1):
+            data = self.add("image_target", ident, asset_ref=self.ref("base"))
+            if number > 1:
+                data["unit_ids"] = [self.units[number - 2]]
+            self.inv["image_figures"].append(dict(state="active", figure_number=number,
+                                                  image_target_ref=self.ref(ident)))
+
+    def add(self, kind, ident, **payload):
+        self.rows.append(dict(kind=kind, id=ident, scope=self.scope, payload=payload,
+                              version={"revision":"r1", "sha256":"doc"}, record_sha256="pair",
+                              source_locator={"artifact_id":ident, "path":f"P10-assets/{WL}/{ident}.md"}))
+        return payload
+
+    def ref(self, ident):
+        return dict(scope=self.scope, artifact_id=ident, record_id=ident, revision="r1")
+
+    def figures(self):
+        return pc.figure_scope(self.rows, self.units, self.state, WL)
+
+    def test_shared_and_unit_targets_without_history(self):
+        self.add("panel", "production")
+        self.inv["image_figures"].extend([
+            dict(state="active", figure_number=4, image_target_ref=self.ref("production")),
+            dict(state="retired", figure_number=5, image_target_ref=self.ref("retired"))])
+        figures = self.figures()
+        self.assertEqual(list(figures), ["shared","first","second"])
+        for uid, own in zip(self.units, ["first", "second"]):
+            rows, _ = pc.select(self.rows, uid, WL, False)
+            self.assertEqual({r["id"] for r in rows if r["kind"] == "image_target"}, {"shared", own})
+            self.assertEqual({k for k, f in figures.items() if uid in f["units"]}, {"shared", own})
+        self.inv["image_figures"].pop(2)
+        self.assertRaises(st.Error, self.figures)
+
+    def test_wrong_target_identity_and_revision_before_filtering(self):
+        item = self.inv["image_figures"][-1]
+        ref = item["image_target_ref"]
+        for change in [dict(artifact_id="first"), dict(scope=dict(self.scope, project="other")),
+                       dict(scope=dict(self.scope, workline="other")), dict(sha256="wrong"), dict(revision="r2")]:
+            item["image_target_ref"] = dict(ref, **change)
+            self.assertRaises(st.Error, self.figures)
+        item["image_target_ref"] = ref
+        self.rows.pop()
+        self.assertRaises(st.Error, self.figures)
+
+    def test_source_and_consuming_unit_cannot_be_silently_narrowed(self):
+        for ids in [[], ["EP0003"], ["EP0002", "EP0002"]]:
+            self.rows[-1]["payload"]["unit_ids"] = ids
+            self.assertRaises(st.Error, self.figures)
+        self.rows[-1]["payload"]["unit_ids"] = ["EP0002"]
+        self.rows[1]["payload"]["unit_ids"] = ["EP0001"]
+        self.assertRaises(st.Error, self.figures)
+        self.rows[1]["payload"].clear()
+        self.inv["white_block_checks"] = [dict(scene_id="SC000001", entry_white_ref=self.ref("second"))]
+        self.assertRaises(st.Error, self.figures)
+        self.inv["white_block_checks"].clear()
+        self.add("reference_plan", "plan", reference_plan=[dict(ref=self.ref("second"))])
+        self.rows[-1]["source_locator"]["path"] = f"P12-video-prompts/{WL}/EP0001-wiring.md"
+        self.assertRaises(st.Error, self.figures)
+
+    def history(self, tid, objects=()):
+        return (f"### {tid} · 复验 · FAIL · 1\n复算输入 · " + json.dumps(dict(objects=objects)) +
+                f'\n条件 · {{}}\n| {tid} | 对象 | second | image_target | 图3 | 待交 | 未执行 | MISSING |\n')
+
+    def test_corrections_append_only_and_revision_bound(self):
+        tid = "N2D-P10-T05"
+        text = self.history(tid)
+        result = {}
+        def read(t):
+            return pc.reconcile(t, tid, self.units[0], self.figures(), self.state)
+        self.assertIn("second", read(text))
+        pc.reconcile(text, tid, self.units[0], self.figures(), self.state, output=result)
+        line = pc.CORRECTION + json.dumps(result["corrections"][0]) + "\n"
+        self.assertFalse(read(text + line))
+        self.assertRaises(st.Error, read, text + line + line)
+        self.assertRaises(st.Error, read, line + text)
+        self.rows[-1]["record_sha256"] = "changed"
+        self.assertRaises(st.Error, read, text + line)
+
+    def test_explicit_and_t04_require_individual_review(self):
+        for tid in pc.FIGURE_TASKS:
+            text = self.history(tid, [dict(id="second")])
+            output = {}
+            def check(**kw):
+                return pc.reconcile(text, tid, self.units[0], self.figures(), self.state, **kw)
+            self.assertIn("second", check(output=output))
+            token = output["review_required"][0]["replaces"]
+            self.assertRaises(st.Error, check, output={}, reviews={"other": "no evidence"})
+            self.assertFalse(check(output={}, reviews={token: "verified episode two only"}))
+            self.state["phases"] = [dict(phase="P10", lifecycle="accepted")]
+            self.assertRaises(st.Error, check, output={}, reviews={token: "requires reopen"})
+            self.state["phases"] = []
