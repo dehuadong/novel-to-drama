@@ -136,7 +136,7 @@ def lock(path):
         file.unlink()
 
 
-def atomic(path, data, *, replace=False, markdown=False):
+def atomic(path, data, *, replace=False, markdown=False, expected=None):
     temp = None
     try:
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False,
@@ -150,6 +150,8 @@ def atomic(path, data, *, replace=False, markdown=False):
             f.flush()
             os.fsync(f.fileno())
         if replace:
+            if expected is not None and path.read_bytes() != expected:
+                raise Error("STALE_REPAIR", "state")
             os.replace(temp, path)
         else:
             os.link(temp, path)
@@ -754,6 +756,114 @@ class JsonParser(argparse.ArgumentParser):
         raise Error("INVALID_ARGUMENTS", message)
 
 
+def _inventory_preview(path, args):
+    """Build the sole candidate without reading the misdirected document."""
+    from production_records import ROOTS, digest, workline
+    from production_project import records
+    config_bytes = path.read_bytes()
+    data, root = load_config(path)
+    state_path = root / data["state_file"]
+    raw = state_path.read_bytes()
+    state = checked_state(data, read(state_path))
+    wl = workline(args.workline)
+    if (state.get("workline") != wl or data["scope"].get("workline", wl) != wl
+            or state["current_phase"] != "P10" or _managed(state)
+            or any(p["lifecycle"] == "accepted" for p in state["phases"])):
+        raise Error("REPAIR_SCOPE_BLOCKED", wl)
+    inventories = [a for a in state["artifacts"]
+                   if a["workline"] == wl and a["kind"] == "asset_inventory"]
+    if len(inventories) != 1 or inventories[0]["artifact_id"] != args.artifact:
+        raise Error("REPAIR_TARGET_NOT_UNIQUE", args.artifact)
+    item = inventories[0]
+    prefix = f"{ROOTS['P10']}/{wl}/"
+    old = item["path"]
+    target = prefix + "inventory.md"
+    if (item["phase_anchor"] != "N2D-P10" or old == target
+            or not old.startswith(prefix)
+            or not re.fullmatch(r'[^/\\:\x00-\x1f]+', old[len(prefix):])
+            or old[len(prefix):] in (".", "..")
+            or (root / old).is_symlink() or inside(root, old) != root / old
+            or any(a is not item and old in (a["path"], a["record_path"]) for a in state["artifacts"])):
+        raise Error("REPAIR_PATH_NOT_ELIGIBLE", old)
+    item["path"] = target
+    checked_state(data, state, root)
+    _, _, rows, problems = records(path, wl, state_override=state)
+    if problems or not any(r["kind"] == "inventory" and r["source_locator"]["artifact_id"] == args.artifact
+                           and r["scope"]["workline"] == wl for r in rows):
+        raise Error("REPAIR_INDEX_BLOCKED", str(problems or args.artifact))
+    if state_path.read_bytes() != raw:
+        raise Error("STALE_REPAIR", "state")
+    if path.read_bytes() != config_bytes:
+        raise Error("STALE_REPAIR", "config")
+    scope = dict(project=state["production_project_id"], workline=wl, phase="P10")
+    diff = dict(artifact_id=args.artifact, revision=item["revision"], old_path=old, new_path=target,
+                state_sha256=digest(raw), config_sha256=digest(config_bytes),
+                sha256=item["sha256"], record_sha256=item["record_sha256"],
+                script_sha256=digest(script_path(root, data).read_bytes()))
+    return data, state_path, raw, state, dict(scope=scope, value=diff, applied=False,
+                                             gate_id="P10-INVENTORY-REPAIR",
+                                             current_task=state.get("current_task"), status=state["status"],
+                                             decisions_unchanged=True, phase_accepted=False)
+
+
+def _authorize_inventory(data, state, preview, args):
+    from production_decisions import decision_for, validate_decisions
+    scope, diff = preview["scope"], preview["value"]
+    if args.expected_state_sha256 != diff["state_sha256"]:
+        raise Error("STALE_REPAIR", "state_sha256")
+    existing = state.get("decisions", [])
+    grant = decision_for(existing, "authorization", scope)
+    note = data["scope"].get("authorization_note")
+    if (not grant or not _nonempty(note) or note == "withdrawn" or grant.get("value") != note):
+        raise Error("REPAIR_NOT_AUTHORIZED", "authorization")
+    if Path(args.decisions).resolve().is_relative_to(Path(args.config).resolve().parent):
+        raise Error("REPAIR_NOT_AUTHORIZED", "use an independent decision file outside the project")
+    evidence = read(args.decisions)
+    validate_decisions(evidence, scope["project"])
+    combined = existing + evidence
+    validate_decisions(combined, scope["project"])
+    if any(d["key"] != "repair_inventory_path" or "value" not in d for d in evidence):
+        raise Error("REPAIR_NOT_AUTHORIZED", "repair_inventory_path")
+    chosen = decision_for(combined, "repair_inventory_path", scope)
+    if (not chosen or chosen not in evidence or chosen["decision_id"] != args.decision_id
+            or chosen["scope"] != scope or chosen["revision"] != diff["revision"]
+            or chosen["value"] != diff):
+        raise Error("REPAIR_NOT_AUTHORIZED", "decision_id")
+
+
+def _publish_inventory(path, state_path, raw, state):
+    from production_records import digest
+    text = json.dumps(state, ensure_ascii=False, indent=2) + "\n"
+    if state_path.read_bytes() != raw:
+        raise Error("STALE_REPAIR", "state")
+    if not (state_path.stat().st_mode & 0o222) or not os.access(state_path, os.W_OK):
+        raise Error("REPAIR_NOT_AUTHORIZED", "read-only state")
+    atomic(state_path, text, replace=True, markdown=True, expected=raw)
+    try:
+        actual = state_path.read_bytes()
+        if actual != text.encode("utf-8"):
+            raise Error("REPAIR_READBACK_FAILED", "state")
+        data, root = load_config(path)
+        checked_state(data, read(state_path), root)
+    except Exception:
+        atomic(state_path, raw.decode("utf-8"), replace=True, markdown=True)
+        raise
+    return digest(actual)
+
+
+def repair_inventory(path, args):
+    if not args.workline or not args.artifact or (
+            args.apply and not all((args.decisions, args.decision_id, args.expected_state_sha256))):
+        raise Error("INVALID_ARGUMENTS", "repair requires workline, artifact and explicit apply evidence")
+    with lock(path):
+        data, state_path, raw, state, result = _inventory_preview(path, args)
+        if args.apply:
+            _authorize_inventory(data, state, result, args)
+            result["after_sha256"] = _publish_inventory(path, state_path, raw, state)
+            result.update(applied=True, decision_id=args.decision_id)
+        return result
+
+
 def main(argv=None):
     parser = JsonParser()
     sub = parser.add_subparsers(dest="operation", required=True)
@@ -764,6 +874,15 @@ def main(argv=None):
             cmd.add_argument("--input", required=True)
             cmd.add_argument("--apply", action="store_true")
             cmd.add_argument("--preview-id")
+        if name == "recover":
+            cmd.allow_abbrev = False
+            cmd.add_argument("--repair-inventory-path", action="store_true")
+            cmd.add_argument("--workline")
+            cmd.add_argument("--artifact")
+            cmd.add_argument("--expected-state-sha256")
+            cmd.add_argument("--decision-id")
+            cmd.add_argument("--decisions")
+            cmd.add_argument("--apply", action="store_true")
         if name == "init":
             cmd.add_argument("--decisions")
         if name == "update-state":
@@ -784,7 +903,23 @@ def main(argv=None):
             print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
             return 0
         path = Path(args.config).absolute()
-        if args.operation == "init":
+        if args.operation == "recover" and args.repair_inventory_path:
+            try:
+                result = repair_inventory(path, args)
+            except (Error, OSError, ValueError) as exc:
+                code = getattr(exc, "code", "INVALID_INPUT")
+                method = "storyboard-director/references/production-cli.md#N2D-INVENTORY-PATH-REPAIR"
+                diagnostic = dict(gate_id="P10-INVENTORY-REPAIR", status="FAIL",
+                                  field="artifacts.path", actual=str(exc),
+                                  limit="one verified inventory path in the active P10 workline",
+                                  requirement_source=method, reason=code,
+                                  evidence=dict(workline=args.workline, artifact_id=args.artifact),
+                                  responsible_owner="storyboard-director", required_method=method)
+                raise Error(code, str(exc), diagnostic={"diagnostics": [diagnostic]}) from exc
+        elif args.operation == "recover" and any((args.apply, args.workline, args.artifact,
+                                                  args.expected_state_sha256, args.decision_id, args.decisions)):
+            raise Error("INVALID_ARGUMENTS", "ordinary recover is read-only")
+        elif args.operation == "init":
             decisions = read(args.decisions) if args.decisions is not None else None
             if args.decisions is not None and not isinstance(decisions, list):
                 raise Error("DECISIONS_INVALID", "expected a decision array")
@@ -870,7 +1005,7 @@ def main(argv=None):
     except (Error, OSError, ValueError) as exc:
         print(json.dumps({"status": "ERROR", "code": getattr(exc, "code", "INVALID_INPUT"),
                           "message": str(exc), **(exc.diagnostic if isinstance(exc, Error)
-                                                   and exc.code == "ACCEPTANCE_GATE_FAILED" else {})},
+                                                   and (exc.code == "ACCEPTANCE_GATE_FAILED" or "diagnostics" in exc.diagnostic) else {})},
                          ensure_ascii=False))
         return 1
 
