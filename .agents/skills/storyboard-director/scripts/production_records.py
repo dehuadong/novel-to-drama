@@ -607,7 +607,8 @@ def validate_data(kind, data, record_id=None):
                 if item.get("scene_scheme") != "fused" or not isinstance(bindings, list):
                     binding_error(item["scene_id"], "entry_bindings", bindings, "融合方案的后续入口列表")
                 for b in bindings:
-                    if (not isinstance(b, dict) or type(b.get("occurrence")) is not int
+                    if (not isinstance(b, dict) or b.get("entry_white_ref") is not None
+                            or type(b.get("occurrence")) is not int
                             or type(b.get("start_ms")) is not int or not isinstance(b.get("entry_span_id"), str)
                             or not b["entry_span_id"].strip()):
                         binding_error(item["scene_id"], "entry_bindings", b, "段内出现序号、源时码与切入标识")
@@ -1161,7 +1162,7 @@ def verify_fused_entries(rows, owner, check, first, current, decisions, model):
     bindings = check.get("entry_bindings", [])
     sources = [row for row in rows if row["kind"] == "storyboard" and row["scope"] == owner["scope"]
                and row["payload"]["scene_id"] == scene]
-    if not sources and not bindings:
+    if not sources and not bindings and not check.get("director_basis"):
         return []  # Existing single-target inventories may precede formal storyboards.
     if len(sources) != 1:
         binding_error(scene, "source_record", len(sources), "同工作线唯一场稿")
@@ -1422,12 +1423,8 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
               and r["scope"]["workline"] == wl and r["payload"].get("blocking_draft")}
     schemes = {}
     selected = set()
+    outside_unit = set()
     for check in inventory.get("white_block_checks", []):
-        if (audit_unit and check.get("scene_scheme") == "fused"
-                and inventory.get("scene_unit_map", {}).get(check["scene_id"], audit_unit) != audit_unit):
-            selected.add(identity(check["scene_ref"]))
-            selected.update(identity(b["entry_layout_ref"]) for b in check.get("entry_bindings", []))
-            continue
         draft = drafts.get(check["scene_id"])
         if draft and not check.get("pending_entry"):
             from production_blocking import verify_returned_entry
@@ -1462,6 +1459,12 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                         or current(white["white_block"]["scene_ref"], owner).get("geometry_revision") != domain[1]):
                     fail("INVALID_WHITE_BLOCK_SOURCE", check["scene_id"])
         if scheme == "fused":
+            # Retain global geometry and decision checks. An excluded episode
+            # cannot supply a verified binding for the episode under review.
+            if audit_unit and inventory.get("scene_unit_map", {}).get(check["scene_id"], audit_unit) != audit_unit:
+                outside_unit.add(identity(check["scene_ref"]))
+                outside_unit.update(identity(b["entry_layout_ref"]) for b in check.get("entry_bindings", []))
+                continue
             links = verify_fused_entries(sources, owner, check, target, current, decisions, model)
             selected.update(identity(link) for link in links)
         selected.add(identity(check["scene_ref"]))
@@ -1516,7 +1519,7 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                 key = (wl, owner["source_locator"]["artifact_id"], owner["id"])
                 if key not in active:
                     continue
-                if key not in selected:
+                if key not in selected and key not in outside_unit:
                     binding_error(owner["id"], "entry_layout_ref", key, "按同版场稿绑定活动融合图或退役未用图")
                 master_geometry(current(w["scene_ref"], owner), w)
                 for r in p["source_refs"]:
@@ -1757,7 +1760,7 @@ class AuditView(dict):
     def binding_evidence(self, root, rows, wl):
         from pathlib import Path
         inventory = next((r for r in rows if r["kind"] == "inventory" and r["scope"]["workline"] == wl), None)
-        if not inventory:
+        if not inventory or not self.binding_sources:
             return []
         inv = inventory["payload"]
         units = inv.get("scene_unit_map", {})

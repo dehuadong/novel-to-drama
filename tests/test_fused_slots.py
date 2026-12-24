@@ -126,7 +126,10 @@ class FusedSlots(unittest.TestCase):
         b["exit_state"]["prop_positions"][0]["position"] = dest
         def shift(obj):
             obj["records"][0]["data"].update(state_events=b["state_events"], exit_state=b["exit_state"])
-        t.rewrite("p11-board", mutate=shift)
+        board_text = t.paired_text("p11-board").replace("开口时松手", "开口时将账簿推向桌东，随即松手").replace(
+            "调度：周砚走到", "调度：图7入口，账簿已到中央木桌东侧。周砚走到").replace(
+            "账册合拢未触碰", "账册合拢，停在桌东")
+        t.rewrite("p11-board", mutate=shift, md_text=board_text)
         seg = b["segment_plan"][0]
         first, later = entry_points([board], {SID:seg}, "SC000001")
         new = ref("p10-scenes", "EAST")
@@ -161,11 +164,15 @@ class FusedSlots(unittest.TestCase):
         lines = t.paired_text("p12-video").splitlines(True)
         t.rewrite("p12-video", mutate=video, md_text="".join(
             line+line.replace("@图片6","@图片7").replace("桌面中央","中央木桌东侧")
-            if "@图片6" in line else line for line in lines))
+            if "@图片6" in line else line for line in lines).replace(
+                "未被触碰", "林晚说完后将它推至桌东").replace("未触碰的账簿保持静止", "账簿被推后在桌东停稳").replace(
+                "周砚在桌前站定。", "林晚把账簿推向桌东，周砚在桌前站定。"))
         return binding
 
     def test_bound_return(self):
         binding = self.two_entries()
+        source = compile_registered("storyboard", self.t.config, WL, "p11-board", "BOARD")[0]
+        self.assertEqual([e["figure_number"] for e in source["entries"]], [6, 7])
         result = self.compile()
         self.assertEqual(result["figure_numbers"], [2,3,4,6,7])
         uses = result["reference_usage"]
@@ -179,7 +186,7 @@ class FusedSlots(unittest.TestCase):
                 obj["records"][0]["data"]["white_block_checks"][0]["entry_bindings"] = items
             self.t.rewrite("p10-inventory", mutate=update)
             return self.compile()
-        for bad in ([], [binding,binding], [dict(binding, occurrence=1)], [dict(binding, entry_span_id="SP1")],
+        for bad in ([], [dict(binding, entry_white_ref=LINK)], [binding,binding], [dict(binding, occurrence=1)], [dict(binding, entry_span_id="SP1")],
                     [dict(binding, source_record=dict(binding["source_record"], revision="past"))],
                     [dict(binding, state_version="changed")], [dict(binding, phase_refs=["wrong"])],
                     [dict(binding, unit="EP0002")], [dict(binding, geometry_revision="old")]):
@@ -248,6 +255,31 @@ class FusedSlots(unittest.TestCase):
         with self.assertRaisesRegex(Error, "EAST") as unused:
             records(t.config, WL)
         self.assertEqual(unused.exception.code, "FUSED_ENTRY_INVALID")
+
+    def test_return_after_cutaway(self):
+        from copy import deepcopy
+        from production_project import records
+        from production_records import binding_basis, match_entries
+        from production_storyboard import entry_points
+        fuse(self.t)
+        _, _, rows, _ = records(self.t.config, WL)
+        board = next(r for r in rows if r["kind"] == "storyboard")
+        other = deepcopy(board)
+        other["payload"].update(scene_id="SC000002", white_block_check={"required":False})
+        plan = board["payload"]["segment_plan"][0]
+        plan["spans"].insert(1, dict(plan["spans"][0], shot_ref="SC000002-SH0001"))
+        segments = {SID:plan}
+        boards = [board, other]
+        first, again = entry_points(boards, segments, "SC000001")
+        self.assertEqual((first["occurrence"], again["occurrence"]), (1, 3))
+        choice = next(r for r in rows if r["kind"] == "inventory")["payload"]["white_block_checks"][0]
+        with self.assertRaisesRegex(Error, "occurrence"):
+            match_entries(rows, boards, {"segments":segments}, "SC000001")
+        later = binding_basis(board, again, plan["spans"][2])
+        choice["entry_bindings"] = [dict(later, entry_layout_ref=LINK)]
+        entries = match_entries(rows, boards, {"segments":segments}, "SC000001")
+        self.assertEqual([e["figure_number"] for e in entries], [6, 6])
+        self.assertEqual(entries[-1]["entry_span_id"], "SP3")
 
     def test_entry(self):
         self.assertEqual(self.compile()["reference_usage"]["mounted"]["image"], 0)
