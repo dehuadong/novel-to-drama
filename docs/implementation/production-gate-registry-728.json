@@ -696,6 +696,19 @@
       "tests": "tests/test_entry_recovery.py::test_first_round_trip; tests/test_entry_recovery.py::test_scope_and_reentry"
     },
     {
+      "gate_id": "P10-FUSED-ENTRY-BINDING",
+      "codes": [
+        "FUSED_ENTRY_INVALID"
+      ],
+      "requirement_source": "visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "按单元、段和出现次序复算同版场稿。事实冲突回 storyboard-development，缺图回资产，复验原入口及相邻段。",
+      "judgement": "hard",
+      "audit_id": "P10-1022",
+      "implementation": "production_records.verify_fused_entries",
+      "tests": "tests/test_fused_slots.py::test_bound_return; tests/test_fused_slots.py::test_stale_binding"
+    },
+    {
       "gate_id": "P10-STATIC-FOR-BLOCKING",
       "codes": [
         "BLOCKING_STATIC_INVALID"

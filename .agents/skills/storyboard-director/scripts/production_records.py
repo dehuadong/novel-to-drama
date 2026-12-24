@@ -602,6 +602,17 @@ def validate_data(kind, data, record_id=None):
         seen_scenes = set()
         for item in data["white_block_checks"]:
             white_check(item, scene=True)
+            if "entry_bindings" in item:
+                bindings = item["entry_bindings"]
+                if item.get("scene_scheme") != "fused" or not isinstance(bindings, list):
+                    binding_error(item["scene_id"], "entry_bindings", bindings, "融合方案的后续入口列表")
+                for b in bindings:
+                    if (not isinstance(b, dict) or type(b.get("occurrence")) is not int
+                            or type(b.get("start_ms")) is not int or not isinstance(b.get("entry_span_id"), str)
+                            or not b["entry_span_id"].strip()):
+                        binding_error(item["scene_id"], "entry_bindings", b, "段内出现序号、源时码与切入标识")
+                    ref(b.get("source_record"))
+                    ref(b.get("entry_layout_ref"))
             if "pending_entry" in item:
                 _text_fields(item, "pending_entry", "white_block_checks")
                 if any(item.get(k) for k in ("scene_scheme", "entry_layout_ref", "entry_white_ref")):
@@ -1125,6 +1136,75 @@ def validate_placement(layout, *, target=False):
             fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH", "held_prop_refs")
 
 
+def binding_error(scene, field, actual, expected):
+    reason = f"{scene} 融合入口 {field} 与同版场稿或实际选图不符"
+    raise Error("FUSED_ENTRY_INVALID", reason, diagnostic=dict(
+        field=field, evidence=scene, actual=actual, limit=expected, reason=reason))
+
+
+def binding_basis(board, point, span):
+    """Only source facts, never a digest of downstream figure assignments."""
+    from production_blocking import director_basis
+    basis = director_basis(board, point)
+    source = basis.pop("source")
+    return dict(basis, source_record=source,
+                entry_span_id=span.get("span_id", f"SP{point['occurrence']}"),
+                geometry_revision=point["state"].get("geometry_revision"))
+
+
+def verify_fused_entries(rows, owner, check, first, current, decisions, model):
+    from production_validation import source_plan
+    from production_storyboard import entry_points
+    scene = check["scene_id"]
+    inventory = owner["payload"]
+    unit = inventory.get("scene_unit_map", {}).get(scene, inventory["unit_ids"][0])
+    bindings = check.get("entry_bindings", [])
+    sources = [row for row in rows if row["kind"] == "storyboard" and row["scope"] == owner["scope"]
+               and row["payload"]["scene_id"] == scene]
+    if not sources and not bindings:
+        return []  # Existing single-target inventories may precede formal storyboards.
+    if len(sources) != 1:
+        binding_error(scene, "source_record", len(sources), "同工作线唯一场稿")
+    source = sources[0]
+    boards = [source]
+    if not source["payload"].get("blocking_draft"):
+        unit, boards = plan_boards(rows, owner["scope"], scene)
+    plan = source_plan(boards, model or source["payload"].get("model_key"), decisions, unit)
+    segments = plan["segments"]
+    points = [p for p in entry_points(boards, segments, unit) if p["scene_id"] == scene]
+    expected_bindings = [binding_basis(source, point,
+                          segments[point["segment_id"]]["spans"][point["occurrence"]-1])
+                         for point in points[1:]]
+    if not points or len(bindings) != len(expected_bindings):
+        binding_error(scene, "entry_bindings", len(bindings),
+                      expected_bindings if points else "场稿缺少首个适用入口")
+    selected = []
+    for sid in {point["segment_id"] for point in points}:
+        ids = [span.get("span_id", f"SP{idx}") for idx, span in enumerate(segments[sid]["spans"], 1)]
+        if any(not isinstance(key, str) or not key.strip() for key in ids) or len(ids) != len(set(ids)):
+            binding_error(scene, sid, ids, "段内唯一的区间标识")
+    for i, point in enumerate(points):
+        sid, index = point["segment_id"], point["occurrence"]
+        record = bindings[i - 1] if i else check
+        link = record["entry_layout_ref"]
+        if i:
+            for name, value in expected_bindings[i - 1].items():
+                if record.get(name) != value:
+                    binding_error(scene, f"{sid}/{index}/{name}", record.get(name), value)
+        if point["binding"] is not None and point["binding"] != link:
+            binding_error(scene, f"{sid}/{index}/entry_ref", point["binding"], link)
+        target = current(link, owner)
+        if (point["scheme"] not in (None, "fused") or link["scope"] != owner["scope"]
+                or target["template_id"] != "SCENE-FUSED" or target["asset_id"] != first["asset_id"]
+                or unit not in target.get("unit_ids", [unit])
+                or target["scene_layout"]["geometry_revision"] != check["geometry_revision"]
+                or target["scene_layout"]["scene_ref"] != first["scene_layout"]["scene_ref"]):
+            binding_error(scene, f"{sid}/{index}/entry_layout_ref", link, [unit, check["geometry_revision"]])
+        require_matching_white(point["state"], target)
+        selected.append(link)
+    return selected
+
+
 def match_entries(rows, boards, plan, unit):
     """Resolve the existing inventory only. Never manufacture a figure or choose between ties."""
     from production_storyboard import entry_points
@@ -1132,11 +1212,13 @@ def match_entries(rows, boards, plan, unit):
     local = [r for r in rows if r["scope"] == scope]
     inventory = next((r["payload"] for r in local if r["kind"] == "inventory"), {})
     targets = {(r["source_locator"]["artifact_id"],r["id"]): r for r in local if r["kind"] == "image_target"}
-    schemes = {c["scene_id"]:c.get("scene_scheme") for c in inventory.get("white_block_checks", [])}
+    checks = {c["scene_id"]: c for c in inventory.get("white_block_checks", [])}
+    seen = set()
     entries = []
     for point in entry_points(boards,plan["segments"],unit):
         state = point["state"]
-        scheme = schemes.get(point["scene_id"]) or point["scheme"]
+        choice = checks.get(point["scene_id"], {})
+        scheme = choice.get("scene_scheme") or point["scheme"]
         candidates, geometry = [], False
         for figure in inventory.get("image_figures", []):
             link = figure["image_target_ref"]
@@ -1166,6 +1248,21 @@ def match_entries(rows, boards, plan, unit):
             candidates.append(dict(ref=link,figure_number=figure["figure_number"]))
         point["scheme"] = scheme
         binding = point.pop("binding")
+        if choice.get("scene_scheme") == "fused":
+            scene = point["scene_id"]
+            if scene in seen:
+                record = next((b for b in choice.get("entry_bindings", [])
+                               if (b["unit"], b["segment_id"], b["occurrence"]) ==
+                               (unit, point["segment_id"], point["occurrence"])), None)
+                if not record:
+                    binding_error(scene, "occurrence", point["occurrence"], point["segment_id"])
+                point["entry_span_id"] = record["entry_span_id"]
+            else:
+                seen.add(scene)
+                record = choice
+            if binding is not None and binding != record["entry_layout_ref"]:
+                binding_error(scene, "entry_ref", binding, record["entry_layout_ref"])
+            binding = record["entry_layout_ref"]
         if binding is not None:
             candidates = [item for item in candidates if item["ref"] == binding]
             if not candidates:
@@ -1270,7 +1367,8 @@ def require_matching_white(state, target):
             fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH", w["state_key"])
 
 
-def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), aspect_ratio=None):
+def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), aspect_ratio=None,
+                   model=None, evidence=(), audit_unit=None):
     """Cross-file figure/white-block identity checks, without semantic image claims."""
     from production_project import reference_targets, _edge_allowed
     diagnostics = diagnostics if diagnostics is not None else []
@@ -1319,11 +1417,17 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                 or scene.get("environment") != w["environment"]):
             fail("INVALID_SCENE_SOURCE", w["scene_ref"])
 
-    drafts = {r["payload"]["scene_id"]:r for r in rows if r["kind"] == "storyboard"
+    sources = [*rows, *evidence]
+    drafts = {r["payload"]["scene_id"]:r for r in sources if r["kind"] == "storyboard"
               and r["scope"]["workline"] == wl and r["payload"].get("blocking_draft")}
     schemes = {}
     selected = set()
     for check in inventory.get("white_block_checks", []):
+        if (audit_unit and check.get("scene_scheme") == "fused"
+                and inventory.get("scene_unit_map", {}).get(check["scene_id"], audit_unit) != audit_unit):
+            selected.add(identity(check["scene_ref"]))
+            selected.update(identity(b["entry_layout_ref"]) for b in check.get("entry_bindings", []))
+            continue
         draft = drafts.get(check["scene_id"])
         if draft and not check.get("pending_entry"):
             from production_blocking import verify_returned_entry
@@ -1357,6 +1461,9 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                 if (white["white_block"]["scene_ref"] not in target["source_refs"]
                         or current(white["white_block"]["scene_ref"], owner).get("geometry_revision") != domain[1]):
                     fail("INVALID_WHITE_BLOCK_SOURCE", check["scene_id"])
+        if scheme == "fused":
+            links = verify_fused_entries(sources, owner, check, target, current, decisions, model)
+            selected.update(identity(link) for link in links)
         selected.add(identity(check["scene_ref"]))
 
     marker_by_actor = {}
@@ -1410,7 +1517,7 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                 if key not in active:
                     continue
                 if key not in selected:
-                    fail("NEEDS_DECISION", owner["id"])
+                    binding_error(owner["id"], "entry_layout_ref", key, "按同版场稿绑定活动融合图或退役未用图")
                 master_geometry(current(w["scene_ref"], owner), w)
                 for r in p["source_refs"]:
                     source = current(r, owner)
@@ -1638,11 +1745,34 @@ class AuditView(dict):
             return path[2] == unit or (not multi and not path[2].startswith("EP"))
 
         self["artifacts"] = [a for a in state["artifacts"] if visible(a)]
+        # An entry source is evidence, not a delivered P11 artifact.
+        self.binding_sources = [a for a in state["artifacts"] if a["workline"] == wl
+                                and a["kind"] == "storyboard" and not visible(a)]
         for phase in self["phases"]:
             if phase["phase"] not in due and phase["lifecycle"] == "accepted":
                 # Future stages are outside the view. Preserve all actual decisions on disk.
                 self["phases"] = [p for p in self["phases"] if p is not phase] + [dict(
                     phase, lifecycle="pending", review_status="not_started")]
+
+    def binding_evidence(self, root, rows, wl):
+        from pathlib import Path
+        inventory = next((r for r in rows if r["kind"] == "inventory" and r["scope"]["workline"] == wl), None)
+        if not inventory:
+            return []
+        inv = inventory["payload"]
+        units = inv.get("scene_unit_map", {})
+        needed = {units.get(c["scene_id"]) for c in inv["white_block_checks"]
+                  if c.get("scene_scheme") == "fused" and (not self.unit or units.get(c["scene_id"], self.unit) == self.unit)}
+        evidence = []
+        for a in self.binding_sources:
+            if units.get(Path(a["path"]).stem) not in needed:
+                continue
+            _, obj = read_pair(root, a)
+            for item in obj["records"]:
+                evidence.append(dict(id=item["id"], kind=item["kind"], scope=inventory["scope"],
+                                     source_locator=a, version=dict(revision=a["revision"], sha256=a["sha256"]),
+                                     payload=item["data"]))
+        return evidence
 
     def inventory_for_unit(self, inventory):
         if not inventory or not self.unit:

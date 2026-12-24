@@ -1007,6 +1007,9 @@ def main(argv=None):
         print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
         return 0
     except (Error, OSError, ValueError) as exc:
+        if isinstance(exc, Error) and exc.code == "FUSED_ENTRY_INVALID":
+            from production_gate_contract import error_diagnostic
+            exc.diagnostic = {"diagnostics": [error_diagnostic("update-state", exc, {})]}
         print(json.dumps({"status": "ERROR", "code": getattr(exc, "code", "INVALID_INPUT"),
                           "message": str(exc), **(exc.diagnostic if isinstance(exc, Error)
                                                    and (exc.code == "ACCEPTANCE_GATE_FAILED" or "diagnostics" in exc.diagnostic) else {})},

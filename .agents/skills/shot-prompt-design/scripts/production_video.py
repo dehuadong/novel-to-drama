@@ -2111,8 +2111,14 @@ def _reference_usage(root, sid, segment, wiring, table, rows, workline):
         if choice.get("scene_scheme") == "fused":
             for entry in entries:
                 if entry["scene_id"] == choice["scene_id"]:
-                    _reference_check(entry.get("entry_layout_ref"), sid, "entry_layout_ref",
-                                     entry, "按已选融合方案核入口，缺目标退回资产")
+                    span_id = entry["entry_span_id"]
+                    matches = [b for b in choice.get("entry_bindings", [])
+                               if b["segment_id"] == sid and b["entry_span_id"] == span_id]
+                    expected = (matches[0] if matches else choice)["entry_layout_ref"]
+                    _reference_check(len(matches) <= 1 and entry.get("entry_layout_ref") == expected,
+                                     sid, span_id, entry.get("entry_layout_ref"), expected)
+                    count = sum(i.get("ref") == expected for i in items if i["media_type"] == "image")
+                    _reference_check(count == 1, sid, span_id, count, "同一融合目标只接一行")
         if (choice.get("scene_scheme") in ("single", "separate")
                 and any(c["scene_id"] == choice["scene_id"] for c in entries)):
             _reference_check(any(_same_ref_target(i.get("ref"), choice["scene_ref"])
@@ -2161,7 +2167,9 @@ def _fused_surface(layout, figure, check, segment, items, table, anchors, timeli
                          location, "融合图职责", duty, "空间、材质与初始站位")
     positive = [part for text in contexts for part in re.split("[，,]", text)
                 if not re.search("不要|不用|并非|禁止|取消|不保留|不出现|不得|移除|没有|去掉", part)]
-    _reference_check(all(any(f in part for part in positive) for f in facts)
+    # A registered finish or wall description can itself contain several clauses.
+    _reference_check(all(any(f in part for part in positive)
+                         for fact in facts for f in re.split("[，,]", fact) if f.strip())
                      and not any(_claims_motion(text) for text in contexts),
                      location, "场景资产", contexts, facts)
     for other in items:
