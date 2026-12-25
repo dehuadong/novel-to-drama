@@ -60,6 +60,7 @@ def main(argv=None):
     project.add_argument("--id")
     project.add_argument("--at")
     project.add_argument("--input")
+    project.add_argument("--return-incomplete", action="store_true")
     project.add_argument("--upstream-complete", action="store_true")
     project.add_argument("--impact-reviewed", action="store_true")
     compile_command = sub.add_parser("compile")
@@ -183,6 +184,8 @@ def main(argv=None):
             finally:
                 if temp is not None:
                     temp.unlink(missing_ok=True)
+        if args.operation == "project" and args.return_incomplete and args.action != "resume":
+            raise ConfigError("INVALID_ARGUMENTS", "return-incomplete requires project resume")
         if args.operation == "project" and args.action == "migrate-layout":
             from production_migration import migrate_layout
             result = migrate_layout(args.config, args.apply)
@@ -630,7 +633,8 @@ def main(argv=None):
                     raise ConfigError("MISSING_FIELD", "recovery id")
                 from production_recovery import resume
                 result = resume(args.config, args.workline, args.id,
-                                upstream_complete=args.upstream_complete,
+                                upstream_complete=args.upstream_complete, return_incomplete=args.return_incomplete,
+                                review=load_input(args.input) if args.input else None,
                                 impact_reviewed=args.impact_reviewed, apply=args.apply)
             envelope["result"] = result
             envelope["scope"] = result["scope"]

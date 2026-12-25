@@ -293,7 +293,7 @@ def apply_events(initial_states, events):
             if not isinstance(transition, dict) or "to" not in transition:
                 conflicts.append(field)
                 continue
-            if field not in current or current[field] is None:
+            if field not in current or (current[field] is None and not (field == "holder_ref" and "prop_ref" in current)):
                 unknown.append(field)
             elif "from" not in transition:
                 missing.append(field)

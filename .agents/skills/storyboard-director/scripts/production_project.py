@@ -149,7 +149,10 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
                 diagnostics.append({"code": "SELECTOR_COVERAGE_UNVERIFIED", "id": row["id"], "ref": ref})
     from production_records import AuditView
     view = state if isinstance(state, AuditView) else None
+    from production_state import _managed, RECOVERY_KIND
+    recovery = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
     validate_links(result, workline, grants, diagnostics, decisions=state.get("decisions", []),
+                   reentry=recovery if recovery.get("mode") == "first_entry" else None,
                    evidence=view.binding_evidence(root, result, workline) if view else (),
                    audit_unit=view.unit if view else None,
                    aspect_ratio=data.get("production_spec", {}).get("aspect_ratio"),

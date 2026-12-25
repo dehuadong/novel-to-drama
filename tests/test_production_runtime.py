@@ -748,6 +748,15 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.assertFalse(active["revision_authorized"])
         self.assertFalse(self.board_path().exists())
 
+    def test_no_first_entry_submission_in_standalone_design(self):
+        self.horizontal_setup()
+        self.horizontal_action("start", self.horizontal_request("N2D-P11-ACT-T01", "design"))
+        before = self.horizontal_context()
+        out = self.horizontal_action("checkpoint", dict(instance_id=before["instance_id"],
+            completed_boundary="已见动作", submit_for_review=True), success=False)
+        self.assertEqual(out["code"], "INVALID_TASK_CONTEXT")
+        self.assertEqual(before, self.horizontal_context())
+
     def test_horizontal_design_lifecycle_and_no_silent_overwrite(self):
         origin = self.horizontal_setup()
         req = self.horizontal_request("N2D-P11-ACT-T01", "design")

@@ -49,6 +49,15 @@
 
 直接横向任务和整场协调调用使用同一制作状态契约。装配资源前确认任务与工作线；开始专业执行前用现有 update-state 的横向动作登记本次实例（命令与字段见 [制作 CLI](production-cli.md)）。不追加旧 task-log，不为未启动的任务预置状态。记录实例ID、实际任务ID、授权模式、对象位置、正式剧本及消费版本、任务定义版本、条件、已完成边界和返回条件。调用目标专业技能执行，不能把机械登记当成专业执行。
 
+#### P11-FIRST-ENTRY-EXECUTION｜单场受限设计
+
+仅 first_entry 允许在同一父恢复位置串行执行专业设计。required_tasks 按完整任务 ID 给 context 与 reason。按原剧本、双地标、实际动作和对白决定每项触发，写明采用与排除的依据。至少场面调度与入口摄影，具名行为加表演，跨段加剪辑，揭示顺序影响叙事时加导演叙事，写实、武打、术法按各自动作事实并列。不得关闭客观触发。下列动作均用 update-state --horizontal-action 和 --input，先预检再 --apply。每次带 recovery_id、workline、unit、scene_id、instance_id。
+
+1. start 在执行前登记。沿用设计实例身份、权限、源版本和上下文，locator 取预检给出的本场原文范围，source_refs 只列已核静态登记。依本专业实际装配逐栏作判断，不以调用者条件替代。checkpoint、pause 保留 completed_boundary，暂停另给 question。recover 对照 first_entry、horizontal_context、entry_check。已解决原问题才 resume 并给 resolved=true。
+2. checkpoint 加 submit_for_review=true，给 decision 写取舍和输入影响，field 指向拟落入镜行的具体文字，dependencies 列已提交的前置任务 ID。释放活动位置，结论仍待核。未暂存前可按原实例 resume 重做并重交受影响项。全部集齐才由导演写唯一受限稿，按场稿模板映射到实物。切换实例与暂存分开执行。
+3. 暂存后按实例 resume，给当前 record_sha256。独立从镜前状态重演接触、视线、机位、揭示顺序、段界与后继。证据成立才 complete，附同版 record_sha256、场稿 evidence、judgment、reviewed=true 与 impact_reviewed=true。逐条核位置和理由，不要求专业语言逐字重复。个人复验不能替代独立复读。
+4. 不成立即 pause。repair 的 repair 对象给同专业修订任务、同场定位、授权 revision_authorized=true 与修前场稿引用。仅此子实例可升版本场稿。按 project affected 查修前版本，complete 附修后同一身份的版本证据、affected 影响说明和 affected_records 实际记录 ID。回父项仍暂停。复验影响后给 resolved、reviewed 和 impact_reviewed 恢复。所有旧核验失效，逐项按新摘要再读；不得再嵌套或由修订者自行签收。
+
 - 当前只有一个活动实例；从纵向或下游任务进入时保留发起任务及精确位置。普通暂停保留未决问题和完成边界；等待决定保持 blocked，跨会话 recover 读取本实例，不重跑整场。
 - 只读诊断、独立审查不得改责任源；授权返修才允许修改明确的 `storyboard-development` 责任源。被阻塞的专业任务可启动一次独立返修，保留原实例位置；返修完成后恢复原实例为 blocked，确认影响、原判据与更新版本后才 resume。禁止嵌套返修或静默覆盖活动实例。
 - 完成必须有真实已登记的产物/审查证据与专业复验确认；只读任务以独立既有审查交付留证，不改被审对象。源修订必须更新实际版本并审阅 affected，不能把版本变化或机械成功当内容验收。完成后清理该在途上下文并返回发起任务位置，不推动 `storyboard-development` 阶段 accepted。

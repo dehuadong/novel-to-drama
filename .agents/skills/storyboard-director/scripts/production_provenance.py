@@ -352,7 +352,8 @@ def artifact_contexts(root, data, state, wl, rows, path, *, unit=None, current=N
                         task(tid, context=context)
                     add(tid, context)
     if path.startswith("P11-"):
-        live = _managed(state).get(HORIZONTAL_KIND)
+        from production_state import active_horizontal
+        live = active_horizontal(state)
         if live and live[1]["workline"] == wl and any(
                 ref["artifact_id"] == artifact for ref in live[1]["source_refs"]):
             item = live[1]

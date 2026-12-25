@@ -424,6 +424,8 @@ class FirstEntry(unittest.TestCase):
                      artifacts=[a for a in arts.values() if a["phase_anchor"] == "N2D-P10"
                                 and a["artifact_id"] != "p10-white"])
         data = json.loads(self.config.read_text())
+        from production_state import read_script
+        state["script_input"]["sha256"] = read_script(self.root, data)["sha256"]
         data["scope"]["authorization_note"] = "授权全稿调度"
         self.config.write_text(json.dumps(data))
         scope = dict(project=data["production_project_id"])
@@ -456,22 +458,64 @@ class FirstEntry(unittest.TestCase):
             _mutate_pair(self.root, arts[name], locate)
         self.path.write_text(json.dumps(state))
 
-    def start(self):
+    def act(self, action, tid, **fields):
+        from production_state import horizontal_transition
+        state = json.loads(self.path.read_text())
+        req = dict(workline=WL, scene_id=self.req["scene_id"], unit="EP0001",
+                   recovery_id=self.item["recovery_id"], instance_id="design-"+tid)
+        req.update(fields)
+        horizontal_transition(json.loads(self.config.read_text()), self.root, state, action, req)
+        self.path.write_text(json.dumps(state))
+        return next(json.loads(q) for q in state["open_questions"] if "first_entry" in q)
+
+    def start(self, submit=True):
         before = self.path.read_bytes()
+        self.fields = {"N2D-P11-ACT-T01":"林晚捏住桌沿", "N2D-P11-CAM-T01":"南侧略低平视",
+                       "N2D-P11-BLOCK-T01":"沿桌东侧走到桌前", "N2D-P11-EDIT-T01":"周砚收步时切近"}
+        plans = {"ACT":["dialogue_or_listening"], "CAM":["camera_geometry"],
+                 "BLOCK":["spatial_layout","prop_interaction","spatial_continuity"],
+                 "EDIT":["continuity_boundary"]}
+        self.req["required_tasks"] = {"N2D-P11-"+key+"-T01":dict(context=dict.fromkeys(keys, True),
+              reason="进门到桌前的视线和交接节拍") for key,keys in plans.items()}
         result = handoff(self.config, WL, self.req)
         self.assertFalse(result["applied"])
         self.assertEqual(before, self.path.read_bytes())
         self.assertFalse(result["records"])
         self.req["basis_id"] = result["recovery"]["basis_id"]
         self.req["static_review"] = {k:"桌与窗可辨，账簿可持" for k in result["recovery"]["basis"]["figures"]}
-        return handoff(self.config, WL, self.req, apply=True)["recovery"]["recovery_id"]
+        self.item = handoff(self.config, WL, self.req, apply=True)["recovery"]
+        if submit:
+            for tid in self.fields:
+                self.design(tid)
+                self.submit(tid)
+        return self.item["recovery_id"]
+
+    def design(self, tid):
+        spec = self.item["required_tasks"][tid]
+        art = next(a for a in json.loads(self.path.read_text())["artifacts"] if a["artifact_id"]=="p10-scenes")
+        return self.act("start", tid, task_id=tid, mode="design", project=self.item["project"],
+                        range=self.item["range"], script_revision=self.item["revision"],
+                        script_sha256=self.item["basis"]["script_sha256"], authorization=self.req["question"],
+                        source_refs=[{k:art[k] for k in ("artifact_id","revision","sha256")}],
+                        definition_version=spec["version"], context=spec["context"],
+                        completed_boundary="门口", locator=spec["locator"], return_condition="到桌前")
+
+    def submit(self, tid):
+        return self.act("checkpoint", tid, submit_for_review=True, completed_boundary="到桌前",
+                        decision="保留北门至桌东通路，"+self.fields[tid], field=self.fields[tid])
 
     def register(self, ident):
         state = json.loads(self.path.read_text())
         obj = json.loads((self.root/self.board["record_path"]).read_text())
         md = (self.root/self.board["path"]).read_text().replace("图5空场与图6入口站位","图1母版，待融合")
         board = obj["records"][0]["data"]
-        board.update(blocking_draft=ident)
+        parent = next(json.loads(q) for q in state["open_questions"] if "first_entry" in q)
+        board.update(blocking_draft=ident, entry_methods={
+            k:dict(c["mapping"], shot="SC000001-SH0001", phase="PH1", event=0)
+            for k,c in parent["contributions"].items()})
+        board["state_events"] = [dict(id="look", story_order=1, instance_ref="CHAR-1",
+             shot_or_phase_ref=dict(kind="phase", id="PH1"),
+             changes={"gaze_target":{"from":"北侧门","to":"周砚"}})]
         self.board_id = obj["records"][0]["id"]
         from production_state import read_script
         data = json.loads(self.config.read_text())
@@ -485,8 +529,19 @@ class FirstEntry(unittest.TestCase):
             "P11-storyboards/line-a/EP0001/SC000001.md",obj["records"],md))
         self.path.write_text(json.dumps(state))
 
+    def verify(self):
+        art = json.loads(self.path.read_text())["artifacts"][-1]
+        self.review = dict(record_sha256=art["record_sha256"], independent_review={})
+        for tid, field in self.fields.items():
+            self.act("resume", tid, record_sha256=art["record_sha256"])
+            self.act("complete", tid, record_sha256=art["record_sha256"], reviewed=True, impact_reviewed=True,
+                     judgment="首镜入门动作衔接："+field,
+                     evidence=[{k:art[k] for k in ("artifact_id","revision","sha256")}])
+            self.review["independent_review"][tid] = "对照门与桌后确认："+field
+
     def finish(self, ident, apply=True):
-        return resume(self.config, WL, ident, upstream_complete=True, impact_reviewed=True, apply=apply)
+        return resume(self.config, WL, ident, upstream_complete=True, impact_reviewed=True, apply=apply,
+                      review=getattr(self,"review",None))
 
     def test_first_entry_voice_projection(self):
         from audit_contract import audit, initialize
@@ -526,6 +581,7 @@ class FirstEntry(unittest.TestCase):
             self.assertEqual(draft["result"], dict(delivery="UNVERIFIED", blocking_draft=ident))
             self.assertNotIn("BLOCKING_DRAFT_ONLY", [i["code"] for i in report["issues"]])
             self.assertNotEqual(report["exit"], 0)
+        self.verify()
         self.assertEqual(self.finish(ident)["active_task"]["task"], self.req["original_task"])
         for scope in (args, (self.config,)):
             report = audit(*scope, phase="P10")["reports"][0]
@@ -588,6 +644,131 @@ class FirstEntry(unittest.TestCase):
             checked_state(data, AuditView(state, WL, ["P10", "P11"], None, True), self.root, WL)
         self.assertEqual(error.exception.code, "BLOCKING_DRAFT_ONLY")
 
+    def test_entry_method_drift_and_scoped_revision(self):
+        from unittest.mock import patch
+        from production_blocking import method_spec
+        ident = self.start()
+        self.register(ident)
+        tid = "N2D-P11-CAM-T01"
+        state = json.loads(self.path.read_text())
+        art = state["artifacts"][-1]
+        before = self.path.read_bytes()
+        with patch("production_blocking.method_spec",
+                   side_effect=lambda t,c: dict(method_spec(t,c), version="changed")):
+            with self.assertRaisesRegex(Error, "methods"):
+                self.act("resume", tid, record_sha256=art["record_sha256"])
+        with self.assertRaises(Error):
+            self.act("resume", tid, record_sha256="wrong")
+        self.assertEqual(self.path.read_bytes(), before)
+        active = self.act("resume", tid, record_sha256=art["record_sha256"])["active"]
+        self.act("pause", tid, question="手指被遮挡", completed_boundary="首镜")
+        repair = dict(active, instance_id="fix", mode="revision", task_id="N2D-P11-CAM-T02",
+                      source_refs=[{k:art[k] for k in ("artifact_id","revision","sha256")}])
+        repair["definition_version"] = method_spec(repair["task_id"],repair["context"])["version"]
+        with self.assertRaises(Error):
+            self.act("repair",tid,repair=repair)
+        repair.update(revision_authorized=True)
+        with self.assertRaises(Error):
+            self.act("repair",tid,repair=dict(repair,locator="SC000002"))
+        child = self.act("repair",tid,repair=repair)["active"]
+        self.assertEqual(child["parent"]["instance_id"], active["instance_id"])
+        self.act("pause",tid,instance_id="fix",question="镜位待复核",completed_boundary="首镜")
+        before = self.path.read_bytes()
+        with self.assertRaises(Error):
+            self.act("repair",tid,instance_id="fix",repair=repair)
+        self.assertEqual(before, self.path.read_bytes())
+
+    def test_entry_revalidation_and_trigger_omission(self):
+        ident = self.start(submit=False)
+        before = self.path.read_bytes()
+        req = dict(self.req, revalidate=True, recovery_id=ident)
+        for tasks in ({}, {"N2D-P11-CAM-T01":dict(context={}, reason="省略几何")}):
+            with self.assertRaises(Error):
+                handoff(self.config, WL, dict(req, required_tasks=tasks), apply=True)
+        with self.assertRaises(Error):
+            handoff(self.config, WL, dict(req, recovery_id="wrong"), apply=True)
+        self.assertEqual(before, self.path.read_bytes())
+        req["basis_id"] = handoff(self.config, WL, req)["recovery"]["basis_id"]
+        again = handoff(self.config, WL, req, apply=True)["recovery"]
+        self.assertEqual(again["recovery_id"], ident)
+        self.assertEqual(again["protected"], self.item["protected"])
+
+    def test_entry_guard_and_exit(self):
+        from production_state import _snapshot, protect_managed_context
+        ident = self.start(submit=False)
+        tid = "N2D-P11-CAM-T01"
+        self.design(tid)
+        before = self.path.read_bytes()
+        for action, changes in (("pause",dict(unit="EP0002")), ("checkpoint",dict(recovery_id="wrong")),
+                                ("complete",dict(reviewed=True)), ("checkpoint",dict(submit_for_review=True))):
+            with self.subTest(action=action), self.assertRaises(Error):
+                self.act(action, tid, **changes)
+            self.assertEqual(before, self.path.read_bytes())
+        with self.assertRaises(Error):
+            self.design("N2D-P11-ACT-T01")
+        state = json.loads(before)
+        with self.assertRaises(Error):
+            protect_managed_context(state, dict(state, decisions=[]))
+        self.act("pause", tid, question="焦点是否被挡", completed_boundary="北门")
+        with self.assertRaises(Error):
+            self.act("resume", tid, resolved=False)
+        self.act("resume", tid, resolved=True)
+        self.submit(tid)
+        self.register(ident)
+        with self.assertRaises(Error):
+            records(self.config, WL)
+        self.path.write_bytes(before)
+        req = dict(state_digest=_snapshot(state), unit="EP0001", scene_id="SC000001", reason="回核原门位置")
+        for invalid in (dict(req, state_digest="stale"),dict(req,scene_id="SC000002")):
+            with self.assertRaises(Error):
+                resume(self.config,WL,ident,review=invalid,return_incomplete=True,apply=True)
+        with self.assertRaises(Error):
+            resume(self.config,WL,ident,review=req,return_incomplete=True,upstream_complete=True)
+        out = resume(self.config,WL,ident,review=req,return_incomplete=True)
+        self.assertNotIn("checked_entries",out)
+        self.assertEqual(before,self.path.read_bytes())
+        resume(self.config,WL,ident,review=req,return_incomplete=True,apply=True)
+        state = json.loads(self.path.read_text())
+        self.assertEqual((state["current_task"],state["status"]),("N2D-P10-T04","blocked"))
+        self.assertIn(ident, str(state["open_questions"]))
+
+    def test_draft_requires_instances_and_live_review(self):
+        from production_state import protect_managed_context
+        ident = self.start()
+        self.register(ident)
+        old = json.loads(self.path.read_text())
+        art = old["artifacts"][-1]
+        saved = {p:p.read_bytes() for p in (self.path,self.root/art["record_path"])}
+        for field in ("entry_methods","phase","event","field"):
+            state = deepcopy(old)
+            def break_link(obj):
+                board = obj["records"][0]["data"]
+                if field == "entry_methods":
+                    del board[field]
+                else:
+                    next(iter(board["entry_methods"].values()))[field] = "wrong"
+            _mutate_pair(self.root,state["artifacts"][-1],break_link)
+            self.path.write_text(json.dumps(state))
+            with self.assertRaises(Error) as failure:
+                records(self.config,WL)
+            self.assertEqual(failure.exception.code,"ENTRY_EXECUTION_INVALID")
+            for p,raw in saved.items():
+                p.write_bytes(raw)
+        with self.assertRaises(Error):
+            self.finish(ident)
+        self.verify()
+        self.review["record_sha256"] = "stale"
+        with self.assertRaises(Error):
+            self.finish(ident)
+        self.review["record_sha256"] = art["record_sha256"]
+        result = self.finish(ident)
+        self.assertIn("methods_sha256",result["checked_entries"][0]["director_basis"])
+        state = json.loads(self.path.read_text())
+        fake = deepcopy(state)
+        fake["artifacts"][-1]["entry_return"]["record_sha256"] = "fake"
+        with self.assertRaises(Error):
+            protect_managed_context(state, fake)
+
     def test_first_round_trip(self):
         ident = self.start()
         from production_recovery import audit_return
@@ -599,6 +780,7 @@ class FirstEntry(unittest.TestCase):
         with self.assertRaises(Error):
             self.finish(ident)
         self.register(ident)
+        self.verify()
         before = self.path.read_bytes()
         preview = self.finish(ident, False)
         self.assertEqual(before, self.path.read_bytes())
@@ -672,12 +854,15 @@ class FirstEntry(unittest.TestCase):
         with self.assertRaises(Error) as caught:
             checked_state(data, other, self.root)
         self.assertEqual(caught.exception.code, "BLOCKING_DRAFT_ONLY")
+        self.verify()
         self.finish(ident)
         with self.assertRaises(Error) as caught:
             compile_registered("storyboard", self.config, WL, "p11-board", self.board_id)
         self.assertEqual(caught.exception.code, "BLOCKING_DRAFT_ONLY")
 
     def test_missing_static_and_unconfirmed_review(self):
+        specs = handoff(self.config, WL, self.req)["recovery"]["required_tasks"]
+        self.req["required_tasks"] = {k:dict(context=v["context"],reason="门口交接") for k,v in specs.items()}
         preview = handoff(self.config, WL, self.req)
         self.req["basis_id"] = preview["recovery"]["basis_id"]
         with self.assertRaises(Error) as stale:

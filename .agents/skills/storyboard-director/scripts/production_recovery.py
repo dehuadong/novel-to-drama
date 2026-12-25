@@ -222,15 +222,20 @@ def handoff(config, workline, request, *, apply=False):
     }
 
 
-def resume(config, workline, recovery_id, *, upstream_complete=False, impact_reviewed=False, apply=False):
+def resume(config, workline, recovery_id, *, upstream_complete=False, impact_reviewed=False, apply=False, review=None, return_incomplete=False):
     """Resume only after the named P11 source changed and its explicit consumers were reviewed."""
+    if return_incomplete:
+        from production_blocking import incomplete
+        if upstream_complete or impact_reviewed:
+            raise ConfigError("INVALID_ARGUMENTS", "return-incomplete excludes completion")
+        return incomplete(config, workline, recovery_id, review, apply)
     if upstream_complete is not True:
         raise ConfigError("UPSTREAM_COMPLETION_REQUIRED", "upstream task completion must be explicitly confirmed")
     if impact_reviewed is not True:
         raise ConfigError("IMPACT_REVIEW_REQUIRED", "project affected results must be reviewed")
     if isinstance(recovery_id, str) and recovery_id.startswith("first:"):
         from production_blocking import first_entry
-        return first_entry(config, workline, recovery_id=recovery_id, apply=apply)
+        return first_entry(config, workline, recovery_id=recovery_id, apply=apply, review=review)
     if isinstance(recovery_id, str) and recovery_id.startswith("entry:"):
         return _entry_recovery(config, workline, recovery_id=recovery_id)
     if not isinstance(recovery_id, str) or not recovery_id.strip():

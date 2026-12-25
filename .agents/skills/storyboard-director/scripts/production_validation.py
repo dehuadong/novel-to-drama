@@ -547,6 +547,25 @@ def delivery_check(phase, workline, state, rows):
         boards = {(r["scope"]["workline"], r["payload"]["scene_id"]): r["payload"]
                   for r in rows if r["kind"] == "storyboard"}
         require_phase_delivery(phase, workline, owned, inventory, state=state, boards=boards)
+        if phase == "P10" and inventory:
+            from production_state import _managed, RECOVERY_KIND
+            recovery = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
+            for check in inventory["white_block_checks"]:
+                pin = check.get("director_basis")
+                if not pin:
+                    continue
+                source = pin.get("source", {})
+                candidates = owned + getattr(state, "binding_sources", [])
+                art = next((a for a in candidates if a["kind"] == "storyboard"
+                            and a["artifact_id"] == source.get("artifact_id")), {})
+                receipt = art.get("entry_return", {})
+                board = boards.get((workline, check["scene_id"]))
+                formal = board and not board.get("blocking_draft")
+                if ((recovery.get("scene_id") == check["scene_id"] and recovery.get("mode") == "first_entry")
+                        or not formal and (not receipt or pin.get("methods_sha256") != receipt["methods_sha256"]
+                            or receipt["record_sha256"] != art["record_sha256"]
+                            or source.get("revision") != art["revision"])):
+                    raise ConfigError("SCENE_ENTRY_PENDING", check["scene_id"])
     except ConfigError as exc:
         return {"id": gate, "status": "UNVERIFIED", "diagnostic": {
             "code": exc.code, "detail": str(exc), "gate_id": gate, "field": "artifacts.path",

@@ -403,7 +403,7 @@ def _check_event_transitions(entry, events, reject):
             location = f"{path}.changes.{field}"
             if not isinstance(change, dict) or "to" not in change:
                 reject("INVALID_STATE_EVENT", location, change, "to", "缺少后态", ident)
-            if field in prior and prior[field] is None:
+            if field in prior and prior[field] is None and not (field == "holder_ref" and "prop_ref" in prior):
                 unverified.append(field)
             elif field in prior:
                 if "from" not in change:
@@ -522,6 +522,8 @@ def validate_data(kind, data, record_id=None):
             if not isinstance(data[field], str) or not data[field].strip():
                 fail("INVALID_PANEL_COVERAGE", field)
         _panel_ref_list(data["scope_refs"], record_id or "panel_coverage")
+    if kind == "storyboard" and "entry_methods" in data and not data.get("blocking_draft"):
+        fail("BLOCKING_DRAFT_ONLY", record_id)
     if kind in ("asset","variant","image_target"):
         if data["category"] not in CATEGORIES or not isinstance(data["asset_id"],str) or not data["asset_id"].strip():
             fail("INVALID_ASSET_IDENTITY",data)
@@ -910,7 +912,15 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
             if a["kind"] == "storyboard":
                 for item in obj["records"]:
                     if item["kind"] == "storyboard":
-                        boards[(a["workline"], item["data"].get("scene_id"))] = item["data"]
+                        board = item["data"]
+                        if "entry_return" in a:
+                            from production_blocking import fingerprint
+                            proof = a["entry_return"]
+                            if (not board.get("blocking_draft") or not board.get("entry_methods")
+                                    or proof.get("record_sha256") != a["record_sha256"]
+                                    or proof.get("methods_sha256") != fingerprint(board["entry_methods"])):
+                                fail("ENTRY_EXECUTION_INVALID", a["path"])
+                        boards[(a["workline"], board.get("scene_id"))] = board
             typed_kind = panel_selection_kind(a["path"]) if a["kind"] == "storyboard_panels" else None
             if typed_kind:
                 typed_panels.append((a, obj))
@@ -1370,7 +1380,7 @@ def require_matching_white(state, target):
 
 
 def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), aspect_ratio=None,
-                   model=None, evidence=(), audit_unit=None):
+                   model=None, evidence=(), audit_unit=None, reentry=None):
     """Cross-file figure/white-block identity checks, without semantic image claims."""
     from production_project import reference_targets, _edge_allowed
     diagnostics = diagnostics if diagnostics is not None else []
@@ -1427,6 +1437,11 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
     outside_unit = set()
     for check in inventory.get("white_block_checks", []):
         draft = drafts.get(check["scene_id"])
+        if (draft and reentry and reentry.get("previous") and reentry["workline"] == wl
+                and draft["payload"]["blocking_draft"] == reentry["recovery_id"]
+                and check["scene_id"] == reentry["scene_id"]):
+            diagnostics.append(dict(code="SCENE_ENTRY_PENDING", id=check["scene_id"]))
+            continue
         if draft and not check.get("pending_entry"):
             from production_blocking import verify_returned_entry
             link = check.get("entry_white_ref") or check.get("entry_layout_ref")
@@ -1742,6 +1757,9 @@ def publish_pairs(config_path, new, staging, apply=False):
             if physical != stage or config_data != data or _digest(script_path(stage, data)) != source_hash:
                 fail("PUBLICATION_CHANGED", stage)
             checked_state(data, new, stage)
+            if stage != root and any(a["kind"] == "storyboard" for a in new["artifacts"]):
+                from production_blocking import publication
+                publication(data, root, stage, old, new, changed)
             old_phases = {item["phase"]: item for item in old["phases"]}
             newly_accepted = [item["phase"] for item in new["phases"]
                               if item["lifecycle"] == "accepted"
