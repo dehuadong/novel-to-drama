@@ -544,6 +544,15 @@ def _managed(state):
     return found
 
 
+def active_horizontal(state):
+    managed = _managed(state)
+    if HORIZONTAL_KIND in managed:
+        return managed[HORIZONTAL_KIND]
+    raw, item = managed.get(RECOVERY_KIND, (None, {}))
+    if item.get("mode") == "first_entry" and item.get("active"):
+        return raw, item["active"]
+
+
 def _horizontal_definition(task_id, context):
     if not _nonempty(task_id) or not HORIZONTAL_ID.fullmatch(task_id):
         raise Error("INVALID_HORIZONTAL_TASK", str(task_id))
@@ -646,7 +655,12 @@ def horizontal_transition(data, root, state, action, request):
             raise Error("TASK_SCOPE_MISMATCH", key)
     managed = _managed(state)
     if RECOVERY_KIND in managed:
+        if managed[RECOVERY_KIND][1].get("mode") == "first_entry":
+            from production_blocking import transition
+            return transition(data, root, state, managed[RECOVERY_KIND], action, request)
         raise Error("RECOVERY_ALREADY_PENDING", RECOVERY_KIND)
+    if "submit_for_review" in request:
+        raise Error("INVALID_TASK_CONTEXT", "first_entry checkpoint only")
     previous, item = managed.get(HORIZONTAL_KIND, (None, None))
     if action == "start":
         if item is not None:
@@ -783,11 +797,28 @@ def horizontal_transition(data, root, state, action, request):
 def protect_managed_context(old, new):
     """Full-state replacement may register artifacts, not bypass managed transitions."""
     before, after = _managed(old), _managed(new)
+    def incomplete_notes(state):
+        for raw in state["open_questions"]:
+            try:
+                note = json.loads(raw)
+            except ValueError:
+                continue
+            if isinstance(note, dict) and note.get("kind") == "first_entry_incomplete":
+                yield raw
+    if list(incomplete_notes(old)) != list(incomplete_notes(new)):
+        raise Error("MANAGED_TASK_TRANSITION_REQUIRED", "first_entry_incomplete")
     if before != after:
         raise Error("MANAGED_TASK_TRANSITION_REQUIRED", "use explicit lifecycle or recovery operation")
     if before and any(old.get(k) != new.get(k) for k in
                       ("current_phase", "current_task", "status", "workline", "range", "script_input", "phases")):
         raise Error("MANAGED_TASK_TRANSITION_REQUIRED", "active pointer or scope")
+    if before.get(RECOVERY_KIND, (None, {}))[1].get("mode") == "first_entry":
+        from production_blocking import protect_entry
+        protect_entry(old, new)
+    receipts = {a["path"]:a["entry_return"] for a in old["artifacts"] if "entry_return" in a}
+    for a in new["artifacts"]:
+        if "entry_return" in a and receipts.get(a["path"]) != a["entry_return"]:
+            raise Error("MANAGED_TASK_TRANSITION_REQUIRED", "only project resume can record entry evidence")
     if HORIZONTAL_KIND in before:
         item = before[HORIZONTAL_KIND][1]
         # Artifact registration remains available, but an in-flight professional
@@ -812,7 +843,7 @@ def protect_managed_context(old, new):
         for key in new_rows.keys() - old_rows.keys():
             if key[0] != item["workline"] or new_rows[key].get("phase_anchor") != "N2D-P11":
                 raise Error("TASK_ARTIFACT_SCOPE_MISMATCH", str(key))
-    if HORIZONTAL_ID.fullmatch(new.get("current_task", "")) and HORIZONTAL_KIND not in after:
+    if HORIZONTAL_ID.fullmatch(new.get("current_task", "")) and not active_horizontal(new):
         raise Error("MANAGED_TASK_TRANSITION_REQUIRED", "horizontal start required")
 
 
@@ -1045,14 +1076,38 @@ def main(argv=None):
                     if resume_locator is not None:
                         result["resume_locator"] = resume_locator
             else:
-                state = checked_state(data, read(state_path), root)
+                state = read(state_path)
+                try:
+                    checked_state(data, state, root)
+                except Error as exc:
+                    if args.operation != "recover":
+                        raise
+                    checked_state(data, state)
+                    parent = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
+                    if parent.get("mode") != "first_entry":
+                        raise
+                    # A damaged input must not hide the return locator or permit execution.
+                    report = dict(first_entry=parent, state_digest=_snapshot(state),
+                                  entry_check=dict(status="unverified", code=exc.code, detail=str(exc)))
+                    print(json.dumps(dict(status="OK", result=report), ensure_ascii=False))
+                    return 0
                 result = state if args.operation == "state" else {"configuration": data, "state": state}
                 if args.operation == "recover":
                     from production_decisions import project_readiness
                     result["readiness"] = project_readiness(data, state, state["current_phase"])
                     managed = _managed(state)
-                    if HORIZONTAL_KIND in managed:
-                        item = managed[HORIZONTAL_KIND][1]
+                    parent = managed.get(RECOVERY_KIND, (None, {}))[1]
+                    if parent.get("mode") == "first_entry":
+                        from production_blocking import refresh
+                        result.update(first_entry=parent, state_digest=_snapshot(state))
+                        try:
+                            refresh(data, root, state, parent)
+                            result["entry_check"] = "matched"
+                        except Error as exc:
+                            result["entry_check"] = dict(status="unverified", code=exc.code, detail=str(exc))
+                    live = active_horizontal(state)
+                    if live and result.get("entry_check", "matched") == "matched":
+                        item = live[1]
                         _context_identity(data, root, state, item)
                         if item["task_id"] != state.get("current_task"):
                             raise Error("ACTIVE_TASK_MISMATCH", item["task_id"])

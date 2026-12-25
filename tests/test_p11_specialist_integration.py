@@ -18,6 +18,24 @@ def ids(result):
 
 class P11SpecialistIntegrationTests(unittest.TestCase):
     """End-to-end contracts through the production task/resource assembler."""
+    def test_first_entry_installed_mapping_and_prop_pickup(self):
+        from production_runtime import load_registered_module
+        load_registered_module("production_storyboard")
+        from production_storyboard import apply_events
+        from production_records import _check_event_transitions
+        self.assertIn("submit_for_review", resource("p11-horizontal-call-contract")["content"])
+        event = dict(id="lift", instance_ref="mirror", story_order=1,
+                     changes={"holder_ref":{"from":None,"to":"carrier"}})
+        obj = dict(prop_ref={"record_id":"mirror"}, holder_ref=None)
+        def reject(code, *args):
+            raise ValueError(code)
+        _check_event_transitions({"prop_positions":[obj]}, [event], reject)
+        self.assertEqual(apply_events({"mirror":obj}, [event])["states"]["mirror"]["holder_ref"], "carrier")
+        del obj["holder_ref"]
+        with self.assertRaisesRegex(ValueError, "STATE_PRECONDITION_UNVERIFIED"):
+            _check_event_transitions({"prop_positions":[obj]}, [event], reject)
+        self.assertTrue(apply_events({"mirror":obj}, [event])["diagnostics"])
+
 
     def test_act_dialogue_and_emotion_content_across_consumers(self):
         dialogue, emotion = "n2d-p11-act-m03", "n2d-p11-act-m04"

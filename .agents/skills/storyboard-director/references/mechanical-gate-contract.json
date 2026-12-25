@@ -615,6 +615,16 @@
       "judgement": "hard"
     },
     {
+      "gate_id": "P11-FIRST-ENTRY-EXECUTION",
+      "codes": [
+        "ENTRY_EXECUTION_INVALID"
+      ],
+      "requirement_source": "storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT",
+      "responsible_owner": "storyboard-director",
+      "required_method": "回首次交接核集场、恢复号和专业触发，按同版场稿逐项复验并独立复读后返回原资产任务。",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P11-BLOCKING-DRAFT",
       "codes": ["BLOCKING_DRAFT_ONLY"],
       "requirement_source": "storyboard-development/SKILL.md#N2D-P11-T02",

@@ -727,6 +727,19 @@
       "tests": "tests/test_entry_recovery.py::test_audit_scope_snapshot; tests/test_entry_recovery.py::test_first_entry_voice_projection; tests/test_production_audit.py::test_unavailable_and_empty"
     },
     {
+      "gate_id": "P11-FIRST-ENTRY-EXECUTION",
+      "codes": [
+        "ENTRY_EXECUTION_INVALID"
+      ],
+      "requirement_source": "storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT",
+      "responsible_owner": "storyboard-director",
+      "required_method": "回首次交接核集场、恢复号和专业触发，按同版场稿逐项复验并独立复读后返回原资产任务。",
+      "judgement": "hard",
+      "audit_id": "P11-1028",
+      "implementation": "production_blocking.transition",
+      "tests": "tests/test_entry_recovery.py::test_first_round_trip; tests/test_entry_recovery.py::test_entry_guard_and_exit"
+    },
+    {
       "gate_id": "P11-BLOCKING-DRAFT",
       "codes": [
         "BLOCKING_DRAFT_ONLY"
