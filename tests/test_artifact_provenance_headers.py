@@ -24,7 +24,7 @@ class ArtifactProvenanceHeaderContractTests(unittest.TestCase):
         four = image("M", "A", "CHAR-4")
         other = image("N", "B", "CHAR-4")
         eight = image("D", "A", "CHAR-8", ref("M"))
-        inv = row("list", "inventory", image_figures=[dict(figure_number=n, state="active",
+        inv = row("list", "inventory", unit_ids=["EP0001", "EP0002"], image_figures=[dict(figure_number=n, state="active",
                   image_target_ref=ref(i)) for n, i in enumerate(("M", "N", "D"), 1)])
         inv["source_locator"] = dict(inv["source_locator"], path="inventory.md")
         rows = [row("A", "asset", asset_id="A"), row("B", "asset", asset_id="B"), four, other, eight, inv]
@@ -54,6 +54,28 @@ class ArtifactProvenanceHeaderContractTests(unittest.TestCase):
         self.assertIn("missing N2D-P10-TPL-CHAR-8", str(check("char-4", "M", "4")[0]))
         fake = dict(context=dict(character_board="char-8"), objects=[dict(id="M", kind="image_target")])
         self.assertEqual(list(request_targets(tid, ["image_target"], rows, fake)), [])
+        # A shared document supports its header but does not expand a unit's task.
+        eight["payload"]["unit_ids"] = ["EP0002"]
+        issues, claims = check("char-8", "D")
+        self.assertFalse(issues)
+        self.assertEqual(claims[1]["witnesses"][0]["origin"], "target")
+        four["payload"]["unit_ids"] = ["EP0001"]
+        with self.assertRaises(Error) as error:
+            check("char-4", "M")
+        self.assertEqual(error.exception.code, "P10-FIGURE-UNIT")
+        four["payload"]["unit_ids"] = ["EP0002"]
+        four["source_locator"]["path"] = "P10-assets/w/characters/private.md"
+        with self.assertRaises(Error) as error:
+            check("char-4", "N")
+        self.assertEqual(error.exception.code, "CONTEXT_REQUIRED")
+        four["source_locator"]["path"] = path
+        del four["payload"]["unit_ids"], eight["payload"]["unit_ids"]
+        # A local attribution cannot borrow another heading's valid witness.
+        contexts = artifact_contexts(ROOT, {}, state, "w", rows, path, unit="EP0001")
+        body = ("权威源：" + prefix + "4\n输入来源：剧本 v1\n类型信息：模板 剧本 设计 母版 参考 状态"
+                + "\n### M\n本对象权威源：" + prefix + "8")
+        self.assertIn("CONDITION_NOT_MET", str(artifact_provenance_issues(
+            body, "asset_supplement", path, contexts=contexts, rows=rows)))
         eight["payload"]["source_refs"] = [ref("N")]
         with self.assertRaises(Error) as error:
             check("char-4", "M")

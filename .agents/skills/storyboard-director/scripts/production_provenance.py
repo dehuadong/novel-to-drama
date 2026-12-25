@@ -247,6 +247,7 @@ def _board_sources(contexts, targets, rows, state, wl, unit, jobs):
     scope = dict(project=state["production_project_id"], workline=wl)
     local = [r for r in rows if r["scope"] == scope]
     records = {(r["source_locator"]["artifact_id"], r["id"]): r for r in local}
+    units = {uid for r in local if r["kind"] == "inventory" for uid in r["payload"]["unit_ids"]}
     figures = {(f["image_target_ref"]["artifact_id"], f["image_target_ref"]["record_id"]): f
                for inv in local if inv["kind"] == "inventory"
                for f in inv["payload"]["image_figures"] if f["state"] == "active"}
@@ -280,13 +281,17 @@ def _board_sources(contexts, targets, rows, state, wl, unit, jobs):
         if board == "char-8":
             refs = payload["source_refs"]
             master = resolve(refs[0]) if len(refs) == 1 else None
+            if master:
+                allowed = set(master["payload"].get("unit_ids", units))
+                if unit and unit not in allowed and master not in targets:
+                    raise Error("CONTEXT_REQUIRED", f'{row["id"]} 母版不在本集，交有权全片复核')
+                if not set(payload.get("unit_ids", units)) <= allowed:
+                    raise Error("P10-FIGURE-UNIT", f'{row["id"]} 超出母版适用集')
             if (not master or board_type(master) != "char-4"
                     or master["payload"]["asset_id"] != payload["asset_id"]
                     or resolve(master["payload"]["asset_ref"]) is not asset):
                 raise Error("IDENTITY_MASTER_MISMATCH", row["id"])
             proof.update(master=refs[0], master_figure=figure(master))
-            if unit and unit not in master["payload"].get("unit_ids", [unit]) and master not in targets:
-                raise Error("CONTEXT_REQUIRED", f'{row["id"]} 母版不在本集，交有权全片复核')
         # Reconstruct only the deterministic template condition. No task
         # receipt, unrelated option, or new authority is inferred from a file.
         inferred = dict(character_board=board, group_board=False, appearance_variant=False)
@@ -398,7 +403,17 @@ def artifact_header_checks(root, state, workline, phase, *, data=None, rows=(), 
                 unit in r["payload"].get("unit_ids", [unit]) for r in local if r["kind"] == "image_target"):
             continue
         try:
-            text = path.read_text(encoding="utf-8")
+            if "/characters/" in relative and data:
+                # Reopen the actual pair before attaching indexed evidence.
+                from production_records import read_pair
+                text, _ = read_pair(root, artifact)
+                if any(r["source_locator"]["artifact_id"] != artifact["artifact_id"]
+                       or r["record_sha256"] != artifact["record_sha256"]
+                       or any(r["version"][key] != artifact[key] for key in ("revision", "sha256"))
+                       for r in local):
+                    raise ValueError("STALE_REFERENCE " + relative)
+            else:
+                text = path.read_text(encoding="utf-8")
             contexts = artifact_contexts(root, data, state, workline, rows, relative, unit=unit,
                                          current=current) if data else {}
             problems = artifact_provenance_issues(text, artifact["kind"], relative, contexts=contexts,
