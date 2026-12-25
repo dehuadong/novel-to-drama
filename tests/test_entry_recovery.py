@@ -520,6 +520,12 @@ class FirstEntry(unittest.TestCase):
                          "ARTIFACT_DIGEST_MISMATCH")
         self.assertEqual(before, self.path.read_bytes())
         voice.write_bytes(original)
+        for scope in (args, (self.config,)):
+            report = audit(*scope, phase="P11")["reports"][0]
+            draft = next(o for o in report["objects"] if o["artifact_id"] == "p11-board")
+            self.assertEqual(draft["result"], dict(delivery="UNVERIFIED", blocking_draft=ident))
+            self.assertNotIn("BLOCKING_DRAFT_ONLY", [i["code"] for i in report["issues"]])
+            self.assertNotEqual(report["exit"], 0)
         self.assertEqual(self.finish(ident)["active_task"]["task"], self.req["original_task"])
         for scope in (args, (self.config,)):
             report = audit(*scope, phase="P10")["reports"][0]

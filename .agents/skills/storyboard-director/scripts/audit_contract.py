@@ -853,6 +853,17 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
             obj = dict(loc, **r["version"], record_sha256=r["record_sha256"])
             report["objects"].append(obj)
             try:
+                if r["kind"] == "storyboard" and r["payload"].get("blocking_draft"):
+                    # A draft can supply entry facts but cannot be compiled for delivery.
+                    from production_storyboard import storyboard_body
+                    from production_records import digest
+                    body = safe(root, loc["path"]).read_bytes()
+                    if digest(body) != r["version"]["sha256"]:
+                        raise Error("ARTIFACT_DIGEST_MISMATCH", loc["path"])
+                    storyboard_body(body.decode("utf-8"), r)
+                    obj.update(script="production_storyboard.storyboard_body",
+                               result=dict(delivery="UNVERIFIED", blocking_draft=r["payload"]["blocking_draft"]))
+                    continue
                 obj["script"], obj["result"] = check_record(path, root, wl, view, r, source)
                 if obj["result"].get("findings"):
                     finding(report, stage, "REVIEW_FINDINGS", obj, "UNVERIFIED")
