@@ -53,6 +53,10 @@ N2D-P10-T01 必须先完成剧本/资产盘点和视觉需求提取。按获准�
 按 `references/asset-image-layout-and-purity.md#N2D-P10-M03` 选板。身份母版用 N2D-P10-TPL-CHAR-4（16:9横版四格）。确需眉眼、发丝、手部或衣料等细节才追加 N2D-P10-TPL-CHAR-8（3:2横版八格）。人物板及变体固定纯白无缝背景（#FFFFFF）、均匀中性棚拍照明，八格右侧五个细节位固定。不询问用户，不从参考图或风格卡改色/改光。
 
 选 character_board=char-8 必填 identity_master_state。existing 核同一身份已有四格定义，planned 同时装配并先写四格。缺定义先查登记，获权才补写，未生成图片也可计划引用。
+
+同档有两种板型时按工作线、集、人物和有效图号分查。先核 char-4，再按需要用 char-8 复核细节。先收到八格请求也要沿 source_refs 找到同一人物、同版的有效四格。planned 只加装母版方法，不证明交过四格。BOARD_SELECTION_MISMATCH 按诊断图号拆分请求，BOARD_SOURCE_CHANGED 重读当前正文、配对记录和母版后按原集复验。真缺图回清单补齐，不改母版状态消错。
+
+逐图遮名比对眉眼、耳侧、手指与穿戴。以人物自身左右核近景，切反打后再核，指出露出细节所需的头向、发束、手位和遮挡解除时点。特写看不见依据就回图稿或镜头调度修正。只有提示词时注明未见实图。
 三人及以上、统一制式且需跨镜辨识的固定群体建板时填 group_board=true，必读 `references/scene-prop-vfx-assets.md#N2D-P10-M06` 与 N2D-P10-TPL-GROUP-3。普通人物组合不套群像板。单镜人数变化不另建板。同群体另出规模或构图变体仍属衍生，不据此填 appearance_variant=true，未装配 N2D-P10-M10 用 `resource n2d-p10-m10` 补读。
 人物换装、年龄或状态变体及群像衍生必读 `references/master-reference-derivative-prompt-examples.md#N2D-P10-M10`，写完整差异正文。按 `references/image-prompt-delivery.md#N2D-P10-M07` 核图外接线、引用状态及三层交付。
 
@@ -88,6 +92,8 @@ N2D-P10-T01 必须先完成剧本/资产盘点和视觉需求提取。按获准�
 验收时按 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER 核对全批登记与参考源。
 
 先用 `resource n2d-p10-white-check` 读取 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-WHITE-CHECK，按 WB01—WB07 逐场筛查，再核对目标与模板选择。融合图填 scene_fused=true，核 N2D-P10-TPL-SCENE-FUSED、实景表面、入口色标和建筑恢复依据。按实际验收对象传入 scene_design、prop_design、complex_space、state_variant、group_board 等条件，加载相应专业方法，不以固定模板代替对象判断。验收八格细节板须提供 identity_master_state=existing 或 planned；planned 同时加载四格身份母版模板并核对设计是否完整，existing 核对已有母版定义；真实参考素材状态另按 N2D-P10-M07 判断。
+
+同档四格与八格按 N2D-P10-T03 分别提交本集适用图号及完整条件。核验全部清单及更正，不用本次子集作为应交总数。逐项回查有效图号、板型、角色母版、正文与版次，按原集复验后再查全片。缺另一板型的复验输入时只可核文头依据，保留未核。
 
 
 读 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE）核实际风格证据。按 `references/image-prompt-delivery.md` N2D-P10-M07 逐条复制测试，核图像输入与投喂正文分离、计划引用状态。换装、年龄、状态造型或昼夜、天气、损毁、多视角等衍生必读 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，核差异细节是否编成可直接投喂的完整正文，排除母版事实重复。读取 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及本条选定模板，盘点问题回查 N2D-P10-M01，人物与风格查 N2D-P10-M02、N2D-P10-M09，场景、道具、特效与连续性查 N2D-P10-M04、N2D-P10-M05、N2D-P10-M06，空间与白模查 N2D-P10-M08。群像仅规模或构图衍生也须核 N2D-P10-M10，未装配用 `resource n2d-p10-m10` 补读。独审只报告证据与建议，不写回。获授权才修正指定提示词并复测，用户验收后进入`storyboard-development`。

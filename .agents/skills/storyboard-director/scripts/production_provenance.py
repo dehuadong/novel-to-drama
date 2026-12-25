@@ -159,7 +159,9 @@ def _authority(text, kind, path, *, contexts, installation, project, state, work
                 raise ValueError("expected skill / full task → skill/references/file.md#anchor")
             method = authority_method(tasks, registry, claim["skill"], tid, claim["path"], claim["anchor"],
                                       root=root, contexts=contexts.get(tid, ()), project=project,
-                                      state=state, workline=workline)
+                                      state=state, workline=workline,
+                                      boards=getattr(contexts, "boards", None),
+                                      heading=claim["heading"] if claim["local"] else None)
             if claim["local"] and not claim["heading"]:
                 raise ValueError("missing consuming heading")
             if not claim["producer"]:
@@ -177,6 +179,12 @@ def _authority(text, kind, path, *, contexts, installation, project, state, work
             issues.append(f'权威源 #{claim["number"]} L{claim["line"]} {claim["actual"]}: {reason} {exc}')
         claim.pop("producer", None)
         evidence.append(claim)
+    if category == "asset_prompt" and "/characters/" in path:
+        templates = {r["payload"]["template_id"] for r in rows if r["kind"] == "image_target"}
+        if {"CHAR-4", "CHAR-8"} <= templates:
+            for anchor in ("N2D-P10-TPL-CHAR-4", "N2D-P10-TPL-CHAR-8"):
+                if not any(c.get("anchor") == anchor for c in claims):
+                    issues.append("权威源 missing " + anchor)
     if not primary:
         issues.append("权威源 missing responsible task for " + str(kind or "document"))
     return issues
@@ -203,7 +211,7 @@ def artifact_provenance_issues(text, artifact_kind=None, path_hint="", *, contex
             issues.append("header field is empty or a placeholder: " + label)
     if "权威源" in fields and fields["权威源"].lower() not in _PLACEHOLDERS:
         try:
-            issues.extend(_authority(text, artifact_kind, path_hint, contexts=contexts or {},
+            issues.extend(_authority(text, artifact_kind, path_hint, contexts=contexts if contexts is not None else {},
                                      installation=installation, project=project, state=state, workline=workline,
                                      rows=rows, evidence=evidence if evidence is not None else []))
         except (ValueError, OSError, LookupError, TypeError) as exc:
@@ -225,12 +233,93 @@ def artifact_provenance_issues(text, artifact_kind=None, path_hint="", *, contex
     return issues
 
 
+class ArtifactContexts(dict):
+    """Condition sets for one document, with object-bound character templates."""
+
+    def __init__(self):
+        super().__init__()
+        self.boards = {}
+
+
+def _board_sources(contexts, targets, rows, state, wl, unit, jobs):
+    from production_contract import board_type, request_targets, OUTPUTS
+    from production_state import Error
+    scope = dict(project=state["production_project_id"], workline=wl)
+    local = [r for r in rows if r["scope"] == scope]
+    records = {(r["source_locator"]["artifact_id"], r["id"]): r for r in local}
+    units = {uid for r in local if r["kind"] == "inventory" for uid in r["payload"]["unit_ids"]}
+    figures = {(f["image_target_ref"]["artifact_id"], f["image_target_ref"]["record_id"]): f
+               for inv in local if inv["kind"] == "inventory"
+               for f in inv["payload"]["image_figures"] if f["state"] == "active"}
+
+    def resolve(ref):
+        key = ref["artifact_id"], ref["record_id"]
+        row = records.get(key)
+        if not row or ref["scope"] != scope:
+            raise Error("UNRESOLVED_REFERENCE", str(ref))
+        if any(ref[k] != row["version"][k] for k in ("revision", "sha256") if k in ref):
+            raise Error("STALE_REFERENCE", str(ref))
+        return row
+
+    def figure(row):
+        key = row["source_locator"]["artifact_id"], row["id"]
+        item = figures.get(key)
+        if not item or resolve(item["image_target_ref"]) is not row:
+            raise Error("P10-FIGURE-UNIT", str(key))
+        return item["figure_number"]
+
+    for row in targets:
+        board = board_type(row)
+        if not board:
+            continue
+        payload, locator = row["payload"], row["source_locator"]
+        asset = resolve(payload["asset_ref"])
+        if asset["kind"] not in ("asset", "variant") or asset["payload"]["asset_id"] != payload["asset_id"]:
+            raise Error("IMAGE_TARGET_ASSET_MISMATCH", row["id"])
+        proof = dict(scope=scope, source=locator, version=row["version"], record_sha256=row["record_sha256"],
+                     figure=figure(row), board=board, asset=payload["asset_ref"])
+        if board == "char-8":
+            refs = payload["source_refs"]
+            master = resolve(refs[0]) if len(refs) == 1 else None
+            if master:
+                allowed = set(master["payload"].get("unit_ids", units))
+                if unit and unit not in allowed and master not in targets:
+                    raise Error("CONTEXT_REQUIRED", f'{row["id"]} 母版不在本集，交有权全片复核')
+                if not set(payload.get("unit_ids", units)) <= allowed:
+                    raise Error("P10-FIGURE-UNIT", f'{row["id"]} 超出母版适用集')
+            if (not master or board_type(master) != "char-4"
+                    or master["payload"]["asset_id"] != payload["asset_id"]
+                    or resolve(master["payload"]["asset_ref"]) is not asset):
+                raise Error("IDENTITY_MASTER_MISMATCH", row["id"])
+            proof.update(master=refs[0], master_figure=figure(master))
+        # Reconstruct only the deterministic template condition. No task
+        # receipt, unrelated option, or new authority is inferred from a file.
+        inferred = dict(character_board=board, group_board=False, appearance_variant=False)
+        if board == "char-8":
+            inferred["identity_master_state"] = "existing"
+        matched = False
+        for uid, tid, job, origin in jobs:
+            if uid not in payload.get("unit_ids", [uid]):
+                continue
+            context = job.get("context", {})
+            if context.get("character_board") != board:
+                continue
+            kinds = OUTPUTS["P10"][int(tid[-2:])-1].split()
+            if not any(request_targets(tid, kinds, [row], job)):
+                continue
+            contexts.boards[tid, board, row["id"], uid] = (context, dict(proof, origin=origin, unit=uid))
+            matched |= tid == "N2D-P10-T03"
+        if not matched:
+            contexts.boards["N2D-P10-T03", board, row["id"], None] = (inferred, dict(proof, origin="target"))
+
+
 def artifact_contexts(root, data, state, wl, rows, path, *, unit=None, current=None):
     """Use the same object selection as task execution. Never pool sibling units."""
     from audit_contract import catalog, replay_requests, safe, snapshot
-    from production_contract import definitions, outputs_for, select
+    from production_contract import BOARD_TASKS, OUTPUTS, definitions, request_targets, select
     from production_state import HORIZONTAL_ID, HORIZONTAL_KIND, _managed, _context_identity, _refs
-    contexts = {}
+    contexts = ArtifactContexts()
+    jobs = []
     targets = [r for r in rows if r["scope"]["workline"] == wl and r["source_locator"]["path"] == path]
     if not targets:
         return contexts
@@ -247,15 +336,17 @@ def artifact_contexts(root, data, state, wl, rows, path, *, unit=None, current=N
             if unit and uid != unit:
                 continue
             scoped, _ = select(rows, uid, wl, len(units) == 1)
-            if not ids.intersection(r["id"] for r in scoped):
+            if not any(r["source_locator"]["path"] == path for r in scoped):
                 continue
             text = snapshot(safe(root, f"交付/{wl}/分集登记/{uid}.md")) or ""
             for (tid, _), job in replay_requests(text, tasks).items():
                 context = job.get("context", {})
-                explicit = {o["id"] for o in job.get("objects", [])}
-                if (explicit or HORIZONTAL_ID.fullmatch(tid)) and not ids.intersection(explicit):
+                if HORIZONTAL_ID.fullmatch(tid) and not job.get("objects"):
                     continue
-                if any(r["id"] in ids for r in outputs_for(tid, tasks[tid][1], scoped, context)):
+                if any(r["source_locator"]["path"] == path
+                       for r in request_targets(tid, tasks[tid][1], scoped, job)):
+                    if tid in BOARD_TASKS:
+                        jobs.append((uid, tid, job, "register"))
                     if HORIZONTAL_ID.fullmatch(tid):
                         from production_resources import task
                         task(tid, context=context)
@@ -279,8 +370,15 @@ def artifact_contexts(root, data, state, wl, rows, path, *, unit=None, current=N
                     add(p["task_id"], {})
     if current:
         tid = current["task"]
-        if not HORIZONTAL_ID.fullmatch(tid) or ids.intersection(o["id"] for o in current["request"].get("objects", [])):
+        if tid in BOARD_TASKS:
+            kinds = OUTPUTS["P10"][int(tid[-2:])-1].split()
+            if any(request_targets(tid, kinds, targets, current["request"])):
+                jobs.append((unit, tid, current["request"], "request"))
+                add(tid, current["context"])
+        elif not HORIZONTAL_ID.fullmatch(tid) or ids.intersection(o["id"] for o in current["request"].get("objects", [])):
             contexts[tid] = [current["context"]]
+    if "/characters/" in path:
+        _board_sources(contexts, targets, rows, state, wl, unit, jobs)
     return contexts
 
 
@@ -301,14 +399,29 @@ def artifact_header_checks(root, state, workline, phase, *, data=None, rows=(), 
         path = inside(root, relative)
         claims = []
         local = [r for r in rows if r["scope"]["workline"] == workline and r["source_locator"]["path"] == relative]
+        if unit and "/characters/" in relative and local and not any(
+                unit in r["payload"].get("unit_ids", [unit]) for r in local if r["kind"] == "image_target"):
+            continue
         try:
-            text = path.read_text(encoding="utf-8")
+            if "/characters/" in relative and data:
+                # Reopen the actual pair before attaching indexed evidence.
+                from production_records import read_pair
+                text, _ = read_pair(root, artifact)
+                if any(r["source_locator"]["artifact_id"] != artifact["artifact_id"]
+                       or r["record_sha256"] != artifact["record_sha256"]
+                       or any(r["version"][key] != artifact[key] for key in ("revision", "sha256"))
+                       for r in local):
+                    raise ValueError("STALE_REFERENCE " + relative)
+            else:
+                text = path.read_text(encoding="utf-8")
             contexts = artifact_contexts(root, data, state, workline, rows, relative, unit=unit,
                                          current=current) if data else {}
             problems = artifact_provenance_issues(text, artifact["kind"], relative, contexts=contexts,
                 project=data, state=state, workline=workline, rows=local, evidence=claims)
         except (ValueError, OSError, KeyError, TypeError) as exc:
             problems = [str(exc)]
+            if getattr(exc, "code", None) == "CONTEXT_REQUIRED":
+                claims.append(dict(error=exc.code, reason=str(exc)))
         record = dict(artifact_id=artifact["artifact_id"], path=relative, revision=artifact["revision"],
                       sha256=artifact["sha256"], claims=claims,
                       targets=[r["source_locator"] for r in local])

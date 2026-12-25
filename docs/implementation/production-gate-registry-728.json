@@ -4,6 +4,20 @@
   "note": "Current traceability registry for all audit findings addressed under #728; each entry names a runtime gate and real regression tests. Unregistered low-level codes still receive RUNTIME-DIAG-<code> fallback fields through the diagnostic contract.",
   "gates": [
     {
+      "gate_id": "P10-CHARACTER-BOARD-SOURCE",
+      "codes": [
+        "BOARD_SELECTION_MISMATCH",
+        "BOARD_SOURCE_CHANGED"
+      ],
+      "requirement_source": "visual-asset-prompt-design/SKILL.md#N2D-P10-T03",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "按图号和板型分查同版目标，重核四格母版引用、角色与实际近景，按原集追加复验。",
+      "judgement": "hard",
+      "audit_id": "P10-1030",
+      "implementation": "production_contract.board_selection, production_provenance.artifact_contexts, audit_contract.replay_requests",
+      "tests": "tests/test_task_contract.py::test_board_selection_and_correction; tests/test_artifact_provenance_headers.py::test_mixed_template_witnesses"
+    },
+    {
       "gate_id": "P0-PRODUCTION-ROOT-IDENTITY",
       "codes": [
         "CONFIG_LOCATION",

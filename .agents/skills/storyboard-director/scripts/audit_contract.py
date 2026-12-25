@@ -457,6 +457,7 @@ def image_finding(report, detail, diagnostic):
 def replay_requests(text, tasks, current=None):
     """Read only recheck inputs, never an estimate or a prior verdict."""
     from production_state import HORIZONTAL_ID
+    from production_contract import BOARD_TASKS
     requests = {}
 
     def remember(tid, job):
@@ -464,6 +465,23 @@ def replay_requests(text, tasks, current=None):
             raise Error("INVALID_TASK_CONTEXT", tid)
         context = job.get("context", {})
         key = tid, _snapshot(context)
+        if tid in BOARD_TASKS and job.get("objects"):
+            # Preserve unrelated instances, including two people with identical
+            # conditions. A later explicit correction replaces only its objects.
+            objects = job["objects"]
+            if not isinstance(objects, list) or not all(isinstance(o, dict) and
+                    isinstance(o.get("id"), str) and isinstance(o.get("kind"), str) for o in objects):
+                raise Error("INVALID_OBJECTS", tid)
+            named = {(o["id"], o["kind"]) for o in objects}
+            for old_key, prior in list(requests.items()):
+                if old_key[0] != tid or not prior.get("objects"):
+                    continue
+                kept = [o for o in prior["objects"] if (o["id"], o["kind"]) not in named]
+                if kept:
+                    requests[old_key] = dict(prior, objects=kept)
+                else:
+                    del requests[old_key]
+            key = tid, _snapshot([context, sorted(named)])
         if HORIZONTAL_ID.fullmatch(tid):
             objects = job.get("objects", [])
             if not isinstance(objects, list) or not all(isinstance(o, dict) for o in objects):
@@ -485,7 +503,21 @@ def replay_requests(text, tasks, current=None):
             continue
         line = next((s for s in block.splitlines() if s.startswith("复算输入 · ")), None)
         if line:
-            remember(tid, json.loads(line.split(" · ", 1)[1]))
+            job = json.loads(line.split(" · ", 1)[1])
+            if tid in BOARD_TASKS and isinstance(job, dict):
+                # Older registers have a version/path table but no pair hashes.
+                # Read only the prior locator and revision, never the verdict.
+                import html
+                old = {}
+                for row in block.splitlines():
+                    if row.startswith("| ") and row.endswith(" |"):
+                        cols = [html.unescape(v.strip()) for v in row.split("|")[1:-1]]
+                        if len(cols) == 4 and cols[2].startswith("P10-") and "/characters/" in cols[2]:
+                            old[cols[0]] = dict(revision=cols[1], path=cols[2].rsplit(":", 1)[0])
+                for obj in job.get("objects", []):
+                    if isinstance(obj, dict) and obj.get("id") in old and "binding" not in obj:
+                        obj["legacy_source"] = old[obj["id"]]
+            remember(tid, job)
     if current and current[0] in tasks:
         remember(*current)
     return requests
@@ -564,7 +596,7 @@ def replay(report, text, rows, scenes, ctx, all_rows):
     from slice_context import assemble, estimate
     data, state, root, source, units = ctx
     wl, uid = report["workline"], report["unit"]
-    from production_contract import figure_scope, reconcile, FIGURE_TASKS
+    from production_contract import figure_scope, reconcile, FIGURE_TASKS, BOARD_TASKS, request_targets
     tasks = definitions(report["due"])
     figures = figure_scope(all_rows, units, state, wl) if "P10" in report["due"] else {}
     requests = replay_requests(text, tasks)
@@ -596,12 +628,18 @@ def replay(report, text, rows, scenes, ctx, all_rows):
         for job in jobs:
             try:
                 for obj in job.get("objects", []):
+                    if (tid in BOARD_TASKS and obj["id"] in figures and uid not in figures[obj["id"]]["units"]
+                            and obj["id"] not in expected):
+                        # reconcile verified an append-only scope correction.
+                        continue
                     if (obj["id"], obj["kind"]) not in actual:
                         finding(report, phase, "MISSING_OBJECT", [tid, obj])
                 context = job.get("context", {})
                 methods, warnings, capacity = assemble(tid, context, data, state, wl, uid)
                 upstream = budget_inputs(rows, job, tid, phase)
-                locators = [r["source_locator"] for r in outputs_for(tid, kinds, rows, context)]
+                matches = (request_targets(tid, kinds, rows, job) if tid in BOARD_TASKS
+                           else outputs_for(tid, kinds, rows, context))
+                locators = [r["source_locator"] for r in matches]
                 budget = estimate(root, source["content"], units, uid, state["range"], methods, upstream, job)
                 report["tasks"].append(dict(task=tid, methods=methods, budget=budget, targets=locators,
                                              warnings=warnings, review=job.get("review")))

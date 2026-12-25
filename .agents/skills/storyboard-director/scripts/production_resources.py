@@ -705,7 +705,7 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
 
 
 def authority_method(tasks, registry, owner, tid, path, anchor, *, root, contexts=(),
-                     project=None, state=None, workline=None):
+                     project=None, state=None, workline=None, boards=None, heading=None):
     """Resolve one claim against the installed task, never a global union of anchors."""
     if tid not in tasks:
         raise ConfigError("TASK_NOT_FOUND", "unknown task " + tid)
@@ -725,6 +725,21 @@ def authority_method(tasks, registry, owner, tid, path, anchor, *, root, context
     key = keys[0]
     baseline = dependency_order(required, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
     context = None
+    witnesses = []
+    if boards is not None and anchor in ("N2D-P10-TPL-CHAR-4", "N2D-P10-TPL-CHAR-8"):
+        board = anchor.removeprefix("N2D-P10-TPL-").lower()
+        matches = [(ctx, proof) for (task_id, template, _, _), (ctx, proof) in boards.items()
+                   if task_id == tid and template == board and
+                   (not heading or proof["source"]["locator"]["heading"] == heading)]
+        if not matches:
+            pending = any(template == board for _, template, _, _ in boards)
+            raise ConfigError("CONTEXT_REQUIRED" if pending and not heading else "CONDITION_NOT_MET",
+                              f"{tid} / {key} 需本档同版 {board} 目标及其装配条件")
+        contexts = []
+        for ctx, _ in matches:
+            if ctx not in contexts:
+                contexts.append(ctx)
+        witnesses = [dict(proof, context=ctx) for ctx, proof in matches]
     if key in baseline:
         source = "required" if key in required else "dependency"
         method = _read_resource(key, root, registry)
@@ -741,8 +756,11 @@ def authority_method(tasks, registry, owner, tid, path, anchor, *, root, context
             method = next((r for r in assembled["resources"] if r["id"] == key), None)
             if method:
                 source = "conditional" if any(r["resource_id"] == key for r in entry["conditional_resources"]) else "dependency"
-                break
-        else:
+                if not witnesses:
+                    break
+            elif witnesses:
+                raise ConfigError("CONDITION_NOT_MET", tid + " / " + key)
+        if not witnesses and not method:
             raise ConfigError("CONDITION_NOT_MET" if key in reachable else "TASK_RESOURCE_MISMATCH", tid + " / " + key)
     # A heading with no method body cannot serve as evidence.
     body = re.sub(r"<!--.*?-->", "", method["content"], flags=re.S)
@@ -750,4 +768,5 @@ def authority_method(tasks, registry, owner, tid, path, anchor, *, root, context
         raise ConfigError("EMPTY_METHOD", path + "#" + anchor)
     from production_state import _snapshot
     return dict(resource=key, source=source, context=context, revision=_snapshot(method["content"]),
-                size=len(method["content"]), definition_version=entry["definition_version"])
+                size=len(method["content"]), definition_version=entry["definition_version"],
+                **({"witnesses": witnesses} if witnesses else {}))
