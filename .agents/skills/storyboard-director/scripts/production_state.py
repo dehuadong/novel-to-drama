@@ -75,8 +75,14 @@ def validate(value, schema, path="$"):
 
 
 def schema(value, kind):
-    validate(value, read(Path(__file__).resolve().parent.parent / "references" /
-                         ("production-" + kind + ".schema.json")))
+    references = Path(__file__).resolve().parent.parent / "references"
+    if kind == "project":
+        definition = read(references / "production-project.schema.json")
+    elif kind == "state":
+        definition = read(references / "production-state.schema.json")
+    else:
+        raise Error("SCHEMA_INVALID", kind)
+    validate(value, definition)
 
 
 def inside(root, value):
