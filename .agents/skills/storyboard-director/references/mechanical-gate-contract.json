@@ -2,6 +2,17 @@
   "schema_version": 1,
   "gates": [
     {
+      "gate_id": "P10-CHARACTER-BOARD-SOURCE",
+      "codes": [
+        "BOARD_SELECTION_MISMATCH",
+        "BOARD_SOURCE_CHANGED"
+      ],
+      "requirement_source": "visual-asset-prompt-design/SKILL.md#N2D-P10-T03",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "按图号和板型分查同版目标，重核四格母版引用、角色与实际近景，按原集追加复验。",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P0-PRODUCTION-ROOT-IDENTITY",
       "codes": [
         "CONFIG_LOCATION",

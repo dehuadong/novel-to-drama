@@ -70,6 +70,75 @@ def select(rows, uid, wl, single):
     return [r for r in local if belongs(r, uid, scenes, single)], scenes
 
 
+BOARD_TASKS = ("N2D-P10-T03", "N2D-P10-T05")
+BOARD_TYPES = ("CHAR-4", "CHAR-8")
+
+
+def board_type(row):
+    if row["kind"] == "image_target" and row["payload"]["template_id"] in BOARD_TYPES:
+        return row["payload"]["template_id"].lower()
+
+
+def board_binding(row):
+    return dict(scope=row["scope"], artifact_id=row["source_locator"]["artifact_id"],
+                path=row["source_locator"]["path"], record_id=row["id"], **row["version"],
+                record_sha256=row["record_sha256"], template_id=row["payload"]["template_id"])
+
+
+def current_board_source(obj, row):
+    binding = board_binding(row)
+    if "binding" in obj:
+        return obj["binding"] == binding
+    return "legacy_source" not in obj or obj["legacy_source"] == {
+        key: binding[key] for key in ("path", "revision")}
+
+
+def board_selection(tid, job, rows, figures):
+    """Distinguish a misrouted real target from a missing obligation."""
+    from production_gate_contract import enrich_envelope
+    if tid not in BOARD_TASKS:
+        return {}
+    selected = job.get("context", {}).get("character_board")
+    explicit = {(o["id"], o["kind"]): o for o in job.get("objects", [])}
+    errors = {}
+    for row in rows:
+        obj = explicit.get((row["id"], row["kind"]))
+        board = board_type(row)
+        if not board or not obj:
+            continue
+        ident = row["id"]
+        number = figures[ident]["number"]
+        binding = board_binding(row)
+        if board != selected:
+            code, field, actual, required = "BOARD_SELECTION_MISMATCH", "character_board", selected, board
+            reason = f"图{number} 请按 {board} 分查"
+        elif not current_board_source(obj, row):
+            code, field = "BOARD_SOURCE_CHANGED", "binding"
+            actual, required = obj.get("binding", obj.get("legacy_source")), binding
+            reason = f"图{number} 已换版，请重读当前图稿及母版后复验"
+        else:
+            continue
+        errors[ident] = dict(code=code, field=field, actual=actual, limit=required, reason=reason,
+                             evidence=dict(figure=number, source=binding), record_id=ident, task=tid)
+    enrich_envelope(list(errors.values()))
+    return errors
+
+
+def request_targets(tid, kinds, rows, job):
+    """An explicit request and its conditions must match the same object."""
+    explicit = {(o["id"], o["kind"]): o for o in job.get("objects", [])}
+    for row in outputs_for(tid, kinds, rows, job.get("context", {})):
+        if explicit and (row["id"], row["kind"]) not in explicit:
+            continue
+        if tid in BOARD_TASKS and board_type(row):
+            if board_type(row) != job.get("context", {}).get("character_board"):
+                continue
+            obj = explicit.get((row["id"], row["kind"]), {})
+            if not current_board_source(obj, row):
+                continue
+        yield row
+
+
 def outputs_for(tid, kinds, rows, context):
     for row in rows:
         kind, payload = row["kind"], row["payload"]
@@ -77,12 +146,14 @@ def outputs_for(tid, kinds, rows, context):
             continue
         if kind == "professional_review" and payload["task_id"] != tid:
             continue
+        if tid in BOARD_TASKS and board_type(row) and "character_board" in context:
+            if board_type(row) != context["character_board"]:
+                continue
         if kind == "image_target" and tid[-3:] in ("T03", "T04"):
             character = payload["category"] in CATEGORIES[:5]
             if (tid.endswith("T03")) != character:
                 continue
-            board = context.get("character_board")
-            if character and board in ("char-4", "char-8") and payload["template_id"] != board.upper():
+            if character and payload["template_id"] == "GROUP-3" and context.get("group_board") is False:
                 continue
         if kind == "sound_event" and not row["source_locator"]["path"].startswith(tid.split("-")[1] + "-"):
             continue
@@ -194,9 +265,17 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
         result["objects"] = [{"id": tid, "kind": "brief", "basis": "已核立项与集档",
                               "actual": "交付/00_立项包.md", "status": "PENDING" if result["estimate"] else "CHECKED", "script": "audit_contract.plan"}]
         return
+    split = board_selection(tid, request, rows, result.get("figure_scope", {}))
+    if tid in BOARD_TASKS:
+        # Old mixed requests remain in the register. Check their real duties
+        # under the appropriate board, without manufacturing missing files.
+        if seen:
+            targets = [r for r in targets if not board_type(r) or r["id"] in seen]
+        other = {r["id"] for r in rows if board_type(r)} - {r["id"] for r in targets}
+        expected = {k: v for k, v in expected.items() if k not in other or k in seen}
     if tid == "N2D-P10-T05":
         for ident, figure in result["figure_scope"].items():
-            if result["unit"] in figure["units"]:
+            if result["unit"] in figure["units"] and ident not in other:
                 expected.setdefault(ident, ("image_target", "图" + str(figure["number"])))
     found = {r["id"]: r for r in targets}
     if not result["estimate"] and phase == "P12" and tid[-3:] in ("T02", "T04", "T05"):
@@ -222,6 +301,11 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
     for key, (kind, basis) in expected.items():
         obj = {"id": key, "kind": kind, "basis": basis, "status": "PENDING"}
         result["objects"].append(obj)
+        if key in split:
+            detail = split[key]
+            obj.update(status="FAIL", reason=detail["code"], detail=detail)
+            result["failures"].append(f"{detail['code']}:{key} {detail['reason']}")
+            continue
         row = found.get(key)
         if not row or row["kind"] != kind:
             if not result["estimate"]:
@@ -229,6 +313,8 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
                 result["failures"].append("MISSING_OBJECT:" + key)
             continue
         obj.update(actual=row["source_locator"], version=row["version"])
+        if tid in BOARD_TASKS and board_type(row):
+            obj["binding"] = board_binding(row)
         if result["estimate"]:
             continue
         try:
@@ -335,7 +421,7 @@ def figure_scope(rows, units, state, wl):
     return figures
 
 
-FIGURE_TASKS = ("N2D-P10-T04", "N2D-P10-T05")
+FIGURE_TASKS = ("N2D-P10-T04", "N2D-P10-T05", "N2D-P10-T03")
 CORRECTION = "图号范围更正 · "
 AUTO_REASON = "原请求未列此图，全片图号误入本集，按有效目标范围排除"
 
@@ -399,7 +485,7 @@ def reconcile(text, tid, uid, figures, state, *, context=None, output=None, revi
             if token in history:
                 raise Error("DUPLICATE_FIGURE_OBLIGATION", token)
             explicit = any(o.get("id") == ident for o in job.get("objects", []))
-            automatic = (tid == FIGURE_TASKS[1] and not explicit and cols[5] == "待交"
+            automatic = (tid == "N2D-P10-T05" and not explicit and cols[5] == "待交"
                          and basis == "图" + str(fig["number"]))
             history[token] = dict(task=tid, unit=uid, id=ident, basis=basis, replaces=token,
                                   condition=condition, figure=fig, automatic=automatic,
@@ -468,7 +554,12 @@ def report(result, parents, old):
         for key, label in (("production","生产板"), ("story_deduction","剧情格"), ("exemptions","免交依据")):
             for entry in manifest[key]:
                 lines.append(f"- {label} · {cell(entry)}")
-    request = json.dumps(result["request"], ensure_ascii=False).replace("|", r"\u007c").replace("<", r"\u003c")
+    job = result["request"]
+    if tid in BOARD_TASKS and job.get("objects") and not result["estimate"]:
+        bindings = {obj["id"]: obj["binding"] for obj in result["objects"] if "binding" in obj}
+        job = dict(job, objects=[dict(o, binding=bindings[o["id"]]) if isinstance(o, dict)
+                                 and o.get("id") in bindings else o for o in job["objects"]])
+    request = json.dumps(job, ensure_ascii=False).replace("|", r"\u007c").replace("<", r"\u003c")
     lines.append("复算输入 · " + request)
     budget = result.get("budget")
     if budget:
@@ -542,6 +633,28 @@ def _registered_duties(root, data, state, phase, wl, rows, audit_unit):
             continue
         scoped, _ = select(rows, uid, wl, len(units) == 1)
         actual = {(r["id"], r["kind"]) for r in scoped}
+        if phase == "P10":
+            from audit_contract import replay_requests
+            jobs = replay_requests(text, BOARD_TASKS)
+            invalid = set()
+            for (task_id, _), job in jobs.items():
+                for detail in board_selection(task_id, job, scoped, figures).values():
+                    invalid.add((task_id, detail["record_id"]))
+                    checks.append(dict(id=detail["code"], status="FAIL", diagnostic=dict(detail, unit=uid)))
+            # A file may justify its template before the other task is run.
+            # Its presence never discharges the other task.
+            for task_id in BOARD_TASKS:
+                requests = [job for (key, _), job in jobs.items() if key == task_id]
+                if not requests and not any(board_type(r) == "char-8" for r in scoped):
+                    continue
+                kinds = OUTPUTS["P10"][int(task_id[-2:])-1].split()
+                covered = {r["id"] for job in requests for r in request_targets(task_id, kinds, scoped, job)}
+                for row in scoped:
+                    if board_type(row) and row["id"] not in covered and (task_id, row["id"]) not in invalid:
+                        checks.append(dict(id="TASK_REPLAY_REQUIRED", status="UNVERIFIED", diagnostic=dict(
+                            code="TASK_REPLAY_REQUIRED", task=task_id, unit=uid, record_id=row["id"],
+                            field="character_board", actual=None, limit=board_type(row),
+                            evidence=board_binding(row), detail="需本集同版人物板复验输入")))
         for tid in tasks:
             expected = (reconcile(text, tid, uid, figures, state) if tid in FIGURE_TASKS
                         else previous_objects(text, tid))
@@ -690,8 +803,8 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             expand(result, request, rows, scenes, prior, path, root, source, state)
             if not planning and phase != "P0-B":
                 from production_provenance import artifact_header_checks
-                for check in artifact_header_checks(root, state, wl, phase, data=data, rows=rows,
-                                                    unit=uid, current=result):
+                for check in artifact_header_checks(root, state, wl, phase, data=data,
+                                                    rows=all_rows if phase == "P10" else rows, unit=uid, current=result):
                     result["provenance"] = check
                     if check["status"] != "PASS":
                         result["failures" if check["status"] == "FAIL" else "pending"].append(

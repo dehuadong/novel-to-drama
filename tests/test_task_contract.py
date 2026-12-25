@@ -60,6 +60,65 @@ class TaskContract(unittest.TestCase):
             return pc.execute(*args, True, result["preview_id"])
         return result
 
+    def test_board_selection_and_correction(self):
+        tid = "N2D-P10-T03"
+        def job(*names):
+            return dict(self.image, objects=[dict(id=n, kind="image_target", basis="身份") for n in names])
+        wrong = dict(job("CHAR-1-T"), context=dict(self.image["context"], character_board="char-8",
+                                                  identity_master_state="planned"))
+        refusal = self.run_task(tid, wrong, save=True)
+        obj = next(o for o in refusal["objects"] if o["id"] == "CHAR-1-T")
+        self.assertEqual(obj["detail"]["gate_id"], "P10-CHARACTER-BOARD-SOURCE")
+        self.assertEqual(obj["detail"]["limit"], "char-4")
+        self.assertIn("图2", obj["detail"]["reason"])
+        self.assertNotIn("MISSING_OBJECT", str(refusal["failures"]))
+        self.assertIn(["BOARD_SELECTION_MISMATCH", "FAIL"], self.run_task(tid, self.image)["checks"])
+        self.run_task(tid, job("CHAR-1-T"), save=True)
+        self.run_task(tid, job("CHAR-2-T"), save=True)
+        requests = audit.replay_requests(self.ledger.read_text(), [tid])
+        self.assertEqual([o["id"] for req in requests.values() for o in req["objects"]],
+                         ["CHAR-1-T", "CHAR-2-T"])
+        self.assertNotIn(["BOARD_SELECTION_MISMATCH", "FAIL"], self.run_task(tid, self.image)["checks"])
+        stale = next(iter(requests.values()))
+        stale["objects"][0]["binding"]["revision"] = "obsolete"
+        self.assertIn("BOARD_SOURCE_CHANGED", str(self.run_task(tid, stale)["failures"]))
+        self.assertIn("MISSING_OBJECT:absent", str(self.run_task(tid, job("absent"))["failures"]))
+
+    def test_same_condition_replay_retains_other_people(self):
+        tid = "N2D-P10-T03"
+        def entry(label, ids, board):
+            job = dict(context=dict(character_board=board),
+                       objects=[dict(id=i, kind="image_target", basis=i) for i in ids])
+            return f"\n### {tid} · {label} · FAIL\n复算输入 · " + json.dumps(job)
+        text = (entry("复验", ["i1", "i2"], "char-4") + entry("预算", ["i3"], "char-8")
+                + entry("复验", ["i1"], "char-8") + entry("复验", ["i4"], "char-4"))
+        jobs = audit.replay_requests(text, [tid])
+        self.assertEqual([(j["context"]["character_board"], [o["id"] for o in j["objects"]])
+                          for j in jobs.values()], [("char-4", ["i2"]), ("char-8", ["i1"]), ("char-4", ["i4"])])
+
+    def test_legacy_board_binding_and_episode_scope(self):
+        from production_project import records
+        config, wl, uid = self.args
+        rows = records(config, wl)[2]
+        tid = "N2D-P10-T03"
+        target = next(r for r in rows if r["id"] == "CHAR-1-T")
+        loc = target["source_locator"]
+        job = dict(self.image, objects=[dict(id=target["id"], kind="image_target", basis="身份")])
+        block = (f"\n### {tid} · 复验 · OBJECTS_CHECKED\n复算输入 · {json.dumps(job)}\n"
+                 f"| {target['id']} | old | {loc['path']}:1 | {loc['record_path']} |\n")
+        prior = next(iter(audit.replay_requests(block, [tid]).values()))
+        kinds = ["image_target"]
+        self.assertFalse(list(pc.request_targets(tid, kinds, rows, prior)))
+        prior["objects"][0]["legacy_source"]["revision"] = target["version"]["revision"]
+        self.assertEqual(list(pc.request_targets(tid, kinds, rows, prior)), [target])
+        for key in ("record_sha256", "sha256", "artifact_id", "template_id"):
+            prior["objects"][0]["binding"] = dict(pc.board_binding(target), **{key: "invalid"})
+            self.assertFalse(list(pc.request_targets(tid, kinds, rows, prior)))
+        target["payload"]["unit_ids"] = ["EP0002"]
+        first, _ = pc.select([target], "EP0001", wl, False)
+        self.assertFalse(list(pc.request_targets(tid, kinds, first, job)))
+        self.assertEqual(self.run_task(tid, job)["status"], "OBJECTS_CHECKED")
+
     def test_every_definition_assembles_its_actual_body(self):
         config, state = st.read(self.args[0]), st.read(self.path)
         parents = pc.definitions(config["scope"]["enabled_phases"])

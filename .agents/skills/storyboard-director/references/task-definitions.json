@@ -116,7 +116,7 @@
       "id": "N2D-P10-T03",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "4",
+      "definition_version": "5",
       "required_resources": [
         "n2d-p10-t03",
         "n2d-p10-m02",
@@ -533,7 +533,7 @@
       "id": "N2D-P10-T05",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "10",
+      "definition_version": "11",
       "required_resources": [
         "n2d-first-entry",
         "n2d-p10-white-check",
