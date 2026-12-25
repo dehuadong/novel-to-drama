@@ -413,6 +413,13 @@ def checked_state(data, state, root=None, requested_workline=None):
         context = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
         if context.get("mode") == "first_entry":
             from production_blocking import guard_draft
+            if type(state) is not AuditView:
+                # A serialized P10 projection can omit only the optional draft
+                # and still match the original protected digest.
+                saved = read_json(inside(root, data["state_file"]))
+                registered = audit_registration(saved)
+                if registered and registered not in state["artifacts"]:
+                    raise Error("BLOCKING_DRAFT_ONLY", registered["path"])
             guard_draft(state, root, context)
         validate_state_pairs(root, state["artifacts"], state, requested_workline)
     return state

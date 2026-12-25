@@ -796,6 +796,12 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
             scoped, scenes = select(rows, uid, wl, len(units) == 1)
         except (ValueError, OSError) as exc:
             unread(report, exc)
+            # Earlier source checks used the actual index, independent of selection.
+            for phase, check in checks:
+                diag = check.get("diagnostic") or {}
+                if (check["id"] == "PRODUCTION-SOURCE-COVERAGE" and check["status"] != "PASS"
+                        and diag.get("unit") == uid and diag.get("earliest_phase") == phase):
+                    finding(report, phase, check["id"], check, check["status"], diag.get("responsible_owner"))
             previous = None
             continue
         if not text:

@@ -540,6 +540,9 @@ class FirstEntry(unittest.TestCase):
         hidden = AuditView(state, WL, ["P10"], "EP0001", True)
         self.assertEqual(hidden.draft, draft)
         self.assertNotIn(draft, hidden.binding_sources)
+        with self.assertRaises(Error) as omitted:
+            records(self.config, WL, state_override=json.loads(json.dumps(hidden)))
+        self.assertEqual(omitted.exception.code, "BLOCKING_DRAFT_ONLY")
         visible = AuditView(state, WL, ["P10", "P11"], "EP0001", True)
         adjacent = AuditView(state, WL, ["P10", "P11"], "EP0002", True)
         checked_state(data, visible, self.root, WL)
