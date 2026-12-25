@@ -493,6 +493,41 @@ class AuditTests(unittest.TestCase):
                 last.write_bytes(files[last.name].encode())
                 verify_offline(copy, files)
 
+    def test_unavailable_and_empty(self):
+        import production_contract
+        self.complete()
+        self.join(self.cross)
+        original = production_contract.select
+
+        def select(rows, uid, wl, single):
+            if uid == UNITS[0]:
+                raise Error("UNIT_NOT_IN_INVENTORY", uid)
+            return original(rows, uid, wl, single)
+
+        with patch.object(production_contract, "select", select), patch.object(audit, "seam") as seam:
+            first, second = audit.audit(self.path)["reports"]
+            seam.assert_not_called()
+            self.assertEqual([i["code"] for i in first["issues"]], ["UNIT_NOT_IN_INVENTORY"])
+            self.assertEqual(first["issues"][0]["owner"], "storyboard-director")
+            self.assertTrue(second["objects"])
+        with patch("production_project.records", side_effect=PermissionError("不可读")):
+            first = audit.audit(self.path, WL, UNITS[0], "P10")["reports"][0]
+            self.assertEqual(first["read_scope"], "UNVERIFIED")
+            self.assertEqual([i["code"] for i in first["issues"]], ["UNREADABLE"])
+            self.assertEqual(first["exit"], 2)
+        path = self.root / "production-state.json"
+        state = read(path)
+        state["artifacts"] = []
+        for phase in state["phases"]:
+            phase.update(lifecycle="pending", review_status="not_started")
+        with self.first.open("a", encoding="utf-8") as ledger:
+            job = dict(context=dict(continuity_review=True), objects=[dict(
+                id="INV", kind="inventory", basis="分集清单")], budget=dict(limit=500000, reserve=50, output=500))
+            ledger.write("\n### N2D-P10-T01 · 复验 · UNVERIFIED · t\n复算输入 · " + json.dumps(job) + "\n")
+        save(path, state)
+        result = audit.audit(self.path, WL, UNITS[0], "P10")["reports"][0]
+        self.assertIn("MISSING_OBJECT", {i["code"] for i in result["issues"]})
+
     def test_real_task_replay_missing_file_and_preview(self):
         import production_contract as contract
         self.complete()

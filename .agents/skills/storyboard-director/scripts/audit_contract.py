@@ -733,10 +733,29 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
     from production_project import records
     from production_validation import validate_configured
     from production_contract import select, check_record
-    view = AuditView(state, wl, due, selected[0] if single else None, len(units) > 1)
+    from production_state import audit_registration
+
+    def unit_report(uid):
+        return dict(workline=wl, unit=uid, ledger=f"{wl}/分集登记/{uid}.md", due=due,
+                    tasks=[], issues=[], objects=[], variants=[], edges=[], user=[], media="NOT_ASSESSED")
+
+    def unread(report, exc, failed=None):
+        code = getattr(exc, "code", "UNREADABLE")
+        stage = failed["phase_anchor"][4:] if failed else due[-1]
+        if code in ("BLOCKING_DRAFT_ONLY", "STORYBOARD_BODY_INVALID"):
+            stage = "P11"
+        detail = dict(detail=str(exc), scope=due, evidence=failed, diagnostic=getattr(exc, "diagnostic", None))
+        report["read_scope"] = "UNVERIFIED"
+        finding(report, stage, code, detail, "UNVERIFIED" if isinstance(exc, OSError) else "FAIL",
+                None if failed or code in ("BLOCKING_DRAFT_ONLY", "STORYBOARD_BODY_INVALID")
+                else "storyboard-director")
+
     reports, local, checks = [], {}, []
-    rows = []
+    view = None
     try:
+        audit_registration(state)
+        view = AuditView(state, wl, due, selected[0] if single else None, len(units) > 1)
+        rows = []
         if due != ["P0-B"]:
             _, _, rows, _ = records(path, wl, include_reviews=True, state_override=view)
             cache = {}
@@ -745,37 +764,50 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
                                              audit_unit=view.unit, _audit_cache=cache)
                 checks.extend((phase, c) for c in result["checks"])
     except (ValueError, OSError) as exc:
-        # A broken pair must not erase the available evidence for another episode.
-        if not single and len(selected) > 1 and not rows:
+        # Retry only when a narrower read can isolate the failure.
+        if (view is not None and not single and len(selected) > 1
+                and getattr(exc, "code", None) != "AUDIT_SCOPE_CHANGED"):
             for key in selected:
                 subset, _, _ = check_line(path, data, root, state, source, wl, units, [key], due, docs, True)
                 reports.extend(subset)
-            if not any(any(i["status"] == "FAIL" for i in r["issues"]) for r in reports):
-                finding(reports[0], due[-1], getattr(exc, "code", "UNREADABLE"), str(exc))
+            if not any(i["code"] == getattr(exc, "code", "UNREADABLE")
+                       and isinstance(i["detail"], dict) and i["detail"].get("detail") == str(exc)
+                       for r in reports for i in r["issues"]):
+                unread(reports[0], exc)
+                reports[0]["issues"].insert(0, reports[0]["issues"].pop())
             return reports, view, local
         failed = next((a for a in view["artifacts"] if str(exc) in
-                       (a["artifact_id"], a["path"], a["record_path"])), None)
-        stage = failed["phase_anchor"][4:] if failed else due[-1]
-        diagnostic = dict(detail=str(exc), evidence=failed) if failed else str(exc)
-        checks.append((stage, {"id": getattr(exc, "code", "UNREADABLE"), "diagnostic": diagnostic,
-                                 "status": "UNVERIFIED" if isinstance(exc, OSError) else "FAIL"}))
+                       (a["artifact_id"], a["path"], a["record_path"])), None) if view is not None else None
+        for uid in selected:
+            report = unit_report(uid)
+            unread(report, exc, failed)
+            reports.append(report)
+        return reports, view, local
     previous = []
     edits = [r for r in rows if r["kind"] == "edit_link"]
     for i, uid in enumerate(selected):
         rel = f"{wl}/分集登记/{uid}.md"
         text = docs.get(rel)
-        report = dict(workline=wl, unit=uid, ledger=rel, due=due, tasks=[], issues=[], objects=[],
-                      variants=[], edges=[], user=[], media="NOT_ASSESSED")
+        report = unit_report(uid)
+        if view.draft and view.draft not in view["artifacts"]:
+            report["draft_content"] = "NOT_ASSESSED"
         reports.append(report)
+        try:
+            scoped, scenes = select(rows, uid, wl, len(units) == 1)
+        except (ValueError, OSError) as exc:
+            unread(report, exc)
+            # Earlier source checks used the actual index, independent of selection.
+            for phase, check in checks:
+                diag = check.get("diagnostic") or {}
+                if (check["id"] == "PRODUCTION-SOURCE-COVERAGE" and check["status"] != "PASS"
+                        and diag.get("unit") == uid and diag.get("earliest_phase") == phase):
+                    finding(report, phase, check["id"], check, check["status"], diag.get("responsible_owner"))
+            previous = None
+            continue
         if not text:
             finding(report, "P0-B", "MISSING_UNIT_REGISTER", rel)
         if state["current_phase"] in due and state.get("open_questions"):
             finding(report, state["current_phase"], "OPEN_QUESTIONS", state["open_questions"], "UNVERIFIED")
-        try:
-            scoped, scenes = select(rows, uid, wl, len(units) == 1)
-        except Error as exc:
-            finding(report, "P10", exc.code, str(exc))
-            scoped, scenes = [], set()
         local[uid] = scoped
         ids = {r["id"] for r in scoped}
         if not single and any(r["kind"] == "inventory" and
@@ -821,6 +853,17 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
             obj = dict(loc, **r["version"], record_sha256=r["record_sha256"])
             report["objects"].append(obj)
             try:
+                if r["kind"] == "storyboard" and r["payload"].get("blocking_draft"):
+                    # A draft can supply entry facts but cannot be compiled for delivery.
+                    from production_storyboard import storyboard_body
+                    from production_records import digest
+                    body = safe(root, loc["path"]).read_bytes()
+                    if digest(body) != r["version"]["sha256"]:
+                        raise Error("ARTIFACT_DIGEST_MISMATCH", loc["path"])
+                    storyboard_body(body.decode("utf-8"), r)
+                    obj.update(script="production_storyboard.storyboard_body",
+                               result=dict(delivery="UNVERIFIED", blocking_draft=r["payload"]["blocking_draft"]))
+                    continue
                 obj["script"], obj["result"] = check_record(path, root, wl, view, r, source)
                 if obj["result"].get("findings"):
                     finding(report, stage, "REVIEW_FINDINGS", obj, "UNVERIFIED")
@@ -852,7 +895,7 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
             current = segments
         if single and len(units) > 1:
             finding(report, "P14", "BOUNDARY_UNVERIFIED", "边界未核，仅核本集", "UNVERIFIED")
-        elif i:
+        elif i and previous is not None:
             seam(report, previous, current, text or "", edits, root)
         previous = current
     return reports, view, local
@@ -937,6 +980,8 @@ def inspect_project(path, wl, uid, phase, selected):
     for line, (units, keys) in rosters.items():
         results, view, local = check_line(path, data, root, state, source, line, units, keys, due, docs, bool(uid))
         reports.extend(results)
+    if _snapshot(read(state_file)) != _snapshot(state):
+        raise Error("AUDIT_SCOPE_CHANGED", "复核期间状态已改变")
     expected = base["documents"]
     for rel in (BRIEF, INDEX):
         actual = docs[rel] or ""
@@ -953,11 +998,11 @@ def inspect_project(path, wl, uid, phase, selected):
         report["professional"] = "EVIDENCE_ONLY" if report["tasks"] and all(
             t["review"] for t in report["tasks"]) else "UNVERIFIED"
         report["exit"] = 1 if any(i["status"] == "FAIL" for i in issues) else 2 if issues else 0
-    if selected:
+    if selected and uid in local:
         bundle = export_plan(path, root, data, state, view, reports[0], local[uid], selected)
     code = min((r["exit"] for r in reports if r["exit"]), default=0)
     result = dict(scope="unit" if uid else "all", phase=phase, reports=reports, exit=code,
-                  command="audit_contract.py", version=1, inputs=base["inputs"], applied=False,
+                  command="audit_contract.py", version=2, inputs=base["inputs"], applied=False,
                   status={0:"MECHANICAL_PASS", 1:"FAIL", 2:"UNVERIFIED"}[code])
     return result, docs, bundle, root
 
@@ -978,6 +1023,8 @@ def audit(path, wl=None, uid=None, phase=None, selected=None, apply=False, previ
         return preview()[0]
     with lock(path):
         result, docs, bundle, root = preview()
+        if any(r.get("read_scope") == "UNVERIFIED" for r in result["reports"]):
+            return result
         if bundle:
             publish_offline(*bundle, preview)
         stamp = datetime.now(timezone.utc).isoformat()

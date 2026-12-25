@@ -158,6 +158,8 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
         _panel_dependencies(result, workline, current, invalid, diagnostics)
     if not result:
         diagnostics.append({"code": "NO_INDEXED_RECORDS"})
+    if view is not None:
+        view.verify(data, root, workline)
     return data, root, result, diagnostics
 
 

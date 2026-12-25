@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib
 import json
 import re
-from production_state import Error, inside, read_json
+from production_state import Error, inside, read_json, _snapshot
 
 OUTPUT_PATHS = {"assets": "P10-assets", "storyboards": "P11-storyboards",
                 "video_prompts": "P12-video-prompts", "audio_prompts": "P13-audio-prompts",
@@ -1801,8 +1801,12 @@ def publish_pairs(config_path, new, staging, apply=False):
 class AuditView(dict):
     """In-memory read projection. No extra fields in persisted state or acceptance requests."""
     def __init__(self, state, wl, due, unit, multi):
+        from production_state import audit_registration
+        self.draft = audit_registration(state)
+        self._snapshot = _snapshot(state)
+        self.workline = wl
         super().__init__(state)
-        self.unit, self.due = unit, due
+        self.unit, self.due = unit, list(due)
         self.delivery_versions = {a["artifact_id"]: a["record_sha256"] for a in state["artifacts"]
                                   if a["workline"] == wl and a["phase_anchor"] == "N2D-P14"}
 
@@ -1824,12 +1828,24 @@ class AuditView(dict):
         self["artifacts"] = [a for a in state["artifacts"] if visible(a)]
         # An entry source is evidence, not a delivered P11 artifact.
         self.binding_sources = [a for a in state["artifacts"] if a["workline"] == wl
-                                and a["kind"] == "storyboard" and not visible(a)]
+                                and a["kind"] == "storyboard" and a != self.draft and not visible(a)]
         for phase in self["phases"]:
             if phase["phase"] not in due and phase["lifecycle"] == "accepted":
                 # Future stages are outside the view. Preserve all actual decisions on disk.
                 self["phases"] = [p for p in self["phases"] if p is not phase] + [dict(
                     phase, lifecycle="pending", review_status="not_started")]
+
+        self._seal = self.signature()
+
+    def signature(self):
+        return _snapshot([self._snapshot, self.workline, self.unit, self.due, self,
+                          self.binding_sources, self.delivery_versions, self.draft])
+
+    def verify(self, data, root, wl):
+        if wl != self.workline or self.signature() != self._seal:
+            fail("AUDIT_SCOPE_CHANGED", "工作线、阶段、单元、可见登记或 source_record 依据已改变")
+        if _snapshot(read_json(inside(root, data["state_file"]))) != self._snapshot:
+            fail("AUDIT_SCOPE_CHANGED", "状态已改变，重新读取完整登记并复验原范围")
 
     def binding_evidence(self, root, rows, wl):
         from pathlib import Path
@@ -1838,11 +1854,18 @@ class AuditView(dict):
             return []
         inv = inventory["payload"]
         units = inv.get("scene_unit_map", {})
-        needed = {units.get(c["scene_id"]) for c in inv["white_block_checks"]
-                  if c.get("scene_scheme") == "fused" and (not self.unit or units.get(c["scene_id"], self.unit) == self.unit)}
+
+        def scene_unit(scene):
+            return units.get(scene, inv["unit_ids"][0] if len(inv["unit_ids"]) == 1 else None)
+
+        needed = {scene_unit(c["scene_id"]) for c in inv["white_block_checks"]
+                  if c.get("scene_scheme") == "fused" and (not self.unit or scene_unit(c["scene_id"]) == self.unit)}
         evidence = []
         for a in self.binding_sources:
-            if units.get(Path(a["path"]).stem) not in needed:
+            path = Path(a["path"])
+            if self.unit and path.parent.name.startswith("EP") and path.parent.name != self.unit:
+                continue
+            if scene_unit(path.stem) not in needed:
                 continue
             _, obj = read_pair(root, a)
             for item in obj["records"]:

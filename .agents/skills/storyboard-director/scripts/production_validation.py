@@ -1011,9 +1011,15 @@ def source_checks(root, data, phase, source, rows, *, only_scene=None):
 def validate_configured(config_path, part, phase, workline=None, *, project_manifest=None, paired_artifacts=None,
                         state_override=None, audit_unit=None, _audit_cache=None):
     from production_state import ConfigError, inside, load_config, read_json, script_path, checked_state
-    if _audit_cache is not None and phase in _audit_cache:
-        return _audit_cache[phase]
+    from production_records import AuditView
     data, root = load_config(config_path)
+    if type(state_override) is AuditView:
+        state_override.verify(data, root, workline)
+        if phase not in state_override.due or audit_unit != state_override.unit:
+            raise ConfigError("AUDIT_SCOPE_CHANGED", phase)
+        cache_key = (state_override.signature(), phase)
+        if _audit_cache is not None and cache_key in _audit_cache:
+            return _audit_cache[cache_key]
     if part != "production" or phase not in data["scope"]["enabled_phases"]:
         raise ConfigError("PHASE_OUTSIDE_PART", phase)
     state = checked_state(data, state_override if state_override is not None else
@@ -1143,8 +1149,10 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
         checks.extend(artifact_header_checks(root, state, workline, phase, data=data,
                                              rows=scoped, unit=audit_unit))
     result = {"project_id": data["production_project_id"], "part": part, "phase": phase, "checks": checks}
-    if _audit_cache is not None:
-        _audit_cache[phase] = result
+    if type(state_override) is AuditView:
+        state_override.verify(data, root, workline)
+        if _audit_cache is not None:
+            _audit_cache[cache_key] = result
     return result
 
 

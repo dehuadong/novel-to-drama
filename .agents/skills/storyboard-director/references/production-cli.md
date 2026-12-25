@@ -211,6 +211,12 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --phase P1
 
 ### 独立总审、跨集复验和离线交付
 
+#### P10-AUDIT-READ-SCOPE｜独立复核读取范围
+
+独立复核报告 version 2。首次调度在途，先以完整登记核原任务、恢复号、限定集场和有序保护摘要，再按工作线、阶段和集读取。P10 不读取前置声线或在途场稿。draft_content 为 NOT_ASSESSED 时仅核登记，不能证明稿件有效。需要核稿时在获准的 P11 范围复核场号、恢复号、正文与配对，再由导演核实际入口。入口未齐仍按 SCENE_ENTRY_PENDING 回原断点。
+
+AUDIT_SCOPE_CHANGED 时丢弃旧视图，重读现场。保护变更回首次调度核原登记，禁止重算保护值覆盖现场。read_scope 为 UNVERIFIED 时先按首错修配对或集别，再重跑原单集、全片和相邻阶段。未读到的对象和相关段边暂不判缺；读取成功确为空才按应交对象追补。不得据此签收。
+
 直接进入专业阶段和恢复原任务时，先读 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT，按上节复算预算与对象。阶段收口按启用顺序核到本阶段，单集终审核其全部到期内容，全片终审另按每条工作线的授权集序复核集间承接。以下命令默认只读，production.py audit 与独立入口使用同一参数。带单元且不带任务的 production.py check 也执行独立核查。
 
 ```bash
