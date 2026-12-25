@@ -256,7 +256,8 @@ def consume_plan(segment, sid, scope, data, state, rows):
         matches = [c for c in segment.get("white_block_checks",[])
                    if c["entry_span_id"] == span["span_id"] and c["scene_id"] == entry["scene_id"]]
         key = "entry_layout_ref" if entry["scheme"] == "fused" else "entry_white_ref"
-        if len(matches) != 1 or matches[0].get(key) != entry["ref"]:
+        if (len(matches) != 1 or matches[0].get(key) != entry["ref"]
+                or entry.get("entry_span_id", span["span_id"]) != span["span_id"]):
             raise ConfigError("WHITE_BLOCK_ENTRY_STATE_MISMATCH", f"{sid} {span['span_id']}")
     return sources, authorized
 

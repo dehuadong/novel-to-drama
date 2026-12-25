@@ -147,8 +147,13 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
                     invalid.add(key)
             if "selector" in ref:
                 diagnostics.append({"code": "SELECTOR_COVERAGE_UNVERIFIED", "id": row["id"], "ref": ref})
+    from production_records import AuditView
+    view = state if isinstance(state, AuditView) else None
     validate_links(result, workline, grants, diagnostics, decisions=state.get("decisions", []),
-                   aspect_ratio=data.get("production_spec", {}).get("aspect_ratio"))
+                   evidence=view.binding_evidence(root, result, workline) if view else (),
+                   audit_unit=view.unit if view else None,
+                   aspect_ratio=data.get("production_spec", {}).get("aspect_ratio"),
+                   model=(data.get("production_spec", {}).get("video_model") or {}).get("model_key"))
     if current is not None:
         _panel_dependencies(result, workline, current, invalid, diagnostics)
     if not result:

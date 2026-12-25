@@ -345,15 +345,19 @@ def require_entries(plan):
             field="segment_plan.spans", evidence=missing, actual="missing", limit="同版入口图号"))
 
 
-def board_plan(data, state, rows, board):
-    from production_records import plan_boards
+def source_plan(boards, model, decisions, unit):
     from production_resources import model_capability
     from production_storyboard import segment_plan
+    limit = (model_capability(model) or {}).get("max_duration_seconds")
+    return segment_plan(boards, limit and limit*1000, decisions=decisions, unit=unit)
+
+
+def board_plan(data, state, rows, board):
+    from production_records import plan_boards
     unit, boards = plan_boards(rows, board["scope"], board["payload"]["scene_id"])
     reference = data.get("production_spec", {}).get("video_model") or {}
     model = reference.get("model_key") or board["payload"].get("model_key")
-    limit = (model_capability(model) or {}).get("max_duration_seconds")
-    plan = segment_plan(boards, limit and limit*1000, decisions=state.get("decisions", []), unit=unit)
+    plan = source_plan(boards, model, state.get("decisions", []), unit)
     from production_records import match_entries
     plan["entries"] = match_entries(rows, boards, plan, unit)
     return boards, plan

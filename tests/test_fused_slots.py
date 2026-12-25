@@ -108,6 +108,179 @@ class FusedSlots(unittest.TestCase):
     def compile(self):
         return compile_registered("video", self.t.config, WL, "p12-video", SID)[0]["p12_contract"]
 
+    def two_entries(self):
+        from copy import deepcopy
+        from production_project import records
+        from production_records import binding_basis
+        from production_storyboard import entry_points
+        t = self.t
+        fuse(t)
+        _, _, rows, _ = records(t.config, WL)
+        board = next(r for r in rows if r["kind"] == "storyboard")
+        b = board["payload"]
+        prop = b["entry_state"]["prop_positions"][0]
+        dest = "中央木桌东侧"
+        b["state_events"] = [dict(id="shift", instance_ref=prop["prop_ref"]["record_id"],
+            story_order=1, shot_or_phase_ref=dict(kind="shot", id=b["ordered_shots"][0]["shot_id"]),
+            changes={"position":{"from":prop["position"], "to":dest}})]
+        b["exit_state"]["prop_positions"][0]["position"] = dest
+        def shift(obj):
+            obj["records"][0]["data"].update(state_events=b["state_events"], exit_state=b["exit_state"])
+        board_text = t.paired_text("p11-board").replace("开口时松手", "开口时将账簿推向桌东，随即松手").replace(
+            "调度：周砚走到", "调度：图7入口，账簿已到中央木桌东侧。周砚走到").replace(
+            "账册合拢未触碰", "账册合拢，停在桌东")
+        t.rewrite("p11-board", mutate=shift, md_text=board_text)
+        seg = b["segment_plan"][0]
+        first, later = entry_points([board], {SID:seg}, "SC000001")
+        new = ref("p10-scenes", "EAST")
+        binding = binding_basis(board, later, seg["spans"][1])
+        binding["entry_layout_ref"] = new
+        def inventory(obj):
+            inv = obj["records"][0]["data"]
+            inv["image_figures"].append(dict(figure_number=7, image_target_ref=new, state="active"))
+            inv["white_block_checks"][0]["entry_bindings"] = [binding]
+        t.rewrite("p10-inventory", mutate=inventory, md_text=t.paired_text("p10-inventory")+"\n图7｜东侧\n")
+        def add(obj):
+            target = deepcopy(obj["records"][-1])
+            target["id"] = "EAST"
+            target["locator"]["heading"] = "图7｜渡口茶棚｜东侧"
+            layout = target["data"]["scene_layout"]
+            layout.update(state_key="east")
+            layout["prop_positions"][0]["position"] = dest
+            target["data"]["source_refs"].append(LINK)
+            obj["records"].append(target)
+        md = t.paired_text("p10-scenes")
+        t.rewrite("p10-scenes", mutate=add, md_text=md+"\n## 图7｜渡口茶棚｜东侧"+
+                  md.split("## 图6｜渡口茶棚｜实景站位")[-1].replace("中央木桌桌面", dest))
+        def wire(obj):
+            items = obj["records"][0]["data"]["reference_plan"]
+            items.append(dict(items[-1], logical_id="EAST", figure_number=7, ref=new))
+        md = t.paired_text("p12-wiring")
+        t.rewrite("p12-wiring", mutate=wire, md_text=md+next(
+            line for line in md.splitlines(True) if line.startswith("| 图6 ")).replace("图6","图7"))
+        def video(obj):
+            checks = obj["records"][0]["data"]["white_block_checks"]
+            checks.append(dict(checks[0], entry_span_id="SP2", entry_layout_ref=new))
+        lines = t.paired_text("p12-video").splitlines(True)
+        t.rewrite("p12-video", mutate=video, md_text="".join(
+            line+line.replace("@图片6","@图片7").replace("桌面中央","中央木桌东侧")
+            if "@图片6" in line else line for line in lines).replace(
+                "未被触碰", "林晚说完后将它推至桌东").replace("未触碰的账簿保持静止", "账簿被推后在桌东停稳").replace(
+                "周砚在桌前站定。", "林晚把账簿推向桌东，周砚在桌前站定。"))
+        return binding
+
+    def test_bound_return(self):
+        binding = self.two_entries()
+        source = compile_registered("storyboard", self.t.config, WL, "p11-board", "BOARD")[0]
+        self.assertEqual([e["figure_number"] for e in source["entries"]], [6, 7])
+        result = self.compile()
+        self.assertEqual(result["figure_numbers"], [2,3,4,6,7])
+        uses = result["reference_usage"]
+        self.assertEqual(uses["mounted"]["image"], 0)
+        self.assertEqual([c["entry_layout_ref"] for c in uses["entries"]], [LINK, binding["entry_layout_ref"]])
+
+    def test_stale_binding(self):
+        binding = self.two_entries()
+        def apply(items):
+            def update(obj):
+                obj["records"][0]["data"]["white_block_checks"][0]["entry_bindings"] = items
+            self.t.rewrite("p10-inventory", mutate=update)
+            return self.compile()
+        for bad in ([], [dict(binding, entry_white_ref=LINK)], [binding,binding], [dict(binding, occurrence=1)], [dict(binding, entry_span_id="SP1")],
+                    [dict(binding, source_record=dict(binding["source_record"], revision="past"))],
+                    [dict(binding, state_version="changed")], [dict(binding, phase_refs=["wrong"])],
+                    [dict(binding, unit="EP0002")], [dict(binding, geometry_revision="old")]):
+            with self.subTest(bad=bad), self.assertRaises(Error) as caught:
+                apply(bad)
+            self.assertEqual(caught.exception.code, "FUSED_ENTRY_INVALID")
+            self.assertIn("field", caught.exception.diagnostic)
+        with self.assertRaises(Error) as mismatch:
+            apply([dict(binding, entry_layout_ref=LINK)])
+        self.assertEqual(mismatch.exception.code, "WHITE_BLOCK_ENTRY_STATE_MISMATCH")
+        self.assertIn(7, apply([binding])["figure_numbers"])
+
+    def test_audit_reads_binding_source_without_accepting_board(self):
+        from production_project import records
+        from production_records import AuditView
+        self.two_entries()
+        view = AuditView(self.t.state, WL, ["P10"], "SC000001", False)
+        _, _, rows, _ = records(self.t.config, WL, state_override=view)
+        self.assertFalse(any(row["kind"] == "storyboard" for row in rows))
+        view.binding_sources = []
+        with self.assertRaisesRegex(Error, "source_record"):
+            records(self.t.config, WL, state_override=view)
+
+    def test_cross_segment_reuse(self):
+        from copy import deepcopy
+        from production_project import records
+        from production_records import binding_basis
+        from production_storyboard import entry_points
+        from production_validation import board_plan
+        t = self.t
+        fuse(t)
+        data, _, rows, _ = records(t.config, WL)
+        board = next(r for r in rows if r["kind"] == "storyboard")
+        first = board["payload"]["segment_plan"][0]
+        second = deepcopy(first)
+        second.update(id="SEG000002", order=2, entry=first["exit"], handoff="反打，位置不动",
+                      spans=[first["spans"].pop()])
+        for seg in (first, second):
+            for intent in seg["intents"].values():
+                intent["shot_ref"] = seg["spans"][0]["shot_ref"]
+        plans = [first, second]
+        _, point = entry_points([board], {seg["id"]:seg for seg in plans}, "SC000001")
+        binding = binding_basis(board, point, second["spans"][0])
+        binding.update(entry_layout_ref=LINK)
+        def inventory(obj):
+            obj["records"][0]["data"]["white_block_checks"][0]["entry_bindings"] = [binding]
+        t.rewrite("p11-board", mutate=lambda obj: obj["records"][0]["data"].update(segment_plan=plans))
+        with self.assertRaisesRegex(Error, "entry_bindings"):
+            records(t.config, WL)
+        t.rewrite("p10-inventory", mutate=inventory)
+        _, _, rows, _ = records(t.config, WL)
+        plan = board_plan(data, t.state, rows, board)[1]
+        self.assertEqual([(e["segment_id"], e["figure_number"]) for e in plan["entries"]],
+                         [(SID, 6), ("SEG000002", 6)])
+
+    def test_missing_source_or_unselected_target(self):
+        from production_project import records
+        self.two_entries()
+        t = self.t
+        t.state["artifacts"] = [a for a in t.state["artifacts"] if a["kind"] != "storyboard"]
+        with self.assertRaisesRegex(Error, "source_record"):
+            records(t.config, WL, state_override=t.state)
+        def remove(obj):
+            obj["records"][0]["data"]["white_block_checks"][0].pop("entry_bindings")
+        t.rewrite("p10-inventory", mutate=remove)
+        with self.assertRaisesRegex(Error, "EAST") as unused:
+            records(t.config, WL)
+        self.assertEqual(unused.exception.code, "FUSED_ENTRY_INVALID")
+
+    def test_return_after_cutaway(self):
+        from copy import deepcopy
+        from production_project import records
+        from production_records import binding_basis, match_entries
+        from production_storyboard import entry_points
+        fuse(self.t)
+        _, _, rows, _ = records(self.t.config, WL)
+        board = next(r for r in rows if r["kind"] == "storyboard")
+        other = deepcopy(board)
+        other["payload"].update(scene_id="SC000002", white_block_check={"required":False})
+        plan = board["payload"]["segment_plan"][0]
+        plan["spans"].insert(1, dict(plan["spans"][0], shot_ref="SC000002-SH0001"))
+        segments = {SID:plan}
+        boards = [board, other]
+        first, again = entry_points(boards, segments, "SC000001")
+        self.assertEqual((first["occurrence"], again["occurrence"]), (1, 3))
+        choice = next(r for r in rows if r["kind"] == "inventory")["payload"]["white_block_checks"][0]
+        with self.assertRaisesRegex(Error, "occurrence"):
+            match_entries(rows, boards, {"segments":segments}, "SC000001")
+        later = binding_basis(board, again, plan["spans"][2])
+        choice["entry_bindings"] = [dict(later, entry_layout_ref=LINK)]
+        entries = match_entries(rows, boards, {"segments":segments}, "SC000001")
+        self.assertEqual([e["figure_number"] for e in entries], [6, 6])
+        self.assertEqual(entries[-1]["entry_span_id"], "SP3")
+
     def test_entry(self):
         self.assertEqual(self.compile()["reference_usage"]["mounted"]["image"], 0)
         fuse(self.t)

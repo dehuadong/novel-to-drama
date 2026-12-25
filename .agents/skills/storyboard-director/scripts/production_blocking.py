@@ -167,6 +167,10 @@ def draft_entries(data, root, state, item, basis, board):
                 require(any(link in (v["ref"], v["asset"]) and v["number"] in cited
                             and (v["template"] or "").startswith(categories) for v in allowed.values()),
                         field, link, "同集静态来源及正文图号")
+        if point["scheme"] == "fused" and point is not entries[0]:
+            from production_records import binding_basis
+            span = plan["segments"][point["segment_id"]]["spans"][point["occurrence"]-1]
+            point["binding_basis"] = binding_basis(board, point, span)
         point.update(director_basis=director_basis(board, point), source=reference(board), path=board["source_locator"]["path"])
     return entries
 

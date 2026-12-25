@@ -562,6 +562,16 @@
       "judgement": "hard"
     },
     {
+      "gate_id": "P10-FUSED-ENTRY-BINDING",
+      "codes": [
+        "FUSED_ENTRY_INVALID"
+      ],
+      "requirement_source": "visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "按单元、段和出现次序复算同版场稿。事实冲突回 storyboard-development，缺图回资产，复验原入口及相邻段。",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P10-STATIC-FOR-BLOCKING",
       "codes": ["BLOCKING_STATIC_INVALID"],
       "requirement_source": "visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK",

@@ -86,6 +86,16 @@ uses 数组按实际消费登记 Ref：scope、artifact_id、revision、sha256�
 
 母版和五视图的 image_target 同填 geometry_revision。普通指母版，分离指带母版来源的五视图，命中触发时另用 entry_white_ref 指匹配独立图，融合指 scenes.md 中有效图号的 SCENE-FUSED，另填 entry_layout_ref 指同图。未定入口只记 pending_entry 及所缺导演事实，保留触发码，不填选图字段。其他静态稿可先编，补齐后回到该场重查再签收。保留依赖和历史图，独立白模仍归 white-blocks.md。
 
+同场融合的首次登记与增补执行 P10-FUSED-ENTRY-BINDING。先按实际段计划逐段展开源镜和相位。段首、同场再入、段内站位事实改变各核一次。每场仍只填一条检查，首个适用入口沿用上面的两项同图引用。无后续入口不增加字段。有后续者按出现顺序逐项填 entry_bindings 数组，旧稿多入口也须回查场稿补齐，不能按图号排序猜用途。
+
+|每项字段|填写与复核|
+|---|---|
+|unit、segment_id、occurrence、entry_span_id|限本工作线本场所属单元。occurrence 从 1 数段内全部源镜区间，含同镜再现。切入标识沿用源区间 span_id，未指定时取 SP 加出现序号，段内唯一。|
+|source_record、shot_ref、phase_refs、start_ms、state_version|首次从回传的 binding_basis 取值。source_record 为源场稿引用，含 scope、artifact_id、record_id、revision。核对源镜、相位顺序、镜内起点毫秒和入口状态摘要。只核该时刻状态，不把下游图号写回源事实。|
+|geometry_revision、entry_layout_ref|核母版与场级几何一致，引用同版有效融合图，结构同首图。多个出现可复用同一目标，每次仍要登记。|
+
+首入口不重复登记。复用前对照双锚、近端遮挡、群体边界、色标身份与落点。两人共持时只记一个物件，查两个接触点，松手后重核持者。反打而站位不变可复用，跨区、换手、起坐或遮挡变化先找匹配，无匹配才沿前版局部衍生。拓扑改变先更新几何。同目标勘误沿号升版，新目标另取大于历史最大值的图号，旧段留原版可追溯。缺源或事实矛盾回 storyboard-development 的场稿，缺图回资产，只有方案未决才询问用户。补后重查原段、邻接切点和跨集共用记录。
+
 融合图 source_refs 列同场母版、适用五视图、关键道具和适用的前版融合图。scene_layout 记 scene_ref（母版）、geometry_revision、geometry_anchors、state_key、prop_refs、prop_positions、occupants。
 
 母版同记 environment 和按同序列出的 geometry_anchors。每人填 identity_ref、marker_color、location_anchors、pose、facing、head_facing、gaze_target、held_prop_refs，另填 marker_carrier（身体或色座）、spacing、occlusion。记录 materials、lighting，environment 为 indoor 时填 ceiling、walls，outdoor 时填 sky、terrain。

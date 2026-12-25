@@ -315,6 +315,8 @@ def figure_scope(rows, units, state, wl):
                                                  next(iter(units)) if len(units) == 1 else check["scene_id"])
         for key in ("scene_ref", "entry_white_ref", "entry_layout_ref"):
             require(check.get(key), uid)
+        for binding in check.get("entry_bindings", []):
+            require(binding["entry_layout_ref"], uid)
     for row in local:
         if row["kind"] not in ("reference_plan", "generation_segment", "storyboard"):
             continue
