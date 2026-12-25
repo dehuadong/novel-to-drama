@@ -65,6 +65,9 @@ class P0BAssemblyTests(unittest.TestCase):
 
     def check_sections(self, tid, rows):
         expected = [("production-delivery-contract", self.contract, "N2D-PRODUCTION-DELIVERY-CONTRACT")]
+        if tid == self.ids[0]:
+            expected.append(("production-root-identity", "references/production-cli.md",
+                             "N2D-PRODUCTION-ROOT-IDENTITY"))
         if tid == self.ids[1]:
             expected.append(("video-model-reference", self.contract, "N2D-VIDEO-MODEL-REFERENCE"))
         self.assertEqual(rows[-1]["dependencies"], [rid for rid, _, _ in expected])
@@ -115,7 +118,7 @@ class P0BAssemblyTests(unittest.TestCase):
                         key = (row["id"], row["version"], row["path"], row["anchor"], digest)
                         restored.append(unique.setdefault(key, row))
                     self.assertEqual(restored, isolated[tid]["resources"])
-                self.assertEqual(len(unique), 1 + size + int(self.ids[1] in subset))
+                self.assertEqual(len(unique), 1 + size + len(set(subset) & set(self.ids[:2])))
         for i in (4, 1, 3, 1, 4):
             self.assertEqual(task(self.ids[i]), isolated[self.ids[i]])
         downstream = task_with_context("N2D-P10-T01")
@@ -710,7 +713,8 @@ class ResourceTests(unittest.TestCase):
                              [f"N2D-P0B-T{j:02d}" for j in range(1, i)])
             expected = [f"n2d-p0b-t{i:02d}"]
             self.assertEqual(result["required_resources"], expected)
-            actual_expected = ["production-delivery-contract"] + (["video-model-reference"] if i == 2 else []) + expected
+            extra = {1: ["production-root-identity"], 2: ["video-model-reference"]}
+            actual_expected = ["production-delivery-contract"] + extra.get(i, []) + expected
             self.assertEqual([r["id"] for r in result["resources"]], actual_expected)
             if i == 2:
                 for token in ("production_spec.video_model", "seedance25-v1", "authorization_id",

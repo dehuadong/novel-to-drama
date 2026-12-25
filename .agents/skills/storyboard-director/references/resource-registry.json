@@ -2,6 +2,13 @@
   "schema_version": 1,
   "resources": [
     {
+      "id": "production-root-identity",
+      "path": "storyboard-director/references/production-cli.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-PRODUCTION-ROOT-IDENTITY"
+    },
+    {
       "id": "storyboard-director-entry",
       "path": "storyboard-director/SKILL.md",
       "kind": "markdown",
@@ -21,7 +28,7 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P0B-T01",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": ["production-delivery-contract", "production-root-identity"]
     },
     {
       "id": "n2d-p0b-t02",

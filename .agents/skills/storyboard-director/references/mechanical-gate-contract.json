@@ -2,6 +2,20 @@
   "schema_version": 1,
   "gates": [
     {
+      "gate_id": "P0-PRODUCTION-ROOT-IDENTITY",
+      "codes": [
+        "CONFIG_LOCATION",
+        "PUBLICATION_ALIAS",
+        "PUBLICATION_CHANGED",
+        "PUBLICATION_SWAP_FAILED",
+        "PUBLICATION_ROLLBACK_FAILED"
+      ],
+      "requirement_source": "storyboard-director/references/production-cli.md#N2D-PRODUCTION-ROOT-IDENTITY",
+      "responsible_owner": "storyboard-director",
+      "required_method": "核配置所在目录、剧本只读来源与候选配对，按原工程重做暂存预检。回滚失败先保留备份，核明差异后再恢复。",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P10-IMAGE-BODY",
       "codes": [
         "IMAGE_BODY_INVALID"
