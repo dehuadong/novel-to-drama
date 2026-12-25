@@ -7,6 +7,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import shutil
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
@@ -207,6 +209,179 @@ class LayoutTests(unittest.TestCase):
         state=json.loads(self.state.read_text());state["artifacts"]=artifacts;dump(self.input,state)
         args=["update-state","--config",self.config,"--input",self.input,"--staging-dir",self.staging]
         return self.run_cli(*args,*(["--apply"] if apply else []),expected=expected)
+
+    def test_publication_root_matrix(self):
+        import production_records as records
+        import production_state as state
+        artifacts = self.fixtures()
+        outside = self.base / "outside.md"
+        outside.write_bytes((self.root / "script.md").read_bytes())
+        for absolute in (False, True):
+            for external in (False, True):
+                for full in (False, True):
+                    with self.subTest(absolute=absolute, external=external, full=full):
+                        root = self.base / f"工程 {absolute}-{external}-{full}"
+                        shutil.copytree(self.root, root)
+                        config, saved = root / self.config.name, root / self.state.name
+                        script = outside if external else root / "script.md"
+                        location = str(script) if full else os.path.relpath(script, root)
+                        data, old = map(lambda p: json.loads(p.read_text()), (config, saved))
+                        data["production_root"] = str(root) if absolute else "./"
+                        data["script_input"].update(path=location, external_read_only=external)
+                        old["script_input"]["path"] = location
+                        config.write_text(json.dumps(data, indent=3) + "\n")
+                        dump(saved, old)
+                        (root / "notes").write_bytes(b"untouched")
+                        before = records._tree_snapshot(root)
+                        new = dict(old, artifacts=artifacts)
+                        def publish(apply):
+                            return records.publish_pairs(config, new, self.staging, apply)
+                        self.assertFalse(publish(False)["applied"])
+                        self.assertEqual(before, records._tree_snapshot(root))
+                        self.assertTrue(publish(True)["applied"])
+                        self.assertEqual(state.script_path(root, state.load_config(config)[0]), script)
+                        self.assertEqual(json.loads(saved.read_text()), new)
+                        for artifact in artifacts:
+                            for key in ("path", "record_path"):
+                                path = artifact[key]
+                                self.assertEqual((root / path).read_bytes(), (self.staging / path).read_bytes())
+                        for path, digest in before.items():
+                            if path != Path(saved.name):
+                                self.assertEqual(records._tree_snapshot(root)[path], digest)
+                        for apply in (False, True):
+                            self.assertEqual(publish(apply)["changed_artifacts"], [])
+                        self.assertEqual(script.read_text(), "庭院。")
+
+    def test_publication_phase_reopens_same_candidate(self):
+        import production_validation as validation
+        import production_records as records
+        from production_state import load_config, script_path
+        from test_p12_deliverable_contract import build, PROJECT, _mutate_pair
+        from test_production_acceptance_gates_728 import user_decision
+
+        candidate = build(self.staging)
+        cfg = json.loads((self.staging / self.config.name).read_text())
+        cfg["production_root"] = str(self.root)
+        cfg["scope"]["authorization_note"] = "fixture P10"
+        cfg["script_input"]["path"] = str(self.root / "script.md")
+        candidate["script_input"]["path"] = cfg["script_input"]["path"]
+        shutil.copyfile(self.staging / "script.md", self.root / "script.md")
+        dump(self.config, cfg)
+        candidate["artifacts"] = [a for a in candidate["artifacts"] if a["phase_anchor"] == "N2D-P10"]
+        candidate["decisions"] = [
+            user_decision(k, k, v, {"project": PROJECT}) for k, v in
+            (("authorization", "fixture P10"), ("scope", "all"), ("production_requirements", cfg["production_spec"]))]
+        dump(self.state, dict(candidate, artifacts=[]))
+        candidate["phases"][0].update(lifecycle="accepted", review_status="accepted")
+        def locate(obj):
+            for row in obj["records"]:
+                if row["kind"] == "image_target":
+                    row["locator"]["block"] = 1
+        for art in candidate["artifacts"]:
+            _mutate_pair(self.staging, art, locate)
+        seen = []
+        check = validation.phase_acceptance_failures
+        def observe(path, data, state, phase):
+            current, root = load_config(path)
+            self.assertEqual(current, cfg)
+            self.assertEqual(script_path(root, current), root / "script.md")
+            self.assertEqual(json.loads((root / self.state.name).read_text()), candidate)
+            seen.append(root)
+            return check(path, data, state, phase)
+        with mock.patch.object(validation, "phase_acceptance_failures", observe):
+            records.publish_pairs(self.config, candidate, self.staging, True)
+        self.assertEqual(len(seen), 2)
+        self.assertNotEqual(seen[0], self.root)
+        self.assertFalse(seen[0].exists())
+        self.assertEqual(seen[1], self.root)
+
+    def test_publication_rollback(self):
+        import production_records as records
+        import production_project as project
+        new = dict(json.loads(self.state.read_text()), artifacts=self.fixtures())
+        original = records._tree_snapshot(self.root)
+        rename, read = Path.rename, project.records
+        def reject_install(path, target):
+            if target == self.root and path.parent.name.startswith(".production-publish-"):
+                raise OSError("install")
+            return rename(path, target)
+        def reject_reopen(path, workline):
+            if path == self.config:
+                raise OSError("reopen")
+            return read(path, workline)
+        for injection in (mock.patch.object(Path, "rename", reject_install),
+                          mock.patch.object(project, "records", reject_reopen)):
+            with injection, self.assertRaises(records.Error) as caught:
+                records.publish_pairs(self.config, new, self.staging, True)
+            self.assertEqual(caught.exception.code, "PUBLICATION_SWAP_FAILED")
+            self.assertEqual(original, records._tree_snapshot(self.root))
+            self.assertFalse(list(self.base.glob(".production-*")))
+        def reject_restore(path, target):
+            if target == self.root:
+                raise OSError("restore")
+            return rename(path, target)
+        with mock.patch.object(Path, "rename", reject_restore), self.assertRaises(records.Error) as caught:
+            records.publish_pairs(self.config, new, self.staging, True)
+        self.assertEqual(caught.exception.code, "PUBLICATION_ROLLBACK_FAILED")
+        self.assertEqual(original, records._tree_snapshot(Path(str(caught.exception))))
+
+    def test_publication_drift_and_write_failure(self):
+        import production_records as records
+        new = dict(json.loads(self.state.read_text()), artifacts=self.fixtures())
+        for path in (self.config, self.state, self.root / "script.md", self.staging / new["artifacts"][0]["path"]):
+            raw = path.read_bytes()
+            def drift(*args):
+                path.write_bytes(raw + b" ")
+            with mock.patch.object(records, "verify_figure_history", drift), self.assertRaises(records.Error) as caught:
+                records.publish_pairs(self.config, new, self.staging, True)
+            self.assertEqual(caught.exception.code, "PUBLICATION_CHANGED")
+            self.assertEqual(path.read_bytes(), raw + b" ")
+            path.write_bytes(raw)
+        original = records._tree_snapshot(self.root)
+        copy = shutil.copyfile
+        def reject_write(src, dst, **kwargs):
+            if Path(src).is_relative_to(self.staging):
+                raise OSError("write")
+            return copy(src, dst, **kwargs)
+        with mock.patch.object(shutil, "copyfile", reject_write), self.assertRaisesRegex(OSError, "write"):
+            records.publish_pairs(self.config, new, self.staging, True)
+        self.assertEqual(original, records._tree_snapshot(self.root))
+        self.assertFalse(list(self.base.glob(".production-*")))
+
+    def test_publication_location_and_aliases(self):
+        artifacts = self.fixtures()
+        for declared in (str(self.base), "other/.."):
+            dump(self.config, dict(self.cfg, production_root=declared))
+            result = self.publish(artifacts, expected=1)
+            self.assertEqual(result["code"], "CONFIG_LOCATION")
+            self.assertEqual(result["diagnostics"][0]["gate_id"], "P0-PRODUCTION-ROOT-IDENTITY")
+        outside = self.base / "outside.md"
+        outside.write_text("庭院。")
+        dump(self.config, dict(self.cfg, script_input=dict(self.cfg["script_input"], path="../outside.md")))
+        self.assertEqual(self.publish(artifacts, expected=1)["code"], "EXTERNAL_INPUT_NOT_AUTHORIZED")
+        dump(self.config, self.cfg)
+        target = self.staging / artifacts[0]["path"]
+        real = target.with_suffix(".original")
+        target.rename(real)
+        try:
+            target.symlink_to(real)
+        except OSError as error:
+            self.skipTest(str(error))
+        self.assertEqual(self.publish(artifacts, expected=1)["code"], "PUBLICATION_ALIAS")
+        target.unlink()
+        real.rename(target)
+        alias = self.base / "alias"
+        alias.symlink_to(self.root, target_is_directory=True)
+        dump(self.config, dict(self.cfg, production_root=str(alias)))
+        self.assertEqual(self.publish(artifacts, expected=1)["code"], "CONFIG_LOCATION")
+        dump(self.config, dict(self.cfg, script_input=dict(self.cfg["script_input"],
+                                                          path=str(alias / "script.md"))))
+        self.assertEqual(self.publish(artifacts, expected=1)["code"], "PUBLICATION_ALIAS")
+        dump(self.config, self.cfg)
+        (self.root / "P10-assets").symlink_to(self.base, target_is_directory=True)
+        self.assertIn(self.publish(artifacts, expected=1)["code"], ("PUBLICATION_ALIAS", "PATH_ESCAPE"))
+        self.assertEqual(outside.read_text(), "庭院。")
+
     def test_complete_scene_body(self):
         from test_p12_deliverable_contract import build, board_md
         from production_project import records

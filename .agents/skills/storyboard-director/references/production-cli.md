@@ -106,6 +106,15 @@ readiness.scope 标识项目、阶段、工作线与阶段修订，resume 记录
 
 `storyboard_artifact` 的 `value=false` 只确认文字分镜，不增加附件。另行委托的专项保留在同一决定对象的 selections 中。`value=true` 时 `value` 必须是 `{storyboard_artifact:true, basis:"user_confirmed"|"user_delegated", selections:[{selection_kind, scope_refs:[{kind,id}]}]}`；每个已登记分类型面板的 `panel_coverage.decision_ref` 必须等于该 decision_id，`basis` 必须等于已确认 basis，专项范围须逐项匹配。生产板从实际段计划推导应交镜序，逐格复验正文，剧情格逐场核销，不能只交所选子集。决策 scope 可含 `revision`；它与当前 P11 阶段 revision 不符，或同 key 出现更晚的撤回记录时，旧确认失效。
 
+### N2D-PRODUCTION-ROOT-IDENTITY｜配置根与配对发布
+
+建档和续作先核 production-project.json 所在真实目录。production_root 用点号或该目录的确切绝对路径。拒绝异根、越界折返和链接别名。只读剧本的相对路径以工程根解析，外部来源须有明确授权。确认原文版本与摘要，不能靠修改授权或搬移剧本消错。
+
+按当前工作线在工程外准备候选正文及配对记录。先运行 `update-state --config FILE --input STATE --staging-dir STAGE` 预检，核对变更清单与剧本来源，已获本次写入授权才加 `--apply`。临时副本按自身位置读取候选和内部剧本，外部剧本仍指原只读来源。正式配置与决定保持原样。暂存成功只确认配对发布，阶段验收、专业复读与用户决定另核。
+
+- CONFIG_LOCATION 或 PUBLICATION_ALIAS 查配置、工程根及候选真实位置。PUBLICATION_CHANGED 保留当前版本，对照被改动的来源和候选，重取同版输入后复验原任务。
+- PUBLICATION_SWAP_FAILED 先用 recover 核实原状态及登记。PUBLICATION_ROLLBACK_FAILED 时停止写入，保留诊断所指备份，不删除或覆盖现场。先核原配置、状态、剧本及配对摘要，经授权恢复后再核原任务、分集和阶段。其他配对、来源错误按对应责任方法处理。
+
 ### N2D-INVENTORY-PATH-REPAIR｜仅修复已登记盘点路径
 
 普通 recover 报 INVALID_DELIVERY_PATH 时，先查配置、原状态中的工作线和唯一 asset_inventory 登记。只有当前 P10 尚未签收、无受管返修，且错误局限于同目录正文文件名时，才能做以下预检。不得打开误指文件、搜索同名材料或直接替换状态。

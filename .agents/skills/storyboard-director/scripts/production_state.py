@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 import tempfile
 from contextlib import contextmanager
+from contextvars import ContextVar
 
 
 class Error(ValueError):
@@ -88,10 +89,49 @@ def inside(root, value):
     return target
 
 
+# Only the publisher can bind a temporary filesystem view. Keep logical config
+# bytes intact for decisions, method fingerprints and all nested readers.
+_publication = ContextVar("production_publication", default=None)
+
+
+@contextmanager
+def _publication_view(root, stage, data):
+    source = script_path(root, data)
+    if source.is_relative_to(root):
+        source = stage / source.relative_to(root)
+    token = _publication.set((stage, data, source))
+    try:
+        yield
+    finally:
+        _publication.reset(token)
+
+
+def _view(root, data):
+    view = _publication.get()
+    if view is not None and root == view[0]:
+        if data != view[1]:
+            raise Error("PUBLICATION_CHANGED", "production-project.json")
+        return view
+    return None
+
+
+def _script_location(root, data):
+    view = _view(root, data)
+    if view:
+        return view[2]
+    source = root / data["script_input"]["path"]
+    if source.is_symlink() or any(parent.is_symlink() for parent in source.parents):
+        raise Error("PUBLICATION_ALIAS", str(source))
+    return source.resolve()
+
+
 def config(path, data):
     path = Path(path).absolute()
     schema(data, "project")
-    root = (path.parent / data["production_root"]).resolve()
+    declared = Path(data["production_root"])
+    root = path.parent if _view(path.parent, data) else path.parent / declared
+    if ".." in declared.parts or path.parent != root or root.resolve() != root:
+        raise Error("CONFIG_LOCATION", str(path))
     if path != root / "production-project.json" or path.is_symlink():
         raise Error("CONFIG_LOCATION", str(path))
     state = inside(root, data["state_file"])
@@ -105,7 +145,7 @@ def config(path, data):
     if "workline" in data["scope"]:
         workline(data["scope"]["workline"])
     ref = data["script_input"]
-    src = (root / ref["path"]).resolve()
+    src = _script_location(root, data)
     if not src.is_relative_to(root) and ref.get("external_read_only") is not True:
         raise Error("EXTERNAL_INPUT_NOT_AUTHORIZED", str(src))
     if src in (path, state) or not src.is_file():
@@ -229,7 +269,7 @@ def initialize(path, data, apply=False, *, decisions=None, preview_id=None):
                    status="pending", artifacts=[], open_questions=[])
     if data["scope"].get("workline"):
         initial["workline"] = data["scope"]["workline"]
-    source = (root / data["script_input"]["path"]).resolve()
+    source = script_path(root, data)
     initial["script_input"]["sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
     if decisions is not None:
         initial["decisions"] = decisions
@@ -343,13 +383,11 @@ def checked_state(data, state, root=None, requested_workline=None):
     if root is not None:
         recorded_script_sha = state["script_input"].get("sha256")
         if recorded_script_sha:
-            actual_script = Path(data["script_input"]["path"])
-            if not actual_script.is_absolute():
-                actual_script = (root / actual_script).resolve()
+            actual_script = _script_location(root, data)
             if actual_script.is_file() and hashlib.sha256(actual_script.read_bytes()).hexdigest() != recorded_script_sha:
                 raise Error("SCRIPT_CHANGED", str(actual_script))
         protected = {root / "production-project.json", root / "production-state.json",
-                     (root / data["script_input"]["path"]).resolve()}
+                     _script_location(root, data)}
         for artifact in state["artifacts"]:
             for field in ("path","record_path"):
                 target = inside(root, artifact[field])
@@ -423,7 +461,7 @@ def script_path(root, data):
     if any(not isinstance(ref.get(k), str) or not ref[k].strip() for k in ("path", "revision")):
         raise Error("SCRIPT_REQUIRED", "path and revision")
     root = Path(root).resolve()
-    path = (root / ref["path"]).resolve()
+    path = _script_location(root, data)
     if not path.is_relative_to(root) and ref.get("external_read_only") is not True:
         raise Error("EXTERNAL_INPUT_NOT_AUTHORIZED", str(path))
     if not path.is_file():
@@ -1010,6 +1048,15 @@ def main(argv=None):
         if isinstance(exc, Error) and exc.code == "FUSED_ENTRY_INVALID":
             from production_gate_contract import error_diagnostic
             exc.diagnostic = {"diagnostics": [error_diagnostic("update-state", exc, {})]}
+        if isinstance(exc, Error) and exc.code in {"CONFIG_LOCATION", "PUBLICATION_CHANGED",
+                                                   "PUBLICATION_ALIAS", "PUBLICATION_ROLLBACK_FAILED",
+                                                   "PUBLICATION_SWAP_FAILED"}:
+            from production_gate_contract import enrich_envelope
+            field = "production_root" if exc.code == "CONFIG_LOCATION" else "publication"
+            exc.diagnostic = enrich_envelope({"diagnostics": [dict(
+                code=exc.code, field=field, actual=str(exc), message=str(exc),
+                limit="配置位于原根，暂存和正式工程身份一致，无别名或外部变更",
+                evidence={"config": str(args.config), "operation": args.operation})]})
         print(json.dumps({"status": "ERROR", "code": getattr(exc, "code", "INVALID_INPUT"),
                           "message": str(exc), **(exc.diagnostic if isinstance(exc, Error)
                                                    and (exc.code == "ACCEPTANCE_GATE_FAILED" or "diagnostics" in exc.diagnostic) else {})},

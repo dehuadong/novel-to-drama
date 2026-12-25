@@ -1,4 +1,5 @@
 """Schema-2 physical delivery pairs; never index embedded Markdown records."""
+from pathlib import Path
 import hashlib
 import json
 import re
@@ -1623,17 +1624,77 @@ def verify_figure_history(old_root, old_artifacts, new_root, new_artifacts):
             fail("FIGURE_NUMBER_REUSED", wl)
 
 
+def _tree_snapshot(root):
+    """Guard everything exchanged by the directory swap, including unregistered files."""
+    import os
+    def abort(error):
+        raise error
+    result = {}
+    for parent, dirs, files in os.walk(root, onerror=abort):
+        for name in dirs + files:
+            path = Path(parent) / name
+            if path.is_symlink() or path.resolve() != path:
+                fail("PUBLICATION_ALIAS", path)
+            if not path.is_dir() and not path.is_file():
+                fail("PUBLICATION_ALIAS", path)
+            result[path.relative_to(root)] = _digest(path) if path.is_file() else None
+    return result
+
+
+def _digest(path):
+    with path.open("rb") as stream:
+        h = hashlib.sha256()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
+        return h.hexdigest()
+
+
+def _swap_project(root, stage, verify):
+    """Keep the original outside the disposable candidate directory."""
+    import tempfile
+    import shutil
+    backup_dir = Path(tempfile.mkdtemp(prefix=".production-backup-", dir=root.parent))
+    backup = backup_dir / root.name
+    installed = False
+    try:
+        root.rename(backup)
+        try:
+            stage.rename(root)
+            installed = True
+            verify()
+        except BaseException as cause:
+            try:
+                if installed:
+                    root.rename(stage)
+                backup.rename(root)
+            except OSError as rollback:
+                raise Error("PUBLICATION_ROLLBACK_FAILED", str(backup)) from rollback
+            if isinstance(cause, OSError):
+                raise Error("PUBLICATION_SWAP_FAILED", str(cause)) from cause
+            raise
+        shutil.rmtree(backup)
+    finally:
+        if not backup.exists():
+            backup_dir.rmdir()
+
+
 def publish_pairs(config_path, new, staging, apply=False):
     """Validate staged pairs and publish one project state transaction under the existing lock."""
     import tempfile
     import shutil
-    from pathlib import Path
     from production_state import load_config, checked_state, protect_managed_context, lock, authorize_accepted_changes
     from production_project import records
     path = Path(config_path).absolute()
-    staging = Path(staging).resolve()
+    from production_state import _publication_view, script_path, atomic
+    staging = Path(staging).absolute()
+    if staging != staging.resolve():
+        fail("PUBLICATION_ALIAS", staging)
     with lock(path):
+        original_config = path.read_bytes()
         data, root = load_config(path)
+        original = _tree_snapshot(root)
+        source = script_path(root, data)
+        source_hash = _digest(source)
         if staging == root or staging.is_relative_to(root):
             fail("STAGING_OUTSIDE_PROJECT_REQUIRED", staging)
         old = checked_state(data, read_json(root / data["state_file"]), root)
@@ -1660,27 +1721,26 @@ def publish_pairs(config_path, new, staging, apply=False):
                 for key in ("path","record_path"):
                     if (root / a[key]).exists() or (root / a[key]).is_symlink():
                         fail("UNREGISTERED_TARGET_EXISTS",a[key])
-            source, obj = read_pair(staging, a)
+            for field in ("path", "record_path"):
+                candidate = staging / a[field]
+                if candidate != inside(staging, a[field]):
+                    fail("PUBLICATION_ALIAS", candidate)
+            body, obj = read_pair(staging, a)
             # Review chapters share one scene file. An append may not change or
             # delete any existing independently recorded review or its prose.
             if previous and previous["kind"] == "professional_review":
                 prior_source, prior_obj = read_pair(root, previous)
-                if (not source.startswith(prior_source) or
+                if (not body.startswith(prior_source) or
                     obj["records"][:len(prior_obj["records"])] != prior_obj["records"]):
                     fail("REVIEW_HISTORY_CHANGED", a["artifact_id"])
-        with tempfile.TemporaryDirectory(prefix=".production-publish-", dir=root.parent) as t:
-            stage = type(root)(t) / root.name
-            shutil.copytree(root, stage, symlinks=True)
-            # Preserve an absolute in-project script path when validating the sibling copy.
-            for a in changed:
-                for key in ("path", "record_path"):
-                    target = inside(stage, a[key])
-                    if target != stage / a[key]:
-                        fail("PATH_ALIAS", a[key])
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(inside(staging, a[key]), target)
-            from production_state import atomic
-            atomic(stage / data["state_file"], new, replace=True)
+        def verify_candidate(stage):
+            if (stage / path.name).read_bytes() != original_config:
+                fail("PUBLICATION_CHANGED", path)
+            if read_json(stage / data["state_file"]) != new:
+                fail("PUBLICATION_CHANGED", data["state_file"])
+            config_data, physical = load_config(stage / path.name)
+            if physical != stage or config_data != data or _digest(script_path(stage, data)) != source_hash:
+                fail("PUBLICATION_CHANGED", stage)
             checked_state(data, new, stage)
             old_phases = {item["phase"]: item for item in old["phases"]}
             newly_accepted = [item["phase"] for item in new["phases"]
@@ -1693,34 +1753,48 @@ def publish_pairs(config_path, new, staging, apply=False):
                     failures.extend(phase_acceptance_failures(stage / path.name, data, new, accepted_phase))
                 if failures:
                     raise acceptance_error(failures)
-            verify_figure_history(root, old["artifacts"], stage, new["artifacts"])
-            # Validate every workline using a config located in the staged root.
-            # Absolute read-only script refs remain identical; temporarily validate
-            # as an explicitly authorized external source if originally inside root.
-            script = (root / data["script_input"]["path"]).resolve()
-            staged_data = data
-            if script.is_relative_to(root) and Path(data["script_input"]["path"]).is_absolute():
-                import copy
-                staged_data = copy.deepcopy(data)
-                staged_data["script_input"]["external_read_only"] = True
-                atomic(stage / path.name, staged_data, replace=True)
             for wl in {a["workline"] for a in new["artifacts"]}:
                 _, _, _, diags = records(stage / path.name, wl)
                 if any(d["code"] in ("CROSS_WORKLINE_REFERENCE", "UNRESOLVED_REFERENCE", "REFERENCE_ARTIFACT_MISMATCH", "AMBIGUOUS_REFERENCE") for d in diags):
                     fail("UNAUTHORIZED_REFERENCE", diags)
-            if staged_data is not data:
-                atomic(stage / path.name, data, replace=True)
+
+        with tempfile.TemporaryDirectory(prefix=".production-publish-", dir=root.parent) as t:
+            stage = Path(t) / root.name
+            shutil.copytree(root, stage, symlinks=True)
+            if _tree_snapshot(stage) != original:
+                fail("PUBLICATION_CHANGED", root)
+            inputs = {}
+            for a in changed:
+                for field in ("path", "record_path"):
+                    candidate = staging / a[field]
+                    if candidate != inside(staging, a[field]):
+                        fail("PUBLICATION_ALIAS", candidate)
+                    inputs[candidate] = a["sha256" if field == "path" else "record_sha256"]
+                    target = inside(stage, a[field])
+                    if target != stage / a[field]:
+                        fail("PATH_ALIAS", a[field])
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(candidate, target)
+            atomic(stage / data["state_file"], new, replace=True)
+            prepared = _tree_snapshot(stage)
+            with _publication_view(root, stage, data):
+                verify_candidate(stage)
+                verify_figure_history(root, old["artifacts"], stage, new["artifacts"])
             result = {"state": new, "applied": False, "changed_artifacts": [a["artifact_id"] for a in changed]}
-            if not apply:
-                return result
-            backup = Path(t) / "original"
-            root.rename(backup)
-            try:
-                stage.rename(root)
-            except BaseException:
-                backup.rename(root)
-                raise
-            result["applied"] = True
+            if _tree_snapshot(root) != original or script_path(root, data) != source or _digest(source) != source_hash:
+                fail("PUBLICATION_CHANGED", root)
+            for candidate, digest in inputs.items():
+                if candidate.resolve() != candidate or _digest(candidate) != digest:
+                    fail("PUBLICATION_CHANGED", candidate)
+            if _tree_snapshot(stage) != prepared:
+                fail("PUBLICATION_CHANGED", stage)
+            if apply:
+                def reopen():
+                    verify_candidate(root)
+                    if _tree_snapshot(root) != prepared:
+                        fail("PUBLICATION_CHANGED", root)
+                _swap_project(root, stage, reopen)
+                result["applied"] = True
             return result
 
 
