@@ -249,24 +249,55 @@ def first_entry(config, wl, *, request=None, recovery_id=None, apply=False):
                     active_task=dict(phase=state["current_phase"],task=tid))
 
 
-def guard_draft(state, root, item):
-    """Both staged and normal registration pass this check before writing."""
-    from production_records import read_pair
+def guard_registration(state, item):
+    """Only the named pair may be added to the ordered handoff inventory."""
+    from production_records import layout
+    keys = ("workline", "unit", "scene_id", "completed_boundary", "master", "recovery_id")
+    if (any(not isinstance(item.get(k), str) or not item[k].strip() for k in keys)
+            or not re.fullmatch("first:[a-f0-9]{32}", item["recovery_id"])
+            or item.get("source_task") != DIRECTOR or item.get("upstream_authorized") is not True
+            or item.get("original_task") not in ("N2D-P10-T04", "N2D-P10-T05")
+            or item.get("project") != state["production_project_id"]
+            or item.get("revision") != state["script_input"]["revision"]
+            or item.get("range") != state["range"]
+            or state.get("workline") not in (None, item["workline"])
+            or item.get("basis_id") != fingerprint([item.get(k) for k in (
+                "basis", "original_task", "scene_id", "unit", "master", "camera", "completed_boundary")])):
+        raise Error("BLOCKING_DRAFT_ONLY", "first_entry")
     expected = f'P11-storyboards/{item["workline"]}/{item["unit"]}/{item["scene_id"]}.md'
     protected = [a for a in state["artifacts"] if a["path"] != expected]
     extra = [a for a in state["artifacts"] if a["path"] == expected]
     if (state.get("current_task") != DIRECTOR or len(extra) > 1
-            or fingerprint(protected) != item["protected"]):
+            or fingerprint(protected) != item.get("protected")):
         raise Error("BLOCKING_DRAFT_ONLY", item["scene_id"])
     if extra:
         art = extra[0]
-        if art["kind"] != "storyboard":
+        if (art["kind"] != "storyboard" or art["workline"] != item["workline"]
+                or any(a["workline"] == art["workline"] and a["artifact_id"] == art["artifact_id"]
+                       for a in protected)):
             raise Error("BLOCKING_DRAFT_ONLY", expected)
-        _, obj = read_pair(root, art)
+        layout(art)
+        return art
+
+
+def guard_draft(state, root, item):
+    from production_records import read_pair, AuditView
+    if type(state) is AuditView:
+        art = state.draft
+    else:
+        art = guard_registration(state, item)
+    if art and art in state["artifacts"]:
+        expected = art["path"]
+        source, obj = read_pair(root, art)
         rows = obj["records"]
         if (len(rows) != 1 or rows[0]["data"]["scene_id"] != item["scene_id"]
                 or rows[0]["data"].get("blocking_draft") != item["recovery_id"]):
             raise Error("BLOCKING_DRAFT_ONLY", expected)
+        from production_storyboard import storyboard_body
+        row = rows[0]
+        storyboard_body(source, dict(id=row["id"], payload=row["data"],
+                                     version=dict(revision=art["revision"]),
+                                     source_locator=dict(path=expected, locator=row["locator"])))
 
 
 def director_basis(board, point):

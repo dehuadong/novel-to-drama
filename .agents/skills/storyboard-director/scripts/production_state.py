@@ -361,6 +361,13 @@ def complete_spec(path, additions, apply, preview_id):
         return result
 
 
+def audit_registration(state):
+    item = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
+    if item.get("mode") == "first_entry":
+        from production_blocking import guard_registration
+        return guard_registration(state, item)
+
+
 def checked_state(data, state, root=None, requested_workline=None):
     schema(state, "state")
     from production_decisions import validate_decisions
@@ -387,6 +394,9 @@ def checked_state(data, state, root=None, requested_workline=None):
     if data["scope"].get("workline") and state.get("workline") != data["scope"]["workline"]:
         raise Error("STATE_SCOPE_MISMATCH", "workline")
     if root is not None:
+        from production_records import AuditView
+        if type(state) is AuditView:
+            state.verify(data, root, requested_workline)
         recorded_script_sha = state["script_input"].get("sha256")
         if recorded_script_sha:
             actual_script = _script_location(root, data)
@@ -400,11 +410,11 @@ def checked_state(data, state, root=None, requested_workline=None):
                 if target in protected:
                     raise Error("PATH_COLLISION", str(target))
         from production_records import validate_state_pairs
-        validate_state_pairs(root, state["artifacts"], state, requested_workline)
         context = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
         if context.get("mode") == "first_entry":
             from production_blocking import guard_draft
             guard_draft(state, root, context)
+        validate_state_pairs(root, state["artifacts"], state, requested_workline)
     return state
 
 

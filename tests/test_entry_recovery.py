@@ -418,6 +418,7 @@ class FirstEntry(unittest.TestCase):
         self.path = self.root / "production-state.json"
         state = build_white(self.root)
         arts = {a["artifact_id"]:a for a in state["artifacts"]}
+        self.voice = arts["p13-voice"]
         self.board = arts["p11-board"]
         state.update(current_phase="P10", current_task="N2D-P10-T04",
                      artifacts=[a for a in arts.values() if a["phase_anchor"] == "N2D-P10"
@@ -486,6 +487,97 @@ class FirstEntry(unittest.TestCase):
 
     def finish(self, ident, apply=True):
         return resume(self.config, WL, ident, upstream_complete=True, impact_reviewed=True, apply=apply)
+
+    def test_first_entry_voice_projection(self):
+        from audit_contract import audit, initialize
+        from production_state import checked_state
+        from production_records import AuditView
+        state = json.loads(self.path.read_text())
+        state["artifacts"].append(self.voice)
+        self.path.write_text(json.dumps(state))
+        args = self.config, WL, "EP0001"
+        initialize(*args, True, initialize(*args)["preview_id"])
+        ident = self.start()
+        data = json.loads(self.config.read_text())
+        state = json.loads(self.path.read_text())
+        view = AuditView(state, WL, ["P10"], "EP0001", False)
+        with self.assertRaises(Error) as caught:
+            checked_state(data, dict(view), self.root, WL)
+        self.assertEqual(caught.exception.code, "BLOCKING_DRAFT_ONLY")
+        self.register(ident)
+        voice = self.root / self.voice["path"]
+        original = voice.read_bytes()
+        voice.write_bytes(original + b" ")
+        before = self.path.read_bytes()
+        for scope in (args, (self.config,)):
+            report = audit(*scope, phase="P10")["reports"][0]
+            self.assertEqual(report["draft_content"], "NOT_ASSESSED")
+            self.assertEqual(report["recovery"]["original_task"], self.req["original_task"])
+            self.assertIn("ASSET_CATEGORY_COVERAGE", str(report["issues"]))
+            self.assertNotIn("BLOCKING_DRAFT_ONLY", str(report["issues"]))
+            self.assertTrue(report["objects"])
+        self.assertEqual(audit(self.config, phase="P11")["reports"][0]["issues"][0]["code"],
+                         "ARTIFACT_DIGEST_MISMATCH")
+        self.assertEqual(before, self.path.read_bytes())
+        voice.write_bytes(original)
+        self.assertEqual(self.finish(ident)["active_task"]["task"], self.req["original_task"])
+        for scope in (args, (self.config,)):
+            report = audit(*scope, phase="P10")["reports"][0]
+            self.assertNotIn("draft_content", report)
+            self.assertIn("ASSET_CATEGORY_COVERAGE", str(report["issues"]))
+
+    def test_audit_scope_snapshot(self):
+        from production_records import AuditView
+        from production_validation import validate_configured
+        from production_state import checked_state
+        ident = self.start()
+        self.register(ident)
+        data = json.loads(self.config.read_text())
+        state = json.loads(self.path.read_text())
+        draft = state["artifacts"][-1]
+        path = self.root / draft["record_path"]
+        raw = path.read_bytes()
+        hidden = AuditView(state, WL, ["P10"], "EP0001", True)
+        self.assertEqual(hidden.draft, draft)
+        self.assertNotIn(draft, hidden.binding_sources)
+        visible = AuditView(state, WL, ["P10", "P11"], "EP0001", True)
+        adjacent = AuditView(state, WL, ["P10", "P11"], "EP0002", True)
+        checked_state(data, visible, self.root, WL)
+        path.write_bytes(raw + b" ")
+        for view in (hidden, adjacent):
+            checked_state(data, view, self.root, WL)
+        for view in (state, visible):
+            with self.assertRaises(Error) as caught:
+                checked_state(data, view, self.root, WL)
+            self.assertEqual(caught.exception.code, "ARTIFACT_DIGEST_MISMATCH")
+        path.write_bytes(raw)
+        changed = deepcopy(state)
+        changed["artifacts"].reverse()
+        with self.assertRaises(Error):
+            AuditView(changed, WL, ["P10"], None, True)
+        with self.assertRaises(Error):
+            checked_state(data, dict(hidden, artifacts=hidden["artifacts"][1:]), self.root, WL)
+        hidden["artifacts"].append(draft)
+        with self.assertRaises(Error) as error:
+            records(self.config, WL, state_override=hidden)
+        self.assertEqual(error.exception.code, "AUDIT_SCOPE_CHANGED")
+        cache = {}
+        def validate():
+            return validate_configured(self.config, "production", "P10", WL,
+                                       state_override=visible, audit_unit="EP0001", _audit_cache=cache)
+        validate()
+        self.assertTrue(cache)
+        self.path.write_text(json.dumps(changed))
+        with self.assertRaises(Error) as error:
+            validate()
+        self.assertEqual(error.exception.code, "AUDIT_SCOPE_CHANGED")
+        self.path.write_text(json.dumps(state))
+        _mutate_pair(self.root, draft, lambda obj: obj["records"][0]["data"].update(
+            blocking_draft=ident + "-wrong"))
+        self.path.write_text(json.dumps(state))
+        with self.assertRaises(Error) as error:
+            checked_state(data, AuditView(state, WL, ["P10", "P11"], None, True), self.root, WL)
+        self.assertEqual(error.exception.code, "BLOCKING_DRAFT_ONLY")
 
     def test_first_round_trip(self):
         ident = self.start()

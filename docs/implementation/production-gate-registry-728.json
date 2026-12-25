@@ -714,6 +714,19 @@
       "tests": "tests/test_n2d_templates.py::test_white_style_failure_routes_to_asset_method_and_recompiles"
     },
     {
+      "gate_id": "P10-AUDIT-READ-SCOPE",
+      "codes": [
+        "AUDIT_SCOPE_CHANGED"
+      ],
+      "requirement_source": "storyboard-director/references/production-cli.md#P10-AUDIT-READ-SCOPE",
+      "responsible_owner": "storyboard-director",
+      "required_method": "重读完整登记，核保护摘要与原集场，重建有权视图后复验首错及受影响段边。",
+      "judgement": "hard",
+      "audit_id": "P10-1031",
+      "implementation": "production_records.AuditView.verify",
+      "tests": "tests/test_entry_recovery.py::test_audit_scope_snapshot; tests/test_entry_recovery.py::test_first_entry_voice_projection; tests/test_production_audit.py::test_unavailable_and_empty"
+    },
+    {
       "gate_id": "P11-BLOCKING-DRAFT",
       "codes": [
         "BLOCKING_DRAFT_ONLY"
