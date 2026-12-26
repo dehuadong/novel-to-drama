@@ -6,7 +6,7 @@ platform capability, media readiness, or semantic quality.
 import hashlib
 import re
 import unicodedata
-from production_state import ConfigError
+from production_state import ConfigError, _script_quote_spans
 
 # The single P12 body contract: seven main columns plus the STYLE and
 # PERFORMANCE extension slots fixed by the public P12 format.
@@ -1789,26 +1789,6 @@ def _speaker_at(prefix, identities):
     if any(item[0] == best[0] and item[1] == best[1] and item[2] != best[2] for item in pool):
         return None
     return best[2]
-
-
-def _script_quote_spans(text):
-    """Find outer quoted spans, allowing nested quoted speech inside a line."""
-    pairs = {"“": "”", "「": "」", "『": "』"}
-    opened, spans, ascii_start = [], [], None
-    for index, char in enumerate(text):
-        if char in pairs:
-            opened.append((char, pairs[char], index))
-        elif opened and char == opened[-1][1]:
-            _, _, start = opened.pop()
-            if not opened:
-                spans.append((start, index))
-        elif char == '"' and not opened:
-            if ascii_start is None:
-                ascii_start = index
-            else:
-                spans.append((ascii_start, index))
-                ascii_start = None
-    return spans
 
 
 def speech_candidates(text, first_line=1):

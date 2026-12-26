@@ -2,6 +2,20 @@
   "schema_version": 1,
   "gates": [
     {
+      "gate_id": "PRODUCTION-SOURCE-BOUNDS",
+      "codes": [
+        "SCOPE_NOT_LOCATED",
+        "UNIT_SPAN_REQUIRED",
+        "UNIT_SPAN_CONFLICT",
+        "UNASSIGNED_LINE",
+        "NO_AUTHORIZED_CONTENT"
+      ],
+      "requirement_source": "storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT",
+      "responsible_owner": "storyboard-director",
+      "required_method": "回读授权原句与同版原稿，逐集核首尾行和未归属正文，原位重算范围并复核受影响集。",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P0B-OPENING-REPLAY",
       "codes": [
         "REFRESH_INIT",

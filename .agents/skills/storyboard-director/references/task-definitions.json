@@ -5,7 +5,7 @@
       "id": "N2D-P0B-T01",
       "phase": "P0-B",
       "entry": "N2D-ENTRY-P0B",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p0b-t01"
       ],
@@ -42,7 +42,7 @@
       "id": "N2D-P0B-T04",
       "phase": "P0-B",
       "entry": "N2D-ENTRY-P0B",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p0b-t04"
       ],
@@ -55,7 +55,7 @@
       "id": "N2D-P0B-T05",
       "phase": "P0-B",
       "entry": "N2D-ENTRY-P0B",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p0b-t05"
       ],

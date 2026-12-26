@@ -10,6 +10,26 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 
 
+def _script_quote_spans(text):
+    """Find outer quoted spans, allowing nested quoted speech inside a line."""
+    pairs = {"“": "”", "「": "」", "『": "』"}
+    opened, spans, ascii_start = [], [], None
+    for index, char in enumerate(text):
+        if char in pairs:
+            opened.append((char, pairs[char], index))
+        elif opened and char == opened[-1][1]:
+            _, _, start = opened.pop()
+            if not opened:
+                spans.append((start, index))
+        elif char == '"' and not opened:
+            if ascii_start is None:
+                ascii_start = index
+            else:
+                spans.append((ascii_start, index))
+                ascii_start = None
+    return spans
+
+
 class Error(ValueError):
     def __init__(self, code, detail, *, diagnostic=None):
         super().__init__(detail)
@@ -283,6 +303,8 @@ def initialize(path, data, apply=False, *, decisions=None, preview_id=None):
     data = _fill_confirmed(data, initial)
     config(path, data)
     facts = _refresh_questions(data, initial)
+    from production_project import source_preview
+    source_preview(data, initial, read_script(root, data), facts)
     def plan():
         for target in (path, state):
             if target.exists() or target.is_symlink():
@@ -341,6 +363,8 @@ def complete_spec(path, additions, apply, preview_id):
         updated = _fill_confirmed(data, new)
         config(path, updated)
         facts = _refresh_questions(updated, new)
+        from production_project import source_preview
+        source_preview(updated, new, read_script(root, updated), facts)
         result = _preview({"config": str(path), "configuration": updated, "state": new,
                            "readiness": facts, "applied": False, "previous": _snapshot([data, old])},
                           preview_id, apply)
@@ -1119,6 +1143,8 @@ def main(argv=None):
                     from production_decisions import project_readiness
                     result["state_digest"] = _snapshot(state)
                     result["readiness"] = project_readiness(data, state, state["current_phase"])
+                    from production_project import source_preview
+                    source_preview(data, state, read_script(root, data), result["readiness"])
                     managed = _managed(state)
                     parent = managed.get(RECOVERY_KIND, (None, {}))[1]
                     if parent.get("mode") == "first_entry":

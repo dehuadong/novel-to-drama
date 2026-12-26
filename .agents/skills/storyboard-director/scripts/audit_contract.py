@@ -9,7 +9,6 @@ from production_state import (Error, atomic, checked_state, config, lock, read, 
                               _preview, _snapshot)
 from production_decisions import decision_for, project_readiness, spec_evidence
 from production_records import UNIT, workline
-from production_resources import resolve_execution_model
 
 BRIEF = "00_立项包.md"
 INDEX = "总索引.md"
@@ -36,7 +35,7 @@ def field(obj, key):
     return val
 
 
-def catalog(data, state, wl):
+def catalog(data, state, wl, *, script=None):
     """The selector cannot grant a unit. Resolve a revision-bound roster from user evidence."""
     revision = data["script_input"]["revision"]
     target = dict(project=data["production_project_id"], workline=wl, revision=revision)
@@ -69,6 +68,14 @@ def catalog(data, state, wl):
         raise Error("DELIVERY_SCOPE_MISMATCH", wl)
     if len({key[:2] for key in units}) != 1:
         raise Error("DELIVERY_SCOPE_MISMATCH", wl)
+    if script is not None:
+        from production_project import _ALL, resolve_source, script_lines
+        request = data["script_input"]["scope"]
+        if request not in _ALL:
+            if state["script_input"].get("sha256", script["sha256"]) != script["sha256"]:
+                raise Error("SCRIPT_CHANGED", "script_input.sha256")
+            _, _, spans, _ = resolve_source(request, script_lines(script["content"]), units)
+            units = {key: dict(item, lines=spans[key]) for key, item in units.items()}
     return units, grant
 
 
@@ -89,6 +96,7 @@ def evidence(data, state, wl):
         basis.append(dict(original, value=fields))
     model = {}
     if data["production_spec"].get("video_model") is not None:
+        from production_resources import resolve_execution_model
         model = resolve_execution_model(data, decisions, state, wl)
         model_id = data["production_spec"]["video_model"].get("decision_id")
         basis.extend(d for d in decisions if d["decision_id"] == model_id)
@@ -302,7 +310,7 @@ def plan(path, wl, uid, *, single=False, audit=False):
         if single and line != wl:
             continue
         basis, model, limit = evidence(data, state, line)
-        units, grant = catalog(data, state, line)
+        units, grant = catalog(data, state, line, script=script)
         if line == wl and uid not in units:
             raise Error("UNIT_NOT_AUTHORIZED", uid)
         if line == wl:
@@ -978,7 +986,7 @@ def inspect_project(path, wl, uid, phase, selected):
         raise Error("NEEDS_DECISION", "delivery_units / workline")
     rosters = {}
     for line in sorted([wl] if wl else lines):
-        units, _ = catalog(data, state, line)
+        units, _ = catalog(data, state, line, script=source)
         keys = [uid] if uid else list(units)
         for key in keys:
             if key not in units:

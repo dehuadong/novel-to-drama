@@ -720,7 +720,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
     workline(wl)
     if (data["scope"].get("workline") or state.get("workline") or wl) != wl:
         raise Error("STATE_SCOPE_MISMATCH", wl)
-    units, grant = catalog(data, state, wl)
+    units, grant = catalog(data, state, wl, script=source)
     if uid not in units:
         raise Error("UNIT_NOT_AUTHORIZED", uid)
     basis, _, limit = evidence(data, state, wl)
