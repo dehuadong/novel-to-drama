@@ -470,7 +470,13 @@
       "gate_id": "P11-PANEL-DELIVERY",
       "codes": [
         "PANEL_DELIVERY_INVALID",
-        "PANEL_HISTORY_ONLY"
+        "PANEL_HISTORY_ONLY",
+        "PANEL_COVERAGE_DECISION_MISMATCH",
+        "PANEL_COVERAGE_BASIS_MISMATCH",
+        "PANEL_COVERAGE_SCOPE_MISMATCH",
+        "PANEL_COVERAGE_FILE_MISSING",
+        "PANEL_COVERAGE_DUPLICATED",
+        "PANEL_COVERAGE_REQUIRED"
       ],
       "requirement_source": "storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08",
       "responsible_owner": "storyboard-development",
@@ -485,13 +491,7 @@
         "STORYBOARD_DECISION_INVALID",
         "STORYBOARD_SCOPE_REQUIRED",
         "STORYBOARD_ARTIFACT_UNCONFIRMED",
-        "STORYBOARD_DECISION_REVISION_STALE",
-        "PANEL_COVERAGE_DECISION_MISMATCH",
-        "PANEL_COVERAGE_BASIS_MISMATCH",
-        "PANEL_COVERAGE_SCOPE_MISMATCH",
-        "PANEL_COVERAGE_FILE_MISSING",
-        "PANEL_COVERAGE_DUPLICATED",
-        "PANEL_COVERAGE_REQUIRED"
+        "STORYBOARD_DECISION_REVISION_STALE"
       ],
       "requirement_source": "storyboard-development/SKILL.md#N2D-P11-T04",
       "responsible_owner": "storyboard-director",

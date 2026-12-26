@@ -239,6 +239,8 @@ def _refresh_questions(data, state):
         facts["boards"] = board_scope(data, state, state.get("workline"))
         question = "P0-B:storyboard_artifact"
         state["open_questions"] = [q for q in state["open_questions"] if q != question]
+        if facts["boards"]["status"] == "INVALID" and facts["status"] == "READY":
+            facts["status"] = "UNVERIFIED"
         if facts["boards"]["status"] == "NEEDS_DECISION":
             state["open_questions"].append(question)
     return facts
@@ -354,22 +356,32 @@ def complete_spec(path, additions, apply, preview_id):
         data, root = load_config(path)
         state_path = root / data["state_file"]
         old = checked_state(data, read(state_path), root)
-        if not isinstance(additions, list) or not additions:
-            raise Error("DECISIONS_INVALID", "expected new decision records")
-        new = dict(old, decisions=old.get("decisions", []) + additions)
-        checked_state(data, new)
-        if any(d["key"] not in ("authorization", "scope", "production_requirements", "delivery_units") for d in additions):
-            raise Error("DECISIONS_INVALID", "only initialization answers are accepted")
-        updated = _fill_confirmed(data, new)
+        correction = isinstance(additions, dict) and "repair_board_selection" in additions
+        if correction:
+            from production_decisions import correct_board_selection
+            new, original = correct_board_selection(data, old, additions)
+            if any(p["phase"] >= "P11" and p["lifecycle"] == "accepted" for p in old["phases"]):
+                raise Error("PROJECT_ALREADY_ACTIVE", "先按原阶段重开")
+        else:
+            if not isinstance(additions, list) or not additions:
+                raise Error("DECISIONS_INVALID", "expected new decision records")
+            new = dict(old, decisions=old.get("decisions", []) + additions)
+            checked_state(data, new)
+            if any(d["key"] not in ("authorization", "scope", "production_requirements", "delivery_units",
+                                     "storyboard_artifact") for d in additions):
+                raise Error("DECISIONS_INVALID", "only initialization answers are accepted")
+        updated = data if correction else _fill_confirmed(data, new)
         config(path, updated)
-        facts = _refresh_questions(updated, new)
+        facts = _refresh_questions(updated, dict(new) if correction else new)
+        if correction:
+            facts["previous_board_decision"] = original
         from production_project import source_preview
         source_preview(updated, new, read_script(root, updated), facts)
         result = _preview({"config": str(path), "configuration": updated, "state": new,
                            "readiness": facts, "applied": False, "previous": _snapshot([data, old])},
                           preview_id, apply)
         if apply:
-            if old["artifacts"] or any(p["lifecycle"] != "pending" for p in old["phases"]):
+            if not correction and (old["artifacts"] or any(p["lifecycle"] != "pending" for p in old["phases"])):
                 raise Error("PROJECT_ALREADY_ACTIVE", "use authorized project revision")
             if read(path) != data or read(state_path) != old:
                 raise Error("PREVIEW_CHANGED", "project changed")
@@ -1140,9 +1152,8 @@ def main(argv=None):
                     return 0
                 result = state if args.operation == "state" else {"configuration": data, "state": state}
                 if args.operation == "recover":
-                    from production_decisions import project_readiness
                     result["state_digest"] = _snapshot(state)
-                    result["readiness"] = project_readiness(data, state, state["current_phase"])
+                    result["readiness"] = _refresh_questions(data, dict(state))
                     from production_project import source_preview
                     source_preview(data, state, read_script(root, data), result["readiness"])
                     managed = _managed(state)

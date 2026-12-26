@@ -81,7 +81,7 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
    - 动作专项预演核对接触与结果，列关键相位。机制触发不等于已选附件。
 3. 未答或暂缓时不得传默认值，维持 NEEDS_DECISION。在 `open_questions` 记录对象、推荐、范围和恢复条件，续接同一问题。继续不依赖该决定的准备，不交付本任务。
 4. 用户可选文字、采纳推荐、自定组合或明确授权你代选。只执行确认的类型和范围。“都要”仍须逐类确定范围，代选记录授权边界及理由。新批次、工作线、版本变化、扩围、撤回或冲突只重开受影响部分。
-5. 在任务记录和 `state.decisions` 保存 decision_id、key、source=user、evidence、decided_at、revision、scope（project/phase/workline）、value 及场镜版本依据。解决对应未决项。仅文字时 value=false、storyboard_artifact=false，不得有 storyboard_panels。选附件时由实际决定映射 true，value 为 `{storyboard_artifact:true, basis:"user_confirmed"|"user_delegated", selections:[{selection_kind, scope_refs:[{kind,id}]}]}`。关闭生产板仍有独立专项委托时，同一对象保留 storyboard_artifact:false、basis 与专项 selections，装配时加载专项方法，不重开生产板。布尔值或资源可读不能代替确认。
+5. 在任务记录和 `state.decisions` 保存 decision_id、key、source=user、evidence、decided_at、revision、scope（project/phase/workline）、value 及场镜版本依据。解决对应未决项。仅文字时 value=false、storyboard_artifact=false，不得有 storyboard_panels。两板值与专项按 N2D-P11-BOARD-SCOPE 登记。关闭生产板仍有独立专项委托时，同一对象保留 storyboard_artifact:false、basis 与专项 selections，装配时加载专项方法，不重开生产板。布尔值或资源可读不能代替确认。
 
 先按 N2D-P11-M07 从场稿生成唯一段计划并检查五项导演意图，再决定应交附件。关闭两板也要核计划。按每场的剧情转折把节拍落到镜头。先问谁知道什么、做了什么、谁如何反应，再选机位和切点。镜头逐一绑定同名标题，按 N2D-P11-TPL-SHOT 从场头复读到出口。横向设计或授权修订必须回查该实例的实际落栏。诊断与独审保留原结论。
 
@@ -92,6 +92,8 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 选附件才完整读取 `references/storyboard-and-previs.md#N2D-P11-M08`、所选小节、模板及验收要求，按 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE` 核风格。按制作交付契约归档，启用 scene_unit_map 时归入所属集。每类按 selection_kind 分文件，一对 MD/JSON、一条 panel_coverage，每格一条 panel。decision_ref 对应当前 decision_id，核对 basis 与 selection_kind。生产板 scope_refs 由实际段计划推导，专项按委托范围。每格 source_refs 可回查，文件内并集覆盖已选目标。缺依据或范围不一致回确认，缺文件、越界或遗漏均不得交付。
 
 ### N2D-P11-T05｜专业审查与交接
+
+先按 N2D-P11-BOARD-SCOPE 重取有效决定，分开复核逐段义务、专项范围和终稿预演。
 
 按 N2D-P11-WORLD-STATE-CONTRACT 从原段和前后入口反查同版场稿、图号和实际提示词。核对前景遮挡、轴线、头肩朝向、双手占用及道具唯一性，复用结论必须说明哪项空间事实相同，缺证退原入口。
 

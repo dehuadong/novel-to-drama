@@ -294,25 +294,6 @@ def package_release_checks(config_path, data, workline, phase, *, state=None):
     return checks
 
 
-_STORYBOARD_SELECTION_KINDS = ("production", "story_deduction", "manual_previs", "line_art", "action_previs")
-_STORYBOARD_BASES = ("user_confirmed", "user_delegated")
-
-
-def _scope_ref_key(refs):
-    if not isinstance(refs, list) or not refs:
-        return None
-    result = []
-    for item in refs:
-        if (not isinstance(item, dict) or set(item) != {"kind", "id"}
-                or item.get("kind") not in ("shot", "phase", "beat")
-                or not isinstance(item.get("id"), str) or not item["id"].strip()):
-            return None
-        result.append((item["kind"], item["id"]))
-    if len(set(result)) != len(result):
-        return None
-    return tuple(sorted(result))
-
-
 def read_storyboard_body(root, data, state, rows, board, source, *, current_job=None):
     from production_storyboard import storyboard_body
     from production_records import digest
@@ -397,94 +378,141 @@ def storyboard_body_checks(root, data, state, wl, rows):
 
 
 def storyboard_acceptance_checks(data, state, workline, rows):
-    """Check the recorded P11 delivery decision and per-kind panel scope coverage."""
-    from production_decisions import decision_for, phase_scope
-    from production_decisions import board_scope
+    """Separate decision validity, independent commissions and segment delivery."""
+    from production_decisions import board_scope, phase_scope
+    from production_records import panel_selection_kind
     target = phase_scope(data, state, "P11", workline)
     decisions = state.get("decisions", [])
-    decision = decision_for(decisions, "storyboard_artifact", target)
-    planned = [r for r in rows if r.get("kind") == "storyboard" and "segment_plan" in r["payload"]
-               and r["scope"]["workline"] == workline]
+    local = [r for r in rows if r.get("scope", {}).get("workline", workline) == workline
+             and r.get("scope", {}).get("project", target["project"]) == target["project"]]
+    inventory = next((r["payload"] for r in local if r["kind"] == "inventory"), {})
+    boards = {r["payload"]["scene_id"]: r["payload"] for r in local if r["kind"] == "storyboard"}
+    units = inventory.get("unit_ids", [])
+    mapping = inventory.get("scene_unit_map", {})
+    by_unit = {}
+    for scene in dict.fromkeys([*inventory.get("scene_ids", []), *boards]):
+        unit = mapping.get(scene, units[0] if len(units) == 1 else scene)
+        if getattr(state, "unit", None) in (None, unit):
+            by_unit.setdefault(unit, set()).add(scene)
+    for unit in units:
+        if getattr(state, "unit", None) in (None, unit):
+            by_unit.setdefault(unit, set())
+    if not by_unit:
+        by_unit[getattr(state, "unit", None)] = set()
     artifacts = [a for a in state.get("artifacts", []) if a.get("workline") == workline
                  and a.get("kind") == "storyboard_panels"]
-    if not planned:
-        return _panel_decision_checks(rows, decisions, target, decision, artifacts, False)
-    # The body pass checks production and story obligations by actual segment.
-    # Match local diagnostics against their live unit grants, grouping units
-    # sharing a project-wide decision so a specialist file is counted once.
-    from production_records import panel_selection_kind
-    inventory = next((r["payload"] for r in rows if r["kind"] == "inventory"
-                      and r["scope"]["workline"] == workline), {})
-    grants = {}
-    for row in planned:
-        scene = row["payload"]["scene_id"]
-        units = inventory.get("unit_ids", [])
-        unit = inventory.get("scene_unit_map", {}).get(scene, units[0] if len(units) == 1 else scene)
-        selected = board_scope(data, state, workline, unit)
-        grants.setdefault(selected["decision_id"], set()).add(scene)
-    checks = []
-    for ident, scenes in grants.items():
-        current = next((d for d in decisions if d["decision_id"] == ident), None)
-        local = [a for a in artifacts if a["path"].split("/")[-2] in scenes
-                 and panel_selection_kind(a["path"]) not in ("production","story_deduction","manual_previs")]
-        checks.extend(_panel_decision_checks(rows, decisions, target, current, local, True))
+    checks, grants = [], {}
+    for unit, scenes in by_unit.items():
+        choice = board_scope(data, state, workline, unit)
+        if choice["status"] != "READY":
+            code = choice["code"]
+            if code == "STORYBOARD_DECISION_REQUIRED" and any(
+                    d["key"] == "storyboard_artifact" and "revision" in d["scope"]
+                    and all(d["scope"].get(k) == target[k] for k in ("project", "workline", "phase"))
+                    and d["scope"].get("unit", unit) == unit and d["scope"]["revision"] != target["revision"]
+                    for d in decisions):
+                code = "STORYBOARD_DECISION_REVISION_STALE"
+            checks.append(dict(id="STORYBOARD_DELIVERY_DECISION", unit=unit,
+                               status="UNVERIFIED" if code == "STORYBOARD_DECISION_REQUIRED" else "FAIL",
+                               diagnostic=dict(code=code, field="storyboard_artifact", actual=choice["evidence"],
+                                               evidence=choice["scope"], limit="同版有效决定与合法专项范围",
+                                               detail="回查用户凭据，生产板不得用场号选镜")))
+            continue
+        missing = sorted(sc for sc in scenes if not isinstance(boards.get(sc, {}).get("segment_plan"), list))
+        planned = any(boards.get(sc, {}).get("segment_plan") for sc in scenes)
+        if missing or (not planned and (choice["production"] or scenes)):
+            checks.append(dict(id="BOARD-PLAN", unit=unit, status="UNVERIFIED",
+                               diagnostic=dict(code="BOARD_PLAN_UNKNOWN", field="segment_plan", actual=missing,
+                                               limit="同单元完整段计划", evidence=choice["scope"],
+                                               detail="先核正式场稿和段计划，再展开生产板")))
+        if planned:
+            from production_decisions import board_duties
+            from production_state import Error
+            for scene in sorted(scenes):
+                if scene in missing:
+                    continue
+                for segment in boards[scene]["segment_plan"]:
+                    if not isinstance(segment, dict) or not segment.get("id"):
+                        continue  # malformed plans are reported by the ordered source pass
+                    try:
+                        due = board_duties(data, state, workline, unit, segment, scenes)
+                    except Error as exc:
+                        checks.append(dict(id="BOARD-SCOPE", unit=unit, status="UNVERIFIED"
+                                           if exc.code == "BOARD_SCOPE_PENDING" else "FAIL",
+                                           diagnostic=dict(code=exc.code, detail=str(exc))))
+                        continue
+                    if due["production"] and not any(
+                            a.get("path", "").endswith(f"/{scene}/production.md") for a in artifacts):
+                        checks.append(dict(id="P11-PANEL-DELIVERY", unit=unit, status="FAIL", diagnostic=dict(
+                            code="PANEL_COVERAGE_FILE_MISSING", field="production", actual=scene,
+                            limit=segment["id"], evidence=due["scope"], detail="按首镜所属场补本段生产板")))
+        group = grants.setdefault(choice["decision_id"], dict(scenes=set(), planned=False))
+        group["scenes"].update(scenes)
+        group["planned"] |= planned
+    for ident, group in grants.items():
+        decision = next(d for d in decisions if d["decision_id"] == ident)
+        selected = []
+        for artifact in artifacts:
+            path = artifact.get("path", "")
+            parent = path.rpartition("/")[0].rpartition("/")[2]
+            if parent and group["scenes"] and parent not in group["scenes"]:
+                continue
+            kind = panel_selection_kind(path) if path else None
+            if kind == "manual_previs" or (group["planned"] and kind in ("production", "story_deduction")):
+                continue
+            selected.append(artifact)
+        scoped = _panel_decision_checks(local, decision, selected, group, boards, mapping)
+        owners = [uid for uid, scenes in by_unit.items() if scenes & group["scenes"]]
+        for check in scoped:
+            if len(owners) == 1:
+                check["unit"] = owners[0]
+            checks.append(check)
+    # The all-unit auditor dispatches on diagnostic.unit, not the nested evidence scope.
+    for check in checks:
+        if check.get("unit") and "diagnostic" in check:
+            check["diagnostic"]["unit"] = check["unit"]
     return checks
 
 
-def _panel_decision_checks(rows, decisions, target, decision, panel_artifacts, planned):
-    if decision is None:
-        identity = {k: target[k] for k in ("project", "workline", "phase")}
-        if any(d["key"] == "storyboard_artifact" and "revision" in d["scope"]
-               and all(d["scope"].get(k) == v for k, v in identity.items())
-               and d["scope"]["revision"] != target["revision"] for d in decisions):
-            return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
-                     "diagnostic": {"code": "STORYBOARD_DECISION_REVISION_STALE",
-                                    "detail": "no applicable confirmation for this P11 revision"}}]
-        return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "UNVERIFIED",
-                 "diagnostic": {"code": "STORYBOARD_DECISION_REQUIRED",
-                                "detail": "a source=user storyboard_artifact decision for this project/phase/workline is required"}}]
-    value = decision.get("value")
-    if value is None or value == "withdrawn" or (isinstance(value, dict) and value.get("status") == "withdrawn"):
-        return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "UNVERIFIED",
-                 "diagnostic": {"code": "STORYBOARD_DECISION_REQUIRED",
-                                "detail": "the latest storyboard_artifact decision withdrew confirmation"}}]
-    choice = value.get("storyboard_artifact") if isinstance(value, dict) else value
-    if type(choice) is not bool:
-        return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
-                 "diagnostic": {"code": "STORYBOARD_DECISION_INVALID",
-                                "detail": "storyboard_artifact decision value must be a boolean or boolean-bearing object"}}]
-    from production_decisions import panel_methods
-    if choice is False and not (planned and panel_methods(value)):
-        if panel_artifacts:
-            return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
-                     "diagnostic": {"code": "STORYBOARD_ARTIFACT_UNCONFIRMED",
-                                    "detail": "the current user decision selects text only, but panel artifacts exist"}}]
-        return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "PASS",
-                 "decision_id": decision["decision_id"], "selected": False}]
-    basis = value.get("basis") if isinstance(value, dict) else None
-    selections = value.get("selections") if isinstance(value, dict) else None
-    if basis not in _STORYBOARD_BASES or not isinstance(selections, list) or not selections:
-        return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
-                 "diagnostic": {"code": "STORYBOARD_SCOPE_REQUIRED",
-                                "detail": "storyboard_artifact=true requires basis (user_confirmed/user_delegated) and nonempty selections"}}]
+def _panel_decision_checks(rows, decision, panel_artifacts, group, boards, mapping):
+    from production_decisions import _scope_ref_key
+    value = decision["value"]
+    if value is False:
+        value = {"storyboard_artifact": False}
+    basis = value.get("basis")
     expected = {}
-    for index, selection in enumerate(selections):
-        if not isinstance(selection, dict) or set(selection) != {"selection_kind", "scope_refs"}:
-            return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
-                     "diagnostic": {"code": "STORYBOARD_DECISION_INVALID",
-                                    "detail": "selections[%d] must contain selection_kind and scope_refs" % index}}]
-        kind, refs = selection.get("selection_kind"), _scope_ref_key(selection.get("scope_refs"))
-        if kind not in _STORYBOARD_SELECTION_KINDS or refs is None:
-            return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
-                     "diagnostic": {"code": "STORYBOARD_DECISION_INVALID",
-                                    "detail": "selections[%d] has an invalid selection kind or scope_refs" % index}}]
-        if planned and kind in ("production", "story_deduction", "manual_previs"):
-            if kind == "manual_previs":
-                return [dict(id="PANEL_COVERAGE_SCOPE", status="FAIL",
-                             diagnostic=dict(code="PANEL_HISTORY_ONLY", detail="人工预演附件仅供历史查阅"))]
-            continue
-        expected[(kind, refs)] = expected.get((kind, refs), 0) + 1
     checks = []
+    sources = {}
+    for sc, board in boards.items():
+        for shot in board.get("ordered_shots", []):
+            sources.setdefault(("shot", shot["shot_id"]), set()).add(sc)
+            for phase in shot.get("phase_ids", []):
+                sources.setdefault(("phase", phase), set()).add(sc)
+        for beat in board.get("beats", []):
+            sources.setdefault(("beat", beat.get("id") if isinstance(beat, dict) else beat), set()).add(sc)
+    for item in value.get("selections", []):
+        kind = item["selection_kind"]
+        if kind == "production":
+            continue  # historical locator, never a delivery boundary
+        refs = _scope_ref_key(item["scope_refs"])
+        # An inventory-bound shot in another unit cannot create a local file duty.
+        if "unit" not in decision["scope"] and all(
+                axis == "shot" and re.fullmatch(r"SC[0-9]{6}-SH[0-9]{4}", ident)
+                and ident.split("-")[0] in mapping and ident.split("-")[0] not in group["scenes"]
+                for axis, ident in refs):
+            continue
+        owners = [sources.get(ref, set()) & group["scenes"] for ref in refs]
+        if any(len(matches) != 1 for matches in owners):
+            checks.append(dict(id="PANEL_COVERAGE_SCOPE", status="UNVERIFIED", diagnostic=dict(
+                code="PANEL_COVERAGE_SCOPE_MISMATCH", field="scope_refs", actual=refs,
+                evidence=decision["decision_id"], limit="同版同域唯一来源", detail="先补齐或解明所选镜、相位或节拍")))
+            continue
+        if kind == "story_deduction" and group["planned"]:
+            continue  # verified with the scene sheet in panel_delivery
+        expected[(kind, refs)] = {next(iter(match)) for match in owners}
+    if not value["storyboard_artifact"] and not value.get("selections") and panel_artifacts:
+        return [dict(id="STORYBOARD_DELIVERY_DECISION", status="FAIL", diagnostic=dict(
+            code="STORYBOARD_ARTIFACT_UNCONFIRMED", detail="未委托的面板不能交付"))]
     rows_by_artifact = {}
     for row in rows:
         rows_by_artifact.setdefault(row.get("source_locator", {}).get("artifact_id"), []).append(row)
@@ -512,15 +540,16 @@ def _panel_decision_checks(rows, decisions, target, decision, panel_artifacts, p
                            "artifact_id": artifact["artifact_id"],
                            "diagnostic": {"code": "PANEL_COVERAGE_BASIS_MISMATCH",
                                           "detail": "panel_coverage.basis must equal the confirmed decision basis"}})
-        if key not in expected:
+        scene = artifact.get("path", "").rpartition("/")[0].rpartition("/")[2]
+        if key not in expected or (scene and expected[key] != {scene}):
             checks.append({"id": "PANEL_COVERAGE_SCOPE", "status": "FAIL",
                            "artifact_id": artifact["artifact_id"],
                            "diagnostic": {"code": "PANEL_COVERAGE_SCOPE_MISMATCH",
                                           "detail": "panel_coverage selection_kind/scope_refs is outside the confirmed range"}})
         else:
             seen[key] = seen.get(key, 0) + 1
-    missing = sorted("%s:%s" % (key[0], key[1]) for key, count in expected.items() if seen.get(key, 0) < count)
-    duplicate = sorted("%s:%s" % (key[0], key[1]) for key, count in seen.items() if count > expected.get(key, 0))
+    missing = sorted("%s:%s" % (key[0], key[1]) for key in expected if not seen.get(key))
+    duplicate = sorted("%s:%s" % (key[0], key[1]) for key, count in seen.items() if count > 1)
     if missing:
         checks.append({"id": "PANEL_COVERAGE_SCOPE", "status": "FAIL",
                        "diagnostic": {"code": "PANEL_COVERAGE_FILE_MISSING",
@@ -532,7 +561,7 @@ def _panel_decision_checks(rows, decisions, target, decision, panel_artifacts, p
     if checks:
         return checks
     return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "PASS",
-             "decision_id": decision["decision_id"], "selected": True,
+             "decision_id": decision["decision_id"], "selected": value["storyboard_artifact"],
              "coverage": {"selections": len(expected), "panel_files": len(panel_artifacts)}}]
 def delivery_check(phase, workline, state, rows):
     from production_records import require_phase_delivery, AuditView

@@ -4,6 +4,16 @@
 
 选择装配条件前必读。核用户决定的项目、工作线、P11 范围、当前 revision 与凭证。沿用 storyboard_artifact，旧 false 仅免本范围生产板。明确两板关闭才写 {storyboard_artifact:false, final_previs:false}。只免终稿预演则在已确认生产选择内写 final_previs:false。缺该项仍交预演。单元或段改选在同一决定域限定 unit、segment 和当前修订，明确覆盖时用 overrides 引用原决定。冲突、撤回或证据不清回开工待决。局部例外不推到全线。已点名必须交的段不得自行减免。
 
+先读原决定和 evidence，逐项复核授权原话。两板均启用且没有专项时，用户键 storyboard_artifact 的 value 写成：
+
+```json
+{"storyboard_artifact":true,"final_previs":true,"basis":"user_confirmed","selections":[]}
+```
+
+只在明确委托时写 user_delegated，并核委托边界。生产板从正式 segment_plan 展开，不能要求用户选镜。selections 仅列另行委托的逐镜线稿 line_art、动作相位 action_previs 或剧情推演 story_deduction。每项填 selection_kind 与非空 scope_refs，逐条写 kind 和 id，按 shot、phase、beat 唯一回指同版镜头、相位、节拍。没有专项就留空数组。生产关闭仍逐项核专项。旧 production 的合法引用仅供追溯，scene 非法，manual_previs 只读。
+
+未定段只核决定和已能定位的专项，缺计划回文字分镜，未能解引用的专项保留未核。部分定段按集核已定部分，未定对象不能签收。定段后按首镜所在场存正本，逐次核相位、跨场出现项和末镜，剧情格逐场核。改段、改选或撤回后按本版重查文件、引用及相邻段缝。生产纯图只供同段编写，终稿预演另核最终时码、动作和声音，生产豁免不传给终稿。
+
 按本版实际段与同一交付单元的场次逐项判断。启用生产板时仅单镜纯过渡能列理由免板，冲突、动作和重场不免。预演到终稿才核，三人同框、单元涉及多场或段内跨场不能自行免，其他低风险单镜过渡、纯空镜或纯字幕须逐段举证。例外写入分集登记，列对象、类别、原因、依据、责任与版本。全免不造空附件，仍核文字、段计划、清单与另行委托。无图、成本与篇幅不能作理由。
 
 ## N2D-P11-M08｜故事板与预演

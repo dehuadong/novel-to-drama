@@ -171,9 +171,9 @@ def routing(rows, phase, scenes, context, speakers=(), *, compiled_pairs=False):
     if phase == "P11":
         actual = {r["payload"]["scene_id"] for r in of("storyboard")}
         issues.extend("MISSING_STORYBOARD:" + s for s in sorted(scenes - actual))
-        if context.get("storyboard_artifact") and not of("panel") and not any(
+        if context.get("storyboard_artifact") and not any(
                 r["payload"].get("segment_plan") for r in of("storyboard")):
-            issues.append("MISSING_PANEL")
+            issues.append("BOARD_PLAN_UNKNOWN")
     if phase in ("P11", "P12", "P13", "P14"):
         voices = {r["id"] for r in of("voice_profile")}
         profiles = {r["payload"]["speaker_id"] for r in of("voice_profile")}
@@ -758,15 +758,18 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
               "speakers": request.get("speakers"), "context": request.get("context", {}), "review": request.get("review", ""),
               "inputs_version": _snapshot([data, state, request, old])}
     try:
-        if tid == "N2D-P11-T05" and boards and boards["status"] == "READY":
-            result["context"] = dict(result["context"], storyboard_artifact=boards["panel_methods"])
-            request = dict(request, context=result["context"])
-        if tid in ("N2D-P11-T04","N2D-P12-T01"):
+        if tid == "N2D-P0B-T02" and boards:
+            result["boards"] = boards
+            if boards["status"] == "INVALID":
+                result["failures"].append(boards["code"])
+        if tid in ("N2D-P11-T04", "N2D-P11-T05", "N2D-P12-T01"):
             choice = boards or board_scope(data, state, wl, uid)
             result["boards"] = choice
+            if choice["status"] == "INVALID":
+                raise Error(choice["code"], "storyboard_artifact.selections")
             if choice["status"] != "READY":
                 raise Error("NEEDS_DECISION", "storyboard_artifact")
-            if tid == "N2D-P11-T04" and "storyboard_artifact" not in result["context"]:
+            if phase == "P11" and "storyboard_artifact" not in result["context"]:
                 result["context"] = dict(result["context"], storyboard_artifact=choice["panel_methods"])
                 request = dict(request, context=result["context"])
         result["request"] = request
@@ -830,10 +833,14 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             elif not planning and phase != "P0-B" and tid != "N2D-P13-T01":
                 checks = validate_configured(path, "production", phase, wl, state_override=state)["checks"]
                 if phase == "P11" and tid in ("N2D-P11-T04", "N2D-P11-T05"):
+                    checks = [c for c in checks if c.get("unit") in (None, uid)]
                     result["panel_manifest"] = [c["manifest"] for c in checks
                                                 if c.get("unit") == uid and "manifest" in c]
                     for c in checks:
                         diag = c.get("diagnostic") or {}
+                        if tid == "N2D-P11-T04" and c.get("unit") == uid and c["id"] in (
+                                "BOARD-PLAN", "BOARD-SCOPE", "P11-PANEL-DELIVERY") and c["status"] in ("FAIL", "UNVERIFIED"):
+                            result["failures" if c["status"] == "FAIL" else "pending"].append(diag["code"])
                         if c["id"] == "P11-STORYBOARD-BODY" and diag.get("code") == "PANEL_DELIVERY_INVALID":
                             if c.get("record_id") in {r["id"] for r in rows}:
                                 result["failures"].append(diag["code"] + ": " + str(diag.get("message")))
