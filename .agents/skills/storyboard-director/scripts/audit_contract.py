@@ -1149,6 +1149,9 @@ def audit_main(argv):
     except (ValueError, OSError, KeyError, IndexError, TypeError, AttributeError, ImportError, RuntimeError) as exc:
         code = getattr(exc, "code", "INVALID_INPUT")
         blocked = {"status": "BLOCKED", "code": code, "message": str(exc)}
+        if code == "P10-FIGURE-UNIT":
+            from production_gate_contract import error_diagnostic
+            blocked["diagnostics"] = [error_diagnostic("audit", exc, {})]
         if code == "NEEDS_DECISION" and "--all" in argv:
             blocked["boundary"] = "边界未核，先核授权与决定"
         print(json.dumps(blocked, ensure_ascii=False))

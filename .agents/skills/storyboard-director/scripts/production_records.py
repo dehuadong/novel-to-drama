@@ -530,8 +530,9 @@ def validate_data(kind, data, record_id=None):
             fail("INVALID_ASSET_IDENTITY",data)
         if "unit_ids" in data:
             scope = data["unit_ids"]
-            if (not isinstance(scope, list) or not scope or len(scope) != len(set(scope))
-                    or any(not isinstance(u, str) or not re.fullmatch(UNIT, u) for u in scope)):
+            if (not isinstance(scope, list) or not scope
+                    or any(not isinstance(u, str) or not re.fullmatch(UNIT, u) for u in scope)
+                    or len(scope) != len(set(scope))):
                 fail("INVALID_ASSET_UNIT_SCOPE", scope)
         for r in data["source_refs"]:
             ref(r)
@@ -1385,6 +1386,91 @@ def require_matching_white(state, target):
 _repair_draft = ContextVar("repair_draft", default=None)
 
 
+def figure_error(field, actual, limit, evidence):
+    reason = f"{field}：{actual}，要求 {limit}"
+    raise Error("P10-FIGURE-UNIT", reason, diagnostic=dict(
+        field=field, actual=actual, limit=limit, evidence=evidence, reason=reason))
+
+
+def figure_lineage(rows, scope, units, *, diagnostics=None):
+    """Validate every local edge before filtering by episode, including variants without images."""
+    roster = set(units)
+    local = [r for r in rows if r["scope"] == scope and r["kind"] in ("asset", "variant", "image_target")]
+    index = {(r["source_locator"]["artifact_id"], r["id"]): r for r in local}
+    domains, parents, problems = {}, {}, []
+
+    def problem(row, field, actual, limit):
+        problems.append(dict(record=row["id"], location=row["source_locator"], field=field,
+                             actual=actual, limit=limit))
+
+    for key, row in index.items():
+        ids = row["payload"].get("unit_ids", list(roster))
+        if (not isinstance(ids, list) or not ids or not all(isinstance(u, str) for u in ids)
+                or len(ids) != len(set(ids)) or not set(ids) <= roster):
+            problem(row, "unit_ids", ids, sorted(roster))
+            continue
+        domains[key] = set(ids)
+    for key, row in index.items():
+        p = row["payload"]
+        if row["kind"] == "asset":
+            continue
+        image = row["kind"] == "image_target"
+        if image:
+            for source in p.get("source_refs", []):
+                source_key = source["artifact_id"], source["record_id"]
+                if (source["scope"] == scope and source_key in domains and key in domains
+                        and not domains[key] <= domains[source_key]):
+                    problem(row, "source_refs", sorted(domains[key]),
+                            dict(source=source, units=sorted(domains[source_key])))
+        field = "asset_ref" if image else "parent_asset_ref"
+        link = p.get(field)
+        if not isinstance(link, dict) or link.get("scope") != scope:
+            problem(row, field, link, scope)
+            continue
+        parent_key = link.get("artifact_id"), link.get("record_id")
+        parent = index.get(parent_key)
+        if not parent or parent["kind"] not in ("asset", "variant"):
+            problem(row, field, link, "同工作线确切资产或变体")
+            continue
+        base = parent["payload"]
+        if (link.get("revision") != parent["version"]["revision"]
+                or "sha256" in link and link["sha256"] != parent["version"]["sha256"]):
+            # Impact queries need both revisions. Selection must never consume a stale edge.
+            if diagnostics is None:
+                problem(row, field, link, parent["version"])
+            else:
+                issue = dict(code="STALE_REFERENCE", id=row["id"], ref=link)
+                if issue not in diagnostics:
+                    diagnostics.append(issue)
+        if image and p.get("asset_id") != base.get("asset_id"):
+            problem(row, "asset_id", p.get("asset_id"), base.get("asset_id"))
+        white = (image and p.get("template_id") in ("WHITE-EMPTY", "WHITE-BLOCK")
+                 and p.get("category") == "white-blocks" and base.get("category") == "scenes")
+        if not white and p.get("category") != base.get("category"):
+            problem(row, "category", p.get("category"), base.get("category"))
+        if key in domains and parent_key in domains and not domains[key] <= domains[parent_key]:
+            problem(row, "unit_ids", sorted(domains[key]), dict(parent=link, units=sorted(domains[parent_key])))
+        parents[key] = parent_key
+
+    paths = {}
+    for key, row in index.items():
+        chain = []
+        while key in parents:
+            if key in chain:
+                problem(row, "parent_asset_ref", chain, "无环且终止于母版")
+                break
+            chain.append(key)
+            key = parents[key]
+        if row["kind"] == "image_target":
+            paths[row["id"]] = [dict(artifact_id=a, record_id=i, version=index[a, i]["version"],
+                                      record_sha256=index[a, i]["record_sha256"])
+                                for a, i in (chain + [key])[1:]]
+    if problems:
+        figure_error("asset_ref / parent_asset_ref / unit_ids", problems,
+                     "逐条回查同类、同版、同线母版及适用集", scope)
+    return paths
+
+
 def person_figures(rows, inventory, wl):
     """Resolve active figures and their independent asset and parent revisions on this line."""
     index = {(r["source_locator"]["artifact_id"],r["id"]):r for r in rows if r["scope"]["workline"] == wl}
@@ -1460,6 +1546,8 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
 
     from production_decisions import require_scene_scheme
     inventory = by_line.get(wl, {}).get("payload", {})
+    if inventory:
+        figure_lineage(rows, by_line[wl]["scope"], inventory["unit_ids"], diagnostics=diagnostics)
     active = {identity(item["image_target_ref"]): item["image_target_ref"]["revision"]
               for item in inventory.get("image_figures", []) if item["state"] == "active"}
 

@@ -70,25 +70,36 @@ def static_basis(config, data, root, state, item, rows):
     require(medium == ready["confirmed_spec"]["medium"], "medium", medium, ready["confirmed_spec"]["medium"])
     choice = visual_style(data, state, wl, style)
     figures = figure_scope(rows, units, state, wl)
-    assets = {r["payload"]["asset_id"]:r["payload"] for r in rows if r["kind"] in ("asset","variant")}
-    require(set(inv["asset_ids"]) <= assets.keys(), "asset_ids", inv["asset_ids"], sorted(assets))
-    required = {key for key, asset in assets.items() if unit in asset.get("unit_ids", units)
-                and asset["category"] != "scenes"}
-    available = {r["id"]:r for r in rows if r["kind"] == "image_target" and unit in figures[r["id"]]["units"]
+    # The business number can be shared. Only a resolved record owns a target.
+    assets = {(r["source_locator"]["artifact_id"], r["id"]): r for r in rows
+              if r["kind"] in ("asset", "variant") and r["scope"] == scope}
+    business = {r["payload"]["asset_id"] for r in assets.values()}
+    require(set(inv["asset_ids"]) <= business, "asset_ids", inv["asset_ids"], sorted(business))
+    required = {key for key, row in assets.items() if unit in row["payload"].get("unit_ids", units)
+                and row["payload"]["category"] != "scenes"}
+
+    def owner(key):
+        first = figures[key]["lineage"][0]
+        return first["artifact_id"], first["record_id"]
+
+    available = {r["id"]:r for r in rows if r["kind"] == "image_target" and r["scope"] == scope
+                 and unit in figures[r["id"]]["units"]
                  and r["payload"]["template_id"] not in ("WHITE-BLOCK", "SCENE-FUSED")}
     master = available.get(item["master"])
     require(master and master["payload"]["template_id"] == "SCENE-MASTER"
             and master["payload"].get("geometry_revision") == item["geometry_revision"],
             "master", item["master"], item["geometry_revision"])
-    space = master["payload"]["asset_id"]
-    selected = {key:r for key,r in available.items() if r["payload"]["asset_id"] in required}
+    space = owner(master["id"])
+    master_ref = reference(master)
+    selected = {key:r for key,r in available.items() if owner(key) in required}
     selected[master["id"]] = master
     anchors = master["payload"].get("geometry_anchors")
     if item["scene_scheme"] == "separate":
         for template in ("SCENE-5", "WHITE-EMPTY"):
             target = one((r for r in available.values() if r["payload"]["template_id"] == template
-                          and r["payload"]["asset_id"] == space and
-                          any(link["record_id"] == master["id"] for link in r["payload"]["source_refs"])), template)
+                          and owner(r["id"]) == space and
+                          any(all(link.get(k) == v for k, v in master_ref.items())
+                              for link in r["payload"]["source_refs"])), template)
             selected[target["id"]] = target
             if template == "WHITE-EMPTY":
                 white = target["payload"]["white_block"]
@@ -99,16 +110,18 @@ def static_basis(config, data, root, state, item, rows):
                         "SCENE-5", target["id"], item["geometry_revision"])
     require(isinstance(anchors, list) and all(isinstance(x, str) and x.strip() for x in anchors)
             and len(set(anchors)) >= 2, "geometry_anchors", anchors, "双地标")
-    # A unit-specific image can narrow a project-wide asset (e.g. a later episode prop).
-    targeted = {r["payload"]["asset_id"] for r in rows if r["kind"] == "image_target"}
-    applicable = {r["payload"]["asset_id"] for r in available.values()}
-    required -= targeted - applicable
-    missing = required - {r["payload"]["asset_id"] for r in selected.values()}
-    require(not missing, "static_assets", sorted(missing), "适用身份、道具和特效图")
+    # A narrower target accounts only for its own record, never a sibling or parent.
+    outside = {owner(key) for key, fig in figures.items() if unit not in fig["units"]}
+    covered = {owner(key) for key in selected}
+    missing = [dict(reference(assets[key]), parent=assets[key]["payload"].get("parent_asset_ref"))
+               for key in sorted(required - covered)
+               if key not in outside or scene in assets[key]["payload"].get("scene_refs", [])]
+    require(not missing, "static_assets", missing, dict(unit=unit, scene=scene, required="适用身份、道具和特效图"))
     from production_records import person_figures
     people = person_figures(rows, inv, wl)
     inventory = {}
-    for key, row in selected.items():
+    for key in sorted(selected, key=lambda ident: figures[ident]["number"]):
+        row = selected[key]
         payload = row["payload"]
         for link in payload["source_refs"]:
             if link["record_id"] in figures:
@@ -117,7 +130,7 @@ def static_basis(config, data, root, state, item, rows):
         compile_registered("image", config, wl, row["source_locator"]["artifact_id"], key)
         inventory[key] = dict(number=figures[key]["number"], path=row["source_locator"]["path"],
                               locator=row["source_locator"]["locator"], ref=reference(row),
-                              asset=payload["asset_ref"], template=payload["template_id"],
+                              asset=payload["asset_ref"], lineage=figures[key]["lineage"], template=payload["template_id"],
                               units=figures[key]["units"], sources=payload["source_refs"],
                               version=fingerprint([row["version"],row["record_sha256"]]))
         if key in people:

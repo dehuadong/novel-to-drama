@@ -623,6 +623,16 @@
       "judgement": "hard"
     },
     {
+      "gate_id": "P10-FIGURE-UNIT",
+      "codes": [
+        "P10-FIGURE-UNIT"
+      ],
+      "requirement_source": "visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-FIGURE-REGISTER",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "从原目标逐版追到母版，核适用集、实物和消费位置，修后重跑分集、首次交接和全片检查。",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P10-STATIC-FOR-BLOCKING",
       "codes": ["BLOCKING_STATIC_INVALID"],
       "requirement_source": "visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK",
