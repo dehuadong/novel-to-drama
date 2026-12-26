@@ -41,9 +41,9 @@
       "id": "n2d-p0b-t02",
       "path": "storyboard-director/SKILL.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P0B-T02",
-      "dependencies": ["production-delivery-contract", "opening-replay", "video-model-reference"]
+      "dependencies": ["production-delivery-contract", "opening-replay", "video-model-reference", "n2d-p11-board-scope"]
     },
     {
       "id": "production-delivery-contract",
@@ -364,7 +364,7 @@
       "id": "n2d-p11-t04",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "7",
+      "version": "8",
       "anchor": "N2D-P11-T04",
       "dependencies": ["production-delivery-contract"]
     },
@@ -372,7 +372,7 @@
       "id": "n2d-p11-t05",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "6",
+      "version": "7",
       "anchor": "N2D-P11-T05",
       "dependencies": ["production-delivery-contract"]
     },
@@ -396,7 +396,7 @@
       "id": "n2d-p11-board-scope",
       "path": "storyboard-development/references/storyboard-and-previs.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-BOARD-SCOPE"
     },
     {

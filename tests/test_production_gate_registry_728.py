@@ -139,6 +139,10 @@ class UserDecisionEnforcementTests(unittest.TestCase):
             task("N2D-P11-T04", context=context, project_config=project)
         self.assertEqual(error.exception.code, "NEEDS_DECISION")
         scope = {"phase": "P11", "workline": "line-a"}
+        with self.assertRaises(ConfigError) as bare:
+            task("N2D-P11-T04", context=context, project_config=project, decisions=[decision], decision_scope=scope)
+        self.assertEqual(bare.exception.code, "STORYBOARD_SCOPE_REQUIRED")
+        decision["value"] = dict(storyboard_artifact=True, basis="user_confirmed", selections=[])
         result = task("N2D-P11-T04", context=context, project_config=project, decisions=[decision],
                       decision_scope=scope)
         self.assertIn("n2d-p11-m08", {r["id"] for r in result["resources"]})

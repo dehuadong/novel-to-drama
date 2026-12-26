@@ -163,7 +163,9 @@ def unit_page(wl, item, refs, limit, phases, boards=None):
     if boards:
         for phase, key, name in (("P11", "production", "生产板"), ("P12", "final_previs", "终稿预演板")):
             status = {None: "待用户决定", True: "逐段核应交与例外", False: "已明确关闭"}[boards[key]]
-            obligations[phase] = name + " · " + status + " · " + (boards["decision_id"] or "NEEDS_DECISION")
+            if boards["status"] == "INVALID":
+                status = boards["code"] + " · 回原决定核对"
+            obligations[phase] = name + " · " + status + " · " + (boards["decision_id"] or boards.get("evidence") or "NEEDS_DECISION")
     rows = [[p, obligations.get(p, "待展开"), "待核"] for p in phases]
     return document(f'{wl} / {item["id"]} · {cell(item.get("title", ""))}', [
         "[全片正本](../../00_立项包.md) · 适用决定 " + "、".join(map(cell, refs)),

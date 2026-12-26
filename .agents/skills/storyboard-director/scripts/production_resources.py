@@ -607,13 +607,23 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
     unknown_context = sorted(set(context) - known_context)
     if unknown_context:
         raise ConfigError("INVALID_TASK_CONTEXT", ", ".join(unknown_context))
-    if task_id in ("N2D-P11-T04", "N2D-P11-T05") and "storyboard_artifact" not in context and project_config:
-        from production_decisions import board_scope
-        scope = decision_scope or {}
-        choice = board_scope(project_config, dict(state or {}, decisions=decisions or []),
-                             scope.get("workline"), scope.get("unit"), scope.get("segment"))
-        if choice["status"] == "READY":
-            context = dict(context, storyboard_artifact=choice["panel_methods"])
+    board_result = {}
+    if task_id in ("N2D-P11-T04", "N2D-P11-T05") and (
+            project_config is not None or decisions is not None or decision_scope is not None):
+        from production_decisions import board_scope, standalone_storyboard_scope
+        scope = decision_scope or ({} if project_config else standalone_storyboard_scope(decisions or []))
+        workline = scope.get("workline") or (project_config or {}).get("scope", {}).get("workline")
+        project = project_config or {"production_project_id": scope.get("project")}
+        choice = board_scope(project, dict(state or {}, decisions=decisions or []),
+                             workline, scope.get("unit"), scope.get("segment"))
+        if choice["status"] == "INVALID":
+            raise ConfigError(choice["code"], "storyboard_artifact", diagnostic=dict(
+                field="storyboard_artifact.selections", actual=choice["evidence"],
+                limit="有效两板决定与逐项专项引用", evidence=choice["scope"]))
+        if choice["status"] != "READY" or context.get("storyboard_artifact", choice["panel_methods"]) is not choice["panel_methods"]:
+            raise ConfigError("NEEDS_DECISION", "storyboard_artifact: recorded source=user decision required")
+        context = dict(context, storyboard_artifact=choice["panel_methods"])
+        board_result["boards"] = choice
     for key, choices in entry.get("context_choices", {}).items():
         if key in context and any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
             continue
@@ -636,25 +646,6 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
     for key, choices in entry.get("optional_context_choices", {}).items():
         if key in context and not any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
             raise ConfigError("INVALID_CONTEXT", key)
-    # The CLI always supplies a decision list (possibly empty), so this also
-    # covers invocations without a project config: a direct boolean in
-    # --context is never sufficient user-confirmation evidence.
-    if task_id == "N2D-P11-T04" and (project_config is not None or decisions is not None or decision_scope is not None):
-        from production_decisions import decision_for, panel_methods, phase_scope, standalone_storyboard_scope
-        if project_config is not None:
-            scope_filter = phase_scope(project_config, state or {}, "P11", (decision_scope or {}).get("workline"))
-        else:
-            scope_filter = decision_scope or standalone_storyboard_scope(decisions or [])
-        decision = decision_for(decisions or [], "storyboard_artifact", scope_filter)
-        if project_config and (decision_scope or {}).get("unit"):
-            from production_decisions import board_scope
-            resolved = board_scope(project_config, dict(state or {}, decisions=decisions or []),
-                                   decision_scope.get("workline"), decision_scope["unit"], decision_scope.get("segment"))
-            decision = next((d for d in decisions or [] if d["decision_id"] == resolved["decision_id"]), None)
-        value = decision.get("value") if decision is not None else None
-        choice = panel_methods(value)
-        if decision is None or choice is not context.get("storyboard_artifact"):
-            raise ConfigError("NEEDS_DECISION", "storyboard_artifact: recorded source=user decision required")
     if task_id in {"N2D-P10-T03", "N2D-P10-T05"} and context.get("character_board") == "char-8":
         if context.get("identity_master_state") not in ("existing", "planned"):
             raise ConfigError("NEEDS_DECISION", "identity_master_state")
@@ -697,7 +688,7 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
         if entry["phase"] != "P14":
             raise
         raise ConfigError(exc.code, f"{task_id} / {exc}") from exc
-    return {**entry, **model_result,
+    return {**entry, **model_result, **board_result,
             "dependency_order": order[:-1],
             "context_evaluations": context_evaluations,
             "warnings": context_warnings,

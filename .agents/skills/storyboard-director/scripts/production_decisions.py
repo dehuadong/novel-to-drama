@@ -282,6 +282,60 @@ def project_readiness(data, state, phase, workline=None):
             "confirmed_spec": {k: spec[k] for k in fields if k not in unresolved}}
 
 
+def _scope_ref_key(refs):
+    if not isinstance(refs, list) or not refs:
+        return None
+    result = []
+    for item in refs:
+        if (not isinstance(item, dict) or set(item) != {"kind", "id"}
+                or item.get("kind") not in ("shot", "phase", "beat")
+                or not isinstance(item.get("id"), str) or not item["id"].strip()):
+            return None
+        result.append((item["kind"], item["id"]))
+    if len(set(result)) != len(result):
+        return None
+    return tuple(sorted(result))
+
+
+def board_problem(value):
+    """Validate the decision shape without asserting that any panels exist."""
+    if value.get("status") == "withdrawn":
+        return "STORYBOARD_DECISION_REQUIRED"
+    production = value.get("storyboard_artifact")
+    invalid = "STORYBOARD_DECISION_INVALID"
+    if type(production) is not bool or type(value.get("final_previs", True)) is not bool:
+        return invalid
+    selections = value.get("selections", [])
+    if not isinstance(selections, list):
+        return invalid
+    if ((production or selections) and "selections" not in value
+            or (production or selections or "basis" in value)
+            and value.get("basis") not in ("user_confirmed", "user_delegated")):
+        return "STORYBOARD_SCOPE_REQUIRED"
+    named = value.get("required_segments", [])
+    if (not isinstance(named, list) or not all(isinstance(x, str) and x.strip() for x in named)
+            or len(set(named)) != len(named)):
+        return invalid
+    seen = set()
+    for item in selections:
+        if not isinstance(item, dict) or set(item) != {"selection_kind", "scope_refs"}:
+            return invalid
+        kind = item["selection_kind"]
+        refs = _scope_ref_key(item["scope_refs"])
+        if kind == "manual_previs":
+            return "PANEL_HISTORY_ONLY"
+        if kind not in ("production", "line_art", "action_previs", "story_deduction") or not refs:
+            return invalid
+        if kind == "production" and not production:
+            return invalid
+        axes = {"line_art": "shot", "action_previs": "phase", "story_deduction": "beat"}
+        for axis, ident in refs:
+            if (kind in axes and axis != axes[kind]) or (kind, axis, ident) in seen:
+                return invalid
+            seen.add((kind, axis, ident))
+    return None
+
+
 def panel_methods(value):
     """The existing user decision may commission local work with production off."""
     if not isinstance(value, dict):
@@ -305,35 +359,92 @@ def board_scope(data, state, wl, unit=None, segment=None):
     choices = state.get("decisions", [])
     selected = decision_for(choices, "storyboard_artifact", target)
     if selected is None:
-        # A conflict needs an explicit, traceable amendment, never list order.
-        applicable = [d for d in choices if d["key"] == "storyboard_artifact"
-                      and _covers(d["key"], d["scope"], target)]
-        if len(applicable) == 2:
-            first, last = sorted(applicable, key=lambda d: datetime.fromisoformat(d["decided_at"].replace("Z","+00:00")))
-            value = last["value"]
-            if (isinstance(value, dict) and value.get("overrides") == first["decision_id"]
-                    and first["scope"].items() < last["scope"].items()
-                    and datetime.fromisoformat(first["decided_at"].replace("Z","+00:00")) <
-                        datetime.fromisoformat(last["decided_at"].replace("Z","+00:00"))):
-                selected = last
+        # Resolve each live domain before following explicit, strictly narrower amendments.
+        domains = {}
+        for item in choices:
+            if item["key"] != "storyboard_artifact" or not _covers(item["key"], item["scope"], target):
+                continue
+            domain = frozenset(item["scope"].items())
+            when = datetime.fromisoformat(item["decided_at"].replace("Z", "+00:00"))
+            if domain not in domains or when > domains[domain][0]:
+                domains[domain] = (when, item)
+            elif when == domains[domain][0]:
+                domains[domain] = (when, None)
+        previous = None
+        for domain in sorted(domains, key=len):
+            when, item = domains[domain]
+            if not item:
+                break
+            if previous is not None:
+                earlier, parent = previous
+                if (not isinstance(item["value"], dict) or item["value"].get("overrides") != parent["decision_id"]
+                        or not parent["scope"].items() < item["scope"].items() or earlier >= when
+                        or parent["value"] in (None, "withdrawn")
+                        or isinstance(parent["value"], dict) and parent["value"].get("status") == "withdrawn"):
+                    break
+            previous = when, item
+        else:
+            if previous:
+                selected = previous[1]
+    if selected and isinstance(selected["value"], dict) and "overrides" in selected["value"]:
+        parent = next((d for d in choices if d["decision_id"] == selected["value"]["overrides"]), None)
+        if (not parent or parent["key"] != selected["key"] or not parent["scope"].items() < selected["scope"].items()
+                or not _covers(parent["key"], parent["scope"], target)):
+            selected = None
     if selected and selected["evidence"].strip().rstrip("。！.!") in ("继续", "可以", "确认", "同意"):
         selected = None
     raw = selected.get("value") if selected else None
     value = raw if isinstance(raw, dict) else {"storyboard_artifact": raw}
-    production = value.get("storyboard_artifact")
-    previs = value.get("final_previs", True)
-    if (type(production) is not bool or type(previs) is not bool or value.get("status") == "withdrawn"
-            or (production and (value.get("basis") not in ("user_confirmed","user_delegated")
-                                or not value.get("selections")))):
-        return dict(status="NEEDS_DECISION", production=None, final_previs=None, decision_id=None)
-    return dict(status="READY", decision_id=selected["decision_id"], production=production, final_previs=previs,
-                panel_methods=panel_methods(value))
+    problem = board_problem(value) if raw not in (None, "withdrawn") else "STORYBOARD_DECISION_REQUIRED"
+    if problem:
+        pending = problem == "STORYBOARD_DECISION_REQUIRED"
+        return dict(status="NEEDS_DECISION" if pending else "INVALID", production=None, final_previs=None,
+                    decision_id=None, code=problem, scope=target,
+                    evidence=selected["decision_id"] if selected else None)
+    specials = [item for item in value.get("selections", []) if item["selection_kind"] != "production"]
+    return dict(status="READY", decision_id=selected["decision_id"], production=value["storyboard_artifact"],
+                final_previs=value.get("final_previs", True), panel_methods=panel_methods(value),
+                scope=target, selections=specials, selection_status="UNVERIFIED" if specials else "NOT_EVALUATED",
+                due=dict(production="segment_plan", final_previs="final_segment"))
+
+
+def correct_board_selection(data, state, request):
+    """An explicit technical correction preserves the original evidence and erroneous selection."""
+    ident = request.get("repair_board_selection")
+    record = next((d for d in state.get("decisions", []) if d["decision_id"] == ident), None)
+    if (not record or record["key"] != "storyboard_artifact"
+            or set(request) != {"repair_board_selection", "evidence", "confirmed_all_segments"}
+            or request["confirmed_all_segments"] is not True or request["evidence"] != record["evidence"]):
+        raise Error("BOARD_SCOPE_INVALID", "回读原决定，核实明确逐段全开依据")
+    scope = record["scope"]
+    fixed = data.get("scope", {}).get("workline") or state.get("workline")
+    if fixed and scope.get("workline") != fixed:
+        raise Error("BOARD_SCOPE_INVALID", "工作线不符")
+    choice = board_scope(data, state, scope.get("workline"))
+    value = record["value"]
+    if (choice.get("code") != "STORYBOARD_DECISION_INVALID" or choice.get("evidence") != ident or not isinstance(value, dict)
+            or value.get("storyboard_artifact") is not True or value.get("final_previs") is not True
+            or value.get("basis") != "user_confirmed" or set(value) != {
+                "storyboard_artifact", "final_previs", "basis", "selections"}
+            or not isinstance(value["selections"], list) or len(value["selections"]) != 1):
+        raise Error("BOARD_SCOPE_INVALID", "仅限同版全开决定的错误场引用")
+    old = value["selections"][0]
+    if (not isinstance(old, dict) or set(old) != {"selection_kind", "scope_refs"}
+            or old["selection_kind"] != "production" or not isinstance(old["scope_refs"], list)
+            or not old["scope_refs"] or not all(isinstance(x, dict) and set(x) == {"kind", "id"}
+                and x["kind"] in ("scene", "unit") and isinstance(x["id"], str) and x["id"].strip()
+                for x in old["scope_refs"])):
+        raise Error("BOARD_SCOPE_INVALID", "保留专项与未明范围，回原决定核对")
+    corrected = dict(record, value=dict(value, selections=[], previous_selections=value["selections"]))
+    return dict(state, decisions=[corrected if x is record else x for x in state["decisions"]]), record
 
 
 def board_duties(data, state, wl, unit, segment, scenes):
     """Only reduce an obligation against a live grant or a scoped professional finding."""
     sid = segment["id"]
     choice = board_scope(data, state, wl, unit, sid)
+    if choice["status"] == "INVALID":
+        raise Error(choice["code"], f"{unit}/{sid} storyboard_artifact")
     if choice["status"] != "READY":
         raise Error("BOARD_SCOPE_PENDING", f"{unit}/{sid} storyboard_artifact NEEDS_DECISION")
     decision = next(d for d in state["decisions"] if d["decision_id"] == choice["decision_id"])
@@ -352,7 +463,7 @@ def board_duties(data, state, wl, unit, segment, scenes):
         kind = item.get("kind")
         low = segment.get("scene_type")
         count = segment.get("max_in_frame")
-        if (kind not in ("production","final_previs") or choice[kind] is not True
+        if (not isinstance(segment.get("spans"), list) or kind not in ("production","final_previs") or choice[kind] is not True
                 or len(segment["spans"]) != 1 or low not in ("纯过渡","纯空镜","纯字幕")
                 or (kind == "production" and low != "纯过渡")
                 or (kind == "final_previs" and (len(scenes) != 1 or type(count) is not int or not 0 <= count < 3))):

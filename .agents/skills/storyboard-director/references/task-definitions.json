@@ -16,7 +16,7 @@
       "id": "N2D-P0B-T02",
       "phase": "P0-B",
       "entry": "N2D-ENTRY-P0B",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p0b-t02"
       ],
@@ -1118,7 +1118,7 @@
       "id": "N2D-P11-T04",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "8",
+      "definition_version": "9",
       "required_resources": [
         "n2d-first-entry",
         "n2d-p11-world-state-contract",
@@ -1151,10 +1151,11 @@
       "id": "N2D-P11-T05",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "6",
+      "definition_version": "7",
       "required_resources": [
         "n2d-p11-world-state-contract",
         "n2d-p11-t05",
+        "n2d-p11-board-scope",
         "n2d-p11-m07",
         "n2d-p11-m09",
         "style-translation"

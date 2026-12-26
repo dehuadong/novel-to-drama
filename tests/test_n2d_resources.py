@@ -71,13 +71,14 @@ class P0BAssemblyTests(unittest.TestCase):
                              "N2D-PRODUCTION-ROOT-IDENTITY"))
         if tid == self.ids[1]:
             expected.append(("video-model-reference", self.contract, "N2D-VIDEO-MODEL-REFERENCE"))
+            expected.append(("n2d-p11-board-scope", "references/storyboard-and-previs.md", "N2D-P11-BOARD-SCOPE"))
         self.assertEqual(rows[-1]["dependencies"], [rid for rid, _, _ in expected])
         expected.append((tid.lower(), "SKILL.md", tid))
         self.assertEqual(len(rows), len(expected))
         for row, (rid, path, anchor) in zip(rows, expected):
-            self.assertEqual((row["id"], row["path"], row["anchor"]),
-                             (rid, f"storyboard-director/{path}", anchor))
-            source = (self.skill / path).read_text(encoding="utf-8")
+            owner = self.skill.parent / "storyboard-development" if rid == "n2d-p11-board-scope" else self.skill
+            self.assertEqual((row["id"], row["path"], row["anchor"]), (rid, f"{owner.name}/{path}", anchor))
+            source = (owner / path).read_text(encoding="utf-8")
             self.assertEqual(anchor_count(source, anchor), 1)
             self.assertEqual(row["content"], section_by_anchor(source, anchor))
             self.assertTrue(row["content"].partition("\n")[2].strip())
@@ -119,7 +120,7 @@ class P0BAssemblyTests(unittest.TestCase):
                         key = (row["id"], row["version"], row["path"], row["anchor"], digest)
                         restored.append(unique.setdefault(key, row))
                     self.assertEqual(restored, isolated[tid]["resources"])
-                self.assertEqual(len(unique), 2 + size + len(set(subset) & set(self.ids[:2])))
+                self.assertEqual(len(unique), 2 + size + len(set(subset) & set(self.ids[:2])) + (self.ids[1] in subset))
         for i in (4, 1, 3, 1, 4):
             self.assertEqual(task(self.ids[i]), isolated[self.ids[i]])
         downstream = task_with_context("N2D-P10-T01")
@@ -136,6 +137,11 @@ class P0BAssemblyTests(unittest.TestCase):
             (copy / "references").mkdir(parents=True)
             for path in ("SKILL.md", self.contract, registry, "references/production-cli.md", "references/task-definitions.json"):
                 shutil.copyfile(self.skill / path, copy / path)
+            board = Path("storyboard-development/references/storyboard-and-previs.md")
+            (copy.parent / board).parent.mkdir(parents=True)
+            shutil.copyfile(self.skill.parent / board, copy.parent / board)
+            owner = board.parent.parent / "SKILL.md"
+            shutil.copyfile(self.skill.parent / owner, copy.parent / owner)
             self.assertEqual(task(tid, root=root), original)
             data = json.loads((copy / registry).read_bytes())
             record = next(r for r in data["resources"] if r["id"] == "production-delivery-contract")
@@ -714,7 +720,7 @@ class ResourceTests(unittest.TestCase):
                              [f"N2D-P0B-T{j:02d}" for j in range(1, i)])
             expected = [f"n2d-p0b-t{i:02d}"]
             self.assertEqual(result["required_resources"], expected)
-            extra = {1: ["production-root-identity"], 2: ["video-model-reference"]}
+            extra = {1: ["production-root-identity"], 2: ["video-model-reference", "n2d-p11-board-scope"]}
             actual_expected = ["production-delivery-contract", "opening-replay"] + extra.get(i, []) + expected
             self.assertEqual([r["id"] for r in result["resources"]], actual_expected)
             if i == 2:
