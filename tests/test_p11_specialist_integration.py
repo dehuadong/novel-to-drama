@@ -311,6 +311,26 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                         self.assertEqual(selected, [(k, bodies[k]) for k in expected]
                                          if context.get(key) else [])
 
+    def test_prop_method_reaches_external_consumers_without_block_delivery(self):
+        rid = "n2d-p11-block-m05"
+        path = ROOT / ".agents/skills/scene-blocking-design/references/prop-interaction-and-state.md"
+        body = path.read_text(encoding="utf-8")
+        standalone = resource(rid)
+        self.assertEqual(standalone["content"], body)
+        dependencies = {row["id"] for row in standalone["resolved_dependencies"]}
+        self.assertTrue({"n2d-p11-block-m01", "n2d-p11-world-state-contract",
+                         "n2d-p11-tpl-state", "n2d-p11-tpl-shot"} <= dependencies)
+        self.assertNotIn("n2d-p11-block-m07", dependencies)
+        for owner in ("EDIT", "REAL", "MARTIAL"):
+            for n in range(1, 4):
+                tid = f"N2D-P11-{owner}-T0{n}"
+                for ctx in ({}, {"prop_interaction": False}, {"prop_interaction": True}):
+                    with self.subTest(task=tid, context=ctx):
+                        rows = task(tid, context=ctx)["resources"]
+                        self.assertEqual([r["content"] for r in rows if r["id"] == rid],
+                                         [body] if ctx.get("prop_interaction") else [])
+                        self.assertNotIn("n2d-p11-block-m07", {r["id"] for r in rows})
+
     def test_block_crowd_payloads_in_external_branches(self):
         folder = ROOT / ".agents/skills/scene-blocking-design/references"
         expected = [(f"n2d-p11-block-m0{i}", (folder / name).read_text(encoding="utf-8"))
