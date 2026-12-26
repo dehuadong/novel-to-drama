@@ -196,13 +196,15 @@ _SCENE_HEAD = re.compile(
     r"(?P<id>SC(?!000000)\d{6})(?![\d-])|"
     r"^(?:第[零〇一二三四五六七八九十百千两0-9]+场|场次?\s*\d+|"
     r"(?:INT|EXT|INT/EXT)\.\s+|(?:内外景|内景|外景|内|外)[ .·/，：:-]+|\d+[-－]\d+\s+)")
-_EPISODE_HEAD = re.compile(r"^(?:EP\d{4}(?!\d)|第[零〇一二三四五六七八九十百千两0-9]+集)")
+_EPISODE_LABEL = r"(?:EP\s*\d+(?!\d)|第\s*[零〇一二三四五六七八九十百千两\d]+\s*集)"
+_EPISODE_HEAD = re.compile("^" + _EPISODE_LABEL, re.IGNORECASE)
+_EPISODE_SELECTION = re.compile(rf"({_EPISODE_LABEL})(?:\s*至\s*({_EPISODE_LABEL}))?", re.IGNORECASE)
 _ALL = ("all", "全稿", "全片", "全文", "全剧")
 
 
 def episode_number(value):
     """Only decimal or canonical Chinese integers, never approximate quantities."""
-    if re.fullmatch(r"[0-9]+", value):
+    if value.isdecimal():
         return int(value) if len(value) <= 9 else 0
     digits = "零一二三四五六七八九"
     value = value.replace("〇", "零")
@@ -237,7 +239,8 @@ def episode_number(value):
 
 
 def episode_id(label):
-    return episode_number(label[2:] if label.startswith("EP") else label[1:-1])
+    number = label[2:] if label[:2].upper() == "EP" else label[1:-1]
+    return episode_number(number.strip())
 
 
 def script_lines(content):
@@ -321,7 +324,7 @@ def source_bounds(scope, lines, heads, episodes, roster):
         elif not roster or any("lines" not in item for item in roster.values()):
             return None
         return 1, len(lines)
-    selected = re.fullmatch(r"(第[零〇一二三四五六七八九十百千两0-9]+集|EP[0-9]{4})(?:\s*至\s*(第[零〇一二三四五六七八九十百千两0-9]+集|EP[0-9]{4}))?", scope)
+    selected = _EPISODE_SELECTION.fullmatch(scope)
     if selected and episodes:
         ids = [episode_id(x) for x in episodes.values()]
         start, stop = episode_id(selected[1]), episode_id(selected[2] or selected[1])
@@ -478,7 +481,8 @@ def script_projection(data, state, wl, script, unit=None, *, phase=None):
         raise ConfigError("PROJECT_SCOPE_MISMATCH", wl)
     if state["script_input"].get("sha256", script["sha256"]) != script["sha256"]:
         return unknown("SCRIPT_CHANGED")
-    if (phase or request not in _ALL) and project_readiness(data, state, phase or state["current_phase"], wl)["missing"]:
+    if ((phase or request not in _ALL)
+            and project_readiness(data, state, phase or state["current_phase"], wl)["missing"]):
         return unknown("USER_DECISION_RECORD_REQUIRED")
     roster = {}
     if any(d["key"] == "delivery_units" and d["scope"].get("workline") == wl
@@ -508,8 +512,8 @@ def script_projection(data, state, wl, script, unit=None, *, phase=None):
                 current = None
             continue
         uid = assignment.get(n)
-        if not roster and episode and episode.startswith("EP"):
-            uid = episode
+        if not roster and episode and episode[:2].upper() == "EP" and 0 < episode_id(episode) <= 9999:
+            uid = f"EP{episode_id(episode):04}"
         if roster and not uid:
             result["unresolved"].append(dict(kind="unit", first_line=n, last_line=n, reason="UNASSIGNED_LINE"))
         if n in episodes or n in heads or not current or current["unit"] != uid:

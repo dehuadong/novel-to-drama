@@ -153,3 +153,12 @@ class SourceBounds(unittest.TestCase):
             project.source_view(data, stored, "main", script, "P10")
         allowed = project.source_view(data, stored, "main", script, "P10", "EP0001")
         self.assertEqual([s["first_line"] for s in allowed["utterances"]], [4])
+
+    def test_spaced_neighbor_cannot_extend_grant(self):
+        for marker in ("第 3 集", "第　三　集", "第３集", "EP 0003", "ep03"):
+            with self.subTest(marker=marker):
+                text = SCRIPT.replace("第三集", marker)
+                with self.assertRaises(state.Error):
+                    locate("全部两集", text)
+                self.assertEqual(locate("第二集", text, units(2))[:2], (5, 6))
+                self.assertEqual(locate("全部三集", text, units(1, 2, 3))[2]["EP0003"], [7, 9])
