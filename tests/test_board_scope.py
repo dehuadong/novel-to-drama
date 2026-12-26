@@ -132,3 +132,17 @@ class BoardScope(unittest.TestCase):
         self.value["selections"] = [dict(selection_kind="production", scope_refs=[dict(kind="scene", id="SC000001")])]
         with self.assertRaises(Error):
             correct_board_selection(dict(self.data, scope=dict(workline="other")), self.state, request)
+
+    def test_neighbor_special_does_not_block_unrelated_unit(self):
+        from production_records import AuditView
+        self.value.update(storyboard_artifact=False, selections=[
+            dict(selection_kind="line_art", scope_refs=[dict(kind="shot", id="SC000002-SH0001")])])
+        mapping = dict(SC000001="EP0001", SC000002="EP0002")
+        rows = [dict(kind="inventory", payload=dict(scene_unit_map=mapping, scene_ids=list(mapping),
+                                                    unit_ids=list(mapping.values()))),
+                dict(kind="storyboard", payload=dict(scene_id="SC000001", segment_plan=[self.seg]))]
+        self.state["open_questions"] = []
+        self.state = AuditView(self.state, "main", ["P11"], "EP0001", True)
+        self.assertEqual([c["status"] for c in self.check(rows)], ["PASS"])
+        self.record["scope"]["unit"] = "EP0001"
+        self.assertEqual(self.check(rows)[0]["status"], "UNVERIFIED")

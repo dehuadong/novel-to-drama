@@ -430,7 +430,9 @@ def storyboard_acceptance_checks(data, state, workline, rows):
             from production_decisions import board_duties
             from production_state import Error
             for scene in sorted(scenes):
-                for segment in boards.get(scene, {}).get("segment_plan") or []:
+                if scene in missing:
+                    continue
+                for segment in boards[scene]["segment_plan"]:
                     if not isinstance(segment, dict) or not segment.get("id"):
                         continue  # malformed plans are reported by the ordered source pass
                     try:
@@ -460,11 +462,11 @@ def storyboard_acceptance_checks(data, state, workline, rows):
             if kind == "manual_previs" or (group["planned"] and kind in ("production", "story_deduction")):
                 continue
             selected.append(artifact)
-        checks.extend(_panel_decision_checks(local, decision, selected, group, boards))
+        checks.extend(_panel_decision_checks(local, decision, selected, group, boards, mapping))
     return checks
 
 
-def _panel_decision_checks(rows, decision, panel_artifacts, group, boards):
+def _panel_decision_checks(rows, decision, panel_artifacts, group, boards, mapping):
     value = decision["value"]
     if value is False:
         value = {"storyboard_artifact": False}
@@ -484,6 +486,12 @@ def _panel_decision_checks(rows, decision, panel_artifacts, group, boards):
         if kind == "production":
             continue  # historical locator, never a delivery boundary
         refs = _scope_ref_key(item["scope_refs"])
+        # An inventory-bound shot in another unit cannot create a local file duty.
+        if "unit" not in decision["scope"] and all(
+                axis == "shot" and re.fullmatch(r"SC[0-9]{6}-SH[0-9]{4}", ident)
+                and ident.split("-")[0] in mapping and ident.split("-")[0] not in group["scenes"]
+                for axis, ident in refs):
+            continue
         owners = [sources.get(ref, set()) & group["scenes"] for ref in refs]
         if any(len(matches) != 1 for matches in owners):
             checks.append(dict(id="PANEL_COVERAGE_SCOPE", status="UNVERIFIED", diagnostic=dict(

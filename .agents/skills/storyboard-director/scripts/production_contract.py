@@ -758,6 +758,10 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
               "speakers": request.get("speakers"), "context": request.get("context", {}), "review": request.get("review", ""),
               "inputs_version": _snapshot([data, state, request, old])}
     try:
+        if tid == "N2D-P0B-T02" and boards:
+            result["boards"] = boards
+            if boards["status"] == "INVALID":
+                result["failures"].append(boards["code"])
         if tid in ("N2D-P11-T04", "N2D-P11-T05", "N2D-P12-T01"):
             choice = boards or board_scope(data, state, wl, uid)
             result["boards"] = choice
@@ -833,6 +837,9 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                                                 if c.get("unit") == uid and "manifest" in c]
                     for c in checks:
                         diag = c.get("diagnostic") or {}
+                        if tid == "N2D-P11-T04" and c.get("unit") == uid and c["id"] in (
+                                "BOARD-PLAN", "BOARD-SCOPE", "P11-PANEL-DELIVERY") and c["status"] in ("FAIL", "UNVERIFIED"):
+                            result["failures" if c["status"] == "FAIL" else "pending"].append(diag["code"])
                         if c["id"] == "P11-STORYBOARD-BODY" and diag.get("code") == "PANEL_DELIVERY_INVALID":
                             if c.get("record_id") in {r["id"] for r in rows}:
                                 result["failures"].append(diag["code"] + ": " + str(diag.get("message")))

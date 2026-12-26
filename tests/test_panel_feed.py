@@ -74,6 +74,22 @@ class PanelFeed(unittest.TestCase):
         self.assertEqual([x["occurrence"]["phase_refs"] for x in feed["trace"]], [["PH1","PH2"],["PH3"]])
         self.assertEqual(self.t.compile_video()["result"]["p12_contract"], contract)
 
+    def test_empty_specials_preserve_feed_and_reject_old_selection(self):
+        decision = next(d for d in self.t.state["decisions"] if d["key"] == "storyboard_artifact")
+        before = self.compile()["p12_contract"]["panel_feed"]
+        decision["value"].update(final_previs=True, selections=[])
+        self.t.save_state()
+        self.assertEqual(self.compile()["p12_contract"]["panel_feed"], before)
+        decision["value"]["selections"] = [dict(selection_kind="production",
+                                                scope_refs=[dict(kind="scene", id="SC000001")])]
+        self.t.save_state()
+        with self.assertRaises(Error) as caught:
+            self.compile()
+        self.assertEqual(caught.exception.code, "STORYBOARD_DECISION_INVALID")
+        decision["value"]["selections"] = []
+        self.t.save_state()
+        self.assertEqual(self.compile()["p12_contract"]["panel_feed"], before)
+
     def test_dispatch_and_release(self):
         from production_validation import video_release_checks
         from test_n2d_resources import task_with_context
