@@ -1080,6 +1080,8 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
             raise ConfigError("AUDIT_SCOPE_CHANGED", phase)
         cache_key = (state_override.signature(), phase)
         if _audit_cache is not None and cache_key in _audit_cache:
+            # Recheck visible roots as well as the sealed, hidden sources.
+            checked_state(data, state_override, root, workline)
             return _audit_cache[cache_key]
     if part != "production" or phase not in data["scope"]["enabled_phases"]:
         raise ConfigError("PHASE_OUTSIDE_PART", phase)

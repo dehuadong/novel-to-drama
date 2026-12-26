@@ -2018,11 +2018,12 @@ class AuditView(dict):
                 self["phases"] = [p for p in self["phases"] if p is not phase] + [dict(
                     phase, lifecycle="pending", review_status="not_started")]
 
+        self.return_evidence = None
         self._seal = self.signature()
 
     def signature(self):
         return _snapshot([self._snapshot, self.workline, self.unit, self.due, self,
-                          self.binding_sources, self.delivery_versions, self.draft])
+                          self.binding_sources, self.delivery_versions, self.draft, self.return_evidence])
 
     def verify(self, data, root, wl):
         if wl != self.workline or self.signature() != self._seal:
@@ -2030,39 +2031,167 @@ class AuditView(dict):
         if _snapshot(read_json(inside(root, data["state_file"]))) != self._snapshot:
             fail("AUDIT_SCOPE_CHANGED", "状态已改变，重新读取完整登记并复验原范围")
 
-    def binding_evidence(self, root, rows, wl):
-        from pathlib import Path
+        if self.return_evidence is not None:
+            if self.return_evidence["grant"] != _snapshot([data["scope"], data["script_input"], self["decisions"]]):
+                fail("AUDIT_SCOPE_CHANGED", "授权或输入已改变")
+            # Cached phase results cannot stand in for the current physical pairs.
+            for art in self.return_evidence["sources"]:
+                for key, expected in (("path","sha256"), ("record_path","record_sha256")):
+                    path = inside(root, art[key])
+                    if not path.is_file() or digest(path.read_bytes()) != art[expected]:
+                        fail("AUDIT_SCOPE_CHANGED", art[key])
+
+    def binding_evidence(self, data, root, rows):
+        """Reconstruct occurrence-specific P10 reads without adding P11 deliveries."""
+        from audit_contract import catalog, check_unit_decisions
+        from production_blocking import fingerprint, reference, verify_returned_entry
+        from production_validation import source_plan
+        wl = self.workline
         inventory = next((r for r in rows if r["kind"] == "inventory" and r["scope"]["workline"] == wl), None)
-        if not inventory or not self.binding_sources:
-            return []
+        if not inventory or "P10" not in self.due:
+            return [], {}
         inv = inventory["payload"]
-        units = inv.get("scene_unit_map", {})
+        mapping = inv.get("scene_unit_map", {})
+        checks = inv["white_block_checks"]
+        scope = inventory["scope"]
+        images = {r["id"]:r for r in rows if r["kind"] == "image_target" and r["scope"] == scope}
+        hidden, edges, proofs, sources = [], {}, [], []
+        boards = [a for a in self["artifacts"] + self.binding_sources
+                  if a["kind"] == "storyboard" and a != self.draft]
+        model = (data["production_spec"].get("video_model") or {}).get("model_key")
 
-        def scene_unit(scene):
-            return units.get(scene, inv["unit_ids"][0] if len(inv["unit_ids"]) == 1 else None)
+        def unit_of(scene):
+            return mapping.get(scene, inv["unit_ids"][0] if len(inv["unit_ids"]) == 1 else None)
 
-        needed = {scene_unit(c["scene_id"]) for c in inv["white_block_checks"]
-                  if c.get("scene_scheme") == "fused" and (not self.unit or scene_unit(c["scene_id"]) == self.unit)}
-        evidence = []
-        for a in self.binding_sources:
-            path = Path(a["path"])
-            if self.unit and path.parent.name.startswith("EP") and path.parent.name != self.unit:
+        def reject(scene, field, actual, expected):
+            reason = f"{scene} / {field}：{actual}，要求 {expected}"
+            raise Error("AUDIT_RETURN_INVALID", reason, diagnostic=dict(
+                field=field, actual=actual, limit=expected, reason=reason,
+                evidence=dict(workline=wl, unit=unit_of(scene), scene=scene)))
+
+        def authorize(unit):
+            units, _ = catalog(data, self, wl)
+            if unit not in units:
+                fail("UNIT_NOT_AUTHORIZED", unit)
+            for phase in ("P10", "P11"):
+                check_unit_decisions(data, dict(self, current_phase=phase), wl, unit)
+
+        def load(art):
+            try:
+                source, obj = read_pair(root, art)
+            except (Error, OSError) as exc:
+                reject(Path(art["path"]).stem, "source_pair",
+                       dict(path=art["path"], record_path=art["record_path"], cause=getattr(exc,"code","UNREADABLE")), "原场已登记双摘要")
+            if len(obj["records"]) != 1:
+                reject(Path(art["path"]).stem, "records", len(obj["records"]), 1)
+            item = obj["records"][0]
+            _, line = locator_text(source, item["locator"])
+            return dict(id=item["id"], kind=item["kind"], scope=scope,
+                        source_locator=dict(art, locator=item["locator"], line=line),
+                        version=dict(revision=art["revision"], sha256=art["sha256"]),
+                        record_sha256=art["record_sha256"], payload=dict(item["data"], uses=item["uses"]))
+
+        # Ordinary fused boards still need their same-unit segment plan. They
+        # confer no permission to resolve build references outside the view.
+        formal = {unit_of(c["scene_id"]) for c in checks
+                  if c.get("scene_scheme") == "fused" and not c.get("director_basis")}
+        for art in self.binding_sources:
+            path = Path(art["path"])
+            unit = unit_of(path.stem)
+            if unit and unit in formal and (not self.unit or self.unit == unit) and not art.get("entry_return"):
+                if len(inv["unit_ids"]) > 1 and path.parent.name != unit:
+                    reject(path.stem, "path", art["path"], unit)
+                authorize(unit)
+                board = load(art)
+                sources.append(art)
+                if board["payload"].get("blocking_draft"):
+                    reject(path.stem, "entry_return", "未回传", "正式场稿或有效回传")
+                hidden.append(board)
+
+        for check in checks:
+            pin = check.get("director_basis")
+            if not pin or check.get("pending_entry"):
                 continue
-            if scene_unit(path.stem) not in needed:
+            scene = check["scene_id"]
+            unit = unit_of(scene)
+            link = pin.get("source") if isinstance(pin, dict) else None
+            if not unit or not isinstance(link, dict) or unit != pin.get("unit") or link.get("scope") != scope:
+                reject(scene, "director_basis", pin, dict(scope=scope, unit=unit))
+            if self.unit and unit != self.unit:
+                # Only the exact adjacent return use is out of scope. Never
+                # suppress a different reference or a shared build dependency.
+                bound = [check.get("entry_white_ref"), check.get("entry_layout_ref")]
+                bound.extend(b["entry_layout_ref"] for b in check.get("entry_bindings", []))
+                for ident, image in images.items():
+                    payload = image["payload"]
+                    if (payload["template_id"] in ("WHITE-BLOCK", "SCENE-FUSED")
+                            and (payload.get("unit_ids") == [unit] or reference(image) in bound)
+                            and link in payload["uses"]):
+                        edges.setdefault(ident, []).append(dict(source=link, adjacent=True))
                 continue
-            _, obj = read_pair(root, a)
-            for item in obj["records"]:
-                evidence.append(dict(id=item["id"], kind=item["kind"], scope=inventory["scope"],
-                                     source_locator=a, version=dict(revision=a["revision"], sha256=a["sha256"]),
-                                     payload=dict(item["data"], uses=item["uses"])))
-        return evidence
+            authorize(unit)
+            candidates = [a for a in boards if a["artifact_id"] == link.get("artifact_id")]
+            if len(candidates) != 1:
+                reject(scene, "source", link, "本场唯一已发布回传")
+            art = candidates[0]
+            path = Path(art["path"])
+            if path.stem != scene or (len(inv["unit_ids"]) > 1 or path.parent.name != wl) and path.parent.name != unit:
+                reject(scene, "source.path", str(path), [unit, scene])
+            if not art.get("entry_return"):
+                reject(scene, "entry_return", "未回传", "有效回传凭据")
+            board = load(art)
+            payload = board["payload"]
+            receipt = art["entry_return"]
+            methods = payload.get("entry_methods", {})
+            opinions = receipt.get("independent_review", {})
+            if (payload["scene_id"] != scene or reference(board) != link
+                    or not re.fullmatch(r"first:[a-f0-9]{32}", str(payload.get("blocking_draft")))
+                    or not isinstance(methods, dict) or not methods
+                    or receipt.get("record_sha256") != art["record_sha256"]
+                    or receipt.get("methods_sha256") != fingerprint(methods)
+                    or not isinstance(opinions, dict) or opinions.keys() != methods.keys()
+                    or not all(isinstance(v, str) and v.strip() for v in opinions.values())):
+                reject(scene, "entry_return", link, "同版场稿、配对摘要与逐项独立复验")
+            if art in self.binding_sources:
+                hidden.append(board)
+            sources.append(art)
+            plan = source_plan([board], model or payload.get("model_key"), self["decisions"], unit)
+            points = match_entries(rows, [board], plan, unit)
+            first = check.get("entry_white_ref") or check.get("entry_layout_ref")
+            if not points or points[0].get("ref") != first or not first:
+                reject(scene, "entry_ref", first, "首个实际入口与盘点一致")
+            verify_returned_entry(board, check, images[first["record_id"]]["payload"], unit)
+            for point in points:
+                target = point.get("ref")
+                if not target:
+                    reject(scene, "entry_ref", point["shot_ref"], "本次出现的活跃站位图")
+                ident = target["record_id"]
+                if art in self.binding_sources:
+                    edges.setdefault(ident, []).append(dict(source=link, adjacent=False))
+                span = plan["segments"][point["segment_id"]]["spans"][point["occurrence"]-1]
+                proofs.append(dict(binding_basis(board, point, span), scene_id=scene, image=target,
+                                   scheme=point["scheme"], path=art["path"], record_path=art["record_path"],
+                                   figure_number=point["figure_number"], recovery_id=payload["blocking_draft"],
+                                   sha256=art["sha256"], record_sha256=art["record_sha256"],
+                                   locator=board["source_locator"]["locator"]))
+        evidence = dict(grant=_snapshot([data["scope"], data["script_input"], self["decisions"]]),
+                        sources=sources, points=proofs, edges=edges)
+        if self.return_evidence is not None and self.return_evidence != evidence:
+            fail("AUDIT_SCOPE_CHANGED", "回传依据或应审出现项已改变")
+        if self.signature() != self._seal:
+            fail("AUDIT_SCOPE_CHANGED", "应审范围在解析期间改变")
+        self.return_evidence = evidence
+        self._seal = self.signature()
+        return hidden, edges
 
     def inventory_for_unit(self, inventory):
         if not inventory or not self.unit:
             return inventory
         mapping = inventory.get("scene_unit_map", {})
         return dict(inventory, unit_ids=[self.unit], scene_ids=[
-            sc for sc in inventory["scene_ids"] if mapping.get(sc, self.unit) == self.unit])
+            sc for sc in inventory["scene_ids"] if mapping.get(sc, self.unit) == self.unit],
+            white_block_checks=[c for c in inventory["white_block_checks"]
+                                if mapping.get(c["scene_id"], self.unit) == self.unit])
 
 
 def plan_boards(rows, scope, scene):

@@ -769,10 +769,14 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
         if code in ("BLOCKING_DRAFT_ONLY", "STORYBOARD_BODY_INVALID"):
             stage = "P11"
         detail = dict(detail=str(exc), scope=due, evidence=failed, diagnostic=getattr(exc, "diagnostic", None))
+        if code == "AUDIT_RETURN_INVALID":
+            stage = "P10"
         report["read_scope"] = "UNVERIFIED"
         finding(report, stage, code, detail, "UNVERIFIED" if isinstance(exc, OSError) else "FAIL",
                 None if failed or code in ("BLOCKING_DRAFT_ONLY", "STORYBOARD_BODY_INVALID")
                 else "storyboard-director")
+        if code == "AUDIT_RETURN_INVALID":
+            report["issues"][-1].update(exc.diagnostic, actual_status="reported", limit_status="reported")
 
     reports, local, checks = [], {}, []
     view = None
@@ -813,6 +817,8 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
         rel = f"{wl}/分集登记/{uid}.md"
         text = docs.get(rel)
         report = unit_report(uid)
+        if view.return_evidence:
+            report["return_evidence"] = [p for p in view.return_evidence["points"] if p["unit"] == uid]
         if view.draft and view.draft not in view["artifacts"]:
             report["draft_content"] = "NOT_ASSESSED"
         reports.append(report)
