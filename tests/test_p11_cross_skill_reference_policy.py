@@ -163,6 +163,11 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                 "n2d-p11-world-state-contract", "n2d-p11-tpl-space", "n2d-p11-tpl-shot",
                 "n2d-p11-tpl-state", "n2d-p11-act-m03", "n2d-p11-cam-m02",
                 "n2d-p11-cam-m05", "n2d-p11-professional-review-contract"),
+            "references/spatial-continuity-and-review.md": (
+                "n2d-p11-world-state-contract", "n2d-p11-m07", "n2d-p11-tpl-space",
+                "n2d-p11-tpl-state", "n2d-p11-tpl-shot", "n2d-p11-cam-m02",
+                "n2d-p10-white-check", "n2d-p12-m06", "n2d-p12-tpl-boundary",
+                "n2d-p11-professional-review-contract"),
             "references/prop-interaction-and-state.md": (
                 "n2d-p11-world-state-contract", "n2d-p11-m07", "n2d-p11-tpl-state",
                 "n2d-p11-tpl-space", "n2d-p11-tpl-shot", "n2d-p11-professional-review-contract"),
