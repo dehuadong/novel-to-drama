@@ -98,6 +98,101 @@ def decision_for(decisions, key, scope):
     return most_specific[0] if len(most_specific) == 1 else None
 
 
+STYLE_KEYS = ("visual_style", "style", "style_card")
+
+
+def style_scope(data, workline):
+    return dict(project=data["production_project_id"], workline=workline, phase="P10",
+                revision=data["script_input"]["revision"])
+
+
+def style_error(reason, actual, expected, evidence, field="visual_style"):
+    raise Error("BLOCKING_STATIC_INVALID", f"{field}: {reason}", diagnostic=dict(
+        field=field, actual=actual, limit=expected, evidence=evidence, reason=reason))
+
+
+def visual_style(data, state, workline, style, *, writing=None):
+    """Resolve one choice. Historical aliases can corroborate it, never grant it."""
+    target = style_scope(data, workline)
+    ref = style["payload"]["style_ref"]
+    expected = {k: ref[k] for k in ("id", "version")}
+    decisions = state["decisions"]
+    history = [d for d in decisions if d.get("key") in STYLE_KEYS]
+    proof = dict(scope=target, source=style["source_locator"], version=style["version"],
+                 decisions=[d.get("decision_id") for d in history])
+
+    def reject(reason):
+        style_error(reason, history, dict(scope=target, value=expected), proof)
+
+    try:
+        validate_decisions(history, target["project"])
+    except Error as exc:
+        reject(f"{exc.code} {exc}")
+    if writing and (writing["key"] != "visual_style" or writing["scope"] != target):
+        reject("新决定须精确绑定当前项目、工作线、P10 和剧本修订")
+    local = []
+    for d in history:
+        scope = d["scope"]
+        if any(k in scope and scope[k] != v for k, v in target.items()):
+            continue
+        if scope not in (target, {"project": target["project"]}):
+            reject("不能忽略未知限制或推定不完整的决定范围")
+        local.append(d)
+
+    def time(d):
+        return datetime.fromisoformat(d["decided_at"].replace("Z", "+00:00"))
+
+    canonical = [d for d in local if d["key"] == "visual_style"]
+    if not canonical:
+        reject("缺适用的用户选定记录，推荐或旧别名不能授权")
+    latest = max(map(time, canonical))
+    winners = [d for d in canonical if time(d) == latest]
+    if len(winners) != 1:
+        reject("同刻多条选定记录，须回查原决定")
+    choice = winners[0]
+    if writing and choice != writing:
+        reject("新增记录早于当前决定")
+    if choice["scope"] != target:
+        # Require independent structured binding of the same original evidence.
+        domain = {k: target[k] for k in ("project", "workline", "revision")}
+        units = decision_for(decisions, "delivery_units", domain)
+        if (not units or units["scope"] != domain or not isinstance(units.get("value"), dict)
+                or not isinstance(units["value"].get("units"), list) or not units["value"]["units"]
+                or units["value"].get("scope") != state["range"] or units.get("withdrawn")
+                or units["evidence"] != choice["evidence"]):
+            reject("项目级旧决定缺同源、同工作线及同剧本修订的集目凭据")
+        proof["scope_decision"] = units["decision_id"]
+    if writing and choice.get("value") == "withdrawn":
+        return dict(proof, decision_id=choice["decision_id"], value="withdrawn", recorded_scope=choice["scope"])
+    if choice.get("withdrawn") or choice.get("value") in (None, "withdrawn"):
+        reject("用户已撤销选定，旧记录不得恢复授权")
+    if choice.get("value") != expected:
+        reject("选定卡号或版本与当前风格记录不一致")
+    for d in local:
+        if d["key"] == "visual_style" or time(d) < latest:
+            continue
+        value = d.get("value")
+        if (d.get("withdrawn") or d["evidence"] != choice["evidence"]
+                or value not in (expected, f'{expected["id"]} v{expected["version"]}')):
+            reject("历史别名与选定记录冲突或来源不一致")
+    return dict(proof, decision_id=choice["decision_id"], value=expected, recorded_scope=choice["scope"])
+
+
+def check_image_style(row, style):
+    payload = row["payload"]
+    link = dict(scope=style["scope"], artifact_id=style["source_locator"]["artifact_id"],
+                record_id=style["id"], revision=style["version"]["revision"])
+    card = style["payload"]["style_ref"]
+    actual = {k: payload[k] for k in ("style_ref", "style_source_ref") if k in payload}
+    if not actual and payload.get("template_id") in ("WHITE-EMPTY", "WHITE-BLOCK"):
+        return
+    source = actual.get("style_source_ref", link)
+    if (not actual or actual.get("style_ref", card) != card
+            or source not in (link, dict(link, sha256=style["version"]["sha256"]))):
+        style_error("图稿缺同版风格绑定或引用冲突", actual, dict(style_ref=card, style_source_ref=link),
+                    row["source_locator"], "style_ref")
+
+
 def require_scene_scheme(decisions, scope, check):
     """A narrower explicit decision controls only its own geometry."""
     import re

@@ -348,6 +348,7 @@ def build(root, *, extra_edit=None):
         "template_id": "CHAR-4", "aliases": ["林晚"], "reference_roles": ["identity"],
         "source_refs": []})
     target1 = make_record("CHAR-1-T", "image_target", "图2｜林晚｜四格身份母版", 0, {
+        "style_source_ref": ref("p10-style", "STYLE"),
         "asset_id": "CHAR-1", "category": "protagonists", "template_id": "CHAR-4",
         "reference_roles": ["identity"], "source_refs": [], "asset_ref": ref("p10-protagonists", "CHAR-1")})
     asset2 = make_record("CHAR-2", "asset", "周砚", 0, {
@@ -355,6 +356,7 @@ def build(root, *, extra_edit=None):
         "template_id": "CHAR-4", "aliases": ["周砚"], "reference_roles": ["identity"],
         "source_refs": []})
     target2 = make_record("CHAR-2-T", "image_target", "图3｜周砚｜四格身份母版", 0, {
+        "style_source_ref": ref("p10-style", "STYLE"),
         "asset_id": "CHAR-2", "category": "protagonists", "template_id": "CHAR-4",
         "reference_roles": ["identity"], "source_refs": [], "asset_ref": ref("p10-protagonists", "CHAR-2")})
     artifacts.append(write_pair(root, "p10-protagonists", "P10", "asset_supplement",
@@ -365,6 +367,7 @@ def build(root, *, extra_edit=None):
         "template_id": "SCENE-MASTER", "aliases": ["渡口茶棚"], "reference_roles": ["space"],
         "source_refs": []})
     scene_target = make_record("SCENE-1-T", "image_target", "图1｜渡口茶棚｜场景母版", 0, {
+        "style_source_ref": ref("p10-style", "STYLE"),
         "asset_id": "SCENE-1", "category": "scenes", "template_id": "SCENE-MASTER",
         "reference_roles": ["space"], "source_refs": [], "asset_ref": ref("p10-scenes", "SCENE-1")})
     artifacts.append(write_pair(root, "p10-scenes", "P10", "asset_supplement",
@@ -374,6 +377,7 @@ def build(root, *, extra_edit=None):
         "template_id": "PROP-1", "aliases": ["油纸账簿"], "reference_roles": ["shape"],
         "source_refs": []})
     prop_target = make_record("PROP-1-T", "image_target", "图4｜油纸账簿｜单幅道具", 0, {
+        "style_source_ref": ref("p10-style", "STYLE"),
         "asset_id": "PROP-1", "category": "props", "template_id": "PROP-1",
         "reference_roles": ["shape"], "source_refs": [], "asset_ref": ref("p10-props", "PROP-1")})
     artifacts.append(write_pair(root, "p10-props", "P10", "asset_supplement",
@@ -714,6 +718,8 @@ class P12DeliverableContractTests(unittest.TestCase):
         state["decisions"] = [
             user_decision(k, k, v, {"project": PROJECT}) for k, v in
             (("authorization", "fixture P10"), ("scope", "all"), ("production_requirements", cfg["production_spec"]))]
+        state["decisions"].insert(0, user_decision("style", "visual_style", dict(id="fixture-confirmed", version="1"),
+                                                 dict(project=PROJECT, phase="P10", workline=WL, revision="script-r1")))
         scene = next(a for a in state["artifacts"] if a["artifact_id"] == "p10-scenes")
 
         def locate(art, block):

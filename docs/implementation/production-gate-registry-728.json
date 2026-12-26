@@ -782,7 +782,7 @@
       "judgement": "hard",
       "audit_id": "P11-1028",
       "implementation": "production_blocking.transition",
-      "tests": "tests/test_entry_recovery.py::test_first_round_trip; tests/test_entry_recovery.py::test_entry_guard_and_exit; tests/test_entry_recovery.py::test_revision_mapping_publication"
+      "tests": "tests/test_visual_style.py::test_scope_history_and_conflicts; tests/test_entry_recovery.py::test_first_round_trip; tests/test_entry_recovery.py::test_entry_guard_and_exit; tests/test_entry_recovery.py::test_revision_mapping_publication"
     },
     {
       "gate_id": "P11-BLOCKING-DRAFT",
@@ -817,7 +817,7 @@
       ],
       "requirement_source": "visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK",
       "responsible_owner": "visual-asset-prompt-design",
-      "required_method": "从获准集场复查静态图、依赖与用户决定，缺源镜事实回 storyboard-development/SKILL.md#N2D-P11-T02，按原边界重验。",
+      "required_method": "风格决定或图稿绑定先按 visual-asset-prompt-design/references/style-library-fit-and-selection.md#N2D-STYLE-FIT 读回同版决定、卡与图，再重试交接。其他项从获准集场复查静态图、依赖与用户决定，缺源镜事实回 storyboard-development/SKILL.md#N2D-P11-T02，按原边界重验。",
       "judgement": "hard",
       "audit_id": "P10-1021",
       "implementation": "production_blocking.static_basis",

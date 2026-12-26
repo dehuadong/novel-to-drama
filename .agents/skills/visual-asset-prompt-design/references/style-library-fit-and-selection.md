@@ -72,6 +72,27 @@ Agent 负责画像、检索、适配、逐槽取舍和风险说明。可在已�
 
 `production.py style recommend` 的 `decision_required` 只标显式冲突，不能充当用户确认回执。已有有效委托须核对象和边界，超出部分回用户决定。
 
+### 选定决定的登记与读回
+
+委托推荐只产生建议。用户明确选定或在授权代选范围内完成选择后，逐项核原话、适用工作线和获准剧本修订。选定风格不代表签收资产。先按下节登记同线 style.md 和配对 JSON，核正文来源、媒介、取舍和定位，确认记录的 payload.style_ref 与原卡相符。直调与总控都在 production-state.json 的 decisions 登记。工程外准备单条数组，替换所有示意值，卡号与卡版本从正本逐字取字符串，保留前导零，只取这两个值。
+
+```json
+[{"decision_id":"唯一决定标识","key":"visual_style","value":{"id":"07","version":"1"},"scope":{"project":"项目标识","workline":"当前工作线","phase":"P10","revision":"获准剧本修订"},"source":"user","evidence":"可复核的用户原话与授权范围","decided_at":"原决定时间（带时区）","revision":"决定修订"}]
+```
+
+外层 revision 追踪决定修订，不能借卡版、剧本版或补录时间代填。用实际配置 FILE、数组 INPUT 和首次返回的 preview_id 依次执行。核预览 result.style_decision 的 source、version、scope、decision_id 和候选 state，仅获准写入且差异无误才应用。令牌失效重新核证预览。
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" update-state --config FILE --complete-spec --input INPUT
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" update-state --config FILE --complete-spec --input INPUT --preview-id TOKEN --apply
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" state --config FILE
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --workline WL --phase P10
+```
+
+读回原决定、同版配对及每张适用图。图用同版 style_ref 或 style_source_ref，兼写须都相符，纯白模依几何模板。首次交接核 basis.style_decision 和实际图，再沿风格记录引用读回场稿、分段与预演。逐镜检查光源、材质和表演能否看清动作起因与结果。允许同义转译，照抄卡片却遮挡受力或关键物件须退修。
+
+按原决定时间核当前适用记录。同刻多条选定、冲突、未知限制、错版或缺证先回原凭据。旧项目级 visual_style 只在同源有效集目决定明确绑定当前工作线及剧本修订、原话确实涵盖该卡时复用，核 recorded_scope 与 scope_decision。旧 style 或 style_card 仅作溯源，同源同值不重复授权。只留别名时按有效原意补正规键，保留旧标识与证据，禁止凭别名复活撤销项。用户撤销时按上述数组追加新决定，value 改为字符串 withdrawn，读回后停止依赖项。恢复须有更新的有效决定。能从原证据修正登记不重问，改变范围或原意才请用户裁定。先处理在途交接，冻结项按原规则获准重开。换卡后重核图稿、静态依据、场稿和下游转译，重跑原门、引用影响、跨集连续性及相关阶段全检，回原段继续。
+
 ## 风格状态与继承
 
 严格区分以下状态，不得混用：

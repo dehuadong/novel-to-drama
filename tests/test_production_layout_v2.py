@@ -286,6 +286,8 @@ class LayoutTests(unittest.TestCase):
         candidate["decisions"] = [
             user_decision(k, k, v, {"project": PROJECT}) for k, v in
             (("authorization", "fixture P10"), ("scope", "all"), ("production_requirements", cfg["production_spec"]))]
+        candidate["decisions"].append(user_decision("STYLE", "visual_style", dict(id="fixture-confirmed", version="1"),
+            dict(project=PROJECT, phase="P10", workline="line-a", revision="script-r1")))
         dump(self.state, dict(candidate, artifacts=[]))
         candidate["phases"][0].update(lifecycle="accepted", review_status="accepted")
         def locate(obj):

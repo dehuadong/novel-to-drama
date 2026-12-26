@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from audit_contract import catalog
 from production_contract import figure_scope
-from production_decisions import decision_for, project_readiness, require_scene_scheme
+from production_decisions import visual_style, check_image_style, project_readiness, require_scene_scheme
 from production_project import records, source_view
 from production_records import confirmed_style_medium, digest, ref
 from production_resources import model_capability, task, resource
@@ -68,10 +68,7 @@ def static_basis(config, data, root, state, item, rows):
     style = one((r for r in rows if r["kind"] == "style"), "style")
     medium = confirmed_style_medium(style["payload"])
     require(medium == ready["confirmed_spec"]["medium"], "medium", medium, ready["confirmed_spec"]["medium"])
-    choice = decision_for(state["decisions"], "visual_style", dict(scope, phase="P10", revision=item["revision"]))
-    value = choice and choice["value"]
-    require(isinstance(value, dict) and all(value.get(k) == style["payload"]["style_ref"][k]
-                                           for k in ("id", "version")), "visual_style", value, style["id"])
+    choice = visual_style(data, state, wl, style)
     figures = figure_scope(rows, units, state, wl)
     assets = {r["payload"]["asset_id"]:r["payload"] for r in rows if r["kind"] in ("asset","variant")}
     require(set(inv["asset_ids"]) <= assets.keys(), "asset_ids", inv["asset_ids"], sorted(assets))
@@ -116,8 +113,7 @@ def static_basis(config, data, root, state, item, rows):
         for link in payload["source_refs"]:
             if link["record_id"] in figures:
                 require(link["record_id"] in selected, "source_refs", link, unit)
-        if payload.get("style_ref"):
-            require(payload["style_ref"] == style["payload"]["style_ref"], "style_ref", key, style["id"])
+        check_image_style(row, style)
         compile_registered("image", config, wl, row["source_locator"]["artifact_id"], key)
         inventory[key] = dict(number=figures[key]["number"], path=row["source_locator"]["path"],
                               locator=row["source_locator"]["locator"], ref=reference(row),
@@ -126,7 +122,7 @@ def static_basis(config, data, root, state, item, rows):
                               version=fingerprint([row["version"],row["record_sha256"]]))
         if key in people:
             inventory[key].update(people[key])
-    return dict(figures=inventory, anchors=anchors, style=reference(style), triggers=check["trigger_codes"],
+    return dict(figures=inventory, anchors=anchors, style=reference(style), style_decision=choice, triggers=check["trigger_codes"],
                 script_sha256=script["sha256"], settings=fingerprint([data, state["decisions"]]))
 
 

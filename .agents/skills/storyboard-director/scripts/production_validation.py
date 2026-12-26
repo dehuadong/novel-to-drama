@@ -46,7 +46,7 @@ def paired_registration_checks(root, project, state, phase, workline, manifest_p
 
 
 
-def visual_release_checks(root, workline, rows, readiness):
+def visual_release_checks(root, workline, rows, readiness, *, data=None, state=None):
     """Check the actual same-line style and each image block without rebuilding the index."""
     from production_compile import image_figures, registered_prompt
     from production_records import confirmed_style_medium, digest
@@ -80,6 +80,19 @@ def visual_release_checks(root, workline, rows, readiness):
                          "reason": exc.code, "requirement_source": "N2D-STYLE-FIT",
                          "responsible_owner": "N2D-P10-T02", "required_method": "N2D-STYLE-FIT"})
         checks.append(check)
+
+        if state is not None and check["status"] == "PASS":
+            from production_decisions import visual_style, check_image_style
+            from production_gate_contract import error_diagnostic, metadata_for_code
+            result = dict(id=metadata_for_code("BLOCKING_STATIC_INVALID")["gate_id"], field="visual_style")
+            try:
+                proof = visual_style(data, state, workline, styles[0])
+                for target in targets:
+                    check_image_style(target, styles[0])
+                result.update(status="PASS", evidence=proof)
+            except ConfigError as exc:
+                result.update(status="FAIL", diagnostic=error_diagnostic("check", exc, {}))
+            checks.append(result)
 
     figures = image_figures(local, workline)
     sources = {}
@@ -1184,7 +1197,7 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
                                "status": "FAIL" if issue["code"] in blocking else "UNVERIFIED",
                                "diagnostic": issue})
             if phase == "P10":
-                checks.extend(visual_release_checks(root, workline, indexed, readiness))
+                checks.extend(visual_release_checks(root, workline, indexed, readiness, data=data, state=state))
             if phase == "P11":
                 checks.extend(storyboard_body_checks(root, data, state, workline, scoped))
                 checks.extend(storyboard_acceptance_checks(data, state, workline, indexed))

@@ -593,6 +593,8 @@ class FirstEntry(unittest.TestCase):
         for key, value in dict(authorization="授权全稿调度", scope=state["range"], delivery_units=roster,
                                scene_scheme="fused", visual_style=dict(id="fixture-confirmed",version="1")).items():
             target = dict(scope, workline=WL, revision="script-r1") if key == "delivery_units" else scope
+            if key == "visual_style":
+                target = dict(scope, workline=WL, phase="P10", revision="script-r1")
             state["decisions"].append(dict(state["decisions"][0], key=key, value=value, scope=target,
                                            decision_id=key, evidence="授权两方入场调度与融合方案"))
         def inventory(obj):
