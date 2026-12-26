@@ -97,6 +97,34 @@ def voice_body(md):
     return lines
 
 
+def preserve_sources(ident, before, after):
+    """Compare after the controller has reconstructed omitted director back-edges."""
+    current = {row["id"]:row for row in after}
+    for row in before:
+        other = current.get(row["id"])
+        require(other and other["kind"] == row["kind"], "history", ident, "保留同档原记录")
+        for field in ("uses", "data"):
+            require({key(x) for x in edges(row.get(field))} <= {key(x) for x in edges(other.get(field))},
+                    "dependencies", row["id"], "保留实际取用及嵌套来源", artifact=ident, section=field)
+
+
+def comparable(rows, proofs):
+    """Ignore a derived method digest only when separately bound to the matching scene."""
+    result = facts(rows)
+    for row in result:
+        if row["kind"] == "storyboard":
+            for seg in row["data"]["segment_plan"]:
+                seg.pop("revision", None)
+        if row["kind"] == "inventory":
+            for check in row["data"]["white_block_checks"]:
+                pin = check.get("director_basis") or {}
+                source = pin.get("source", {})
+                expected = proofs.get((check["scene_id"], source.get("artifact_id")))
+                if expected and expected == pin.get("methods_sha256"):
+                    del pin["methods_sha256"]
+    return result
+
+
 def stage_pairs(root, stage, source, old, new):
     changed = set()
     expected = set()
@@ -121,13 +149,6 @@ def stage_pairs(root, stage, source, old, new):
         if a["path"].endswith("/voice-profiles.md"):
             require(voice_body(md) == voice_body(prior) and facts(pair["records"]) == facts(prior_pair["records"]),
                     "voice", ident, "仅更新实用引用")
-        previous = {r["id"]:r for r in prior_pair["records"]}
-        current = {r["id"]:r for r in pair["records"]}
-        require(previous.keys() <= current.keys(), "history", ident, "保留同档原记录")
-        for rid, row in previous.items():
-            other = current[rid]
-            require(other["kind"] == row["kind"] and {key(x) for x in edges(row)} <=
-                    {key(x) for x in edges(other)}, "dependencies", rid, "保留原来源与身份")
         changed.add(ident)
     require(expected and expected == {k for k,v in _tree_snapshot(source).items() if v is not None},
             "staging", sorted(changed), "仅受影响的登记配对")
@@ -342,6 +363,13 @@ def candidate(root, stage, data, state, req, source):
             compile_registered("image", config, wl, row["source_locator"]["artifact_id"], row["id"])
     changes = {}
     references = []
+    prior_methods = {}
+    final_methods = {}
+    for row in targets:
+        k = row["source_locator"]["artifact_id"]
+        locator = row["payload"]["scene_id"], k
+        prior_methods[locator] = old[k]["entry_return"]["methods_sha256"]
+        final_methods[locator] = fingerprint(row["payload"]["entry_methods"])
     for k in sorted(changed):
         prior, left = read_pair(root, old[k])
         current, right = read_pair(stage, arts[k])
@@ -349,13 +377,9 @@ def candidate(root, stage, data, state, req, source):
             for row in pair["records"]:
                 references.extend(dict(owner=k, record=row["id"], version=version, target=edge)
                                   for edge in edges(row))
-        original = facts(left["records"])
-        updated = facts(right["records"])
-        for group in (original, updated):
-            for row in group:
-                if row["kind"] == "storyboard":
-                    for seg in row["data"]["segment_plan"]:
-                        seg.pop("revision", None)
+        preserve_sources(k, left["records"], right["records"])
+        original = comparable(left["records"], prior_methods)
+        updated = comparable(right["records"], final_methods)
         same = current.startswith(prior) and updated[:len(original)] == original
         changes[k] = dict(before=old[k], after=arts[k], classification="append_or_revision" if same else "full")
     full = stale or any(c["classification"] == "full" for c in changes.values())

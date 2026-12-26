@@ -411,6 +411,28 @@ class EntryRecovery(unittest.TestCase):
 class FirstEntry(unittest.TestCase):
     """Start without any registered scene, segment or standing image."""
 
+    def test_rebind_distinguishes_verified_derivation_from_facts(self):
+        from production_rebind import comparable, preserve_sources
+        source = ref("p11-board","BOARD")
+        pin = dict(source=source, methods_sha256="old", state_version="g1")
+        check = dict(scene_id="SC000001", director_basis=pin)
+        rows = [dict(id="inv", kind="inventory", data=dict(white_block_checks=[check]), uses=[source])]
+        candidate = deepcopy(rows)
+        new = candidate[0]["data"]["white_block_checks"][0]["director_basis"]
+        new["source"]["revision"] = "r2"
+        new["methods_sha256"] = "new"
+        key = ("SC000001","p11-board")
+        original = comparable(rows, {key:"old"})
+        self.assertEqual(original, comparable(candidate, {key:"new"}))
+        self.assertNotEqual(original, comparable(candidate, {}))
+        new["state_version"] = "g2"
+        self.assertNotEqual(original, comparable(candidate, {key:"new"}))
+        preserve_sources("inv", rows, candidate)
+        candidate[0]["uses"] = []
+        with self.assertRaises(Error):
+            preserve_sources("inv", rows, candidate)
+        self.assertEqual(pin["methods_sha256"], "old")
+
     def test_returned_rebind(self):
         from production_rebind import guard_publish, closure, inventory, fingerprint
         ident = self.start()
