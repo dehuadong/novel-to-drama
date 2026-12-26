@@ -158,7 +158,7 @@ def _story(source, cells, coverage, scene):
 def panel_delivery(root, boards, plan, duties, rows, decisions):
     """Derive obligations from the unit, never from the files that happen to exist."""
     from production_state import inside
-    from production_validation import _scope_ref_key
+    from production_decisions import _scope_ref_key
     from production_records import panel_selection_kind, markdown_index
     owners = {s["shot_id"]: b["payload"]["scene_id"] for b in boards for s in b["payload"]["ordered_shots"]}
     scenes = {b["payload"]["scene_id"]: b for b in boards}

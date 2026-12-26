@@ -1,6 +1,5 @@
 """Production-only configured checks and prompt validation."""
 import re
-from production_decisions import _scope_ref_key
 PROMPT_OUTPUTS = {"P10": "visual_asset_prompt_library", "P11": "storyboard", "P12": "shot_prompt_library", "P13": "audio_editing_plan", "P14": "production_prompt_package"}
 def paired_registration_checks(root, project, state, phase, workline, manifest_path, ids):
     """Compare explicitly selected deliveries only. Never infer a second registry."""
@@ -467,6 +466,7 @@ def storyboard_acceptance_checks(data, state, workline, rows):
 
 
 def _panel_decision_checks(rows, decision, panel_artifacts, group, boards, mapping):
+    from production_decisions import _scope_ref_key
     value = decision["value"]
     if value is False:
         value = {"storyboard_artifact": False}
