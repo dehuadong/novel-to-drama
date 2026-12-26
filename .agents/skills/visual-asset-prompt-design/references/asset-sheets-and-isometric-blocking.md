@@ -56,8 +56,6 @@
 
 ## N2D-P10-WHITE-CHECK｜白模强制触发与跨段入口
 
-分离站位和融合图逐次承接 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT 的人物资产或实际变体、持有人及独立道具。按人物对应核图号、颜色与载体，身份冲突回原镜核实后再登记。
-
 逐场核剧本与场镜。任一命中记 required=true、触发码与依据到既有 inventory、场分镜及段记录，不另建账。不能以文字足够、已有五宫格、无图或槽位未知取消。
 
 | 触发码 | 判据 |
@@ -73,10 +71,6 @@
 未命中记 required=false、trigger_codes=[] 和依据，零白模目标，其他资产和预演照常。命中保留全部触发码。仅已获准融合、同版来源与等效空间证据齐备时由融合图承担站位，免重复制作同用途纯白模。明确指定纯白模不得替代。以下独立白模分支命中须匹配 WHITE-EMPTY。用户明确只交空场时按请求交 WHITE-EMPTY。完整场段同时命中站位仍须 WHITE-BLOCK（人物、群像或关键道具初态）。纯文生视频只改挂载，仍设计登记。
 
 同一入口复用，有匹配空场只补缺失站位。关键道具换手须匹配新入口。缺导演事实回 `storyboard-development`。缺匹配目标由原任务调用 N2D-P10-T04 增补并登记，复验后恢复原任务。制作、补齐或核验必读 N2D-P10-M08 并直读 `references/asset-sheets-and-isometric-blocking.md` 末节「白模参考与状态增补」。
-
-首次需要站位或融合入口，先查有无同版场稿可复用。受限稿仅采已回传且复读通过的 checked_entries。逐入口核 director_basis 的来源版本、methods_sha256、状态和相位，保留实际图号，按已发生事件复核同场后继与跨集边。旧稿缺映射或改版先回首次调度重核。缺导演事实时保留触发码，在 pending_entry 写清缺项及责任方，不填已选图字段。按 `storyboard-director/references/production-cli.md#N2D-FIRST-ENTRY` 核 P10-STATIC-FOR-BLOCKING。逐图对照人物身份、已定风格、母版双地标与通路，查五视图的反向遮挡和空场尺度，核道具持握、静态特效边界与相关引用。图稿只能证明设计意图，未实拍或未上传须说明限制。用户只授权静态制作时只报缺项，不交接。
-
-回传后以源镜相位取值，按下节匹配或增补。把首入口回执的 director_basis 原样登记到本场 white_block_checks，按已定方案填实际引用、几何版本、决定及选择依据，成功匹配才清除此场 pending_entry。复算同集图号与完整资产交付，未通过不签收。director_basis 只定位当时的源镜与物理事实，不把后出的图反写为草稿的输入。
 
 ## 白模参考与状态增补
 

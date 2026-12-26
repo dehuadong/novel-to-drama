@@ -348,7 +348,6 @@ def build(root, *, extra_edit=None):
         "template_id": "CHAR-4", "aliases": ["林晚"], "reference_roles": ["identity"],
         "source_refs": []})
     target1 = make_record("CHAR-1-T", "image_target", "图2｜林晚｜四格身份母版", 0, {
-        "style_source_ref": ref("p10-style", "STYLE"),
         "asset_id": "CHAR-1", "category": "protagonists", "template_id": "CHAR-4",
         "reference_roles": ["identity"], "source_refs": [], "asset_ref": ref("p10-protagonists", "CHAR-1")})
     asset2 = make_record("CHAR-2", "asset", "周砚", 0, {
@@ -356,7 +355,6 @@ def build(root, *, extra_edit=None):
         "template_id": "CHAR-4", "aliases": ["周砚"], "reference_roles": ["identity"],
         "source_refs": []})
     target2 = make_record("CHAR-2-T", "image_target", "图3｜周砚｜四格身份母版", 0, {
-        "style_source_ref": ref("p10-style", "STYLE"),
         "asset_id": "CHAR-2", "category": "protagonists", "template_id": "CHAR-4",
         "reference_roles": ["identity"], "source_refs": [], "asset_ref": ref("p10-protagonists", "CHAR-2")})
     artifacts.append(write_pair(root, "p10-protagonists", "P10", "asset_supplement",
@@ -367,7 +365,6 @@ def build(root, *, extra_edit=None):
         "template_id": "SCENE-MASTER", "aliases": ["渡口茶棚"], "reference_roles": ["space"],
         "source_refs": []})
     scene_target = make_record("SCENE-1-T", "image_target", "图1｜渡口茶棚｜场景母版", 0, {
-        "style_source_ref": ref("p10-style", "STYLE"),
         "asset_id": "SCENE-1", "category": "scenes", "template_id": "SCENE-MASTER",
         "reference_roles": ["space"], "source_refs": [], "asset_ref": ref("p10-scenes", "SCENE-1")})
     artifacts.append(write_pair(root, "p10-scenes", "P10", "asset_supplement",
@@ -377,7 +374,6 @@ def build(root, *, extra_edit=None):
         "template_id": "PROP-1", "aliases": ["油纸账簿"], "reference_roles": ["shape"],
         "source_refs": []})
     prop_target = make_record("PROP-1-T", "image_target", "图4｜油纸账簿｜单幅道具", 0, {
-        "style_source_ref": ref("p10-style", "STYLE"),
         "asset_id": "PROP-1", "category": "props", "template_id": "PROP-1",
         "reference_roles": ["shape"], "source_refs": [], "asset_ref": ref("p10-props", "PROP-1")})
     artifacts.append(write_pair(root, "p10-props", "P10", "asset_supplement",
@@ -591,8 +587,7 @@ class P12DeliverableContractTests(unittest.TestCase):
         self.state["artifacts"].append(write_pair(self.root, "p10-glow", "P10", "asset_supplement",
             "P10-assets/line-a/static-vfx.md", [
                 make_record("GLOW", "asset", "微光", 0, fields),
-                make_record("GLOW-T", "image_target", title, 1, dict(fields, asset_ref=ref("p10-glow", "GLOW"),
-                    style_source_ref=ref("p10-style", "STYLE")))],
+                make_record("GLOW-T", "image_target", title, 1, dict(fields, asset_ref=ref("p10-glow", "GLOW")))],
             f"## 微光\n\n纸面反射。\n\n## {title}\n\n{FENCE}text\n{static}\n{FENCE}\n"))
 
         def extend(obj):
@@ -608,16 +603,6 @@ class P12DeliverableContractTests(unittest.TestCase):
             result, _ = compile_registered("image", self.config, WL, source, key)
             self.assertEqual(result["prompt"], expected)
             self.assertEqual([r["figure_number"] for r in result["image_body_reviews"]], figures)
-        self.assertIn("STYLE", [item["record_id"] for item in result["sources"]])
-        self.assertNotIn("coverage", result)
-        self.rewrite("p10-glow", mutate=lambda obj: obj["records"][-1]["data"].update(
-            style_ref={"id": "12", "version": "0"}))
-        with self.assertRaises(ConfigError) as error:
-            compile_registered("image", self.config, WL, "p10-glow", "GLOW-T")
-        self.assertEqual(error.exception.code, "BLOCKING_STATIC_INVALID")
-        self.rewrite("p10-glow", mutate=lambda obj: obj["records"][-1]["data"].pop("style_ref"))
-        recovered, _ = compile_registered("image", self.config, WL, "p10-glow", "GLOW-T")
-        self.assertEqual(recovered["prompt"], static)
         self.rewrite(aid, mutate=lambda obj: obj["records"][-1]["data"].update(source_refs=[ref(aid, "CHAR-2-T")]))
         with self.assertRaises(ConfigError) as error:
             compile_registered("image", self.config, WL, aid, "DETAIL")
@@ -729,8 +714,6 @@ class P12DeliverableContractTests(unittest.TestCase):
         state["decisions"] = [
             user_decision(k, k, v, {"project": PROJECT}) for k, v in
             (("authorization", "fixture P10"), ("scope", "all"), ("production_requirements", cfg["production_spec"]))]
-        state["decisions"].insert(0, user_decision("style", "visual_style", dict(id="fixture-confirmed", version="1"),
-                                                 dict(project=PROJECT, phase="P10", workline=WL, revision="script-r1")))
         scene = next(a for a in state["artifacts"] if a["artifact_id"] == "p10-scenes")
 
         def locate(art, block):
@@ -1262,8 +1245,6 @@ def build_white(root):
 
     def update_board(obj):
         data = obj["records"][0]["data"]
-        obj["records"][0]["uses"].extend([ref("p10-protagonists","CHAR-1-T"),
-                                           ref("p10-protagonists","CHAR-2-T")])
         data["entry_state"] = entry
         data["exit_state"] = entry
         data["white_block_check"] = {"trigger_codes": ["WB07"], "required": True,
@@ -1378,21 +1359,6 @@ class WhiteBlockContractTests(unittest.TestCase):
             register_image(self.root, obj["records"][0]["data"], 6, "@图片2")
         self.rewrite("p12-wiring", md_text=text, mutate=bind)
         self.assertEqual(self.compile_video()["result"]["prompt"], planned)
-
-    def test_entry_identity_consumption_and_repair(self):
-        original = self.compile_video()["result"]["prompt"]
-        def set_actor(value):
-            def change(obj):
-                obj["records"][0]["data"]["entry_state"]["occupants"][0]["identity_ref"] = value
-            self.rewrite("p11-board",mutate=change)
-        for value in (ref("p10-protagonists","CHAR-1-T"),ref("p10-protagonists","CHAR-1","old"),
-                      ref("p10-protagonists","CHAR-2")):
-            set_actor(value)
-            diagnostic = self.compile_video(1)["diagnostics"][0]
-            self.assertEqual(diagnostic["gate_id"],"P11-ENTRY-IDENTITY")
-            self.assertEqual(diagnostic["responsible_owner"],"storyboard-development")
-        set_actor(ref("p10-protagonists","CHAR-1"))
-        self.assertEqual(original,self.compile_video()["result"]["prompt"])
 
     def test_white_binding_faults_recover_the_same_segment_and_figures(self):
         baseline = self.compile_video()["result"]

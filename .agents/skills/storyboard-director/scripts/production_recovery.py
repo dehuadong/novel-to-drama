@@ -95,14 +95,8 @@ def _recovery_entries(open_questions):
     return found
 
 
-def handoff(config, workline, request, *, apply=False):
+def handoff(config, workline, request):
     """Pause the exact P12 task and atomically hand control to its P11 source task."""
-    if isinstance(request, dict) and request.get("mode") == "rebind_entry":
-        from production_rebind import rebind
-        return rebind(config, workline, request, apply)
-    if isinstance(request, dict) and request.get("mode") == "first_entry":
-        from production_blocking import first_entry
-        return first_entry(config, workline, request=request, apply=apply)
     if isinstance(request,dict) and request.get("source_task") == "N2D-P10-T04":
         if request.get("upstream_authorized") is not True:
             raise ConfigError("UPSTREAM_AUTHORIZATION_REQUIRED", "P10 增补须在授权范围内")
@@ -225,25 +219,12 @@ def handoff(config, workline, request, *, apply=False):
     }
 
 
-def resume(config, workline, recovery_id, *, upstream_complete=False, impact_reviewed=False, apply=False, review=None, return_incomplete=False):
+def resume(config, workline, recovery_id, *, upstream_complete=False, impact_reviewed=False):
     """Resume only after the named P11 source changed and its explicit consumers were reviewed."""
-    if isinstance(recovery_id, str) and recovery_id.startswith("rebind:"):
-        from production_rebind import rebind
-        if return_incomplete or not (upstream_complete and impact_reviewed or isinstance(review, dict) and review.get("cancel") is True):
-            raise ConfigError("IMPACT_REVIEW_REQUIRED", recovery_id)
-        return rebind(config, workline, review, apply, recovery_id)
-    if return_incomplete:
-        from production_blocking import incomplete
-        if upstream_complete or impact_reviewed:
-            raise ConfigError("INVALID_ARGUMENTS", "return-incomplete excludes completion")
-        return incomplete(config, workline, recovery_id, review, apply)
     if upstream_complete is not True:
         raise ConfigError("UPSTREAM_COMPLETION_REQUIRED", "upstream task completion must be explicitly confirmed")
     if impact_reviewed is not True:
         raise ConfigError("IMPACT_REVIEW_REQUIRED", "project affected results must be reviewed")
-    if isinstance(recovery_id, str) and recovery_id.startswith("first:"):
-        from production_blocking import first_entry
-        return first_entry(config, workline, recovery_id=recovery_id, apply=apply, review=review)
     if isinstance(recovery_id, str) and recovery_id.startswith("entry:"):
         return _entry_recovery(config, workline, recovery_id=recovery_id)
     if not isinstance(recovery_id, str) or not recovery_id.strip():
@@ -334,10 +315,7 @@ def audit_return(state, issues, due, unit, tasks):
     replayed = [t for t in tasks if t["task"] == task_id]
     locator = context.get("locator")
     if context.get("kind") == RECOVERY_KIND:
-        if context.get("mode") == "first_entry":
-            locator = {key: context[key] for key in ("workline", "unit", "scene_id", "revision", "completed_boundary")}
-        else:
-            locator = {key: context.get(key) for key in ("path", "segment_id", "source_record")}
+        locator = {key: context.get(key) for key in ("path", "segment_id", "source_record")}
     if not context and len(replayed) == 1 and len(replayed[0]["targets"]) == 1:
         # A re-located target is not proof of how far its author had progressed.
         locator = replayed[0]["targets"][0]

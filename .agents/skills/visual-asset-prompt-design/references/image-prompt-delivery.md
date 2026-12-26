@@ -56,8 +56,6 @@ uses 数组按实际消费登记 Ref：scope、artifact_id、revision、sha256�
 
 ## N2D-P10-M07｜2. 独立提示词交付
 
-分离站位和融合图逐次承接 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT 的人物资产或实际变体、持有人及独立道具。按人物对应核图号、颜色与载体，身份冲突回原镜核实后再登记。
-
 交付任务与素材实际状态分开：资产生图、故事板、视频提示词是任务；待生成、外部已生成未核验、已取得可核验素材是状态。文字完成不等于图片完成或验收通过。
 
 ### 三层交付（复用现有文件）
@@ -87,16 +85,6 @@ uses 数组按实际消费登记 Ref：scope、artifact_id、revision、sha256�
 场景验收先读 N2D-P10-M04。inventory 的 white_block_checks 按场记 scene_scheme、decision_id、geometry_revision、selection_basis 和实际选用的 scene_ref。
 
 母版和五视图的 image_target 同填 geometry_revision。普通指母版，分离指带母版来源的五视图，命中触发时另用 entry_white_ref 指匹配独立图，融合指 scenes.md 中有效图号的 SCENE-FUSED，另填 entry_layout_ref 指同图。未定入口只记 pending_entry 及所缺导演事实，保留触发码，不填选图字段。其他静态稿可先编，补齐后回到该场重查再签收。保留依赖和历史图，独立白模仍归 white-blocks.md。
-
-同场融合的首次登记与增补执行 P10-FUSED-ENTRY-BINDING。先按实际段计划逐段展开源镜和相位。段首、同场再入、段内站位事实改变各核一次。每场仍只填一条检查，首个适用入口沿用上面的两项同图引用。无后续入口不增加字段。有后续者按出现顺序逐项填 entry_bindings 数组，旧稿多入口也须回查场稿补齐，不能按图号排序猜用途。
-
-|每项字段|填写与复核|
-|---|---|
-|unit、segment_id、occurrence、entry_span_id|限本工作线本场所属单元。occurrence 从 1 数段内全部源镜区间，含同镜再现。切入标识沿用源区间 span_id，未指定时取 SP 加出现序号，段内唯一。|
-|source_record、shot_ref、phase_refs、start_ms、state_version|首次从回传的 binding_basis 取值。source_record 为源场稿引用，含 scope、artifact_id、record_id、revision。核对源镜、相位顺序、镜内起点毫秒和入口状态摘要。只核该时刻状态，不把下游图号写回源事实。|
-|geometry_revision、entry_layout_ref|核母版与场级几何一致，引用同版有效融合图，结构同首图。多个出现可复用同一目标，每次仍要登记。|
-
-首入口不重复登记。复用前对照双锚、近端遮挡、群体边界、色标身份与落点。两人共持时只记一个物件，查两个接触点，松手后重核持者。反打而站位不变可复用，跨区、换手、起坐或遮挡变化先找匹配，无匹配才沿前版局部衍生。拓扑改变先更新几何。同目标勘误沿号升版，新目标另取大于历史最大值的图号，旧段留原版可追溯。缺源或事实矛盾回 storyboard-development 的场稿，缺图回资产，只有方案未决才询问用户。补后重查原段、邻接切点和跨集共用记录。
 
 融合图 source_refs 列同场母版、适用五视图、关键道具和适用的前版融合图。scene_layout 记 scene_ref（母版）、geometry_revision、geometry_anchors、state_key、prop_refs、prop_positions、occupants。
 
@@ -133,10 +121,6 @@ references 逐项填 asset、template_id、role、status 和实体键。人物�
 ### 无固定模板的静态特效
 
 按 N2D-P10-M05、N2D-P10-M06 定单一可见瞬间，按 N2D-P10-M03 核纯净。独立输入填 schema_version=1、asset_type=static_vfx、完整 prompt 和 references 数组，省略 template_id。用卡按 N2D-STYLE-TRANSLATE 提交 style_ref 与 style_translation。
-
-仅用基础稿（creation_mode 缺省或 base）。独立编译的 JSON 顶层 coverage 与 result.coverage 同值。kind 为 static_vfx，prompt_blocks 为 1，references 统计声明的引用条数（可为零），reference_checks 统计实际检查行数，含正文检查。两项都不说明文件已挂载或获准。无 slots、provided_slots。text 只取同一正文，失败读结构化诊断。遇 P10-STATIC-VFX-COVERAGE 由总控核返回与原输入，修复后重跑原图，禁止补假槽或交出异常正文。
-
-登记编译按原图号、来源版本和唯一正文块核 record_id、sources 与 image_body_reviews，不补独立统计。按 N2D-STYLE-FIT 核本工作线同版 style_ref 或 style_source_ref，兼写须都相符；已写转译或继承依据须与当前卡和本块正文相符。对读两端正文及图外引用用途。逐图核附着对象、比例、受光、可见边界和应排除物；错误回原图或上游事实修复。沿原镜核出现、残留、消退相位，再核视频引用时窗。编译成功仍待专业复核，不证明媒体就绪或用户签收。
 
 ### 八格细节板的身份依赖
 
@@ -178,14 +162,6 @@ CHAR-8 衍生稿的 values 只填 changes 与 composition，遵守固定细节�
 - 仅当用户明确本工作线本次纯文生视频且不引用任何图像时，视频正文用完整可见外观和空间描述，省去图号与挂载，保留已有正式目标和图号。
 
 ## N2D-P10-FIGURE-REGISTER｜固定图号与 inventory 登记
-
-先读获准剧本和集目，逐场列「集场与原稿位置｜实体和状态｜实物及持有人｜应有版本和集｜复用或收窄依据」。再与 inventory 的资产清单、活跃图逐项核对。一个 asset_id 可有多条独立记录，变体也可另编号。每个 image_target 的 asset_ref 指到实际 asset 或 variant，变体用 parent_asset_ref 逐版追到母版。按项目、工作线、artifact_id、record_id 定位，逐层核类别、revision、正文和配对摘要。错图、缺父、环、跨类或超域先回原记录修复，不能凭同名、图号或登记顺序代替。白模按空间几何追场景母版。
-
-全片图号与分集用途分开登记。按获准集目、原稿场次、场景入口和人物持物变化判定实际用途。共用母版只登一次，局部变体或站位按实际目标在配对记录填写非空、不重复的 unit_ids。缺省表示本工作线全片适用，不得超出资产、变体和实际来源限制。镜头消费与范围冲突时回原场核实，不能直接扩大范围。稳定图号和模板相同也须核项目、工作线、产物、记录、修订及摘要。退役图只保留历史，生产板另按板契约核，不抵扣本集应交图。
-
-按每版适用集取应交图。变体范围不得超父版，目标范围不得超所属版。图比资产窄时逐条读原场、实际引用及获准依据，只能解释该记录的用途。后集变体不能抵扣本集母版。同款两件可共用外观图，实物分别登记，逐相位追持有人、手或背带、承托点、重力方向及落点。交接时先辨接触、接稳、松开，逐件回查未变化的另一件。引用有效而位置不可能时回场面调度，不改图号消错。
-
-按 storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT 逐集核销，再查全片缺集、旧承诺和实际使用。局部补图先核本集、共享来源及受影响下游，再全量复验。发现历史误列须按原请求逐项留证更正，不能重排图号或抹掉旧失败。
 
 身份、风格和目标确认后，出稿前查工作线唯一 inventory。先匹配已有目标，再统一登记全批，不按任务抢号。
 

@@ -115,18 +115,12 @@ def error_diagnostic(operation, exc, data):
     owner = "visual-asset-prompt-design"
     refs = owner + "/references/"
     facts = getattr(exc, "diagnostic", {})
-    if code == "P10-FIGURE-UNIT":
-        result = dict(diag, field="image_figures / unit_ids", actual=str(exc),
-                      limit="获准集内有效图、确切资产和同版父引用", evidence=str(exc), reason=str(exc))
-        result.update(facts)
-        _decorate(result)
-        return result
-    if code.startswith("P12_PREVIS_") or code in ("FUSED_ENTRY_INVALID", "ENTRY_REBIND_REQUIRED", "ENTRY_IDENTITY_INVALID", "ENTRY_EXECUTION_INVALID", "BLOCKING_STATIC_INVALID", "BLOCKING_DRAFT_ONLY", "AUDIO_SOURCE_INVALID", "P13_UTTERANCE_BODY_INVALID", "P12_REFERENCE_INVALID", "P12_PANEL_FEED_INVALID", "PANEL_DELIVERY_INVALID", "PANEL_HISTORY_ONLY", "WHITE_BLOCK_ENTRY_STATE_MISMATCH", "WHITE_BLOCK_REQUIRED", "WHITE_STATE_ENTRY_UNVERIFIED", "IMAGE_BODY_INVALID", "STORYBOARD_BODY_INVALID", "STORYBOARD_RETURN_PENDING",
+    if code.startswith("P12_PREVIS_") or code in ("AUDIO_SOURCE_INVALID", "P13_UTTERANCE_BODY_INVALID", "P12_REFERENCE_INVALID", "P12_PANEL_FEED_INVALID", "PANEL_DELIVERY_INVALID", "PANEL_HISTORY_ONLY", "WHITE_BLOCK_ENTRY_STATE_MISMATCH", "WHITE_BLOCK_REQUIRED", "WHITE_STATE_ENTRY_UNVERIFIED", "IMAGE_BODY_INVALID", "STORYBOARD_BODY_INVALID", "STORYBOARD_RETURN_PENDING",
                 "BOARD_PLAN_INVALID", "BOARD_PLAN_MISMATCH", "BOARD_PLAN_UNKNOWN", "BOARD_SCOPE_INVALID", "BOARD_SCOPE_PENDING"):
         result = {**diag, **facts}
         _decorate(result)
         return result
-    if code in ("PACKAGE_STRUCTURE_INVALID", "STATIC_VFX_COVERAGE_INVALID"):
+    if code == "PACKAGE_STRUCTURE_INVALID":
         return {**diag, **facts}
     if operation == "task" and facts.get("evidence", {}).get("task_id") == "N2D-P10-T01":
         reason = {"TASK_NOT_FOUND": "文档路径和锚点不能作为任务 ID。",

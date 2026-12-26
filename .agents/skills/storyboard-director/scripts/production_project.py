@@ -1,5 +1,4 @@
 """Read-only project record queries over explicitly registered Markdown sources."""
-from bisect import bisect_right
 import hashlib
 import json
 import re
@@ -120,18 +119,15 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
                                    "locator": item["locator"], "line": line},
                 "version": {"revision": artifact["revision"], "sha256": artifact["sha256"]},
                 "record_sha256": artifact["record_sha256"], "payload": payload})
-    from production_records import AuditView
-    view = state if isinstance(state, AuditView) else None
-    evidence, edges = view.binding_evidence(data, root, result) if view else ([], {})
     # Keep stale edges in impact traversal, but never use them as current evidence.
     current = {(r["scope"]["workline"], r["id"]): set() for r in result} if check_panels else None
     invalid = set()
     for row in result:
         key = (row["scope"]["workline"], row["id"])
-        for ref, declared, candidates in _audit_refs(row, result, evidence, edges.get(row["id"], ())):
+        for ref, declared in _declared_refs(row):
             if is_script_ref(ref, data["production_project_id"]):
                 continue
-            targets, error = reference_targets(ref, data["production_project_id"], candidates)
+            targets, error = reference_targets(ref, data["production_project_id"], result)
             if error:
                 invalid.add(key)
                 diagnostics.append({"code": error, "id": row["id"], "ref": ref})
@@ -151,20 +147,12 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
                     invalid.add(key)
             if "selector" in ref:
                 diagnostics.append({"code": "SELECTOR_COVERAGE_UNVERIFIED", "id": row["id"], "ref": ref})
-    from production_state import _managed, RECOVERY_KIND
-    recovery = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
     validate_links(result, workline, grants, diagnostics, decisions=state.get("decisions", []),
-                   reentry=recovery if recovery.get("mode") == "first_entry" else None,
-                   evidence=evidence,
-                   audit_unit=view.unit if view else None,
-                   aspect_ratio=data.get("production_spec", {}).get("aspect_ratio"),
-                   model=(data.get("production_spec", {}).get("video_model") or {}).get("model_key"))
+                   aspect_ratio=data.get("production_spec", {}).get("aspect_ratio"))
     if current is not None:
         _panel_dependencies(result, workline, current, invalid, diagnostics)
     if not result:
         diagnostics.append({"code": "NO_INDEXED_RECORDS"})
-    if view is not None:
-        view.verify(data, root, workline)
     return data, root, result, diagnostics
 
 
@@ -196,144 +184,60 @@ _SCENE_HEAD = re.compile(
     r"^(?:(?:第[零〇一二三四五六七八九十百千两0-9]+场|场次?\s*\d+)\s*[·、:：-]?\s*)?"
     r"(?P<id>SC(?!000000)\d{6})(?![\d-])|"
     r"^(?:第[零〇一二三四五六七八九十百千两0-9]+场|场次?\s*\d+|"
-    r"(?:INT|EXT|INT/EXT)\.\s+|(?:内外景|内景|外景|内|外)[ .·/，：:-]+|\d+[-－]\d+\s+)")
-_EPISODE_LABEL = r"(?:EP\s*\d+(?!\d)|第\s*[零〇一二三四五六七八九十百千两\d]+\s*集)"
-_EPISODE_HEAD = re.compile("^" + _EPISODE_LABEL, re.IGNORECASE)
-_EPISODE_SELECTION = re.compile(rf"({_EPISODE_LABEL})(?:\s*至\s*({_EPISODE_LABEL}))?", re.IGNORECASE)
+    r"(?:INT|EXT|INT/EXT)\.\s+|(?:内景|外景|内|外)[ .·/，：:-]+|\d+[-－]\d+\s+)")
+_EPISODE_HEAD = re.compile(r"^(?:EP\d{4}|第[零〇一二三四五六七八九十百千两0-9]+集)")
 _ALL = ("all", "全稿", "全片", "全文", "全剧")
 
 
-def episode_number(value):
-    """Only decimal or canonical Chinese integers, never approximate quantities."""
-    if value.isdecimal():
-        return int(value) if len(value) <= 9 else 0
-    digits = "零一二三四五六七八九"
-    value = value.replace("〇", "零")
-    if value == "两":
-        return 2
-    value = re.sub("两(?=[百千])", "二", value)
-    if not value or any(c not in digits + "十百千" for c in value):
-        return 0
-    total = 0
-    for place, marker in ((1000, "千"), (100, "百"), (10, "十")):
-        if marker not in value:
-            continue
-        part, value = value.split(marker, 1)
-        if total and part.startswith("零"):
-            if total % (place * 100):
-                return 0
-            part = part[1:]
-        elif total and not total % (place * 100):
-            return 0
-        if not total and marker == "十" and not part:
-            part = "一"
-        if len(part) != 1 or part not in digits[1:]:
-            return 0
-        total += place * digits.index(part)
-    if not value:
-        return total
-    if total and total % 100 == 0:
-        if not value.startswith("零"):
-            return 0
-        value = value[1:]
-    return total + digits.index(value) if len(value) == 1 and value in digits[1:] else 0
-
-
-def episode_id(label):
-    number = label[2:] if label[:2].upper() == "EP" else label[1:-1]
-    return episode_number(number.strip())
-
-
 def script_lines(content):
-    """Match physical budget lines. Ignore markup for recognition only."""
-    from production_state import _script_quote_spans
+    """Strip markup only for recognition. Preserve original line numbers and literal dialogue."""
+    from production_video import _script_quote_spans
     raw = content.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
-    lines = raw.splitlines()
+    lines = raw.split("\n")
+    quoted = set()
+    for start, end in _script_quote_spans(raw):
+        quoted.update(range(raw.count("\n", 0, start)+2, raw.count("\n", 0, end)+2))
     heads, episodes, omitted = {}, {}, set()
-    comment = directory = False
-    fence = None
-    titles = {}
+    example = comment = directory = False
     for n, line in enumerate(lines, 1):
+        if n in quoted:
+            continue
         title = line.strip().lstrip("#").strip().strip("*")
-        if fence:
-            omitted.add(n)
-            if title.startswith(fence):
-                fence = None
-            continue
-        if comment or title.startswith("<!--"):
-            omitted.add(n)
-            comment = "-->" not in title
-            continue
-        if title.startswith(("```", "~~~")):
-            fence = title[:3]
-            omitted.add(n)
-            continue
-        if directory and (not title or title == "正文"):
+        if directory and (not title or title == "正文" or line.startswith("#")):
             directory = False
         if title.rstrip("：:") in ("目录", "示例", "样例"):
             directory = True
-        if (directory or title == "正文" or re.fullmatch(r"[-—_=*]{3,}", line.strip())
-                or re.match(r"^(?:目录|示例|例子|注释|注|样例)(?:[：:\s]|$)|^>|^[-*] \[|\.{3,}\s*\d+$", title)):
+        if directory or title == "正文":
             omitted.add(n)
             continue
-        titles[n] = title
-    visible = "\n".join("" if n in omitted else line for n, line in enumerate(lines, 1))
-    quoted = set()
-    if any(ch in visible for ch in '“「『"'):
-        breaks = [i for i, ch in enumerate(visible) if ch == "\n"]
-        for start, end in _script_quote_spans(visible):
-            quoted.update(range(bisect_right(breaks, start)+2, bisect_right(breaks, end)+2))
-    for n, title in titles.items():
-        if n in quoted:
+        if title.startswith("<!--"):
+            comment = True
+        if comment:
+            omitted.add(n)
+            comment = "-->" not in title
+            continue
+        if title.startswith("```"):
+            example = not example
+            omitted.add(n)
+            continue
+        if example or re.match(r"^(?:目录|示例|例子|注释|注|样例)(?:[：:\s]|$)|^>|^[-*] \[|\.{3,}\s*\d+$", title):
+            omitted.add(n)
             continue
         ep = _EPISODE_HEAD.match(title)
         if ep:
             episodes[n] = ep[0]
             title = title[ep.end():].lstrip(" ：:·")
+            if not title:
+                omitted.add(n)
         match = _SCENE_HEAD.match(title)
-        if ep and not match:
-            # A short episode name may precede the first scene on the same line.
-            for gap in re.finditer(r"[\s｜|·]+", title):
-                if re.search(r'[“「『"：:。！？]', title[:gap.start()]):
-                    break
-                match = _SCENE_HEAD.match(title[gap.end():])
-                if match:
-                    title = title[gap.end():]
-                    break
         if match:
             heads[n] = (match["id"], match[0], title[match.end():].lstrip(" ：:·"))
-        elif ep and not re.search(r'[“「『"：:。！？]', title):
-            omitted.add(n)
-        elif not episodes and not heads and re.fullmatch(r"《[^》]+》(?:\s+(?:验收剧本|剧本|v\d+|全[一二三四五六七八九十两0-9]+集))*", title):
-            omitted.add(n)
     return lines, heads, episodes, omitted
 
 
 def source_bounds(scope, lines, heads, episodes, roster):
     if scope in _ALL:
         return 1, len(lines)
-    counted = re.fullmatch(r"\s*全部\s*([^\s集]+)\s*集\s*", scope)
-    if scope.strip().startswith("全部"):
-        count = episode_number(counted[1]) if counted else 0
-        if not count or (roster and (len(roster) != count or any(
-                key != f"EP{pos:04}" for pos, key in enumerate(roster, 1)))):
-            return None
-        if episodes:
-            ids = [episode_id(label) for label in episodes.values()]
-            if len(ids) != count or any(i != pos for pos, i in enumerate(ids, 1)):
-                return None
-        elif not roster or any("lines" not in item for item in roster.values()):
-            return None
-        return 1, len(lines)
-    selected = _EPISODE_SELECTION.fullmatch(scope)
-    if selected and episodes:
-        ids = [episode_id(x) for x in episodes.values()]
-        start, stop = episode_id(selected[1]), episode_id(selected[2] or selected[1])
-        if (not all(ids) or ids != sorted(set(ids)) or start not in ids or stop not in ids
-                or stop < start or ids.index(stop) - ids.index(start) != stop - start):
-            return None
-        boundaries = [*episodes, len(lines)+1]
-        return boundaries[ids.index(start)], boundaries[ids.index(stop)+1]-1
     numbers = re.fullmatch(r"(?:第|L)?(\d+)(?:行)?(?:[-—至:]+L?(\d+))?行?", scope)
     if numbers and (scope.startswith("L") or "行" in scope):
         return int(numbers[1]), int(numbers[2] or numbers[1])
@@ -351,8 +255,6 @@ def source_bounds(scope, lines, heads, episodes, roster):
             n = hits[0]
             stops = set(markers) | set(episodes)
             return n, min((i for i in stops if i > n), default=len(lines)+1)-1
-    if selected:
-        return None
     if "至" in scope:
         left, right = scope.split("至", 1)
         first = [n for n, line in enumerate(lines, 1) if line.strip() == left.strip()]
@@ -360,101 +262,6 @@ def source_bounds(scope, lines, heads, episodes, roster):
         if len(first) == len(last) == 1:
             return first[0], last[0]
     return None
-
-
-def resolve_source(request, parsed, roster):
-    """One source of truth for coverage, task spans and independent rechecks."""
-    lines, heads, episodes, omitted = parsed
-    bounds = source_bounds(request, lines, heads, episodes, roster)
-
-    def valid(pair):
-        return (isinstance(pair, (list, tuple)) and len(pair) == 2 and all(type(x) is int for x in pair)
-                and 1 <= pair[0] <= pair[1] <= len(lines))
-
-    if not valid(bounds):
-        raise ConfigError("SCOPE_NOT_LOCATED", "范围与原稿集头、集数或集目行界不能唯一对应",
-                          diagnostic=dict(field="script_input.scope", actual=request,
-                                          limit="同版原稿唯一且完整的授权行界",
-                                          evidence=dict(headers=list(episodes), units=list(roster))))
-    lo, hi = bounds
-    assigned, ranges = {}, {}
-    counted = request.strip().startswith("全部")
-    strict = request not in _ALL
-    starts = [n for n in episodes if lo <= n <= hi]
-    if counted and starts and any(n not in omitted and lines[n-1].strip() for n in range(lo, starts[0])):
-        raise ConfigError("UNASSIGNED_LINE", "正文在首个集头之前")
-    if strict and starts and roster and len(starts) != len(roster):
-        raise ConfigError("UNIT_SPAN_CONFLICT", "集头与获准集目数量不一致")
-    for pos, (key, item) in enumerate(roster.items()):
-        span = item.get("lines")
-        label = item["range"]
-        if strict and span is not None:
-            claimed = _EPISODE_HEAD.match(label)
-            if claimed and key.startswith("EP") and episode_id(claimed[0]) != int(key[2:]):
-                raise ConfigError("UNIT_SPAN_CONFLICT", key)
-            declared = label[claimed.end():].strip() if claimed else label
-            if declared.startswith("L") or declared.endswith("行"):
-                expected = source_bounds(declared, lines, heads, episodes, {})
-                if expected and list(expected) != span:
-                    raise ConfigError("UNIT_SPAN_CONFLICT", key)
-        if span is None:
-            span = source_bounds(label, lines, heads, episodes, {})
-            if not span and len(roster) == 1 and not strict:
-                span = bounds
-        if not valid(span) or span[0] < lo or span[1] > hi:
-            raise ConfigError("UNIT_SPAN_REQUIRED", key)
-        if strict and ranges and span[0] <= next(reversed(ranges.values()))[1]:
-            raise ConfigError("UNIT_SPAN_CONFLICT", key)
-        if strict and starts:
-            marker = starts[pos]
-            if (not span[0] <= marker <= span[1] or
-                    (key.startswith("EP") and int(key[2:]) != episode_id(episodes[marker])) or
-                    (pos + 1 < len(starts) and span[1] >= starts[pos+1])):
-                raise ConfigError("UNIT_SPAN_CONFLICT", key)
-        ranges[key] = list(span)
-        for n in range(span[0], span[1]+1):
-            if n in assigned:
-                raise ConfigError("UNIT_SPAN_CONFLICT", key)
-            assigned[n] = key
-    if strict:
-        body = {n for n in range(lo, hi+1) if n not in omitted and lines[n-1].strip()}
-        if not body or any(not any(n in body for n in range(start, end))
-                           for start, end in zip(starts, starts[1:] + [hi+1])):
-            raise ConfigError("NO_AUTHORIZED_CONTENT", request)
-        if roster:
-            missing = body - assigned.keys()
-            if missing:
-                raise ConfigError("UNASSIGNED_LINE", str(min(missing)))
-            if {assigned[n] for n in body} != set(roster):
-                raise ConfigError("UNIT_SPAN_REQUIRED", "空集")
-    return lo, hi, ranges, assigned
-
-
-def source_preview(data, state, script, facts):
-    """Expose bounds only. Permission and localization remain separate."""
-    from audit_contract import catalog
-    from production_gate_contract import enrich_envelope
-    request = data["script_input"]["scope"]
-    wl = facts["scope"].get("workline")
-    info = dict(requested=request, revision=script["revision"], sha256=script["sha256"])
-    try:
-        if state["script_input"].get("sha256", script["sha256"]) != script["sha256"]:
-            raise ConfigError("SCRIPT_CHANGED", "script_input.sha256")
-        roster = {}
-        if wl and any(d["key"] == "delivery_units" and d["scope"].get("workline") == wl
-                      for d in state.get("decisions", [])):
-            roster, _ = catalog(data, state, wl)
-        parsed = script_lines(script["content"])
-        lo, hi, ranges, _ = resolve_source(request, parsed, roster)
-        info.update(first_line=lo, last_line=hi, units=ranges)
-    except ConfigError as exc:
-        info.update(code=exc.code, field="script_input.scope", actual=request,
-                    limit="同版原稿与授权集目一致的唯一行界", evidence=facts["scope"],
-                    reason=str(exc), status="UNVERIFIED")
-        enrich_envelope([info])
-        if facts["status"] == "READY":
-            facts["status"] = "UNVERIFIED"
-    facts["source_bounds"] = info
 
 
 def source_view(data, state, wl, script, phase, unit=None):
@@ -482,23 +289,35 @@ def script_projection(data, state, wl, script, unit=None, *, phase=None):
         raise ConfigError("PROJECT_SCOPE_MISMATCH", wl)
     if state["script_input"].get("sha256", script["sha256"]) != script["sha256"]:
         return unknown("SCRIPT_CHANGED")
-    if ((phase or request not in _ALL)
-            and project_readiness(data, state, phase or state["current_phase"], wl)["missing"]):
+    if phase and project_readiness(data, state, phase, wl)["missing"]:
         return unknown("USER_DECISION_RECORD_REQUIRED")
     roster = {}
     if any(d["key"] == "delivery_units" and d["scope"].get("workline") == wl
-           for d in state.get("decisions", [])):
-        from audit_contract import catalog, check_unit_decisions
+           and d["scope"].get("revision") == script["revision"] for d in state.get("decisions", [])):
+        from audit_contract import catalog
         roster, _ = catalog(data, state, wl)
-        if request not in _ALL:
-            for key in roster:
-                if not unit or key == unit:
-                    check_unit_decisions(data, dict(state, current_phase=phase or state["current_phase"]), wl, key)
     lines, heads, episodes, omitted = script_lines(script["content"])
-    try:
-        lo, hi, ranges, assignment = resolve_source(request, (lines, heads, episodes, omitted), roster)
-    except ConfigError as exc:
-        return unknown(exc.code)
+    bounds = source_bounds(request, lines, heads, episodes, roster)
+    def valid(pair):
+        return (isinstance(pair, (list, tuple)) and len(pair) == 2 and all(type(x) is int for x in pair)
+                and 1 <= pair[0] <= pair[1] <= len(lines))
+    if not valid(bounds):
+        return unknown("SCOPE_NOT_LOCATED")
+    lo, hi = bounds
+    assignment, ranges = {}, {}
+    for key, item in roster.items():
+        span = item.get("lines")
+        if span is None:
+            span = source_bounds(item["range"], lines, heads, episodes, {})
+            if not span and len(roster) == 1:
+                span = bounds
+        if not valid(span) or span[0] < lo or span[1] > hi:
+            return unknown("UNIT_SPAN_REQUIRED")
+        ranges[key] = span
+        for n in range(span[0], span[1]+1):
+            if n in assignment:
+                return unknown("UNIT_SPAN_CONFLICT")
+            assignment[n] = key
     if unit:
         if unit not in roster:
             return unknown("UNIT_NOT_AUTHORIZED")
@@ -513,11 +332,11 @@ def script_projection(data, state, wl, script, unit=None, *, phase=None):
                 current = None
             continue
         uid = assignment.get(n)
-        if not roster and episode and episode[:2].upper() == "EP" and 0 < episode_id(episode) <= 9999:
-            uid = f"EP{episode_id(episode):04}"
+        if not roster and episode and episode.startswith("EP"):
+            uid = episode
         if roster and not uid:
             result["unresolved"].append(dict(kind="unit", first_line=n, last_line=n, reason="UNASSIGNED_LINE"))
-        if n in episodes or n in heads or not current or current["unit"] != uid:
+        if n in heads or not current or current["unit"] != uid:
             ident, label, _ = heads.get(n, (None, None, None))
             current = dict(kind="scene" if label else "fragment", first_line=n, last_line=n,
                            occurrence=1, scene_id=ident, heading=label, unit=uid, episode=episode)
@@ -545,7 +364,7 @@ def context(config, workline):
     script = read_script(root, data)
     source = source_view(data, state, workline, script, state["current_phase"])
     bounds = source["scope"]
-    lines = script["content"].splitlines(keepends=True)
+    lines = script["content"].removeprefix("\ufeff").replace("\r\n","\n").replace("\r","\n").split("\n")
     # A pre-decision query can inspect its configured input, but conveys no production grant.
     inspection = (bounds["requested"] == "all" and not any(
         d["key"] in ("scope", "authorization") for d in state.get("decisions", []))
@@ -553,7 +372,7 @@ def context(config, workline):
     if "first_line" not in bounds and not inspection:
         script["content"] = ""
     elif bounds["requested"] not in _ALL:
-        script["content"] = "".join(lines[bounds["first_line"]-1:bounds["last_line"]])
+        script["content"] = "\n".join(lines[bounds["first_line"]-1:bounds["last_line"]])
     try:
         _, _, rows, diagnostics = records(config, workline, state_override=state)
     except (ValueError, OSError) as exc:
@@ -582,13 +401,7 @@ def context(config, workline):
     if inspection:
         source["status"] = "UNVERIFIED"
     else:
-        for item in source["unresolved"]:
-            diag = dict(code=item["reason"], evidence=item)
-            if item.get("kind") == "scope":
-                diag.update(field="script_input.scope", actual=bounds["requested"],
-                            limit="同版原稿与授权集目一致的唯一行界", reason=item["reason"],
-                            status="UNVERIFIED", evidence=bounds)
-            diagnostics.append(diag)
+        diagnostics.extend(dict(code=x["reason"], evidence=x) for x in source["unresolved"])
     return {"scope": {"project": data["production_project_id"], "workline": workline},
             "script": script, "records": rows, "diagnostics": diagnostics,
             "coverage": {"indexed_records": len(rows), "source": source}}
@@ -630,24 +443,6 @@ def build_refs(row):
             refs.extend(item["ref"] for item in segment.get("reference_plan", [])
                         if isinstance(item, dict) and isinstance(item.get("ref"), dict))
     return list({json.dumps(r,sort_keys=True,ensure_ascii=False):r for r in refs}.values())
-
-
-def _audit_refs(row, rows, evidence, links):
-    """Only matched placement uses can consult an otherwise hidden return."""
-    if links:
-        ordinary = []
-        for ref in row["payload"]["uses"]:
-            route = next((edge for edge in links if edge["source"] == ref), None)
-            if route is None:
-                ordinary.append(ref)
-                continue
-            if not route["adjacent"]:
-                # Even an empty evidence list must reach reference_targets.
-                yield ref, False, evidence
-        row = dict(row, payload=dict(row["payload"], uses=ordinary))
-    # Even a relation to the same target must pass the normal resolver.
-    for ref, declared in _declared_refs(row):
-        yield ref, declared, rows
 
 
 def _declared_refs(row):

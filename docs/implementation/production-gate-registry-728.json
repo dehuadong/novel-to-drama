@@ -4,111 +4,6 @@
   "note": "Current traceability registry for all audit findings addressed under #728; each entry names a runtime gate and real regression tests. Unregistered low-level codes still receive RUNTIME-DIAG-<code> fallback fields through the diagnostic contract.",
   "gates": [
     {
-      "gate_id": "TASK-INPUT-BUDGET",
-      "codes": [
-        "PART_OVER_LIMIT",
-        "INPUT_SLICE_INVALID",
-        "INPUT_REPLAY_REQUIRED",
-        "INPUT_BATCH_INVALID"
-      ],
-      "requirement_source": "storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT",
-      "responsible_owner": "storyboard-director",
-      "required_method": "按原对象、原额度与修订核实读物、依赖及分界，补定位或合法分批，回原任务重估并逐批复验。",
-      "judgement": "hard",
-      "audit_id": "TASK-1046",
-      "implementation": "slice_context.estimate",
-      "tests": "tests/test_task_input_budget.py::test_exact_boundary"
-    },
-    {
-      "gate_id": "PRODUCTION-SOURCE-BOUNDS",
-      "codes": [
-        "SCOPE_NOT_LOCATED",
-        "UNIT_SPAN_REQUIRED",
-        "UNIT_SPAN_CONFLICT",
-        "UNASSIGNED_LINE",
-        "NO_AUTHORIZED_CONTENT"
-      ],
-      "requirement_source": "storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT",
-      "responsible_owner": "storyboard-director",
-      "required_method": "回读授权原句与同版原稿，逐集核首尾行和未归属正文，原位重算范围并复核受影响集。",
-      "judgement": "hard",
-      "audit_id": "P0B-1049",
-      "implementation": "production_project.resolve_source, audit_contract.catalog, slice_context.estimate",
-      "tests": "tests/test_source_bounds.py::test_counted_scope; tests/test_source_bounds.py::test_partial"
-    },
-    {
-      "gate_id": "P0B-INIT-RUNTIME",
-      "codes": [
-        "INIT_RUNTIME_UNAVAILABLE"
-      ],
-      "requirement_source": "storyboard-director/references/production-cli.md#N2D-OPENING-REPLAY",
-      "responsible_owner": "storyboard-director",
-      "required_method": "按诊断核登记技能、脚本来源与依赖，恢复同版安装后用新进程重跑原工作线和原集建档预览，不改受限稿和在途状态。",
-      "judgement": "hard",
-      "audit_id": "P0B-1059",
-      "implementation": "audit_contract.initialize, production_runtime.load_registered_modules",
-      "tests": "tests/test_delivery_init.py::test_runtime_failure_and_retry; tests/test_entry_recovery.py::test_init_with_active_revision"
-    },
-    {
-      "gate_id": "P0B-OPENING-REPLAY",
-      "codes": [
-        "REFRESH_INIT",
-        "OPENING_REPLAY_REQUIRED",
-        "OPENING_SOURCE_UNVERIFIED"
-      ],
-      "requirement_source": "storyboard-director/references/production-cli.md#N2D-OPENING-REPLAY",
-      "responsible_owner": "storyboard-director",
-      "required_method": "对照七节立项包、本集登记与索引。按原集预览刷新差异，核准后重跑同版任务并回读回执。",
-      "judgement": "hard",
-      "audit_id": "P0B-1044",
-      "implementation": "production_contract.evaluate, audit_contract.replay",
-      "tests": "tests/test_task_contract.py::test_opening_replay; tests/test_task_contract.py::test_opening_refresh"
-    },
-    {
-      "gate_id": "P10-CHARACTER-BOARD-SOURCE",
-      "codes": [
-        "BOARD_SELECTION_MISMATCH",
-        "BOARD_SOURCE_CHANGED"
-      ],
-      "requirement_source": "visual-asset-prompt-design/SKILL.md#N2D-P10-T03",
-      "responsible_owner": "visual-asset-prompt-design",
-      "required_method": "按图号和板型分查同版目标，重核四格母版引用、角色与实际近景，按原集追加复验。",
-      "judgement": "hard",
-      "audit_id": "P10-1030",
-      "implementation": "production_contract.board_selection, production_provenance.artifact_contexts, audit_contract.replay_requests",
-      "tests": "tests/test_task_contract.py::test_board_selection_and_correction; tests/test_artifact_provenance_headers.py::test_mixed_template_witnesses"
-    },
-    {
-      "gate_id": "P0-PRODUCTION-ROOT-IDENTITY",
-      "codes": [
-        "CONFIG_LOCATION",
-        "PUBLICATION_ALIAS",
-        "PUBLICATION_CHANGED",
-        "PUBLICATION_SWAP_FAILED",
-        "PUBLICATION_ROLLBACK_FAILED"
-      ],
-      "requirement_source": "storyboard-director/references/production-cli.md#N2D-PRODUCTION-ROOT-IDENTITY",
-      "responsible_owner": "storyboard-director",
-      "required_method": "核配置所在目录、剧本只读来源与候选配对，按原工程重做暂存预检。回滚失败先保留备份，核明差异后再恢复。",
-      "judgement": "hard",
-      "audit_id": "P0-1029",
-      "implementation": "production_state.config, production_records.publish_pairs",
-      "tests": "tests/test_production_layout_v2.py::test_publication_root_matrix; tests/test_production_layout_v2.py::test_publication_rollback"
-    },
-    {
-      "gate_id": "P10-STATIC-VFX-COVERAGE",
-      "codes": [
-        "STATIC_VFX_COVERAGE_INVALID"
-      ],
-      "requirement_source": "visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07",
-      "responsible_owner": "storyboard-director",
-      "required_method": "对照独立输入核单块正文、引用列表和实际检查项，修复编译返回后按原图重跑 JSON 与 text，对读同版登记正文，不补模板槽。",
-      "judgement": "hard",
-      "audit_id": "P10-1060",
-      "implementation": "production_compile.verify_static_vfx_coverage, production.main",
-      "tests": "tests/test_n2d_templates.py::test_static_vfx_coverage_cli; tests/test_n2d_templates.py::test_static_vfx_invalid_return"
-    },
-    {
       "gate_id": "P10-IMAGE-BODY",
       "codes": [
         "IMAGE_BODY_INVALID"
@@ -613,13 +508,7 @@
       "gate_id": "P11-PANEL-DELIVERY",
       "codes": [
         "PANEL_DELIVERY_INVALID",
-        "PANEL_HISTORY_ONLY",
-        "PANEL_COVERAGE_DECISION_MISMATCH",
-        "PANEL_COVERAGE_BASIS_MISMATCH",
-        "PANEL_COVERAGE_SCOPE_MISMATCH",
-        "PANEL_COVERAGE_FILE_MISSING",
-        "PANEL_COVERAGE_DUPLICATED",
-        "PANEL_COVERAGE_REQUIRED"
+        "PANEL_HISTORY_ONLY"
       ],
       "requirement_source": "storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08",
       "responsible_owner": "storyboard-development",
@@ -638,7 +527,13 @@
         "STORYBOARD_DECISION_INVALID",
         "STORYBOARD_SCOPE_REQUIRED",
         "STORYBOARD_ARTIFACT_UNCONFIRMED",
-        "STORYBOARD_DECISION_REVISION_STALE"
+        "STORYBOARD_DECISION_REVISION_STALE",
+        "PANEL_COVERAGE_DECISION_MISMATCH",
+        "PANEL_COVERAGE_BASIS_MISMATCH",
+        "PANEL_COVERAGE_SCOPE_MISMATCH",
+        "PANEL_COVERAGE_FILE_MISSING",
+        "PANEL_COVERAGE_DUPLICATED",
+        "PANEL_COVERAGE_REQUIRED"
       ],
       "requirement_source": "design §3; audit G-06; storyboard-development/SKILL.md#N2D-P11-T04",
       "implementation": "production_resources.task (project and --decisions no-config modes) + production_validation.storyboard_acceptance_checks",
@@ -788,98 +683,6 @@
       "tests": "tests/test_n2d_templates.py::test_white_style_failure_routes_to_asset_method_and_recompiles"
     },
     {
-      "gate_id": "P10-AUDIT-READ-SCOPE",
-      "codes": [
-        "AUDIT_SCOPE_CHANGED",
-        "AUDIT_RETURN_INVALID"
-      ],
-      "requirement_source": "storyboard-director/references/production-cli.md#P10-AUDIT-READ-SCOPE",
-      "responsible_owner": "storyboard-director",
-      "required_method": "核原集场授权、双摘要与逐次回传，重建视图后复验本集、邻集和全片。",
-      "judgement": "hard",
-      "audit_id": "P10-1031",
-      "implementation": "production_records.AuditView.verify",
-      "tests": "tests/test_audit_return_scope.py::test_return_scope; tests/test_entry_recovery.py::test_audit_scope_snapshot; tests/test_entry_recovery.py::test_first_entry_voice_projection; tests/test_production_audit.py::test_unavailable_and_empty"
-    },
-    {
-      "gate_id": "P10-ENTRY-REBIND",
-      "codes": [
-        "ENTRY_REBIND_REQUIRED"
-      ],
-      "requirement_source": "storyboard-director/references/production-cli.md#N2D-FIRST-ENTRY",
-      "responsible_owner": "storyboard-director",
-      "required_method": "回原资产断点核对全部受影响场、来源版本与逐入口证明，按同版独立复读结果整体重绑。",
-      "judgement": "hard",
-      "audit_id": "P10-1037",
-      "implementation": "production_rebind.rebind",
-      "tests": "tests/test_entry_recovery.py::test_returned_rebind"
-    },
-    {
-      "gate_id": "P11-FIRST-ENTRY-EXECUTION",
-      "codes": [
-        "ENTRY_EXECUTION_INVALID"
-      ],
-      "requirement_source": "storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT",
-      "responsible_owner": "storyboard-director",
-      "required_method": "回首次交接核集场、恢复号和专业触发，受权修订对照原摘要、镜栏、相位与事件，按同版场稿逐项复验并独立复读后返回原资产任务。",
-      "judgement": "hard",
-      "audit_id": "P11-1028",
-      "implementation": "production_blocking.transition",
-      "tests": "tests/test_visual_style.py::test_scope_history_and_conflicts; tests/test_entry_recovery.py::test_first_round_trip; tests/test_entry_recovery.py::test_entry_guard_and_exit; tests/test_entry_recovery.py::test_revision_mapping_publication"
-    },
-    {
-      "gate_id": "P11-BLOCKING-DRAFT",
-      "codes": [
-        "BLOCKING_DRAFT_ONLY"
-      ],
-      "requirement_source": "storyboard-development/SKILL.md#N2D-P11-T02",
-      "responsible_owner": "storyboard-development",
-      "required_method": "仅登记当前集场的调度草稿，按原边界回传，等资产签收后再核正式交付。",
-      "judgement": "hard",
-      "audit_id": "P11-1021",
-      "implementation": "production_blocking.guard_draft",
-      "tests": "tests/test_entry_recovery.py::test_first_round_trip; tests/test_entry_recovery.py::test_scope_and_reentry; tests/test_entry_recovery.py::test_revision_mapping_rejections"
-    },
-    {
-      "gate_id": "P10-FUSED-ENTRY-BINDING",
-      "codes": [
-        "FUSED_ENTRY_INVALID"
-      ],
-      "requirement_source": "visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07",
-      "responsible_owner": "visual-asset-prompt-design",
-      "required_method": "按单元、段和出现次序复算同版场稿。事实冲突回 storyboard-development，缺图回资产，复验原入口及相邻段。",
-      "judgement": "hard",
-      "audit_id": "P10-1022",
-      "implementation": "production_records.verify_fused_entries",
-      "tests": "tests/test_fused_slots.py::test_bound_return; tests/test_fused_slots.py::test_stale_binding"
-    },
-    {
-      "gate_id": "P10-FIGURE-UNIT",
-      "codes": [
-        "P10-FIGURE-UNIT"
-      ],
-      "requirement_source": "visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-FIGURE-REGISTER",
-      "responsible_owner": "visual-asset-prompt-design",
-      "required_method": "从原目标逐版追到母版，核适用集、实物和消费位置，修后重跑分集、首次交接和全片检查。",
-      "judgement": "hard",
-      "audit_id": "P10-1047",
-      "implementation": "production_contract.figure_scope",
-      "tests": "tests/test_figure_lineage.py::test_same_number_variants; tests/test_task_contract.py::test_wrong_target_identity_and_revision_before_filtering"
-    },
-    {
-      "gate_id": "P10-STATIC-FOR-BLOCKING",
-      "codes": [
-        "BLOCKING_STATIC_INVALID"
-      ],
-      "requirement_source": "visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK",
-      "responsible_owner": "visual-asset-prompt-design",
-      "required_method": "风格决定或图稿绑定先按 visual-asset-prompt-design/references/style-library-fit-and-selection.md#N2D-STYLE-FIT 读回同版决定、卡与图，再重试交接。其他项从获准集场复查静态图、依赖与用户决定，缺源镜事实回 storyboard-development/SKILL.md#N2D-P11-T02，按原边界重验。",
-      "judgement": "hard",
-      "audit_id": "P10-1021",
-      "implementation": "production_blocking.static_basis",
-      "tests": "tests/test_entry_recovery.py::test_first_round_trip; tests/test_entry_recovery.py::test_scope_and_reentry"
-    },
-    {
       "gate_id": "P10-WHITE-DELIVERY",
       "codes": [
         "WHITE_BLOCK_REQUIRED"
@@ -904,19 +707,6 @@
       "audit_id": "P10-774",
       "implementation": "production_records.require_matching_white",
       "tests": "tests/test_p12_deliverable_contract.py::test_white_block_hard_trigger_missing_entry_is_rejected"
-    },
-    {
-      "gate_id": "P11-ENTRY-IDENTITY",
-      "codes": [
-        "ENTRY_IDENTITY_INVALID"
-      ],
-      "requirement_source": "storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT",
-      "responsible_owner": "storyboard-development",
-      "required_method": "按 N2D-P11-WORLD-STATE-CONTRACT 查本集图与人物资产、变体，逐项复核持有人和事件，回原场同版复验。",
-      "judgement": "hard",
-      "audit_id": "P11-1039",
-      "implementation": "production_storyboard.check_entry_identities",
-      "tests": "tests/test_entry_recovery.py::test_entry_identity"
     },
     {
       "gate_id": "P11-WHITE-ENTRY-STATE",

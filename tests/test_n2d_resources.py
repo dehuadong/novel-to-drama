@@ -64,21 +64,16 @@ class P0BAssemblyTests(unittest.TestCase):
     contract = "references/p0-production-contract.md"
 
     def check_sections(self, tid, rows):
-        expected = [("production-delivery-contract", self.contract, "N2D-PRODUCTION-DELIVERY-CONTRACT"),
-                    ("opening-replay", "references/production-cli.md", "N2D-OPENING-REPLAY")]
-        if tid == self.ids[0]:
-            expected.append(("production-root-identity", "references/production-cli.md",
-                             "N2D-PRODUCTION-ROOT-IDENTITY"))
+        expected = [("production-delivery-contract", self.contract, "N2D-PRODUCTION-DELIVERY-CONTRACT")]
         if tid == self.ids[1]:
             expected.append(("video-model-reference", self.contract, "N2D-VIDEO-MODEL-REFERENCE"))
-            expected.append(("n2d-p11-board-scope", "references/storyboard-and-previs.md", "N2D-P11-BOARD-SCOPE"))
         self.assertEqual(rows[-1]["dependencies"], [rid for rid, _, _ in expected])
         expected.append((tid.lower(), "SKILL.md", tid))
         self.assertEqual(len(rows), len(expected))
         for row, (rid, path, anchor) in zip(rows, expected):
-            owner = self.skill.parent / "storyboard-development" if rid == "n2d-p11-board-scope" else self.skill
-            self.assertEqual((row["id"], row["path"], row["anchor"]), (rid, f"{owner.name}/{path}", anchor))
-            source = (owner / path).read_text(encoding="utf-8")
+            self.assertEqual((row["id"], row["path"], row["anchor"]),
+                             (rid, f"storyboard-director/{path}", anchor))
+            source = (self.skill / path).read_text(encoding="utf-8")
             self.assertEqual(anchor_count(source, anchor), 1)
             self.assertEqual(row["content"], section_by_anchor(source, anchor))
             self.assertTrue(row["content"].partition("\n")[2].strip())
@@ -120,7 +115,7 @@ class P0BAssemblyTests(unittest.TestCase):
                         key = (row["id"], row["version"], row["path"], row["anchor"], digest)
                         restored.append(unique.setdefault(key, row))
                     self.assertEqual(restored, isolated[tid]["resources"])
-                self.assertEqual(len(unique), 2 + size + len(set(subset) & set(self.ids[:2])) + (self.ids[1] in subset))
+                self.assertEqual(len(unique), 1 + size + int(self.ids[1] in subset))
         for i in (4, 1, 3, 1, 4):
             self.assertEqual(task(self.ids[i]), isolated[self.ids[i]])
         downstream = task_with_context("N2D-P10-T01")
@@ -135,13 +130,8 @@ class P0BAssemblyTests(unittest.TestCase):
             copy = root / "skills" / self.skill.name
             registry = "references/resource-registry.json"
             (copy / "references").mkdir(parents=True)
-            for path in ("SKILL.md", self.contract, registry, "references/production-cli.md", "references/task-definitions.json"):
+            for path in ("SKILL.md", self.contract, registry, "references/task-definitions.json"):
                 shutil.copyfile(self.skill / path, copy / path)
-            board = Path("storyboard-development/references/storyboard-and-previs.md")
-            (copy.parent / board).parent.mkdir(parents=True)
-            shutil.copyfile(self.skill.parent / board, copy.parent / board)
-            owner = board.parent.parent / "SKILL.md"
-            shutil.copyfile(self.skill.parent / owner, copy.parent / owner)
             self.assertEqual(task(tid, root=root), original)
             data = json.loads((copy / registry).read_bytes())
             record = next(r for r in data["resources"] if r["id"] == "production-delivery-contract")
@@ -162,34 +152,6 @@ class P0BAssemblyTests(unittest.TestCase):
 
 
 class ResourceTests(unittest.TestCase):
-    def test_method_source_coordinates(self):
-        from production_resources import _read_resource
-        raw = "😀\r\n# ROOT\r\n~~~\r\n## N2D-P11-TPL-A\r\n~~~\r\n<!-- N2D-P11-TPL-A -->\r\n## 细节\r\n实文\r\n# 结束"
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            path = root / "text.md"
-            path.write_bytes(raw.encode())
-            text = path.read_text(encoding="utf-8")
-            entries = {"whole":dict(id="whole",path=path.name,version="1"),
-                       "part":dict(id="part",path=path.name,version="2",anchor="N2D-P11-TPL-A")}
-            loc = {}
-            for key in entries:
-                value = _read_resource(key,root,entries,loc)
-                _,_,_,digest,start,end = loc[key]
-                self.assertEqual(digest, hashlib.sha256(raw.encode()).hexdigest())
-                self.assertEqual(value["content"],text[start:end])
-            self.assertEqual(loc["whole"][4:],(0,len(text)))
-            self.assertEqual(loc["part"][4:],(text.index("<!--"),text.index("# 结束")))
-            old = loc["part"]
-            path.write_bytes(text.encode())
-            _read_resource("part",root,entries,loc)
-            self.assertNotEqual(old[3],loc["part"][3])
-            self.assertEqual(old[4:],loc["part"][4:])
-            path.write_bytes((text+"\n## N2D-P11-TPL-A\n").encode())
-            with self.assertRaises(ConfigError) as caught:
-                _read_resource("part",root,entries,loc)
-            self.assertEqual(caught.exception.code,"ANCHOR_AMBIGUOUS")
-
     def test_figure_supplement_and_video_handoff_resources(self):
         def bodies(key, **context):
             return {item["id"]: item["content"] for item in task_with_context(key, context)["resources"]}
@@ -748,8 +710,7 @@ class ResourceTests(unittest.TestCase):
                              [f"N2D-P0B-T{j:02d}" for j in range(1, i)])
             expected = [f"n2d-p0b-t{i:02d}"]
             self.assertEqual(result["required_resources"], expected)
-            extra = {1: ["production-root-identity"], 2: ["video-model-reference", "n2d-p11-board-scope"]}
-            actual_expected = ["production-delivery-contract", "opening-replay"] + extra.get(i, []) + expected
+            actual_expected = ["production-delivery-contract"] + (["video-model-reference"] if i == 2 else []) + expected
             self.assertEqual([r["id"] for r in result["resources"]], actual_expected)
             if i == 2:
                 for token in ("production_spec.video_model", "seedance25-v1", "authorization_id",
@@ -1971,7 +1932,7 @@ class ResourceTests(unittest.TestCase):
                     self.assertEqual(loaded["content"], evidence)
                     self.assertEqual(collaboration_id in ids, context.get("cross_professional_review") is True)
                     self.assertEqual(ids.count(collaboration_id), int(context.get("cross_professional_review") is True))
-                    self.assertEqual(result["definition_version"], "5")
+                    self.assertEqual(result["definition_version"], "3")
 
         design_off = {item["id"] for item in task("N2D-P11-BLOCK-T01")["resources"]}
         design_on = {item["id"] for item in task(
