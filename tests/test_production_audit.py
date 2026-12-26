@@ -215,8 +215,20 @@ class AuditTests(unittest.TestCase):
                           allowed_changes=["第二场另起，甲重新持杯"],
                           text_evidence="前集放下杯后抬眼，第二场开始时重新持杯。",
                           wiring_evidence="REFPLAN-002 和 REFPLAN-101 以图1保持甲的身份。")
+        self.record_budgets()
+
+    def record_budgets(self, only=None):
+        import production_contract as pc
         definitions = pc.index(pc.ROOT, "task-definitions.json", "tasks")
-        for ledger in (self.first,self.second):
+        from production_project import records
+        data, _, rows, _ = records(self.path, WL, include_reviews=True)
+        state = read(self.root / "production-state.json")
+        source = pc.read_script(self.root, data)
+        units, _ = pc.catalog(data, state, WL, script=source)
+        for uid, ledger in zip(UNITS, (self.first, self.second)):
+            if only and uid != only:
+                continue
+            scoped, _ = pc.select(rows, uid, WL, False)
             with ledger.open("a", encoding="utf-8") as f:
                 for tid, entry in definitions.items():
                     if (pc.HORIZONTAL_ID.fullmatch(tid) or entry["phase"]=="P0-B" or
@@ -229,8 +241,12 @@ class AuditTests(unittest.TestCase):
                         context["video_requirements"] = dict(planned_generation_duration_ms=6000,
                             reference_counts=dict(image=1,video=0,audio=0),prompt_characters=1500)
                     job = dict(speakers=[],context=context,budget=dict(limit=500000,reserve=50,output=500))
-                    # No pass values supplied. Only conditions and budget are replayable.
+                    # Derive the receipt from the real pairs. No verdict is supplied.
+                    budget = pc.measure(self.root, data, state, source, units, uid, WL,
+                                        tid, entry["phase"], scoped, job, ledger.read_text(encoding="utf-8"))[-1]
+                    budget.pop("readings")
                     f.write(f"\n### {tid} · 复验 · UNVERIFIED · t\n复算输入 · "+json.dumps(job)+"\n")
+                    f.write("送读回执 · " + json.dumps(budget, ensure_ascii=False) + "\n")
         self.open_unit(UNITS[1])
 
     def join(self, value):
@@ -426,6 +442,8 @@ class AuditTests(unittest.TestCase):
         rebind(review, body.replace("放杯与抬眼两拍齐全", "先看杯落桌，再核抬眼反应"), grant=False)
         attempt("P14_SIGNOFF")
         rebind(review, (self.root/review["path"]).read_text())
+        attempt("INPUT_REPLAY_REQUIRED")
+        self.record_budgets(UNITS[1])
         attempt()
         full = audit.audit(self.path)
         self.assertEqual(full["exit"], 0, str(full["reports"][1]["issues"])[:500])

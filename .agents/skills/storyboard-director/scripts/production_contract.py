@@ -284,6 +284,8 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
         for kind in result["kinds"]:
             if kind in ("reference_plan", "generation_segment") and not any(row["kind"] == kind for row in targets):
                 result["pending"].append("UNEXPANDED:" + kind)
+    if HORIZONTAL_ID.fullmatch(tid) and seen:
+        targets = [r for r in targets if r["id"] in expected]
     for r in targets:
         expected.setdefault(r["id"], (r["kind"], "已登记对象，源侧覆盖另核"))
     if HORIZONTAL_ID.fullmatch(tid) and not result["estimate"]:
@@ -563,16 +565,13 @@ def report(result, parents, old):
             for entry in manifest[key]:
                 lines.append(f"- {label} · {cell(entry)}")
     job = result["request"]
-    if tid in BOARD_TASKS and job.get("objects") and not result["estimate"]:
-        bindings = {obj["id"]: obj["binding"] for obj in result["objects"] if "binding" in obj}
-        job = dict(job, objects=[dict(o, binding=bindings[o["id"]]) if isinstance(o, dict)
-                                 and o.get("id") in bindings else o for o in job["objects"]])
     request = json.dumps(job, ensure_ascii=False).replace("|", r"\u007c").replace("<", r"\u003c")
     lines.append("复算输入 · " + request)
     if "opening_receipt" in result:
         lines.append("开工依据 · " + result["opening_receipt"])
     budget = result.get("budget")
     if budget:
+        lines.append("送读回执 · " + json.dumps(budget, ensure_ascii=False).replace("|", r"\u007c").replace("<", r"\u003c"))
         lines.append("预算报账 · {algorithm} · {unit} · 全读 {full_input} · 切片 {slice_input} · "
                      "每批上限 {limit} · 预留 {reserve} · 可用输入 {available} · 方法数 {resource_count} · "
                      "分批累计输入 {total_input} · 预计输出合计 {total_output}".format(**budget))
@@ -641,9 +640,26 @@ def _registered_duties(root, data, state, phase, wl, rows, audit_unit):
             continue
         text = snapshot(safe(root, f"交付/{wl}/分集登记/{uid}.md"))
         text = text or ""
-        if phase != "P10" and "## 任务契约与核销历史" not in text:
+        if phase != "P10" and "### N2D-" not in text:
             continue
         scoped, _ = select(rows, uid, wl, len(units) == 1)
+        from audit_contract import replay_requests
+        receipts = {}
+        # The independent auditor replays the same jobs from its sealed unit
+        # view below the phase checks. Ordinary check must do so here.
+        from production_records import AuditView
+        measured = {} if isinstance(state, AuditView) else replay_requests(text, tasks, receipts=receipts)
+        for (task_id, _), job in measured.items():
+            try:
+                source = read_script(root, data)
+                budget = measure(root, data, state, source, units, uid, wl, task_id, phase, scoped, job, text)[-1]
+                budget.pop("readings")
+                diag = verify_budget(task_id, uid, job, receipts, budget)
+            except (ValueError, OSError) as exc:
+                diag = budget_diagnostic("INPUT_SLICE_INVALID", task_id, uid,
+                                         detail=f"{getattr(exc, 'code', 'UNREADABLE')}: {exc}")
+            if diag:
+                checks.append(dict(id="TASK-INPUT-BUDGET", unit=uid, status=diag["status"], diagnostic=diag))
         actual = {(r["id"], r["kind"]) for r in scoped}
         if phase == "P10":
             from audit_contract import replay_requests
@@ -682,27 +698,177 @@ def _registered_duties(root, data, state, phase, wl, rows, audit_unit):
     return checks
 
 
-def budget_inputs(rows, request, tid, phase):
-    """Use the identical input set for task execution and independent replay."""
+def budget_inputs(rows, request, tid, phase, *, previous=()):
+    """Build roots from the authorized unit, before following versioned edges."""
     extra = request.get("inputs", [])
     if not isinstance(extra, list) or any(not isinstance(k, str) for k in extra):
         raise Error("INVALID_INPUT_RECORDS", tid)
-    missing = set(extra) - {r["id"] for r in rows}
-    if missing:
-        raise Error("MISSING_INPUT", str(sorted(missing)))
-    def needed(row):
-        stage = row["source_locator"]["path"][:3]
+    for ident in extra:
+        if sum(r["id"] == ident for r in rows) != 1:
+            raise Error("MISSING_INPUT", ident)
+    objects = request.get("objects", [])
+    if not isinstance(objects, list) or any(not isinstance(o, dict) or not isinstance(o.get("id"), str)
+                                            for o in objects):
+        raise Error("INVALID_OBJECTS", tid)
+    named = set(previous) | {o["id"] for o in objects}
+    horizontal = HORIZONTAL_ID.fullmatch(tid)
+    scenes = {r["payload"]["scene_id"] for r in rows if r["kind"] == "storyboard" and r["id"] in named}
+
+    def reason(row):
+        stage, kind = row["source_locator"]["path"][:3], row["kind"]
         if row["id"] in extra:
-            return True
+            if stage > phase and not (phase in ("P11", "P12") and kind == "voice_profile"):
+                raise Error("INPUT_SLICE_INVALID", "非获准上游 " + row["id"])
+            return "显式增补"
+        if any(o["id"] == row["id"] for o in objects) and stage == phase:
+            return "原任务对象"
+        if tid in ("N2D-P10-T01", "N2D-P10-T02"):
+            if kind == "inventory" or (tid.endswith("T02") and kind == "style"):
+                return "盘点与判型"
+            return
+        if horizontal and stage == "P11":
+            if scenes and not any(s in Path(row["source_locator"]["path"]).parts or
+                                  s == Path(row["source_locator"]["path"]).stem for s in scenes):
+                return
+            if kind == "professional_review":
+                if row["payload"]["findings"] or row["payload"]["task_id"] == tid:
+                    return "同场意见与返修依据"
+                return
+            if kind in ("storyboard", "sound_event"):
+                return "原场与前后相位"
+            return
         if phase == "P12" and tid.endswith(("T01", "T02", "T03")):
-            return (stage < "P12" or row["kind"] == "voice_profile" or
-                    (stage == "P12" and row["kind"] != "previs_prompt" and
-                     (not tid.endswith("T01") or row["kind"] == "generation_segment")))
-        if tid == "N2D-P13-T01":
-            return stage == "P10" or row["kind"] == "voice_profile"
-        return phase != "P0-B" and (stage <= phase or
-                (phase in ("P11", "P12") and row["kind"] == "voice_profile"))
-    return [r for r in rows if needed(r)]
+            if (stage < "P12" or kind == "voice_profile" or
+                    (stage == "P12" and kind != "previs_prompt" and
+                     (not tid.endswith("T01") or kind == "generation_segment"))):
+                return "投喂依据"
+        elif tid == "N2D-P13-T01":
+            if stage == "P10" or kind == "voice_profile":
+                return "声线依据"
+        elif phase != "P0-B" and (stage <= phase or (phase in ("P11", "P12") and kind == "voice_profile")):
+            return "本集有效图" if kind == "image_target" else "本集" + kind
+
+    return [dict(row, reason=why) for row in rows if (why := reason(row))]
+
+
+def dependencies(roots, available, returns):
+    from production_project import _declared_refs, reference_targets, is_script_ref
+    from slice_context import key
+    selected, active = {}, set()
+
+    def visit(row):
+        k = key(row)
+        if k in active:
+            raise Error("INPUT_SLICE_INVALID", "循环引用 " + str(k))
+        if k in selected:
+            return
+        active.add(k)
+        selected[k] = row
+        project = row["scope"]["project"]
+        if row["kind"] == "professional_review":
+            for ref in row["payload"]["source_refs"]:
+                linked = [r for r in available if r["source_locator"]["artifact_id"] == ref["artifact_id"]
+                          and all(r["version"][f] == ref[f] for f in ("revision", "sha256"))]
+                if not linked:
+                    raise Error("INPUT_SLICE_INVALID", "意见来源待核 " + ref["artifact_id"])
+                for target in linked:
+                    visit(dict(target, reason="意见来源 " + row["id"]))
+        for ref, _ in _declared_refs(row):
+            if is_script_ref(ref, project):
+                continue
+            matches, err = reference_targets(ref, project, available)
+            if err:
+                raise Error("INPUT_SLICE_INVALID", f'{row["id"]} {err} {ref}')
+            for target in matches:
+                if any(ref[f] != target["version"][f] for f in ("revision", "sha256") if f in ref):
+                    raise Error("INPUT_SLICE_INVALID", "换版 " + target["id"])
+                # The incoming placement is verified by occurrence. Never
+                # resolve an arbitrary cycle by dropping a board dependency.
+                if (row["id"], key(target)) in returns:
+                    continue
+                visit(dict(target, reason="依赖 " + row["id"]))
+        active.remove(k)
+
+    for row in roots:
+        visit(row)
+    return [selected[key(r)] for r in available if key(r) in selected]
+
+
+def measure(root, data, state, source, units, uid, wl, tid, phase, rows, request, text):
+    from production_records import AuditView
+    from slice_context import key
+    context = request.get("context", {})
+    bodies = []
+    methods, warnings, capacity = assemble(tid, context, data, state, wl, uid, bodies=bodies)
+    previous = previous_objects(text, tid, context)
+    roots = budget_inputs(rows, request, tid, phase, previous=previous)
+    available, returns = list(rows), set()
+    if phase == "P10" and tid in FIGURE_TASKS:
+        view = state if isinstance(state, AuditView) else AuditView(state, wl, ["P10"], uid, len(units) > 1)
+        if view.return_evidence is None:
+            view.binding_evidence(data, root, rows)
+        proof = view.return_evidence or {}
+        from production_records import read_pair
+        for art in proof.get("sources", []):
+            if not belongs(dict(payload={}, source_locator=art), uid, set(), len(units) == 1):
+                continue
+            board = next((r for r in rows if r["source_locator"]["artifact_id"] == art["artifact_id"]), None)
+            if not board:
+                md, obj = read_pair(root, art)
+                item = obj["records"][0]
+                board = dict(id=item["id"], kind=item["kind"], scope=dict(project=data["production_project_id"], workline=wl),
+                             source_locator=dict(artifact_id=art["artifact_id"], record_id=item["id"], path=art["path"],
+                                                 record_path=art["record_path"], locator=item["locator"],
+                                                 line=locator_text(md, item["locator"])[1]),
+                             version=dict(revision=art["revision"], sha256=art["sha256"]),
+                             record_sha256=art["record_sha256"], payload=dict(item["data"], uses=item["uses"]))
+                available.append(board)
+            roots.append(dict(board, reason="本集场稿回传"))
+            for point in proof["points"]:
+                if point["path"] == art["path"]:
+                    returns.add((point["image"]["record_id"], key(board)))
+        # A stage-only view hides the board until the return has been proven.
+        # Use the same stable position in the full and restricted views.
+        available.sort(key=lambda r: r["kind"] == "storyboard")
+        roots.sort(key=lambda r: r["kind"] == "storyboard")
+    upstream = roots
+    groups = []
+    if phase == "P10" or HORIZONTAL_ID.fullmatch(tid):
+        upstream = dependencies(roots, available, returns)
+        if tid in ("N2D-P10-T03", "N2D-P10-T04"):
+            targets = list(outputs_for(tid, ["image_target"], roots, context))
+            fixed = [r for r in roots if r not in targets or r["id"] in request.get("inputs", [])]
+            if len(targets) > 1:
+                def groups():
+                    return [(r["id"], dependencies(fixed + [r], available, returns)) for r in targets]
+    absent = {k: v for k,v in previous.items() if not any(r["id"] == k for r in rows)
+              and not any(o["id"] == k for o in request.get("objects", []))}
+    identity = dict(task=tid, workline=wl, unit=uid, pending=absent, revision=source["revision"],
+                    path=data["script_input"]["path"], sha256=source["sha256"], scope=state["range"])
+    budget = estimate(root, source["content"], units, uid, state["range"], methods, upstream, request,
+                      bodies=bodies, identity=identity, groups=groups)
+    return methods, warnings, capacity, upstream, budget
+
+
+def budget_diagnostic(code, tid, uid, budget=None, detail=None):
+    from production_gate_contract import enrich_envelope
+    worst = max(budget["batches"], key=lambda b:b["input"]) if budget else {}
+    diag = dict(code=code, field="budget.batches", actual=worst.get("input"), limit=(budget or {}).get("available"),
+                status="UNVERIFIED" if code == "INPUT_REPLAY_REQUIRED" else "FAIL",
+                evidence=dict(task=tid, unit=uid, parts=worst.get("parts"), objects=worst.get("objects"),
+                              costs=worst.get("costs"), sha256=worst.get("sha256")),
+                reason=detail or worst.get("reason") or "缺少同版送读依据，不能核定预算")
+    enrich_envelope([diag])
+    return diag
+
+
+def verify_budget(tid, uid, job, receipts, budget):
+    if budget["oversize"]:
+        return budget_diagnostic("PART_OVER_LIMIT", tid, uid, budget)
+    stored = receipts.get((tid, _snapshot(job)))
+    if _snapshot(stored) != _snapshot([budget]):
+        return budget_diagnostic("INPUT_REPLAY_REQUIRED", tid, uid, budget,
+                                 "无同版送读回执或批界、原件、额度、方法已变，回原对象复验")
 
 
 def evaluate(path, wl, uid, tid, phase, request, planning):
@@ -735,7 +901,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
     phases = data["scope"]["enabled_phases"]
     boards = board_scope(data, state, wl, uid) if "P11" in phases else None
     managed(rel, old, unit_page(wl, units[uid], refs, limit, phases, boards))
-    if not isinstance(request, dict) or set(request) - {"context", "objects", "inputs", "budget", "review", "speakers", "figure_reviews"}:
+    if not isinstance(request, dict) or set(request) - {"context", "objects", "inputs", "full_paths", "budget", "review", "speakers", "figure_reviews"}:
         raise Error("INVALID_CONTRACT_INPUT", tid)
     if "figure_reviews" in request and (tid not in FIGURE_TASKS or planning
             or not isinstance(request["figure_reviews"], dict) or not request.get("review")):
@@ -769,10 +935,6 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                 result["context"] = dict(result["context"], storyboard_artifact=choice["panel_methods"])
                 request = dict(request, context=result["context"])
         result["request"] = request
-        methods, warnings, capacity = assemble(tid, result["context"], data, state, wl, uid)
-        result.update(methods=methods, warnings=warnings)
-        if capacity and capacity != "satisfied":
-            result["pending"].append("MODEL_CAPACITY:" + capacity)
         _, _, all_rows, diagnostics = records(path, wl, include_reviews=True, state_override=state)
         if tid in FIGURE_TASKS:
             result["figure_scope"] = figure_scope(all_rows, units, state, wl)
@@ -790,12 +952,22 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                               for r in rows if r["kind"] == kind]
                     if actual != result["segments"]:
                         result["failures"].append("BOARD_PLAN_MISMATCH:" + kind)
-        upstream = budget_inputs(rows, request, tid, phase)
+        if tid in BOARD_TASKS and isinstance(request.get("objects"), list) and request["objects"]:
+            bindings = {r["id"]:board_binding(r) for r in rows if board_type(r)}
+            request = dict(request, objects=[dict(o, binding=bindings[o["id"]])
+                           if isinstance(o, dict) and isinstance(o.get("id"), str) and o["id"] in bindings and "binding" not in o and "legacy_source" not in o else o
+                           for o in request["objects"]])
+            result["request"] = request
+        methods, warnings, capacity, upstream, budget = measure(
+            root, data, state, source, units, uid, wl, tid, phase, rows, request, old)
+        result.update(methods=methods, warnings=warnings, budget=budget, readings=budget.pop("readings"))
+        if capacity and capacity != "satisfied":
+            result["pending"].append("MODEL_CAPACITY:" + capacity)
         result["inputs"] = [dict(r["source_locator"], **r["version"], record_sha256=r["record_sha256"])
                             for r in upstream]
-        result["budget"] = estimate(root, source["content"], units, uid, state["range"], methods, upstream, request)
-        if result["budget"]["oversize"]:
+        if budget["oversize"]:
             result["failures"].append("PART_OVER_LIMIT")
+            result["budget_issue"] = budget_diagnostic("PART_OVER_LIMIT", tid, uid, budget)
         if phase != "P0-B" and tid != "N2D-P10-T01":
             required = set()
             if "P10" in data["scope"]["enabled_phases"]:
@@ -885,6 +1057,8 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                         tid, source, wl, units[uid], methods, request, old, data, state)
     except (ValueError, OSError) as exc:
         code = getattr(exc, "code", "INPUT_UNREADABLE")
+        if code in ("INPUT_SLICE_INVALID", "INPUT_BATCH_INVALID"):
+            result["budget_issue"] = budget_diagnostic(code, tid, uid, detail=str(exc))
         key = "pending" if code in ("NEEDS_DECISION", "CONTEXT_REQUIRED", "BUDGET_REQUIRED", "LINES_REQUIRED") else "failures"
         result[key].append(f"{code}: {exc}")
     if not planning and not request.get("review"):

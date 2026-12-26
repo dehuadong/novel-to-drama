@@ -2,6 +2,13 @@
   "schema_version": 1,
   "resources": [
     {
+      "id": "task-input-budget",
+      "path": "storyboard-director/references/production-cli.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "TASK-INPUT-BUDGET"
+    },
+    {
       "id": "opening-replay",
       "path": "storyboard-director/references/production-cli.md",
       "kind": "markdown",

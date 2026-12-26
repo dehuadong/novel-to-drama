@@ -1,5 +1,12 @@
 {
   "schema_version": 1,
+  "delivery": [
+    {
+      "id": "N2D-TASK-DELIVERY-AUDIT",
+      "definition_version": "2",
+      "required_resources": ["task-input-budget"]
+    }
+  ],
   "tasks": [
     {
       "id": "N2D-P0B-T01",

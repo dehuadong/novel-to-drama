@@ -4,6 +4,22 @@
   "note": "Current traceability registry for all audit findings addressed under #728; each entry names a runtime gate and real regression tests. Unregistered low-level codes still receive RUNTIME-DIAG-<code> fallback fields through the diagnostic contract.",
   "gates": [
     {
+      "gate_id": "TASK-INPUT-BUDGET",
+      "codes": [
+        "PART_OVER_LIMIT",
+        "INPUT_SLICE_INVALID",
+        "INPUT_REPLAY_REQUIRED",
+        "INPUT_BATCH_INVALID"
+      ],
+      "requirement_source": "storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT",
+      "responsible_owner": "storyboard-director",
+      "required_method": "按原对象、原额度与修订核实读物、依赖及分界，补定位或合法分批，回原任务重估并逐批复验。",
+      "judgement": "hard",
+      "audit_id": "TASK-1046",
+      "implementation": "slice_context.estimate",
+      "tests": "tests/test_task_input_budget.py::test_exact_boundary"
+    },
+    {
       "gate_id": "PRODUCTION-SOURCE-BOUNDS",
       "codes": [
         "SCOPE_NOT_LOCATED",
