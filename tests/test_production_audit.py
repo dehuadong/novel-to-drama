@@ -163,7 +163,7 @@ def episode_project(case, *, partial=False):
     workspace = Path(tmp.name).resolve()
     project = workspace/"production-project.json"
     shutil.copyfile(script, workspace/"script.md")
-    decisions = [d for d in state["decisions"][:-1] if d["key"] != "visual_style"]
+    decisions = state["decisions"][:-1]
     preview = init.state.initialize(project, cfg, decisions=decisions)
     init.state.initialize(project, cfg, True, decisions=decisions, preview_id=preview["preview_id"])
     args = project, WL, UNITS[0]
@@ -180,23 +180,6 @@ def episode_project(case, *, partial=False):
 
 
 class AuditTests(unittest.TestCase):
-
-    def test_pending_rebind_excludes_audit(self):
-        from production_state import RECOVERY_KIND
-        p = self.root/"production-state.json"
-        state = json.loads(p.read_text())
-        state["open_questions"].append(json.dumps(dict(kind=RECOVERY_KIND, mode="rebind_entry",
-            workline=WL, pending=["SC000001"], recovery_id="rebind:test")))
-        p.write_text(json.dumps(state))
-        for call in (lambda: records(self.path, WL), lambda: audit.audit(self.path),
-                     lambda: audit.audit(self.path, WL, UNITS[0], "P10")):
-            try:
-                result = call()
-            except Error as exc:
-                self.assertEqual(exc.code,"ENTRY_REBIND_REQUIRED")
-            else:
-                self.assertIn("ENTRY_REBIND_REQUIRED", str(result))
-
     def setUp(self):
         self.path, self.orders = episode_project(self)
         self.root = self.path.parent
@@ -215,20 +198,8 @@ class AuditTests(unittest.TestCase):
                           allowed_changes=["第二场另起，甲重新持杯"],
                           text_evidence="前集放下杯后抬眼，第二场开始时重新持杯。",
                           wiring_evidence="REFPLAN-002 和 REFPLAN-101 以图1保持甲的身份。")
-        self.record_budgets()
-
-    def record_budgets(self, only=None):
-        import production_contract as pc
         definitions = pc.index(pc.ROOT, "task-definitions.json", "tasks")
-        from production_project import records
-        data, _, rows, _ = records(self.path, WL, include_reviews=True)
-        state = read(self.root / "production-state.json")
-        source = pc.read_script(self.root, data)
-        units, _ = pc.catalog(data, state, WL, script=source)
-        for uid, ledger in zip(UNITS, (self.first, self.second)):
-            if only and uid != only:
-                continue
-            scoped, _ = pc.select(rows, uid, WL, False)
+        for ledger in (self.first,self.second):
             with ledger.open("a", encoding="utf-8") as f:
                 for tid, entry in definitions.items():
                     if (pc.HORIZONTAL_ID.fullmatch(tid) or entry["phase"]=="P0-B" or
@@ -241,12 +212,8 @@ class AuditTests(unittest.TestCase):
                         context["video_requirements"] = dict(planned_generation_duration_ms=6000,
                             reference_counts=dict(image=1,video=0,audio=0),prompt_characters=1500)
                     job = dict(speakers=[],context=context,budget=dict(limit=500000,reserve=50,output=500))
-                    # Derive the receipt from the real pairs. No verdict is supplied.
-                    budget = pc.measure(self.root, data, state, source, units, uid, WL,
-                                        tid, entry["phase"], scoped, job, ledger.read_text(encoding="utf-8"))[-1]
-                    budget.pop("readings")
+                    # No pass values supplied. Only conditions and budget are replayable.
                     f.write(f"\n### {tid} · 复验 · UNVERIFIED · t\n复算输入 · "+json.dumps(job)+"\n")
-                    f.write("送读回执 · " + json.dumps(budget, ensure_ascii=False) + "\n")
         self.open_unit(UNITS[1])
 
     def join(self, value):
@@ -442,8 +409,6 @@ class AuditTests(unittest.TestCase):
         rebind(review, body.replace("放杯与抬眼两拍齐全", "先看杯落桌，再核抬眼反应"), grant=False)
         attempt("P14_SIGNOFF")
         rebind(review, (self.root/review["path"]).read_text())
-        attempt("INPUT_REPLAY_REQUIRED")
-        self.record_budgets(UNITS[1])
         attempt()
         full = audit.audit(self.path)
         self.assertEqual(full["exit"], 0, str(full["reports"][1]["issues"])[:500])
@@ -528,41 +493,6 @@ class AuditTests(unittest.TestCase):
                 last.write_bytes(files[last.name].encode())
                 verify_offline(copy, files)
 
-    def test_unavailable_and_empty(self):
-        import production_contract
-        self.complete()
-        self.join(self.cross)
-        original = production_contract.select
-
-        def select(rows, uid, wl, single):
-            if uid == UNITS[0]:
-                raise Error("UNIT_NOT_IN_INVENTORY", uid)
-            return original(rows, uid, wl, single)
-
-        with patch.object(production_contract, "select", select), patch.object(audit, "seam") as seam:
-            first, second = audit.audit(self.path)["reports"]
-            seam.assert_not_called()
-            self.assertEqual([i["code"] for i in first["issues"]], ["UNIT_NOT_IN_INVENTORY"])
-            self.assertEqual(first["issues"][0]["owner"], "storyboard-director")
-            self.assertTrue(second["objects"])
-        with patch("production_project.records", side_effect=PermissionError("不可读")):
-            first = audit.audit(self.path, WL, UNITS[0], "P10")["reports"][0]
-            self.assertEqual(first["read_scope"], "UNVERIFIED")
-            self.assertEqual([i["code"] for i in first["issues"]], ["UNREADABLE"])
-            self.assertEqual(first["exit"], 2)
-        path = self.root / "production-state.json"
-        state = read(path)
-        state["artifacts"] = []
-        for phase in state["phases"]:
-            phase.update(lifecycle="pending", review_status="not_started")
-        with self.first.open("a", encoding="utf-8") as ledger:
-            job = dict(context=dict(continuity_review=True), objects=[dict(
-                id="INV", kind="inventory", basis="分集清单")], budget=dict(limit=500000, reserve=50, output=500))
-            ledger.write("\n### N2D-P10-T01 · 复验 · UNVERIFIED · t\n复算输入 · " + json.dumps(job) + "\n")
-        save(path, state)
-        result = audit.audit(self.path, WL, UNITS[0], "P10")["reports"][0]
-        self.assertIn("MISSING_OBJECT", {i["code"] for i in result["issues"]})
-
     def test_real_task_replay_missing_file_and_preview(self):
         import production_contract as contract
         self.complete()
@@ -576,12 +506,6 @@ class AuditTests(unittest.TestCase):
         task = next(t for t in view["reports"][0]["tasks"] if t["task"]=="N2D-P10-T01")
         self.assertEqual(task["budget"],result["budget"])
         self.assertEqual(task["methods"],result["methods"])
-        self.assertEqual(task["budget"]["algorithm"], "unicode-codepoint-v3")
-        receipt = self.second.read_bytes()
-        self.second.write_bytes(receipt.replace(task["budget"]["origin_stamp"].encode(), b"stale"))
-        changed = audit.audit(self.path, WL, UNITS[1], "P10")
-        self.assertIn("INPUT_REPLAY_REQUIRED", str(changed["reports"][0]["issues"]))
-        self.second.write_bytes(receipt)
         video = self.root/f"P12-video-prompts/{WL}/EP0002-video.md"
         saved = video.read_bytes()
         video.unlink()

@@ -29,7 +29,7 @@ description: 为当前获准使用的剧本设计人物、场景、道具、静�
 输入：storyboard-director 的 P0-B 独立制作配置、当前工作线、获准剧本、本批范围、已有资产及本任务依赖的成果。
 
 按 `references/image-prompt-delivery.md#N2D-P10-M01` 查询项目、逐场提取六类资产、匹配并判断变体。仅在核场景实体、数量、状态或跨场连续性时必读 `references/scene-prop-vfx-assets.md#N2D-P10-M06`。
-盘点必读 `references/image-prompt-delivery.md#N2D-P10-FIGURE-REGISTER`，分列母版、变体、实物实例和应有集。查询候选不能代替实体判断，未索引源稿须人工读取。同时从真实剧本提取供后续风格适配使用的视觉需求画像，至少记录叙事类型/气质、时代地域、人物身份与造型差异、主要场景及空间、实际光源/时段/天气、动作与特效规模、特殊视觉需求、不可改变的剧本事实；每项标明剧本事实或专业观察。此处只提取事实与需求，不检索风格卡、不选择或推荐风格。输出：本批增量资产清单、匹配及变体记录、必要关系、视觉需求画像和待核事项，保留实际剧本版本及范围。
+查询候选不能代替实体判断，未索引源稿须人工读取。同时从真实剧本提取供后续风格适配使用的视觉需求画像，至少记录叙事类型/气质、时代地域、人物身份与造型差异、主要场景及空间、实际光源/时段/天气、动作与特效规模、特殊视觉需求、不可改变的剧本事实；每项标明剧本事实或专业观察。此处只提取事实与需求，不检索风格卡、不选择或推荐风格。输出：本批增量资产清单、匹配及变体记录、必要关系、视觉需求画像和待核事项，保留实际剧本版本及范围。
 
 ### N2D-P10-T02 风格与模板选型
 
@@ -40,7 +40,7 @@ N2D-P10-T01 必须先完成剧本/资产盘点和视觉需求提取。按获准�
 
 首次选型或用户明确复选时，有指定先核适配，无指定才按剧本视觉需求画像、确认媒介和 catalog 登记值调用 `production.py style recommend` 推荐。UNRANKED 时定向检索，比较少量完整卡片，说明首选、必要备选、依据、取舍和风险。推荐完成后必须请用户明确采纳、另选或授权代选。用户只确认画幅、只授权执行全流程、未回复或没有反对，不等于确认视觉风格。`decision_required` 不作确认回执。推荐未获确认只记 recommended，不交下游锁定。
 
-确认后按 N2D-STYLE-FIT 登记并读回选定决定，按 N2D-P10-M09 写三部分 style.md，登记 style_ref、版本、适用分支、逐槽取舍、正文定位和确认来源。按 N2D-P10-M03 核模板固定项。变更获准后留旧引用查影响，复核受影响目标，恢复原任务。
+确认后按 N2D-P10-M09 写三部分 style.md，登记 style_ref、版本、适用分支、逐槽取舍、正文定位和确认来源。按 N2D-P10-M03 核模板固定项。变更获准后留旧引用查影响，复核受影响目标，恢复原任务。
 
 输入：storyboard-director 的 P0-B 独立制作配置、当前工作线、获准剧本、N2D-P10-T01 清单与视觉需求、既有风格记录。
 输出：继承时给出已核基准、适用范围及变更项。选型时交剧本视觉需求画像、完整卡片适配证据、专业建议及待裁定项，确认后交正式基准。
@@ -53,20 +53,12 @@ N2D-P10-T01 必须先完成剧本/资产盘点和视觉需求提取。按获准�
 按 `references/asset-image-layout-and-purity.md#N2D-P10-M03` 选板。身份母版用 N2D-P10-TPL-CHAR-4（16:9横版四格）。确需眉眼、发丝、手部或衣料等细节才追加 N2D-P10-TPL-CHAR-8（3:2横版八格）。人物板及变体固定纯白无缝背景（#FFFFFF）、均匀中性棚拍照明，八格右侧五个细节位固定。不询问用户，不从参考图或风格卡改色/改光。
 
 选 character_board=char-8 必填 identity_master_state。existing 核同一身份已有四格定义，planned 同时装配并先写四格。缺定义先查登记，获权才补写，未生成图片也可计划引用。
-
-同档有两种板型时按工作线、集、人物和有效图号分查。先核 char-4，再按需要用 char-8 复核细节。先收到八格请求也要沿 source_refs 找到同一人物、同版的有效四格。planned 只加装母版方法，不证明交过四格。BOARD_SELECTION_MISMATCH 按诊断图号拆分请求，BOARD_SOURCE_CHANGED 重读当前正文、配对记录和母版后按原集复验。真缺图回清单补齐，不改母版状态消错。
-
-逐图遮名比对眉眼、耳侧、手指与穿戴。以人物自身左右核近景，切反打后再核，指出露出细节所需的头向、发束、手位和遮挡解除时点。特写看不见依据就回图稿或镜头调度修正。只有提示词时注明未见实图。
 三人及以上、统一制式且需跨镜辨识的固定群体建板时填 group_board=true，必读 `references/scene-prop-vfx-assets.md#N2D-P10-M06` 与 N2D-P10-TPL-GROUP-3。普通人物组合不套群像板。单镜人数变化不另建板。同群体另出规模或构图变体仍属衍生，不据此填 appearance_variant=true，未装配 N2D-P10-M10 用 `resource n2d-p10-m10` 补读。
 人物换装、年龄或状态变体及群像衍生必读 `references/master-reference-derivative-prompt-examples.md#N2D-P10-M10`，写完整差异正文。按 `references/image-prompt-delivery.md#N2D-P10-M07` 核图外接线、引用状态及三层交付。
 
 输入：storyboard-director 的 P0-B 独立制作配置、当前工作线、获准剧本及本任务依赖的既有成果。
 输出：人物及适用群像独立提示词。
 ### N2D-P10-T04 场景道具及静态特效提示词
-
-复核站位来源与分集交付时必读 `storyboard-director/references/production-cli.md#P10-AUDIT-READ-SCOPE`。
-
-首次缺入口或回填影响已回传稿时先读 N2D-P10-WHITE-CHECK 与 `storyboard-director/references/production-cli.md#N2D-FIRST-ENTRY`。仅在该场静态依据齐全并获准调度时请求受限场稿，回到原边界核对真实入口再制作或验收。
 
 场景选图先读 references/scene-prop-vfx-assets.md#N2D-P10-M04 和 N2D-P10-WHITE-CHECK，核授权与空间证据。融合出稿与验收均填 scene_fused=true，必读 N2D-P10-M08 和 N2D-P10-TPL-SCENE-FUSED。按场景分开装配，同一入口不混装独立白模。导演入口待补时保留所缺事实，补齐后回原图复核。
 
@@ -87,17 +79,11 @@ N2D-P10-T01 必须先完成剧本/资产盘点和视觉需求提取。按获准�
 
 ### N2D-P10-T05 提示词验收
 
-复核站位来源与分集交付时必读 `storyboard-director/references/production-cli.md#P10-AUDIT-READ-SCOPE`。
-
-首次缺入口或回填影响已回传稿时先读 N2D-P10-WHITE-CHECK 与 `storyboard-director/references/production-cli.md#N2D-FIRST-ENTRY`。仅在该场静态依据齐全并获准调度时请求受限场稿，回到原边界核对真实入口再制作或验收。
-
 从分镜和接线使用的图号反查本图正文、模板及获准来源。必读 `references/image-prompt-delivery.md#N2D-P10-M07` 的逐图复核方法。
 
 验收时按 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER 核对全批登记与参考源。
 
 先用 `resource n2d-p10-white-check` 读取 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-WHITE-CHECK，按 WB01—WB07 逐场筛查，再核对目标与模板选择。融合图填 scene_fused=true，核 N2D-P10-TPL-SCENE-FUSED、实景表面、入口色标和建筑恢复依据。按实际验收对象传入 scene_design、prop_design、complex_space、state_variant、group_board 等条件，加载相应专业方法，不以固定模板代替对象判断。验收八格细节板须提供 identity_master_state=existing 或 planned；planned 同时加载四格身份母版模板并核对设计是否完整，existing 核对已有母版定义；真实参考素材状态另按 N2D-P10-M07 判断。
-
-同档四格与八格按 N2D-P10-T03 分别提交本集适用图号及完整条件。核验全部清单及更正，不用本次子集作为应交总数。逐项回查有效图号、板型、角色母版、正文与版次，按原集复验后再查全片。缺另一板型的复验输入时只可核文头依据，保留未核。
 
 
 读 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE）核实际风格证据。按 `references/image-prompt-delivery.md` N2D-P10-M07 逐条复制测试，核图像输入与投喂正文分离、计划引用状态。换装、年龄、状态造型或昼夜、天气、损毁、多视角等衍生必读 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，核差异细节是否编成可直接投喂的完整正文，排除母版事实重复。读取 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及本条选定模板，盘点问题回查 N2D-P10-M01，人物与风格查 N2D-P10-M02、N2D-P10-M09，场景、道具、特效与连续性查 N2D-P10-M04、N2D-P10-M05、N2D-P10-M06，空间与白模查 N2D-P10-M08。群像仅规模或构图衍生也须核 N2D-P10-M10，未装配用 `resource n2d-p10-m10` 补读。独审只报告证据与建议，不写回。获授权才修正指定提示词并复测，用户验收后进入`storyboard-development`。

@@ -93,19 +93,13 @@ class StoryboardDecisionScopeTests(unittest.TestCase):
                       'artifacts': [{'workline': 'main', 'kind': 'storyboard_panels', 'artifact_id': 'panels'}],
                       'decisions': []}
         self.rows = [{'kind': 'panel_coverage', 'source_locator': {'artifact_id': 'panels'},
-                      'payload': {'selection_kind': 'line_art', 'scope_refs': [shot()],
+                      'payload': {'selection_kind': 'production', 'scope_refs': [shot()],
                                   'basis': 'user_confirmed', 'decision_ref': 'D-PANEL'}}]
-
-        self.rows.append(dict(kind="storyboard", scope=dict(project="demo", workline="main"),
-                              payload=dict(scene_id="SC000001", segment_plan=[dict(id="SEG000001")],
-                                           beats=["BEAT-1"], ordered_shots=[
-                                               dict(shot_id=shot()["id"], phase_ids=["PHASE-2"]),
-                                               dict(shot_id=shot(id="SC000001-SH0002")["id"], phase_ids=["PHASE-3"])])))
 
     def structured(self, scope=None, basis='user_confirmed'):
         return user_decision('D-PANEL', 'storyboard_artifact', {
-            'storyboard_artifact': False, 'basis': basis,
-            'selections': [{'selection_kind': 'line_art', 'scope_refs': [shot()]}]}, self.scope)
+            'storyboard_artifact': True, 'basis': basis,
+            'selections': [{'selection_kind': 'production', 'scope_refs': [shot()]}]}, self.scope)
 
     def codes(self, checks):
         return [c.get('diagnostic', {}).get('code') for c in checks]
@@ -120,7 +114,8 @@ class StoryboardDecisionScopeTests(unittest.TestCase):
         decision = self.structured(basis='user_delegated')
         self.state['decisions'] = [decision]
         self.rows[0]['payload']['basis'] = 'user_delegated'
-        for kind, target in [
+        for kind, target in [('story_deduction', shot('beat', 'BEAT-1')),
+                             ('manual_previs', shot('phase', 'PHASE-2')),
                              ('line_art', shot(id='SC000001-SH0002')),
                              ('action_previs', shot('phase', 'PHASE-3'))]:
             selection = {'selection_kind': kind, 'scope_refs': [target]}
@@ -131,7 +126,7 @@ class StoryboardDecisionScopeTests(unittest.TestCase):
         checks = storyboard_acceptance_checks(self.data, self.state, 'main', self.rows)
         self.assertEqual(checks[0]['status'], 'PASS', checks)
         # Same union, wrong type-specific assignments.
-        risk, action = self.rows[2]['payload'], self.rows[3]['payload']
+        risk, action = self.rows[2]['payload'], self.rows[4]['payload']
         risk['scope_refs'], action['scope_refs'] = action['scope_refs'], risk['scope_refs']
         checks = storyboard_acceptance_checks(self.data, self.state, 'main', self.rows)
         self.assertIn('PANEL_COVERAGE_SCOPE_MISMATCH', self.codes(checks))
@@ -146,10 +141,7 @@ class StoryboardDecisionScopeTests(unittest.TestCase):
         self.state['decisions'] = [self.structured()]
         self.state['artifacts'] = []
         checks = storyboard_acceptance_checks(self.data, self.state, 'main', [])
-        self.assertIn('PANEL_COVERAGE_SCOPE_MISMATCH', self.codes(checks))
-        self.assertEqual(checks[0]['status'], 'UNVERIFIED')
-        resolved = storyboard_acceptance_checks(self.data, self.state, 'main', self.rows[1:])
-        self.assertIn('PANEL_COVERAGE_FILE_MISSING', self.codes(resolved))
+        self.assertIn('PANEL_COVERAGE_FILE_MISSING', self.codes(checks))
 
     def test_false_confirmation_cannot_hide_or_allow_panel_artifacts(self):
         self.state['decisions'] = [user_decision('D-TEXT', 'storyboard_artifact', False, self.scope)]
@@ -243,7 +235,6 @@ class AcceptanceTransitionTests(unittest.TestCase):
             user_decision('D-SCOPE', 'scope', data['script_input']['scope'], {'project': 'demo'}),
             user_decision('D-REQ', 'production_requirements', data['production_spec'], {'project': 'demo'}),
             user_decision('D-AUTH', 'authorization', data['scope']['authorization_note'], {'project': 'demo'}),
-            next(d for d in state["decisions"] if d["key"] == "visual_style"),
         ]
         return data, state
 
@@ -498,7 +489,7 @@ class AcceptanceTransitionTests(unittest.TestCase):
         state['phases'][0]['revision'] = 'phase-r2'
         for valid in (False, True):
             for d in state['decisions']:
-                expected = data['script_input']['revision'] if d["key"] in ("scope", "visual_style") else 'phase-r2'
+                expected = data['script_input']['revision'] if d['key']=='scope' else 'phase-r2'
                 d['scope'].update(revision=expected if valid else 'obsolete')
             checks = validate_configured(fixture.config, 'production', 'P10', 'line-a', state_override=state)
             verdicts = [c['status'] for c in checks['checks'] if c['id'] in
@@ -565,8 +556,7 @@ class NoConfigDecisionTests(unittest.TestCase):
             root = Path(directory)
             context = root / 'context.json'
             context.write_text(json.dumps({'storyboard_artifact': True}), encoding='utf-8')
-            decision = user_decision('D-NO-CONFIG', 'storyboard_artifact',
-                                     dict(storyboard_artifact=True, basis='user_confirmed', selections=[]),
+            decision = user_decision('D-NO-CONFIG', 'storyboard_artifact', True,
                                      {'project': 'demo', 'phase': 'P11', 'workline': 'line-a'})
             decisions = root / 'decisions.json'
             decisions.write_text(json.dumps([decision]), encoding='utf-8')

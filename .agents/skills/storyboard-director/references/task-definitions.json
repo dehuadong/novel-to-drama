@@ -1,18 +1,11 @@
 {
   "schema_version": 1,
-  "delivery": [
-    {
-      "id": "N2D-TASK-DELIVERY-AUDIT",
-      "definition_version": "2",
-      "required_resources": ["task-input-budget"]
-    }
-  ],
   "tasks": [
     {
       "id": "N2D-P0B-T01",
       "phase": "P0-B",
       "entry": "N2D-ENTRY-P0B",
-      "definition_version": "3",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p0b-t01"
       ],
@@ -23,7 +16,7 @@
       "id": "N2D-P0B-T02",
       "phase": "P0-B",
       "entry": "N2D-ENTRY-P0B",
-      "definition_version": "3",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p0b-t02"
       ],
@@ -36,7 +29,7 @@
       "id": "N2D-P0B-T03",
       "phase": "P0-B",
       "entry": "N2D-ENTRY-P0B",
-      "definition_version": "2",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p0b-t03"
       ],
@@ -49,7 +42,7 @@
       "id": "N2D-P0B-T04",
       "phase": "P0-B",
       "entry": "N2D-ENTRY-P0B",
-      "definition_version": "3",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p0b-t04"
       ],
@@ -62,7 +55,7 @@
       "id": "N2D-P0B-T05",
       "phase": "P0-B",
       "entry": "N2D-ENTRY-P0B",
-      "definition_version": "3",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p0b-t05"
       ],
@@ -75,11 +68,10 @@
       "id": "N2D-P10-T01",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "3",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p10-t01",
-        "n2d-p10-m01",
-        "n2d-p10-figure-register"
+        "n2d-p10-m01"
       ],
       "conditional_resources": [
         {
@@ -107,7 +99,7 @@
       "id": "N2D-P10-T02",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "2",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p10-t02",
         "n2d-p10-m09",
@@ -124,7 +116,7 @@
       "id": "N2D-P10-T03",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "8",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p10-t03",
         "n2d-p10-m02",
@@ -226,13 +218,10 @@
       "id": "N2D-P10-T04",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "13",
+      "definition_version": "6",
       "required_resources": [
-        "n2d-first-entry",
-        "n2d-p11-world-state-contract",
         "n2d-p10-white-check",
         "n2d-p10-t04",
-        "p10-audit-read-scope",
         "n2d-p10-m03",
         "n2d-p10-m09",
         "n2d-p10-figure-register",
@@ -543,13 +532,10 @@
       "id": "N2D-P10-T05",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "16",
+      "definition_version": "8",
       "required_resources": [
-        "n2d-first-entry",
-        "n2d-p11-world-state-contract",
         "n2d-p10-white-check",
         "n2d-p10-t05",
-        "p10-audit-read-scope",
         "n2d-p10-figure-register",
         "n2d-p10-m07",
         "n2d-p10-m03",
@@ -988,7 +974,7 @@
       "id": "N2D-P11-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "5",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p10-white-check",
         "n2d-p11-t01",
@@ -1008,9 +994,8 @@
       "id": "N2D-P11-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "11",
+      "definition_version": "4",
       "required_resources": [
-        "n2d-first-entry",
         "n2d-p11-world-state-contract",
         "n2d-p10-white-check",
         "n2d-p11-t02",
@@ -1052,9 +1037,8 @@
       "id": "N2D-P11-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "9",
+      "definition_version": "3",
       "required_resources": [
-        "n2d-first-entry",
         "n2d-p11-world-state-contract",
         "n2d-p11-t03",
         "n2d-p11-cam-t01",
@@ -1128,9 +1112,8 @@
       "id": "N2D-P11-T04",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "11",
+      "definition_version": "3",
       "required_resources": [
-        "n2d-first-entry",
         "n2d-p11-world-state-contract",
         "n2d-p11-t04",
         "n2d-p11-board-scope",
@@ -1161,11 +1144,10 @@
       "id": "N2D-P11-T05",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "7",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p11-world-state-contract",
         "n2d-p11-t05",
-        "n2d-p11-board-scope",
         "n2d-p11-m07",
         "n2d-p11-m09",
         "style-translation"
@@ -1204,7 +1186,7 @@
       "id": "N2D-P12-T01",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "9",
+      "definition_version": "7",
       "required_resources": [
         "n2d-p12-t01",
         "n2d-p11-m07",
@@ -1222,7 +1204,7 @@
       "id": "N2D-P12-T02",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "10",
+      "definition_version": "8",
       "required_resources": [
         "n2d-p12-t02",
         "n2d-p12-m04",
@@ -1244,7 +1226,7 @@
       "id": "N2D-P12-T03",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "8",
+      "definition_version": "7",
       "required_resources": [
         "n2d-p12-t03",
         "n2d-p12-m05",
@@ -1265,7 +1247,7 @@
       "id": "N2D-P12-T04",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "9",
+      "definition_version": "8",
       "required_resources": [
         "n2d-p12-t04",
         "n2d-p12-m08",
@@ -1357,7 +1339,7 @@
       "id": "N2D-P12-T05",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "10",
+      "definition_version": "9",
       "required_resources": [
         "n2d-p12-t05",
         "n2d-p12-m03",
@@ -1522,7 +1504,7 @@
       "id": "N2D-P14-T02",
       "phase": "P14",
       "entry": "N2D-ENTRY-P14",
-      "definition_version": "4",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p14-t02",
         "n2d-p14-m02",
@@ -1540,7 +1522,7 @@
       "id": "N2D-P14-T03",
       "phase": "P14",
       "entry": "N2D-ENTRY-P14",
-      "definition_version": "3",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p14-t03",
         "n2d-p14-m03"
@@ -1760,7 +1742,7 @@
       "id": "N2D-P11-ACT-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-ACT",
-      "definition_version": "3",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p11-act-t01",
         "n2d-p11-act-m01",
@@ -2017,7 +1999,7 @@
       "id": "N2D-P11-ACT-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-ACT",
-      "definition_version": "3",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p11-act-t02",
         "n2d-p11-act-m01",
@@ -2275,7 +2257,7 @@
       "id": "N2D-P11-ACT-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-ACT",
-      "definition_version": "3",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p11-act-t03",
         "n2d-p11-act-m01",
@@ -2533,7 +2515,7 @@
       "id": "N2D-P11-CAM-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-CAM",
-      "definition_version": "4",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-cam-t01",
         "n2d-p11-cam-m01",
@@ -2774,7 +2756,7 @@
       "id": "N2D-P11-CAM-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-CAM",
-      "definition_version": "5",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p11-cam-t02",
         "n2d-p11-cam-m01",
@@ -3016,7 +2998,7 @@
       "id": "N2D-P11-CAM-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-CAM",
-      "definition_version": "5",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p11-cam-t03",
         "n2d-p11-cam-m01",
@@ -3258,7 +3240,7 @@
       "id": "N2D-P11-BLOCK-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-BLOCK",
-      "definition_version": "4",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p10-white-check",
         "n2d-p11-block-t01",
@@ -3553,7 +3535,7 @@
       "id": "N2D-P11-BLOCK-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-BLOCK",
-      "definition_version": "5",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p10-white-check",
         "n2d-p11-block-t02",
@@ -3849,7 +3831,7 @@
       "id": "N2D-P11-BLOCK-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-BLOCK",
-      "definition_version": "5",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p10-white-check",
         "n2d-p11-block-t03",
@@ -4146,7 +4128,7 @@
       "id": "N2D-P11-EDIT-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-EDIT",
-      "definition_version": "2",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p11-edit-t01",
         "n2d-p11-edit-m01",
@@ -4537,7 +4519,7 @@
       "id": "N2D-P11-EDIT-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-EDIT",
-      "definition_version": "2",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p11-edit-t02",
         "n2d-p11-edit-m01",
@@ -4930,7 +4912,7 @@
       "id": "N2D-P11-EDIT-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-EDIT",
-      "definition_version": "2",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p11-edit-t03",
         "n2d-p11-edit-m01",
@@ -5323,7 +5305,7 @@
       "id": "N2D-P11-REAL-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-REAL",
-      "definition_version": "2",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p11-real-t01",
         "n2d-p11-real-m01",
@@ -5776,7 +5758,7 @@
       "id": "N2D-P11-REAL-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-REAL",
-      "definition_version": "2",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p11-real-t02",
         "n2d-p11-real-m01",
@@ -6231,7 +6213,7 @@
       "id": "N2D-P11-REAL-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-REAL",
-      "definition_version": "2",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p11-real-t03",
         "n2d-p11-real-m01",
@@ -6686,7 +6668,7 @@
       "id": "N2D-P11-MARTIAL-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-MARTIAL",
-      "definition_version": "3",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p11-martial-t01",
         "n2d-p11-martial-m01",
@@ -7323,7 +7305,7 @@
       "id": "N2D-P11-MARTIAL-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-MARTIAL",
-      "definition_version": "3",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p11-martial-t02",
         "n2d-p11-martial-m01",
@@ -7961,7 +7943,7 @@
       "id": "N2D-P11-MARTIAL-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-MARTIAL",
-      "definition_version": "3",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p11-martial-t03",
         "n2d-p11-martial-m01",
@@ -8603,7 +8585,7 @@
       "id": "N2D-P11-FANTASY-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-FANTASY",
-      "definition_version": "3",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p11-fantasy-t01",
         "n2d-p11-fantasy-m01",
@@ -9522,7 +9504,7 @@
       "id": "N2D-P11-FANTASY-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-FANTASY",
-      "definition_version": "3",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p11-fantasy-t02",
         "n2d-p11-fantasy-m01",
@@ -10442,7 +10424,7 @@
       "id": "N2D-P11-FANTASY-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-FANTASY",
-      "definition_version": "3",
+      "definition_version": "1",
       "required_resources": [
         "n2d-p11-fantasy-t03",
         "n2d-p11-fantasy-m01",
@@ -11362,7 +11344,7 @@
       "id": "N2D-P11-DIR-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-DIR",
-      "definition_version": "3",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-dir-t01",
         "n2d-p11-dir-m01",
@@ -11512,7 +11494,7 @@
       "id": "N2D-P11-DIR-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-DIR",
-      "definition_version": "3",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-dir-t02",
         "n2d-p11-dir-m01",
@@ -11663,7 +11645,7 @@
       "id": "N2D-P11-DIR-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-DIR",
-      "definition_version": "3",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-dir-t03",
         "n2d-p11-dir-m01",

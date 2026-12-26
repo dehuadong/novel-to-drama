@@ -5,10 +5,6 @@ description: 统筹用户已授权剧本的 P10—P14 AI影视制作提示词开
 
 # N2D-ENTRY-STORYBOARD-DIRECTOR｜导演分镜提示词总控（storyboard-director）
 
-首次缺导演入口或回填影响已回传稿时按 `references/production-cli.md#N2D-FIRST-ENTRY` 办理受限调度并恢复原任务。交接内逐项执行 `references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`，只返回已按同版场稿复验的入口。
-
-核分集与全片回传依据时必读 `references/production-cli.md#P10-AUDIT-READ-SCOPE`。
-
 已建档的制作任务开工及交接前必读 `references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实。写交付稿和复验时必读 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 的制作产物文档头，按本次装配逐条核实责任任务、方法章节和使用位置。缺项回补后回原任务复验。
 
 
@@ -26,8 +22,6 @@ description: 统筹用户已授权剧本的 P10—P14 AI影视制作提示词开
 
 ## 启动与恢复
 
-已登记盘点正文路径无效时，必须先读 references/production-cli.md#N2D-INVENTORY-PATH-REPAIR，按权限先预检再决定能否只修复定位。
-
 首次接手、建项或调整制作范围时执行 P0-B。已存在制作项目先用 recover 核配置、状态和有效决定，再读指定剧本及登记的同版产物。只问仍影响本次执行的缺项。正式视觉设计前必须按 references/p0-production-contract.md 核验用户确认与范围。
 
 P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
@@ -42,11 +36,11 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 ### N2D-P0B-T01：确认制作项目身份与剧本输入
 
-按 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 先定位授权原句。按用户指定的项目、剧本路径、修订和范围登记只读输入，实读后核摘要。外部剧本标明只读，不推断版本。已有明确集目时从授权原文逐集核对范围与稳定单元号。
+按用户指定的项目、剧本路径、修订和范围登记只读输入，实读后核摘要。外部剧本标明只读，不推断版本。已有明确集目时从授权原文逐集核对范围与稳定单元号。
 
 ### N2D-P0B-T02：确认制作范围、规格与授权
 
-启用分镜先定两板。取同项目、工作线和版本的 storyboard_artifact 决定，说明每段生产板供编写、每段终稿预演供人工反查，推荐启用。无有效选择保留 NEEDS_DECISION 和 open_questions，允许无关建档，禁止把沉默或“继续”记作关闭。已确认则逐集引用同一决定。按 storyboard-development/references/storyboard-and-previs.md#N2D-P11-BOARD-SCOPE 登记开关、专项与例外。未定段不填假镜号，技术性错录按 references/production-cli.md 的初始化与状态命令回原凭据修正。立项第三节按已知时长除以模型上限向上取整，仅给段数下界，未知写原因。另算字符批次。登记段缝策略、适用范围及已有约束。第五节列两板、逐场剧情格与逐格消费的到期点，第六节列检查，第七节留续跑位置。
+启用分镜先定两板。取同项目、工作线和版本的 storyboard_artifact 决定，说明每段生产板供编写、每段终稿预演供人工反查，推荐启用。无有效选择保留 NEEDS_DECISION 和 open_questions，允许无关建档，禁止把沉默或“继续”记作关闭。已确认则逐集引用同一决定。旧 false 只免分镜生产板。用户明确关闭两板时沿用同一 value 对象记 storyboard_artifact:false 和 final_previs:false。局部改选限获准单元和段，回分镜核逐段例外。立项第三节按已知时长除以模型上限向上取整，仅给段数下界，未知写原因。另算字符批次。登记段缝策略、适用范围及已有约束。第五节列两板、逐场剧情格与逐格消费的到期点，第六节列检查，第七节留续跑位置。
 
 确认启用阶段、工作线及授权。分别确认成片画幅（9:16、16:9 或自定）和视觉表现形式（默认展示真人写实，另有二维、三维、混合）。两项均须用户明确选择；已有有效决定直接继承。只答画幅、沉默、题材或授权全流程都不能代选。未答留待决，不写默认值。建项不问发布平台、时长或模型。继承既定执行路径。不把风格设为建项必答项；已有确认风格登记来源，否则交 P10-T02 推荐并由用户确认。
 
@@ -60,11 +54,11 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 ### N2D-P0B-T04：核对剧本输入与制作成果
 
-依 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 对照逐集原行、首末动作与跨集承接。核剧本版本、只读权限、已有成果及决定适用域。不扫描项目目录猜测替代剧本。发生变化时重做预览。复核同号跨线及跨集变体的生效位置。
+核剧本版本、只读权限、已有成果及决定适用域。不扫描项目目录猜测替代剧本。发生变化时重做预览。复核同号跨线及跨集变体的生效位置。
 
 ### N2D-P0B-T05：独立初始化交付
 
-先核范围预览，未定位不得开工。按 references/production-cli.md 的初始化命令核预览，用户确认后才 apply。交付配置、状态、输入、目录和下一入口。仅授权建档可保留待决。恢复按 readiness 补缺后返回原任务，不重问有效决定。
+按 references/production-cli.md 的初始化命令核预览，用户确认后才 apply。交付配置、状态、输入、目录和下一入口。仅授权建档可保留待决。恢复按 readiness 补缺后返回原任务，不重问有效决定。
 
 获准开工时必须按 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 核集目，按 references/production-cli.md 的分集建档步骤运行 scripts/audit_contract.py --init。首集也单独建档。回读七节立项包、集档及总索引，未核项保留，回原任务。
 

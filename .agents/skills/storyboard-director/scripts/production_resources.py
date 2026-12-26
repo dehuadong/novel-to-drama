@@ -1,6 +1,5 @@
 """Resolve registered resources without guessing paths or anchors."""
 import re
-import hashlib
 from production_state import Error as ConfigError, inside, read as read_json
 from pathlib import Path
 from production_runtime import repository_root, skill_root, skills_dir, resolve_skill_resource
@@ -50,11 +49,6 @@ def index(root, filename, key):
 
 
 def extract(text, anchor, include_nested_anchors=False):
-    start, end = _section_bounds(text, anchor, include_nested_anchors)
-    return text[start:end]
-
-
-def _section_bounds(text, anchor, include_nested_anchors=False):
     lines = text.splitlines(keepends=True)
     visible = []
     fence = None
@@ -126,10 +120,9 @@ def _section_bounds(text, anchor, include_nested_anchors=False):
     later_anchors = [i for i in visible if i > (heading_hits[0][0] if heading_hits else comment_hits[0]) and next_anchor.search(lines[i])]
     if later_anchors:
         end = min(end, later_anchors[0])
-    return sum(map(len, lines[:start])), sum(map(len, lines[:end]))
+    return "".join(lines[start:end])
 
-
-def _read_resource(resource_id, root, entries, origins=None):
+def _read_resource(resource_id, root, entries):
     if resource_id not in entries:
         raise ConfigError("RESOURCE_NOT_FOUND", resource_id)
     entry = entries[resource_id]
@@ -144,18 +137,11 @@ def _read_resource(resource_id, root, entries, origins=None):
     except (RuntimeError, ConfigError) as exc:
         raise ConfigError("RESOURCE_PATH_INVALID", str(exc)) from exc
     try:
-        raw = path.read_bytes()
-        # Match read_text's universal newlines. Coordinates never index raw bytes.
-        text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+        content = path.read_text(encoding="utf-8")
     except OSError as exc:
         raise ConfigError("RESOURCE_UNREADABLE", str(path)) from exc
-    start, end = 0, len(text)
     if entry.get("anchor"):
-        start, end = _section_bounds(text, entry["anchor"], entry.get("include_nested_anchors", False))
-    content = text[start:end]
-    if origins is not None:
-        origins[resource_id] = (reference, entry.get("anchor"), entry["version"],
-                                hashlib.sha256(raw).hexdigest(), start, end)
+        content = extract(content, entry["anchor"], include_nested_anchors=entry.get("include_nested_anchors", False))
     return {**entry, "content": content}
 
 
@@ -182,10 +168,10 @@ def dependency_order(ids, entries, missing, cycle):
     return ordered
 
 
-def resource(resource_id, root=ROOT, *, origins=None):
+def resource(resource_id, root=ROOT):
     entries = index(root, "resource-registry.json", "resources")
     order = dependency_order([resource_id], entries, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
-    result = _read_resource(resource_id, root, entries, origins)
+    result = _read_resource(resource_id, root, entries)
     result["resolved_dependencies"] = [_read_resource(key, root, entries) for key in order[:-1]]
     return result
 
@@ -596,7 +582,7 @@ def _capacity_review_resources(match):
     return list(dict.fromkeys(resources))
 
 
-def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=None, decision_scope=None, state=None, origins=None):
+def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=None, decision_scope=None, state=None):
     entries = index(root, "task-definitions.json", "tasks")
     if task_id not in entries:
         if isinstance(task_id, str) and task_id.endswith("#N2D-P10-T01") and "N2D-P10-T01" in entries:
@@ -621,23 +607,13 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
     unknown_context = sorted(set(context) - known_context)
     if unknown_context:
         raise ConfigError("INVALID_TASK_CONTEXT", ", ".join(unknown_context))
-    board_result = {}
-    if task_id in ("N2D-P11-T04", "N2D-P11-T05") and (
-            project_config is not None or decisions is not None or decision_scope is not None):
-        from production_decisions import board_scope, standalone_storyboard_scope
-        scope = decision_scope or ({} if project_config else standalone_storyboard_scope(decisions or []))
-        workline = scope.get("workline") or (project_config or {}).get("scope", {}).get("workline")
-        project = project_config or {"production_project_id": scope.get("project")}
-        choice = board_scope(project, dict(state or {}, decisions=decisions or []),
-                             workline, scope.get("unit"), scope.get("segment"))
-        if choice["status"] == "INVALID":
-            raise ConfigError(choice["code"], "storyboard_artifact", diagnostic=dict(
-                field="storyboard_artifact.selections", actual=choice["evidence"],
-                limit="有效两板决定与逐项专项引用", evidence=choice["scope"]))
-        if choice["status"] != "READY" or context.get("storyboard_artifact", choice["panel_methods"]) is not choice["panel_methods"]:
-            raise ConfigError("NEEDS_DECISION", "storyboard_artifact: recorded source=user decision required")
-        context = dict(context, storyboard_artifact=choice["panel_methods"])
-        board_result["boards"] = choice
+    if task_id in ("N2D-P11-T04", "N2D-P11-T05") and "storyboard_artifact" not in context and project_config:
+        from production_decisions import board_scope
+        scope = decision_scope or {}
+        choice = board_scope(project_config, dict(state or {}, decisions=decisions or []),
+                             scope.get("workline"), scope.get("unit"), scope.get("segment"))
+        if choice["status"] == "READY":
+            context = dict(context, storyboard_artifact=choice["panel_methods"])
     for key, choices in entry.get("context_choices", {}).items():
         if key in context and any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
             continue
@@ -660,6 +636,25 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
     for key, choices in entry.get("optional_context_choices", {}).items():
         if key in context and not any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
             raise ConfigError("INVALID_CONTEXT", key)
+    # The CLI always supplies a decision list (possibly empty), so this also
+    # covers invocations without a project config: a direct boolean in
+    # --context is never sufficient user-confirmation evidence.
+    if task_id == "N2D-P11-T04" and (project_config is not None or decisions is not None or decision_scope is not None):
+        from production_decisions import decision_for, panel_methods, phase_scope, standalone_storyboard_scope
+        if project_config is not None:
+            scope_filter = phase_scope(project_config, state or {}, "P11", (decision_scope or {}).get("workline"))
+        else:
+            scope_filter = decision_scope or standalone_storyboard_scope(decisions or [])
+        decision = decision_for(decisions or [], "storyboard_artifact", scope_filter)
+        if project_config and (decision_scope or {}).get("unit"):
+            from production_decisions import board_scope
+            resolved = board_scope(project_config, dict(state or {}, decisions=decisions or []),
+                                   decision_scope.get("workline"), decision_scope["unit"], decision_scope.get("segment"))
+            decision = next((d for d in decisions or [] if d["decision_id"] == resolved["decision_id"]), None)
+        value = decision.get("value") if decision is not None else None
+        choice = panel_methods(value)
+        if decision is None or choice is not context.get("storyboard_artifact"):
+            raise ConfigError("NEEDS_DECISION", "storyboard_artifact: recorded source=user decision required")
     if task_id in {"N2D-P10-T03", "N2D-P10-T05"} and context.get("character_board") == "char-8":
         if context.get("identity_master_state") not in ("existing", "planned"):
             raise ConfigError("NEEDS_DECISION", "identity_master_state")
@@ -697,12 +692,12 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
             selected.extend(_capacity_review_resources(model_result["capacity_match"]))
     resources = dependency_order(selected, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
     try:
-        loaded = [_read_resource(r, root, registry, origins) for r in resources]
+        loaded = [_read_resource(r, root, registry) for r in resources]
     except ConfigError as exc:
         if entry["phase"] != "P14":
             raise
         raise ConfigError(exc.code, f"{task_id} / {exc}") from exc
-    return {**entry, **model_result, **board_result,
+    return {**entry, **model_result,
             "dependency_order": order[:-1],
             "context_evaluations": context_evaluations,
             "warnings": context_warnings,
@@ -710,7 +705,7 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
 
 
 def authority_method(tasks, registry, owner, tid, path, anchor, *, root, contexts=(),
-                     project=None, state=None, workline=None, boards=None, heading=None):
+                     project=None, state=None, workline=None):
     """Resolve one claim against the installed task, never a global union of anchors."""
     if tid not in tasks:
         raise ConfigError("TASK_NOT_FOUND", "unknown task " + tid)
@@ -730,21 +725,6 @@ def authority_method(tasks, registry, owner, tid, path, anchor, *, root, context
     key = keys[0]
     baseline = dependency_order(required, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
     context = None
-    witnesses = []
-    if boards is not None and anchor in ("N2D-P10-TPL-CHAR-4", "N2D-P10-TPL-CHAR-8"):
-        board = anchor.removeprefix("N2D-P10-TPL-").lower()
-        matches = [(ctx, proof) for (task_id, template, _, _), (ctx, proof) in boards.items()
-                   if task_id == tid and template == board and
-                   (not heading or proof["source"]["locator"]["heading"] == heading)]
-        if not matches:
-            pending = any(template == board for _, template, _, _ in boards)
-            raise ConfigError("CONTEXT_REQUIRED" if pending and not heading else "CONDITION_NOT_MET",
-                              f"{tid} / {key} 需本档同版 {board} 目标及其装配条件")
-        contexts = []
-        for ctx, _ in matches:
-            if ctx not in contexts:
-                contexts.append(ctx)
-        witnesses = [dict(proof, context=ctx) for ctx, proof in matches]
     if key in baseline:
         source = "required" if key in required else "dependency"
         method = _read_resource(key, root, registry)
@@ -761,11 +741,8 @@ def authority_method(tasks, registry, owner, tid, path, anchor, *, root, context
             method = next((r for r in assembled["resources"] if r["id"] == key), None)
             if method:
                 source = "conditional" if any(r["resource_id"] == key for r in entry["conditional_resources"]) else "dependency"
-                if not witnesses:
-                    break
-            elif witnesses:
-                raise ConfigError("CONDITION_NOT_MET", tid + " / " + key)
-        if not witnesses and not method:
+                break
+        else:
             raise ConfigError("CONDITION_NOT_MET" if key in reachable else "TASK_RESOURCE_MISMATCH", tid + " / " + key)
     # A heading with no method body cannot serve as evidence.
     body = re.sub(r"<!--.*?-->", "", method["content"], flags=re.S)
@@ -773,5 +750,4 @@ def authority_method(tasks, registry, owner, tid, path, anchor, *, root, context
         raise ConfigError("EMPTY_METHOD", path + "#" + anchor)
     from production_state import _snapshot
     return dict(resource=key, source=source, context=context, revision=_snapshot(method["content"]),
-                size=len(method["content"]), definition_version=entry["definition_version"],
-                **({"witnesses": witnesses} if witnesses else {}))
+                size=len(method["content"]), definition_version=entry["definition_version"])

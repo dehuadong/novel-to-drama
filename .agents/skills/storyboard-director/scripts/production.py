@@ -6,13 +6,6 @@ import sys
 import tempfile
 import hashlib
 from pathlib import Path
-
-# Project initialization owns its registration errors. Dispatch before the
-# eager loading required by other commands and existing library consumers.
-if __name__ == "__main__" and sys.argv[1:2] == ["audit"] and "--init" in sys.argv[2:]:
-    from audit_contract import main as audit_main
-    raise SystemExit(audit_main(sys.argv[2:]))
-
 # Resolve registered B-side modules by skill identity and internal module name.
 from production_runtime import load_registered_modules, load_registered_module
 load_registered_modules()
@@ -67,7 +60,6 @@ def main(argv=None):
     project.add_argument("--id")
     project.add_argument("--at")
     project.add_argument("--input")
-    project.add_argument("--return-incomplete", action="store_true")
     project.add_argument("--upstream-complete", action="store_true")
     project.add_argument("--impact-reviewed", action="store_true")
     compile_command = sub.add_parser("compile")
@@ -191,8 +183,6 @@ def main(argv=None):
             finally:
                 if temp is not None:
                     temp.unlink(missing_ok=True)
-        if args.operation == "project" and args.return_incomplete and args.action != "resume":
-            raise ConfigError("INVALID_ARGUMENTS", "return-incomplete requires project resume")
         if args.operation == "project" and args.action == "migrate-layout":
             from production_migration import migrate_layout
             result = migrate_layout(args.config, args.apply)
@@ -521,9 +511,6 @@ def main(argv=None):
                 result["coverage"] = validation["coverage"]
             else:
                 result = compile_prompt(args.compile_kind, data, resolved_records=resolved_image_records)
-                if args.compile_kind == "image" and data.get("asset_type") == "static_vfx":
-                    from production_compile import verify_static_vfx_coverage
-                    verify_static_vfx_coverage(data, result)
             if model_selection is not None:
                 result["adapter_selection"] = model_selection
             if style_source is not None:
@@ -564,12 +551,12 @@ def main(argv=None):
                 envelope["status"], code = "PARTIAL", 2
             if envelope["status"] != "PARTIAL":
                 envelope["status"] = "OK"
+            if args.format == "text":
+                output_text = result["prompt"]
             if args.output:
                 rendered = result["prompt"] if args.format == "text" else json.dumps(envelope, ensure_ascii=False, indent=2) + "\n"
                 atomic_write(args.output, rendered, args.input, input_digest, source_guards)
                 envelope["result"]["output_path"] = str(Path(args.output).absolute())
-            if args.format == "text":
-                output_text = result["prompt"]
         elif args.operation == "video-check":
             from production_video import validate_video
             data = load_input(args.input)
@@ -637,15 +624,14 @@ def main(argv=None):
                 if not args.input:
                     raise ConfigError("MISSING_FIELD", "input")
                 from production_recovery import handoff
-                result = handoff(args.config, args.workline, load_input(args.input), apply=args.apply)
+                result = handoff(args.config, args.workline, load_input(args.input))
             else:
                 if not args.id:
                     raise ConfigError("MISSING_FIELD", "recovery id")
                 from production_recovery import resume
                 result = resume(args.config, args.workline, args.id,
-                                upstream_complete=args.upstream_complete, return_incomplete=args.return_incomplete,
-                                review=load_input(args.input) if args.input else None,
-                                impact_reviewed=args.impact_reviewed, apply=args.apply)
+                                upstream_complete=args.upstream_complete,
+                                impact_reviewed=args.impact_reviewed)
             envelope["result"] = result
             envelope["scope"] = result["scope"]
             envelope["coverage"] = result["coverage"]

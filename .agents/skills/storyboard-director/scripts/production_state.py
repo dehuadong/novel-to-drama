@@ -7,27 +7,6 @@ import re
 from pathlib import Path
 import tempfile
 from contextlib import contextmanager
-from contextvars import ContextVar
-
-
-def _script_quote_spans(text):
-    """Find outer quoted spans, allowing nested quoted speech inside a line."""
-    pairs = {"“": "”", "「": "」", "『": "』"}
-    opened, spans, ascii_start = [], [], None
-    for index, char in enumerate(text):
-        if char in pairs:
-            opened.append((char, pairs[char], index))
-        elif opened and char == opened[-1][1]:
-            _, _, start = opened.pop()
-            if not opened:
-                spans.append((start, index))
-        elif char == '"' and not opened:
-            if ascii_start is None:
-                ascii_start = index
-            else:
-                spans.append((ascii_start, index))
-                ascii_start = None
-    return spans
 
 
 class Error(ValueError):
@@ -95,14 +74,8 @@ def validate(value, schema, path="$"):
 
 
 def schema(value, kind):
-    references = Path(__file__).resolve().parent.parent / "references"
-    if kind == "project":
-        definition = read(references / "production-project.schema.json")
-    elif kind == "state":
-        definition = read(references / "production-state.schema.json")
-    else:
-        raise Error("SCHEMA_INVALID", kind)
-    validate(value, definition)
+    validate(value, read(Path(__file__).resolve().parent.parent / "references" /
+                         ("production-" + kind + ".schema.json")))
 
 
 def inside(root, value):
@@ -115,49 +88,10 @@ def inside(root, value):
     return target
 
 
-# Only the publisher can bind a temporary filesystem view. Keep logical config
-# bytes intact for decisions, method fingerprints and all nested readers.
-_publication = ContextVar("production_publication", default=None)
-
-
-@contextmanager
-def _publication_view(root, stage, data):
-    source = script_path(root, data)
-    if source.is_relative_to(root):
-        source = stage / source.relative_to(root)
-    token = _publication.set((stage, data, source))
-    try:
-        yield
-    finally:
-        _publication.reset(token)
-
-
-def _view(root, data):
-    view = _publication.get()
-    if view is not None and root == view[0]:
-        if data != view[1]:
-            raise Error("PUBLICATION_CHANGED", "production-project.json")
-        return view
-    return None
-
-
-def _script_location(root, data):
-    view = _view(root, data)
-    if view:
-        return view[2]
-    source = root / data["script_input"]["path"]
-    if source.is_symlink() or any(parent.is_symlink() for parent in source.parents):
-        raise Error("PUBLICATION_ALIAS", str(source))
-    return source.resolve()
-
-
 def config(path, data):
     path = Path(path).absolute()
     schema(data, "project")
-    declared = Path(data["production_root"])
-    root = path.parent if _view(path.parent, data) else path.parent / declared
-    if ".." in declared.parts or path.parent != root or root.resolve() != root:
-        raise Error("CONFIG_LOCATION", str(path))
+    root = (path.parent / data["production_root"]).resolve()
     if path != root / "production-project.json" or path.is_symlink():
         raise Error("CONFIG_LOCATION", str(path))
     state = inside(root, data["state_file"])
@@ -171,7 +105,7 @@ def config(path, data):
     if "workline" in data["scope"]:
         workline(data["scope"]["workline"])
     ref = data["script_input"]
-    src = _script_location(root, data)
+    src = (root / ref["path"]).resolve()
     if not src.is_relative_to(root) and ref.get("external_read_only") is not True:
         raise Error("EXTERNAL_INPUT_NOT_AUTHORIZED", str(src))
     if src in (path, state) or not src.is_file():
@@ -202,7 +136,7 @@ def lock(path):
         file.unlink()
 
 
-def atomic(path, data, *, replace=False, markdown=False, expected=None):
+def atomic(path, data, *, replace=False, markdown=False):
     temp = None
     try:
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False,
@@ -216,8 +150,6 @@ def atomic(path, data, *, replace=False, markdown=False, expected=None):
             f.flush()
             os.fsync(f.fileno())
         if replace:
-            if expected is not None and path.read_bytes() != expected:
-                raise Error("STALE_REPAIR", "state")
             os.replace(temp, path)
         else:
             os.link(temp, path)
@@ -239,8 +171,6 @@ def _refresh_questions(data, state):
         facts["boards"] = board_scope(data, state, state.get("workline"))
         question = "P0-B:storyboard_artifact"
         state["open_questions"] = [q for q in state["open_questions"] if q != question]
-        if facts["boards"]["status"] == "INVALID" and facts["status"] == "READY":
-            facts["status"] = "UNVERIFIED"
         if facts["boards"]["status"] == "NEEDS_DECISION":
             state["open_questions"].append(question)
     return facts
@@ -297,19 +227,14 @@ def initialize(path, data, apply=False, *, decisions=None, preview_id=None):
                    status="pending", artifacts=[], open_questions=[])
     if data["scope"].get("workline"):
         initial["workline"] = data["scope"]["workline"]
-    source = script_path(root, data)
+    source = (root / data["script_input"]["path"]).resolve()
     initial["script_input"]["sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
     if decisions is not None:
-        from production_decisions import STYLE_KEYS
-        if any(isinstance(d, dict) and d.get("key") in STYLE_KEYS for d in decisions):
-            raise Error("DECISIONS_INVALID", "在 P10 核同版风格正本后单独登记 visual_style")
         initial["decisions"] = decisions
     checked_state(data, initial)
     data = _fill_confirmed(data, initial)
     config(path, data)
     facts = _refresh_questions(data, initial)
-    from production_project import source_preview
-    source_preview(data, initial, read_script(root, data), facts)
     def plan():
         for target in (path, state):
             if target.exists() or target.is_symlink():
@@ -353,79 +278,26 @@ def initialize(path, data, apply=False, *, decisions=None, preview_id=None):
         return result
 
 
-def register_style(path, data, root, old, addition, apply, preview_id):
-    """Append only the reviewed decision. Never rewrite the project or phase status."""
-    from production_decisions import visual_style, style_error
-    from production_project import records
-    from production_records import confirmed_style_medium
-    scope = addition.get("scope")
-    wl = old.get("workline") or (scope.get("workline") if isinstance(scope, dict) else None)
-    if not isinstance(wl, str) or not wl.strip():
-        style_error("缺工作线", addition.get("scope"), "workline", data["production_project_id"])
-    if _managed(old) or any(p["lifecycle"] == "accepted" for p in old["phases"]):
-        raise Error("PROJECT_ALREADY_ACTIVE", "先处理在途交接或按原阶段重开")
-    new = dict(old, decisions=old.get("decisions", []) + [addition])
-    _, _, rows, diagnostics = records(path, wl)
-    styles = [r for r in rows if r["kind"] == "style" and r["scope"]["workline"] == wl]
-    if len(styles) != 1:
-        style_error("须先核唯一同线风格配对", len(styles), 1, wl)
-    style = styles[0]
-    stale = [d for d in diagnostics if d.get("id") == style["id"] and d["code"] in
-             ("STALE_REFERENCE", "CROSS_WORKLINE_REFERENCE", "AMBIGUOUS_REFERENCE",
-              "UNRESOLVED_REFERENCE", "REFERENCE_ARTIFACT_MISMATCH")]
-    if stale:
-        style_error("先恢复风格正本的实际依赖", stale, "同版有效引用", style["source_locator"])
-    medium = confirmed_style_medium(style["payload"])
-    if medium != data["production_spec"].get("medium"):
-        style_error("风格与项目媒介不符", medium, data["production_spec"], style["source_locator"])
-    proof = visual_style(data, new, wl, style, writing=addition)
-    checked_state(data, new, root)
-    target = root / data["state_file"]
-    plan = _preview(dict(state=new, applied=False, previous=_snapshot([data, old]),
-                         script=read_script(root, data)["sha256"], style_decision=proof), preview_id, apply)
-    if apply:
-        if read(path) != data or read(target) != old:
-            raise Error("PREVIEW_CHANGED", "project changed")
-        atomic(target, new, replace=True)
-        plan["applied"] = True
-    return plan
-
-
 def complete_spec(path, additions, apply, preview_id):
     """Append genuine answers and fill only absent project fields, preserving historical facts."""
     with lock(path):
         data, root = load_config(path)
         state_path = root / data["state_file"]
         old = checked_state(data, read(state_path), root)
-        if (isinstance(additions, list) and len(additions) == 1 and isinstance(additions[0], dict)
-                and additions[0].get("key") == "visual_style"):
-            return register_style(path, data, root, old, additions[0], apply, preview_id)
-        correction = isinstance(additions, dict) and "repair_board_selection" in additions
-        if correction:
-            from production_decisions import correct_board_selection
-            new, original = correct_board_selection(data, old, additions)
-            if any(p["phase"] >= "P11" and p["lifecycle"] == "accepted" for p in old["phases"]):
-                raise Error("PROJECT_ALREADY_ACTIVE", "先按原阶段重开")
-        else:
-            if not isinstance(additions, list) or not additions:
-                raise Error("DECISIONS_INVALID", "expected new decision records")
-            new = dict(old, decisions=old.get("decisions", []) + additions)
-            checked_state(data, new)
-            if any(d["key"] not in ("authorization", "scope", "production_requirements", "delivery_units",
-                                     "storyboard_artifact") for d in additions):
-                raise Error("DECISIONS_INVALID", "only initialization answers are accepted")
-        updated = data if correction else _fill_confirmed(data, new)
+        if not isinstance(additions, list) or not additions:
+            raise Error("DECISIONS_INVALID", "expected new decision records")
+        new = dict(old, decisions=old.get("decisions", []) + additions)
+        checked_state(data, new)
+        if any(d["key"] not in ("authorization", "scope", "production_requirements", "delivery_units") for d in additions):
+            raise Error("DECISIONS_INVALID", "only initialization answers are accepted")
+        updated = _fill_confirmed(data, new)
         config(path, updated)
-        facts = _refresh_questions(updated, dict(new) if correction else new)
-        if correction:
-            facts["previous_board_decision"] = original
-        from production_project import source_preview
-        source_preview(updated, new, read_script(root, updated), facts)
+        facts = _refresh_questions(updated, new)
         result = _preview({"config": str(path), "configuration": updated, "state": new,
                            "readiness": facts, "applied": False, "previous": _snapshot([data, old])},
                           preview_id, apply)
         if apply:
-            if not correction and (old["artifacts"] or any(p["lifecycle"] != "pending" for p in old["phases"])):
+            if old["artifacts"] or any(p["lifecycle"] != "pending" for p in old["phases"]):
                 raise Error("PROJECT_ALREADY_ACTIVE", "use authorized project revision")
             if read(path) != data or read(state_path) != old:
                 raise Error("PREVIEW_CHANGED", "project changed")
@@ -439,22 +311,6 @@ def complete_spec(path, additions, apply, preview_id):
                 raise
             result["applied"] = True
         return result
-
-
-def require_no_rebind(state):
-    pending = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
-    if pending.get("mode") == "rebind_entry":
-        raise Error("ENTRY_REBIND_REQUIRED", pending["recovery_id"], diagnostic=dict(
-            field="pending", actual=pending["pending"], limit="完成受管重绑",
-            evidence={"workline":pending["workline"], "recovery_id":pending["recovery_id"]}))
-
-
-def audit_registration(state):
-    require_no_rebind(state)
-    item = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
-    if item.get("mode") == "first_entry":
-        from production_blocking import guard_registration
-        return guard_registration(state, item)
 
 
 def checked_state(data, state, root=None, requested_workline=None):
@@ -483,34 +339,21 @@ def checked_state(data, state, root=None, requested_workline=None):
     if data["scope"].get("workline") and state.get("workline") != data["scope"]["workline"]:
         raise Error("STATE_SCOPE_MISMATCH", "workline")
     if root is not None:
-        require_no_rebind(state)
-        from production_records import AuditView
-        if type(state) is AuditView:
-            state.verify(data, root, requested_workline)
         recorded_script_sha = state["script_input"].get("sha256")
         if recorded_script_sha:
-            actual_script = _script_location(root, data)
+            actual_script = Path(data["script_input"]["path"])
+            if not actual_script.is_absolute():
+                actual_script = (root / actual_script).resolve()
             if actual_script.is_file() and hashlib.sha256(actual_script.read_bytes()).hexdigest() != recorded_script_sha:
                 raise Error("SCRIPT_CHANGED", str(actual_script))
         protected = {root / "production-project.json", root / "production-state.json",
-                     _script_location(root, data)}
+                     (root / data["script_input"]["path"]).resolve()}
         for artifact in state["artifacts"]:
             for field in ("path","record_path"):
                 target = inside(root, artifact[field])
                 if target in protected:
                     raise Error("PATH_COLLISION", str(target))
         from production_records import validate_state_pairs
-        context = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
-        if context.get("mode") == "first_entry":
-            from production_blocking import guard_draft
-            if type(state) is not AuditView:
-                # A serialized P10 projection can omit only the optional draft
-                # and still match the original protected digest.
-                saved = read_json(inside(root, data["state_file"]))
-                registered = audit_registration(saved)
-                if registered and registered not in state["artifacts"]:
-                    raise Error("BLOCKING_DRAFT_ONLY", registered["path"])
-            guard_draft(state, root, context)
         validate_state_pairs(root, state["artifacts"], state, requested_workline)
     return state
 
@@ -574,7 +417,7 @@ def script_path(root, data):
     if any(not isinstance(ref.get(k), str) or not ref[k].strip() for k in ("path", "revision")):
         raise Error("SCRIPT_REQUIRED", "path and revision")
     root = Path(root).resolve()
-    path = _script_location(root, data)
+    path = (root / ref["path"]).resolve()
     if not path.is_relative_to(root) and ref.get("external_read_only") is not True:
         raise Error("EXTERNAL_INPUT_NOT_AUTHORIZED", str(path))
     if not path.is_file():
@@ -632,15 +475,6 @@ def _managed(state):
     if len(found) > 1:
         raise Error("RECOVERY_ALREADY_PENDING", "horizontal and P12 recovery cannot coexist")
     return found
-
-
-def active_horizontal(state):
-    managed = _managed(state)
-    if HORIZONTAL_KIND in managed:
-        return managed[HORIZONTAL_KIND]
-    raw, item = managed.get(RECOVERY_KIND, (None, {}))
-    if item.get("mode") == "first_entry" and item.get("active"):
-        return raw, item["active"]
 
 
 def _horizontal_definition(task_id, context):
@@ -743,16 +577,9 @@ def horizontal_transition(data, root, state, action, request):
     for key, field in (("project", "production_project_id"), ("workline", "workline"), ("range", "range")):
         if key in request and request[key] != state.get(field):
             raise Error("TASK_SCOPE_MISMATCH", key)
-    if isinstance(request.get("repair"), dict) and {"mapping_revision","defer_publication"}.intersection(request["repair"]):
-        raise Error("INVALID_TASK_CONTEXT", "checkpoint only")
     managed = _managed(state)
     if RECOVERY_KIND in managed:
-        if managed[RECOVERY_KIND][1].get("mode") == "first_entry":
-            from production_blocking import transition
-            return transition(data, root, state, managed[RECOVERY_KIND], action, request)
         raise Error("RECOVERY_ALREADY_PENDING", RECOVERY_KIND)
-    if {"submit_for_review", "mapping_revision", "defer_publication"}.intersection(request):
-        raise Error("INVALID_TASK_CONTEXT", "first_entry checkpoint only")
     previous, item = managed.get(HORIZONTAL_KIND, (None, None))
     if action == "start":
         if item is not None:
@@ -888,34 +715,12 @@ def horizontal_transition(data, root, state, action, request):
 
 def protect_managed_context(old, new):
     """Full-state replacement may register artifacts, not bypass managed transitions."""
-    from production_decisions import STYLE_KEYS
-    def styles(state):
-        return [d for d in state.get("decisions", []) if d["key"] in STYLE_KEYS]
-    if styles(old) != styles(new):
-        raise Error("DECISIONS_INVALID", "visual_style 须单独使用 update-state --complete-spec 预览和登记")
     before, after = _managed(old), _managed(new)
-    def incomplete_notes(state):
-        for raw in state["open_questions"]:
-            try:
-                note = json.loads(raw)
-            except ValueError:
-                continue
-            if isinstance(note, dict) and note.get("kind") == "first_entry_incomplete":
-                yield raw
-    if list(incomplete_notes(old)) != list(incomplete_notes(new)):
-        raise Error("MANAGED_TASK_TRANSITION_REQUIRED", "first_entry_incomplete")
     if before != after:
         raise Error("MANAGED_TASK_TRANSITION_REQUIRED", "use explicit lifecycle or recovery operation")
     if before and any(old.get(k) != new.get(k) for k in
                       ("current_phase", "current_task", "status", "workline", "range", "script_input", "phases")):
         raise Error("MANAGED_TASK_TRANSITION_REQUIRED", "active pointer or scope")
-    if before.get(RECOVERY_KIND, (None, {}))[1].get("mode") == "first_entry":
-        from production_blocking import protect_entry
-        protect_entry(old, new)
-    receipts = {a["path"]:a["entry_return"] for a in old["artifacts"] if "entry_return" in a}
-    for a in new["artifacts"]:
-        if "entry_return" in a and receipts.get(a["path"]) != a["entry_return"]:
-            raise Error("MANAGED_TASK_TRANSITION_REQUIRED", "only project resume can record entry evidence")
     if HORIZONTAL_KIND in before:
         item = before[HORIZONTAL_KIND][1]
         # Artifact registration remains available, but an in-flight professional
@@ -940,121 +745,13 @@ def protect_managed_context(old, new):
         for key in new_rows.keys() - old_rows.keys():
             if key[0] != item["workline"] or new_rows[key].get("phase_anchor") != "N2D-P11":
                 raise Error("TASK_ARTIFACT_SCOPE_MISMATCH", str(key))
-    if HORIZONTAL_ID.fullmatch(new.get("current_task", "")) and not active_horizontal(new):
+    if HORIZONTAL_ID.fullmatch(new.get("current_task", "")) and HORIZONTAL_KIND not in after:
         raise Error("MANAGED_TASK_TRANSITION_REQUIRED", "horizontal start required")
 
 
 class JsonParser(argparse.ArgumentParser):
     def error(self, message):
         raise Error("INVALID_ARGUMENTS", message)
-
-
-def _inventory_preview(path, args):
-    """Build the sole candidate without reading the misdirected document."""
-    from production_records import ROOTS, digest, workline
-    from production_project import records
-    config_bytes = path.read_bytes()
-    data, root = load_config(path)
-    state_path = root / data["state_file"]
-    raw = state_path.read_bytes()
-    state = checked_state(data, read(state_path))
-    wl = workline(args.workline)
-    if (state.get("workline") != wl or data["scope"].get("workline", wl) != wl
-            or state["current_phase"] != "P10" or _managed(state)
-            or any(p["lifecycle"] == "accepted" for p in state["phases"])):
-        raise Error("REPAIR_SCOPE_BLOCKED", wl)
-    inventories = [a for a in state["artifacts"]
-                   if a["workline"] == wl and a["kind"] == "asset_inventory"]
-    if len(inventories) != 1 or inventories[0]["artifact_id"] != args.artifact:
-        raise Error("REPAIR_TARGET_NOT_UNIQUE", args.artifact)
-    item = inventories[0]
-    prefix = f"{ROOTS['P10']}/{wl}/"
-    old = item["path"]
-    target = prefix + "inventory.md"
-    if (item["phase_anchor"] != "N2D-P10" or old == target
-            or not old.startswith(prefix)
-            or not re.fullmatch(r'[^/\\:\x00-\x1f]+', old[len(prefix):])
-            or old[len(prefix):] in (".", "..")
-            or (root / old).is_symlink() or inside(root, old) != root / old
-            or any(a is not item and old in (a["path"], a["record_path"]) for a in state["artifacts"])):
-        raise Error("REPAIR_PATH_NOT_ELIGIBLE", old)
-    item["path"] = target
-    checked_state(data, state, root)
-    _, _, rows, problems = records(path, wl, state_override=state)
-    if problems or not any(r["kind"] == "inventory" and r["source_locator"]["artifact_id"] == args.artifact
-                           and r["scope"]["workline"] == wl for r in rows):
-        raise Error("REPAIR_INDEX_BLOCKED", str(problems or args.artifact))
-    if state_path.read_bytes() != raw:
-        raise Error("STALE_REPAIR", "state")
-    if path.read_bytes() != config_bytes:
-        raise Error("STALE_REPAIR", "config")
-    scope = dict(project=state["production_project_id"], workline=wl, phase="P10")
-    diff = dict(artifact_id=args.artifact, revision=item["revision"], old_path=old, new_path=target,
-                state_sha256=digest(raw), config_sha256=digest(config_bytes),
-                sha256=item["sha256"], record_sha256=item["record_sha256"],
-                script_sha256=digest(script_path(root, data).read_bytes()))
-    return data, state_path, raw, state, dict(scope=scope, value=diff, applied=False,
-                                             gate_id="P10-INVENTORY-REPAIR",
-                                             current_task=state.get("current_task"), status=state["status"],
-                                             decisions_unchanged=True, phase_accepted=False)
-
-
-def _authorize_inventory(data, state, preview, args):
-    from production_decisions import decision_for, validate_decisions
-    scope, diff = preview["scope"], preview["value"]
-    if args.expected_state_sha256 != diff["state_sha256"]:
-        raise Error("STALE_REPAIR", "state_sha256")
-    existing = state.get("decisions", [])
-    grant = decision_for(existing, "authorization", scope)
-    note = data["scope"].get("authorization_note")
-    if (not grant or not _nonempty(note) or note == "withdrawn" or grant.get("value") != note):
-        raise Error("REPAIR_NOT_AUTHORIZED", "authorization")
-    if Path(args.decisions).resolve().is_relative_to(Path(args.config).resolve().parent):
-        raise Error("REPAIR_NOT_AUTHORIZED", "use an independent decision file outside the project")
-    evidence = read(args.decisions)
-    validate_decisions(evidence, scope["project"])
-    combined = existing + evidence
-    validate_decisions(combined, scope["project"])
-    if any(d["key"] != "repair_inventory_path" or "value" not in d for d in evidence):
-        raise Error("REPAIR_NOT_AUTHORIZED", "repair_inventory_path")
-    chosen = decision_for(combined, "repair_inventory_path", scope)
-    if (not chosen or chosen not in evidence or chosen["decision_id"] != args.decision_id
-            or chosen["scope"] != scope or chosen["revision"] != diff["revision"]
-            or chosen["value"] != diff):
-        raise Error("REPAIR_NOT_AUTHORIZED", "decision_id")
-
-
-def _publish_inventory(path, state_path, raw, state):
-    from production_records import digest
-    text = json.dumps(state, ensure_ascii=False, indent=2) + "\n"
-    if state_path.read_bytes() != raw:
-        raise Error("STALE_REPAIR", "state")
-    if not (state_path.stat().st_mode & 0o222) or not os.access(state_path, os.W_OK):
-        raise Error("REPAIR_NOT_AUTHORIZED", "read-only state")
-    atomic(state_path, text, replace=True, markdown=True, expected=raw)
-    try:
-        actual = state_path.read_bytes()
-        if actual != text.encode("utf-8"):
-            raise Error("REPAIR_READBACK_FAILED", "state")
-        data, root = load_config(path)
-        checked_state(data, read(state_path), root)
-    except Exception:
-        atomic(state_path, raw.decode("utf-8"), replace=True, markdown=True)
-        raise
-    return digest(actual)
-
-
-def repair_inventory(path, args):
-    if not args.workline or not args.artifact or (
-            args.apply and not all((args.decisions, args.decision_id, args.expected_state_sha256))):
-        raise Error("INVALID_ARGUMENTS", "repair requires workline, artifact and explicit apply evidence")
-    with lock(path):
-        data, state_path, raw, state, result = _inventory_preview(path, args)
-        if args.apply:
-            _authorize_inventory(data, state, result, args)
-            result["after_sha256"] = _publish_inventory(path, state_path, raw, state)
-            result.update(applied=True, decision_id=args.decision_id)
-        return result
 
 
 def main(argv=None):
@@ -1067,15 +764,6 @@ def main(argv=None):
             cmd.add_argument("--input", required=True)
             cmd.add_argument("--apply", action="store_true")
             cmd.add_argument("--preview-id")
-        if name == "recover":
-            cmd.allow_abbrev = False
-            cmd.add_argument("--repair-inventory-path", action="store_true")
-            cmd.add_argument("--workline")
-            cmd.add_argument("--artifact")
-            cmd.add_argument("--expected-state-sha256")
-            cmd.add_argument("--decision-id")
-            cmd.add_argument("--decisions")
-            cmd.add_argument("--apply", action="store_true")
         if name == "init":
             cmd.add_argument("--decisions")
         if name == "update-state":
@@ -1096,23 +784,7 @@ def main(argv=None):
             print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
             return 0
         path = Path(args.config).absolute()
-        if args.operation == "recover" and args.repair_inventory_path:
-            try:
-                result = repair_inventory(path, args)
-            except (Error, OSError, ValueError) as exc:
-                code = getattr(exc, "code", "INVALID_INPUT")
-                method = "storyboard-director/references/production-cli.md#N2D-INVENTORY-PATH-REPAIR"
-                diagnostic = dict(gate_id="P10-INVENTORY-REPAIR", status="FAIL",
-                                  field="artifacts.path", actual=str(exc),
-                                  limit="one verified inventory path in the active P10 workline",
-                                  requirement_source=method, reason=code,
-                                  evidence=dict(workline=args.workline, artifact_id=args.artifact),
-                                  responsible_owner="storyboard-director", required_method=method)
-                raise Error(code, str(exc), diagnostic={"diagnostics": [diagnostic]}) from exc
-        elif args.operation == "recover" and any((args.apply, args.workline, args.artifact,
-                                                  args.expected_state_sha256, args.decision_id, args.decisions)):
-            raise Error("INVALID_ARGUMENTS", "ordinary recover is read-only")
-        elif args.operation == "init":
+        if args.operation == "init":
             decisions = read(args.decisions) if args.decisions is not None else None
             if args.decisions is not None and not isinstance(decisions, list):
                 raise Error("DECISIONS_INVALID", "expected a decision array")
@@ -1173,51 +845,14 @@ def main(argv=None):
                     if resume_locator is not None:
                         result["resume_locator"] = resume_locator
             else:
-                state = read(state_path)
-                try:
-                    checked_state(data, state, root)
-                except Error as exc:
-                    if args.operation != "recover":
-                        raise
-                    checked_state(data, state)
-                    parent = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
-                    if parent.get("mode") == "rebind_entry":
-                        from production_rebind import snapshot
-                        source = Path(parent["request"]["staging_dir"])
-                        try:
-                            intact = source.is_dir() and snapshot(source) == parent["candidate_digest"]
-                        except (OSError, Error):
-                            intact = False
-                        print(json.dumps(dict(status="OK", result=dict(rebind_entry=parent, candidate_intact=intact,
-                              state_digest=_snapshot(state), entry_check=dict(status="unverified", code=exc.code))),
-                              ensure_ascii=False))
-                        return 0
-                    if parent.get("mode") != "first_entry":
-                        raise
-                    # A damaged input must not hide the return locator or permit execution.
-                    report = dict(first_entry=parent, state_digest=_snapshot(state),
-                                  entry_check=dict(status="unverified", code=exc.code, detail=str(exc)))
-                    print(json.dumps(dict(status="OK", result=report), ensure_ascii=False))
-                    return 0
+                state = checked_state(data, read(state_path), root)
                 result = state if args.operation == "state" else {"configuration": data, "state": state}
                 if args.operation == "recover":
-                    result["state_digest"] = _snapshot(state)
-                    result["readiness"] = _refresh_questions(data, dict(state))
-                    from production_project import source_preview
-                    source_preview(data, state, read_script(root, data), result["readiness"])
+                    from production_decisions import project_readiness
+                    result["readiness"] = project_readiness(data, state, state["current_phase"])
                     managed = _managed(state)
-                    parent = managed.get(RECOVERY_KIND, (None, {}))[1]
-                    if parent.get("mode") == "first_entry":
-                        from production_blocking import refresh
-                        result.update(first_entry=parent, state_digest=_snapshot(state))
-                        try:
-                            refresh(data, root, state, parent)
-                            result["entry_check"] = "matched"
-                        except Error as exc:
-                            result["entry_check"] = dict(status="unverified", code=exc.code, detail=str(exc))
-                    live = active_horizontal(state)
-                    if live and result.get("entry_check", "matched") == "matched":
-                        item = live[1]
+                    if HORIZONTAL_KIND in managed:
+                        item = managed[HORIZONTAL_KIND][1]
                         _context_identity(data, root, state, item)
                         if item["task_id"] != state.get("current_task"):
                             raise Error("ACTIVE_TASK_MISMATCH", item["task_id"])
@@ -1233,22 +868,9 @@ def main(argv=None):
         print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
         return 0
     except (Error, OSError, ValueError) as exc:
-        if isinstance(exc, Error) and exc.code in ("P10-FIGURE-UNIT", "BLOCKING_STATIC_INVALID", "FUSED_ENTRY_INVALID", "ENTRY_REBIND_REQUIRED", "ENTRY_IDENTITY_INVALID", "ENTRY_EXECUTION_INVALID",
-                                                   "BLOCKING_DRAFT_ONLY", "STORYBOARD_BODY_INVALID"):
-            from production_gate_contract import error_diagnostic
-            exc.diagnostic = {"diagnostics": [error_diagnostic("update-state", exc, {})]}
-        if isinstance(exc, Error) and exc.code in {"CONFIG_LOCATION", "PUBLICATION_CHANGED",
-                                                   "PUBLICATION_ALIAS", "PUBLICATION_ROLLBACK_FAILED",
-                                                   "PUBLICATION_SWAP_FAILED"}:
-            from production_gate_contract import enrich_envelope
-            field = "production_root" if exc.code == "CONFIG_LOCATION" else "publication"
-            exc.diagnostic = enrich_envelope({"diagnostics": [dict(
-                code=exc.code, field=field, actual=str(exc), message=str(exc),
-                limit="配置位于原根，暂存和正式工程身份一致，无别名或外部变更",
-                evidence={"config": str(args.config), "operation": args.operation})]})
         print(json.dumps({"status": "ERROR", "code": getattr(exc, "code", "INVALID_INPUT"),
                           "message": str(exc), **(exc.diagnostic if isinstance(exc, Error)
-                                                   and (exc.code == "ACCEPTANCE_GATE_FAILED" or "diagnostics" in exc.diagnostic) else {})},
+                                                   and exc.code == "ACCEPTANCE_GATE_FAILED" else {})},
                          ensure_ascii=False))
         return 1
 
