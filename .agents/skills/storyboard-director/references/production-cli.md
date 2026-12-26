@@ -148,6 +148,8 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" recover --config
 
 先必读 visual-asset-prompt-design/references/style-library-fit-and-selection.md#N2D-STYLE-FIT 的选定决定登记与读回。直调和总控均核同版风格正本、适用决定及逐图绑定。缺项回选型原位复验，不能以编译成功代替。
 
+按 visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-FIGURE-REGISTER 逐条核本集应有状态和活跃图，按固定图号读 figures 的 lineage（从所属记录到母版）。先核本集缺口再审静态依据。同一外观的两件道具各自保留 prop_ref，按原场在入态、相位事件及出态复演两条承托关系。资产与实用图分别作实例引用时，同一件跨镜保持同一引用，不能临时换号或用素材别名充当实例。依据变化须重新预览，旧回执回原场核绑定，再查分集、邻集、全片和实际投喂。
+
 预检逐图核 figures 的 ref、asset、units、sources 与版次。交稿前按 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT 分开核人物与实用图，再验证受限稿。
 
 仅限正在执行的 `visual-asset-prompt-design/SKILL.md#N2D-P10-T04` 或 `visual-asset-prompt-design/SKILL.md#N2D-P10-T05`。先读 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`。无站位需求走原流程，已核场稿先复用或按已有段入口增补。旧受限稿按下述重入。两端下列命令默认预检，复核后对同一命令加 `--apply` 才写入。

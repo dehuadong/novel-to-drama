@@ -8,7 +8,7 @@ from audit_contract import (Parser, INDEX, catalog, check_unit_decisions, eviden
 from production_state import (Error, HORIZONTAL_ID, _refs, atomic, checked_state, load_config, lock, read,
                               read_script, _preview, _snapshot)
 from production_resources import index, ROOT
-from production_records import CATEGORIES, workline, locator_text
+from production_records import CATEGORIES, workline, locator_text, figure_lineage, figure_error
 from slice_context import assemble, estimate
 
 # Record kinds are the link to existing producers; conditions and methods stay in task().
@@ -363,15 +363,7 @@ def figure_scope(rows, units, state, wl):
             raise Error("STALE_REFERENCE", str(ref))
         return target
 
-    def applies(row):
-        ids = row["payload"].get("unit_ids", list(units))
-        if not ids or len(ids) != len(set(ids)) or not set(ids) <= roster:
-            raise Error("P10-FIGURE-UNIT", f"{row['id']} scope {ids} / {sorted(roster)}")
-        return set(ids)
-
-    for row in local:
-        if row["kind"] in ("asset", "variant", "image_target"):
-            applies(row)
+    paths = figure_lineage(local, scope, roster)
     figures = {}
     for item in inv["image_figures"]:
         if item["state"] != "active":
@@ -383,23 +375,22 @@ def figure_scope(rows, units, state, wl):
         ident = target["id"]
         if target["kind"] != "image_target" or ident in figures:
             raise Error("P10-FIGURE-UNIT", f"ambiguous image {ref}")
-        allowed = applies(target)
-        asset = lookup(target["payload"]["asset_ref"])
-        if asset["kind"] not in ("asset", "variant") or not allowed <= applies(asset):
-            raise Error("P10-FIGURE-UNIT", f"{ident} exceeds {asset['id']} scope")
-        if asset["kind"] == "variant":
-            parent = lookup(asset["payload"]["parent_asset_ref"])
-            if not applies(asset) <= applies(parent):
-                raise Error("P10-FIGURE-UNIT", f"{asset['id']} exceeds {parent['id']} scope")
-        figures[ident] = dict(number=item["figure_number"], ref=ref, units=sorted(allowed),
+        figures[ident] = dict(number=item["figure_number"], ref=ref, lineage=paths[ident],
+                              units=sorted(target["payload"].get("unit_ids", roster)),
                               version=target["version"], record_sha256=target["record_sha256"])
     for row in local:
         if row["kind"] == "image_target" and row["id"] not in figures:
-            raise Error("P10-FIGURE-UNIT", f"no active figure for {row['source_locator']}")
+            figure_error("image_figures", row["source_locator"], "活跃图号", scope)
     # A narrowed target cannot remove a real, already recorded consuming occurrence.
     def require(ref, uid):
         if ref and (uid not in roster or uid not in figures.get(lookup(ref)["id"], {}).get("units", [])):
-            raise Error("P10-FIGURE-UNIT", f"{uid} requires {ref}")
+            figure_error("unit_ids", uid, figures.get(ref["record_id"], {}).get("units", []), ref)
+
+    for row in local:
+        if row["kind"] == "image_target":
+            for source in row["payload"].get("source_refs", []):
+                if source.get("record_id") in figures:
+                    lookup(source)
 
     for check in inv["white_block_checks"]:
         uid = inv.get("scene_unit_map", {}).get(check["scene_id"],
@@ -417,13 +408,16 @@ def figure_scope(rows, units, state, wl):
         if len(units) == 1:
             uid = next(iter(units))
         refs = list(payload.get("uses", []))
+        if row["kind"] == "storyboard":
+            for state_key in ("entry_state", "exit_state"):
+                refs.extend(pos.get("prop_ref") for pos in payload.get(state_key, {}).get("prop_positions", []))
         refs.extend(i.get("ref") for i in payload.get("reference_plan", []))
         for check in payload.get("white_block_checks", []):
             refs.extend(check.get(k) for k in ("entry_white_ref", "entry_layout_ref"))
         for ref in refs:
             if ref and ref.get("record_id") in figures:
                 require(ref, uid)
-    return figures
+    return dict(sorted(figures.items(), key=lambda pair: pair[1]["number"]))
 
 
 FIGURE_TASKS = ("N2D-P10-T04", "N2D-P10-T05", "N2D-P10-T03")
@@ -626,12 +620,14 @@ def registered_duties(root, data, state, phase, wl, rows, audit_unit=None):
         if phase != "P10" or exc.code not in ("P10-FIGURE-UNIT", "INVALID_FIGURE_CORRECTION",
                 "STALE_FIGURE_CORRECTION", "DUPLICATE_FIGURE_OBLIGATION", "STALE_REFERENCE"):
             raise
-        method = "storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT"
-        return [dict(id="P10-FIGURE-UNIT", status="FAIL", diagnostic=dict(
-            gate_id="P10-FIGURE-UNIT", code=exc.code, field="image_figures / unit_ids", actual=str(exc),
-            limit="active target in authorized scope with valid register evidence", reason=exc.code,
-            evidence={"workline": wl, "unit_filter": audit_unit}, requirement_source=method,
-            responsible_owner="storyboard-director", required_method=method))]
+        from production_gate_contract import metadata_for_code
+        gate = metadata_for_code("P10-FIGURE-UNIT")
+        diag = {k:gate[k] for k in ("gate_id","requirement_source","responsible_owner","required_method")}
+        diag.update(code=exc.code, status="FAIL", field="image_figures / unit_ids", actual=str(exc),
+                    limit="active target in authorized scope with valid register evidence", reason=exc.code,
+                    evidence={"workline": wl, "unit_filter": audit_unit})
+        diag.update(exc.diagnostic)
+        return [dict(id=gate["gate_id"], status="FAIL", diagnostic=diag)]
 
 
 def _registered_duties(root, data, state, phase, wl, rows, audit_unit):
@@ -952,5 +948,9 @@ def main(argv=None, *, estimate_only=False):
         return {"FAIL": 1, "UNVERIFIED": 2}.get(result["status"], 0)
     except (ValueError, OSError) as exc:
         code = getattr(exc, "code", "INVALID_INPUT")
-        print(json.dumps({"code": code, "message": str(exc), "applied": False}, ensure_ascii=False))
+        result = {"code": code, "message": str(exc), "applied": False}
+        if code == "P10-FIGURE-UNIT":
+            from production_gate_contract import error_diagnostic
+            result["diagnostics"] = [error_diagnostic("task", exc, {})]
+        print(json.dumps(result, ensure_ascii=False))
         return 2 if code in ("NEEDS_DECISION", "INVALID_ARGUMENTS", "PREVIEW_REQUIRED", "INVALID_INPUT") else 1

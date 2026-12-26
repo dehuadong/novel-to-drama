@@ -68,10 +68,11 @@
       "id": "N2D-P10-T01",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p10-t01",
-        "n2d-p10-m01"
+        "n2d-p10-m01",
+        "n2d-p10-figure-register"
       ],
       "conditional_resources": [
         {
@@ -116,7 +117,7 @@
       "id": "N2D-P10-T03",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "7",
+      "definition_version": "8",
       "required_resources": [
         "n2d-p10-t03",
         "n2d-p10-m02",
@@ -218,7 +219,7 @@
       "id": "N2D-P10-T04",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "11",
+      "definition_version": "12",
       "required_resources": [
         "n2d-first-entry",
         "n2d-p11-world-state-contract",
@@ -534,7 +535,7 @@
       "id": "N2D-P10-T05",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "14",
+      "definition_version": "15",
       "required_resources": [
         "n2d-first-entry",
         "n2d-p11-world-state-contract",
@@ -998,7 +999,7 @@
       "id": "N2D-P11-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "10",
+      "definition_version": "11",
       "required_resources": [
         "n2d-first-entry",
         "n2d-p11-world-state-contract",
@@ -1042,7 +1043,7 @@
       "id": "N2D-P11-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "8",
+      "definition_version": "9",
       "required_resources": [
         "n2d-first-entry",
         "n2d-p11-world-state-contract",
@@ -1118,7 +1119,7 @@
       "id": "N2D-P11-T04",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "10",
+      "definition_version": "11",
       "required_resources": [
         "n2d-first-entry",
         "n2d-p11-world-state-contract",
@@ -1212,7 +1213,7 @@
       "id": "N2D-P12-T02",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "9",
+      "definition_version": "10",
       "required_resources": [
         "n2d-p12-t02",
         "n2d-p12-m04",

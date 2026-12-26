@@ -681,7 +681,10 @@ class P10Resources(unittest.TestCase):
         for n in (1, 2):
             key = f"N2D-P10-T0{n}"
             items = task(key, context=p10_context(key))["resources"]
-            self.assertFalse({rid, "n2d-p10-m07"} & {x["id"] for x in items})
+            self.assertEqual({rid, "n2d-p10-m07"} & {x["id"] for x in items}, {rid} if n == 1 else set())
+            if n == 1:
+                self.assertEqual([x["content"] for x in items if x["id"] == rid], [rules])
+                self.assertIn("parent_asset_ref", rules)
             self.assertNotIn("独立母版，无参考图", "".join(x["content"] for x in items))
 
     def test_figure_and_reference_rules_reach_each_delivery_branch(self):

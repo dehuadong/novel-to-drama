@@ -155,7 +155,7 @@
       "id": "n2d-p10-figure-register",
       "path": "visual-asset-prompt-design/references/image-prompt-delivery.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P10-FIGURE-REGISTER"
     },
     {
@@ -176,7 +176,7 @@
       "id": "n2d-first-entry",
       "path": "storyboard-director/references/production-cli.md",
       "kind": "markdown",
-      "version": "5",
+      "version": "6",
       "anchor": "N2D-FIRST-ENTRY"
     },
     {
@@ -300,7 +300,7 @@
       "id": "n2d-p10-t01",
       "path": "visual-asset-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P10-T01",
       "dependencies": ["production-delivery-contract"]
     },

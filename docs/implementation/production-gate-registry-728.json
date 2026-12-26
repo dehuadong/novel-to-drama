@@ -811,6 +811,19 @@
       "tests": "tests/test_fused_slots.py::test_bound_return; tests/test_fused_slots.py::test_stale_binding"
     },
     {
+      "gate_id": "P10-FIGURE-UNIT",
+      "codes": [
+        "P10-FIGURE-UNIT"
+      ],
+      "requirement_source": "visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-FIGURE-REGISTER",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "从原目标逐版追到母版，核适用集、实物和消费位置，修后重跑分集、首次交接和全片检查。",
+      "judgement": "hard",
+      "audit_id": "P10-1047",
+      "implementation": "production_contract.figure_scope",
+      "tests": "tests/test_figure_lineage.py::test_same_number_variants; tests/test_task_contract.py::test_wrong_target_identity_and_revision_before_filtering"
+    },
+    {
       "gate_id": "P10-STATIC-FOR-BLOCKING",
       "codes": [
         "BLOCKING_STATIC_INVALID"
