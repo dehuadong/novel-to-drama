@@ -143,11 +143,12 @@ class DeliveryInit(unittest.TestCase):
         self.assertFalse(self.first.with_name("EP0002.md").exists())
 
     def test_interruption_before_index(self):
+        write = state.atomic
         def interrupt(dest, *args, **kw):
             if dest == self.index:
                 raise OSError("interrupted")
-            state.atomic(dest, *args, **kw)
-        with patch.object(audit, "atomic", interrupt):
+            write(dest, *args, **kw)
+        with patch.object(state, "atomic", interrupt):
             self.assertRaises(OSError, self.apply)
         self.assertFalse(self.index.exists())
         self.assertEqual(self.apply()["changes"], [audit.INDEX])
@@ -277,6 +278,19 @@ class DeliveryInit(unittest.TestCase):
         run_installed(self.root, direct + ["--apply", "--preview-id", token])
         self.assertEqual(run_installed(self.root, via)["result"]["changes"], [])
 
+    def test_broken_early_dependencies_use_the_same_gate(self):
+        commands = installed_commands(self.root, self.config, "main", "EP0001")
+        for name in ("production_state", "production_records"):
+            module = commands[0][0].with_name(name + ".py")
+            original = module.read_bytes()
+            module.unlink()
+            errors = [run_installed(self.root, cmd, 1) for cmd in commands]
+            self.assertEqual(*errors)
+            self.assertEqual(errors[0]["code"], "INIT_RUNTIME_UNAVAILABLE")
+            self.assertEqual(errors[0]["diagnostics"][0]["field"], "runtime." + name)
+            self.assertFalse(self.delivery.exists())
+            module.write_bytes(original)
+
     def test_runtime_identity_is_checked_before_planning(self):
         import production_runtime as runtime
         from types import ModuleType
@@ -284,14 +298,14 @@ class DeliveryInit(unittest.TestCase):
         impostor = ModuleType(name)
         impostor.__file__ = str(self.root / "unrelated.py")
         with patch.dict(sys.modules, {name: impostor}):
-            with self.assertRaises(state.Error) as caught:
+            with self.assertRaises(runtime.RegistrationError) as caught:
                 self.preview()
-            self.assertEqual(caught.exception.code, "INIT_RUNTIME_UNAVAILABLE")
+            self.assertEqual(caught.exception.diagnostic["code"], "INIT_RUNTIME_UNAVAILABLE")
             self.assertIn("RUNTIME_MODULE_IDENTITY_CONFLICT", str(caught.exception))
             self.assertEqual(caught.exception.diagnostic["actual"]["loaded"], impostor.__file__)
             self.assertIs(sys.modules[name], impostor)
         with patch.dict(runtime._REGISTERED_MODULES, {name: ("storyboard-development", "../outside.py")}):
-            with self.assertRaisesRegex(state.Error, "RUNTIME_MODULE_PATH_ESCAPE"):
+            with self.assertRaisesRegex(runtime.RegistrationError, "RUNTIME_MODULE_PATH_ESCAPE"):
                 self.preview()
         self.assertFalse(self.delivery.exists())
         self.assertTrue(self.preview()["changes"])

@@ -5,10 +5,8 @@ import json
 from pathlib import Path
 import re
 
-from production_state import (Error, atomic, checked_state, config, lock, read, read_script,
-                              _preview, _snapshot)
-from production_decisions import decision_for, project_readiness, spec_evidence
-from production_records import UNIT, workline
+# Import registered dependencies only after initialization can report a broken installation.
+from production_runtime import RegistrationError, load_registered_modules
 
 BRIEF = "00_立项包.md"
 INDEX = "总索引.md"
@@ -29,6 +27,7 @@ def table(head, rows):
 
 
 def field(obj, key):
+    from production_state import Error
     val = obj.get(key)
     if not isinstance(val, str) or not val.strip():
         raise Error("INVALID_DELIVERY_FIELD", key)
@@ -37,6 +36,9 @@ def field(obj, key):
 
 def catalog(data, state, wl, *, script=None):
     """The selector cannot grant a unit. Resolve a revision-bound roster from user evidence."""
+    from production_state import Error
+    from production_decisions import decision_for
+    from production_records import UNIT
     revision = data["script_input"]["revision"]
     target = dict(project=data["production_project_id"], workline=wl, revision=revision)
     decisions = state.get("decisions", [])
@@ -80,6 +82,8 @@ def catalog(data, state, wl, *, script=None):
 
 
 def evidence(data, state, wl):
+    from production_state import Error
+    from production_decisions import decision_for, project_readiness, spec_evidence
     phase = state["current_phase"]
     facts = project_readiness(data, state, phase, wl)
     if facts["status"] != "READY":
@@ -109,6 +113,8 @@ def evidence(data, state, wl):
 
 def check_unit_decisions(data, state, wl, uid):
     """A unit restriction must never be hidden by a broader project answer."""
+    from production_state import Error
+    from production_decisions import decision_for, project_readiness, spec_evidence
     phase = state["current_phase"]
     facts = project_readiness(data, state, phase, wl)
     target = dict(facts["scope"], unit=uid, unit_id=uid)
@@ -207,6 +213,7 @@ def legacy_report(path):
 
 
 def safe(root, relative):
+    from production_state import Error
     path = root
     for part in Path(relative).parts:
         path = path / part
@@ -220,6 +227,7 @@ def snapshot(path):
 
 
 def managed(rel, old, body, tail=""):
+    from production_state import Error
     start = f"<!-- delivery {rel} -->"
     if old is not None:
         if (not old.startswith(start + "\n") or old.count("<!-- delivery ") != 1
@@ -247,6 +255,7 @@ VARIANTS = ["标识", "原资产与图号", "变体或状态", "生效单元", "
 
 
 def variant_links(content, units):
+    from production_state import Error
     impacted = {uid: [] for uid in units}
     ids = set()
     register = content.split(END)[1].split("## 跨集入口、出口及复验依据")[0]
@@ -279,6 +288,8 @@ def index_status(text, gate, pending, destination, action):
 
 
 def plan(path, wl, uid, *, single=False, audit=False):
+    from production_state import Error, checked_state, config, read, read_script, _snapshot
+    from production_records import workline
     data = read(path)
     root, state_file = config(path, data)
     state = checked_state(data, read(state_file), None if audit else root)
@@ -404,7 +415,6 @@ def plan(path, wl, uid, *, single=False, audit=False):
 
 
 def initialize(path, wl, uid, apply=False, preview_id=None):
-    from production_runtime import RegistrationError, load_registered_modules
     try:
         load_registered_modules()
     except RegistrationError as exc:
@@ -416,7 +426,9 @@ def initialize(path, wl, uid, apply=False, preview_id=None):
                           evidence=dict(operation="init", step="registration", workline=wl,
                                         unit=uid, module=exc.name, source=exc.expected))
         enrich_envelope({"diagnostics": [diagnostic]})
-        raise Error(code, str(exc), diagnostic=diagnostic) from exc
+        exc.diagnostic = diagnostic
+        raise
+    from production_state import Error, atomic, lock, _preview
     path = Path(path).absolute()
     result, before = plan(path, wl, uid)
     _preview(result, preview_id, apply)
@@ -450,6 +462,7 @@ def initialize(path, wl, uid, apply=False, preview_id=None):
 
 class Parser(argparse.ArgumentParser):
     def error(self, message):
+        from production_state import Error
         raise Error("INVALID_ARGUMENTS", message)
 
 
@@ -479,7 +492,7 @@ def image_finding(report, detail, diagnostic):
 
 def replay_requests(text, tasks, current=None, *, opening_receipts=None, receipts=None):
     """Read only recheck inputs, never an estimate or a prior verdict."""
-    from production_state import HORIZONTAL_ID
+    from production_state import Error, HORIZONTAL_ID, _snapshot
     from production_contract import BOARD_TASKS
     requests = {}
 
@@ -558,7 +571,7 @@ def replay_requests(text, tasks, current=None, *, opening_receipts=None, receipt
 def storyboard_returns(root, data, state, rows, board, *, current_job=None):
     """Read only this unit's actual design/revision requests. Reviews stay independent."""
     from production_contract import definitions, select
-    from production_state import HORIZONTAL_ID, HORIZONTAL_KIND, _managed
+    from production_state import Error, HORIZONTAL_ID, HORIZONTAL_KIND, _managed
     wl = board["scope"]["workline"]
     loc = board["source_locator"]
     actual = set()
@@ -624,6 +637,7 @@ def storyboard_returns(root, data, state, rows, board, *, current_job=None):
 
 def replay(report, text, rows, scenes, ctx, all_rows):
     """Replay actual requests. A tick, estimate or old command cannot supply a result."""
+    from production_state import Error, _snapshot
     from production_contract import measure, verify_budget, definitions, previous_objects, RELEASE, routing, outputs_for
     data, state, root, source, units = ctx
     wl, uid = report["workline"], report["unit"]
@@ -785,7 +799,7 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
     from production_project import records
     from production_validation import validate_configured
     from production_contract import select, check_record
-    from production_state import audit_registration
+    from production_state import Error, audit_registration
 
     def unit_report(uid):
         return dict(workline=wl, unit=uid, ledger=f"{wl}/分集登记/{uid}.md", due=due,
@@ -960,6 +974,8 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
 
 
 def export_plan(path, root, data, state, view, report, rows, selected):
+    from production_state import Error, _snapshot
+    from production_decisions import decision_for
     from production_compile import offline_files
     from production_validation import delivery_review_checks
     wl, uid = report["workline"], report["unit"]
@@ -1001,6 +1017,7 @@ def export_plan(path, root, data, state, view, report, rows, selected):
 
 
 def inspect_project(path, wl, uid, phase, selected):
+    from production_state import Error, checked_state, config, read, read_script, _snapshot
     from production_recovery import audit_return
     data = read(path)
     root, state_file = config(path, data)
@@ -1066,7 +1083,7 @@ def inspect_project(path, wl, uid, phase, selected):
 
 
 def audit(path, wl=None, uid=None, phase=None, selected=None, apply=False, preview_id=None):
-    from production_runtime import load_registered_modules
+    from production_state import Error, atomic, lock, _preview, _snapshot
     load_registered_modules()
     from production_compile import publish_offline
     path = Path(path).absolute()
@@ -1133,8 +1150,8 @@ def audit(path, wl=None, uid=None, phase=None, selected=None, apply=False, previ
 
 
 def self_test():
+    from production_state import Error
     from slice_context import pack
-    from production_runtime import load_registered_modules
     load_registered_modules()
     from production_package import validate_continuity_review
     from production_compile import verify_offline
@@ -1219,12 +1236,13 @@ def main(argv=None):
         result = initialize(args.config, args.workline, args.unit, args.apply, args.preview_id)
         print(json.dumps({"status": "INITIALIZED" if args.apply else "PREVIEW", "result": result}, ensure_ascii=False))
         return 0
+    except RegistrationError as exc:
+        print(json.dumps({"status": "BLOCKED", "code": exc.diagnostic["code"],
+                          "message": str(exc), "diagnostics": [exc.diagnostic]}, ensure_ascii=False))
+        return 1
     except (ValueError, OSError) as exc:
         code = getattr(exc, "code", "INVALID_INPUT")
-        blocked = {"status": "BLOCKED", "code": code, "message": str(exc)}
-        if code == "INIT_RUNTIME_UNAVAILABLE":
-            blocked["diagnostics"] = [exc.diagnostic]
-        print(json.dumps(blocked, ensure_ascii=False))
+        print(json.dumps({"status": "BLOCKED", "code": code, "message": str(exc)}, ensure_ascii=False))
         return 2 if code in ("NEEDS_DECISION", "INVALID_ARGUMENTS", "INVALID_INPUT", "PREVIEW_REQUIRED") else 1
 
 
