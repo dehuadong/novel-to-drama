@@ -76,6 +76,12 @@ def assemble(tid, context, data, state, wl, unit=None):
 
 
 def estimate(root, source, units, uid, scope, methods, rows, request):
+    from production_project import _ALL, resolve_source, script_lines
+    full_size = len(source)
+    if scope not in _ALL:
+        lo, hi, ranges, _ = resolve_source(scope, script_lines(source), units)
+        full_size = sum(map(len, source.splitlines(keepends=True)[lo-1:hi]))
+        units = {key: dict(item, lines=ranges[key]) for key, item in units.items()}
     spans = parts(units[uid], source, len(units) == 1, scope)
     first, last = spans[0]["lines"][0], spans[-1]["lines"][1]
     for other, item in units.items():
@@ -95,7 +101,7 @@ def estimate(root, source, units, uid, scope, methods, rows, request):
     shared = sum(m["size"] for m in methods) + sum(paths.values()) + context_size
     result = {"algorithm": "unicode-codepoint-v1", "unit": "字符", "resource_count": len(methods),
               "context_size": context_size, "upstream": paths, "spans": spans,
-              "full_input": len(source) + shared, "slice_input": sum(s["size"] for s in spans) + shared}
+              "full_input": full_size + shared, "slice_input": sum(s["size"] for s in spans) + shared}
     return {**result, **pack(spans, shared, request.get("budget"))}
 
 
