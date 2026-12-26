@@ -700,6 +700,36 @@ class FirstEntry(unittest.TestCase):
         return resume(self.config, WL, ident, upstream_complete=True, impact_reviewed=True, apply=apply,
                       review=getattr(self,"review",None))
 
+    def test_init_with_active_revision(self):
+        from test_delivery_init import installed_commands, run_installed
+        self.open_revision()
+        original = self.path.read_bytes()
+        art = json.loads(original)["artifacts"][-1]
+        direct, via = installed_commands(self.root, self.config, WL, "EP0001")
+        preview = run_installed(self.root, direct)
+        self.assertEqual(preview, run_installed(self.root, via))
+        self.assertEqual(preview["status"], "PREVIEW")
+        args = ["--apply", "--preview-id", preview["result"]["preview_id"]]
+        for key in ("path", "record_path"):
+            f = self.root / art[key]
+            saved = f.read_bytes()
+            for content in (None, saved + b" "):
+                if content is None:
+                    f.unlink()
+                else:
+                    f.write_bytes(content)
+                errors = [run_installed(self.root, cmd + args, 1) for cmd in (direct, via)]
+                self.assertEqual(*errors)
+                self.assertEqual(errors[0]["status"], "BLOCKED")
+                self.assertNotEqual(errors[0]["code"], "INIT_RUNTIME_UNAVAILABLE")
+                self.assertEqual(self.path.read_bytes(), original)
+                self.assertFalse((self.root / "交付").exists())
+            f.write_bytes(saved)
+        fresh = run_installed(self.root, via)["result"]
+        run_installed(self.root, direct + ["--apply", "--preview-id", fresh["preview_id"]])
+        self.assertEqual(run_installed(self.root, via)["result"]["changes"], [])
+        self.assertEqual(self.path.read_bytes(), original)
+
     def test_first_entry_voice_projection(self):
         from audit_contract import audit, initialize
         from production_state import checked_state

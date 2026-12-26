@@ -191,13 +191,15 @@ python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --init --con
 python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --init --config FILE --workline main --unit EP0001 --preview-id TOKEN --apply
 ```
 
-总控等价入口为 scripts/production.py audit，后接相同参数。先核 result.documents、changes 和 export，确认后以本次 result.preview_id 代替 TOKEN。续集更换单元号并重新预览。返回 0 仅说明本次操作成功，1 表示确定错误，2 表示待决或无法核实。未完成预算、核销和专业复核不能报通过。
+总控等价入口为 scripts/production.py audit，后接相同参数。两端均可直接启动。已有受限场稿也须核原始配对、恢复号与在途修订。遇 P0B-INIT-RUNTIME 先按下方 N2D-OPENING-REPLAY 恢复装配。先核 result.documents、changes 和 export，确认后以本次 result.preview_id 代替 TOKEN。续集更换单元号并重新预览。返回 0 仅说明本次操作成功，1 表示确定错误，2 表示待决或无法核实。未完成预算、核销和专业复核不能报通过。
 
 写入时先核输入及锁，最后刷新索引。仅在标记区外补人工内容。遇预览变化或中断先重读，不覆盖人工记录；重复标识、基准不符、旧稿混放时保留原件并回来源核实。独立运行 scripts/audit_contract.py --init --legacy FILE 只列旧文标题、建议归属及回执疑点，返回 2，不支持写入；逐项核首集混排、跨集变体和原始机检记录后再按授权建档。
 
 ### N2D-OPENING-REPLAY｜开工任务逐项复核
 
-仅在获准且已按集建档后执行。对照当前任务正文实读原件和七节立项包，逐项核身份与剧本、范围规格和授权、目录与初始文件、已有成果和版本、初始化交付与恢复位置。每次只核当前一项，不能由第五项代替前四项。按 N2D-TASK-DELIVERY-AUDIT 准备预算和专业依据，TASK 取当前完整任务号，JOB 的 objects 只填同号对象，kind 为 brief，basis 写本项实据，review 另写专业结论和回补位置。
+建档准备：P0B-INIT-RUNTIME 报 INIT_RUNTIME_UNAVAILABLE 时，按 evidence 核工作线、集和失败模块，对照 limit 的登记路径与 actual 的来源或导入错误。缺件恢复同版安装与依赖；同名冲突或越界时停用错误来源。保留受限稿及恢复位置，不删状态、改引用或借其他工程补载。新进程重跑原集预览；若转为授权、基线或场稿问题，按实际差异回原决定或对应场次核实。核准后用新令牌应用，回读原集、索引与在途位置。
+
+开工逐项复核仅在获准且已按集建档后执行。对照当前任务正文实读原件和七节立项包，逐项核身份与剧本、范围规格和授权、目录与初始文件、已有成果和版本、初始化交付与恢复位置。每次只核当前一项，不能由第五项代替前四项。按 N2D-TASK-DELIVERY-AUDIT 准备预算和专业依据，TASK 取当前完整任务号，JOB 的 objects 只填同号对象，kind 为 brief，basis 写本项实据，review 另写专业结论和回补位置。
 
 ```bash
 python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --estimate --config FILE --workline WL --unit UNIT --task TASK --input JOB

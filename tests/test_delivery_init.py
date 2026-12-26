@@ -24,6 +24,24 @@ def roster(wl, ids):
                          {"project": "demo", "workline": wl, "revision": "v1"})
 
 
+def installed_commands(root, config, wl, uid):
+    dest = root / "installed"
+    shutil.copytree(S.parents[1], dest, ignore=shutil.ignore_patterns("__pycache__"))
+    scripts = dest / "storyboard-director/scripts"
+    args = ["--init", "--config", config, "--workline", wl, "--unit", uid]
+    return ([scripts / "audit_contract.py", *args], [scripts / "production.py", "audit", *args])
+
+
+def run_installed(root, args, rc=0):
+    env = dict(os.environ, N2D_REPOSITORY_ROOT=str(root))
+    env.pop("PYTHONPATH", None)
+    p = subprocess.run([sys.executable, "-B", *map(str, args)], capture_output=True, cwd=root,
+                       text=True, encoding="utf-8", env=env)
+    if p.returncode != rc or p.stderr:
+        raise AssertionError((p.returncode, p.stderr, p.stdout[:300]))
+    return json.loads(p.stdout)
+
+
 class DeliveryInit(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -125,11 +143,12 @@ class DeliveryInit(unittest.TestCase):
         self.assertFalse(self.first.with_name("EP0002.md").exists())
 
     def test_interruption_before_index(self):
+        write = state.atomic
         def interrupt(dest, *args, **kw):
             if dest == self.index:
                 raise OSError("interrupted")
-            state.atomic(dest, *args, **kw)
-        with patch.object(audit, "atomic", interrupt):
+            write(dest, *args, **kw)
+        with patch.object(state, "atomic", interrupt):
             self.assertRaises(OSError, self.apply)
         self.assertFalse(self.index.exists())
         self.assertEqual(self.apply()["changes"], [audit.INDEX])
@@ -207,17 +226,11 @@ class DeliveryInit(unittest.TestCase):
         self.assertFalse(self.delivery.exists())
 
     def test_direct_and_orchestrated_cli_from_installed_skills(self):
-        dest = self.root / "installed"
-        shutil.copytree(S.parents[1], dest, ignore=shutil.ignore_patterns("__pycache__"))
-        scripts = dest / "storyboard-director/scripts"
+        direct, via = installed_commands(self.root, self.config, "main", "EP0001")
+
         def run(args, rc=0):
-            p = subprocess.run([sys.executable, *map(str, args)], capture_output=True, cwd=self.root,
-                               text=True, encoding="utf-8", env=dict(os.environ, N2D_REPOSITORY_ROOT=str(self.root)))
-            self.assertEqual(p.returncode, rc, p.stderr + p.stdout[:250])
-            return json.loads(p.stdout)
-        args = ["--init", "--config", self.config, "--workline", "main", "--unit", "EP0001"]
-        direct = [scripts / "audit_contract.py", *args]
-        via = [scripts / "production.py", "audit", *args]
+            return run_installed(self.root, args, rc)
+
         plan = run(direct)
         self.assertEqual(plan, run(via))
         self.assertEqual(run(direct + ["--apply"], 2)["code"], "PREVIEW_REQUIRED")
@@ -226,6 +239,76 @@ class DeliveryInit(unittest.TestCase):
         self.assertEqual(run(direct)["result"]["changes"], [])
         for cli in (direct, via):
             self.assertEqual(run(cli[:-1] + ["EP9999"], 1)["code"], "UNIT_NOT_AUTHORIZED")
+
+    def test_runtime_failure_and_retry(self):
+        direct, via = installed_commands(self.root, self.config, "main", "EP0001")
+        name = "storyboard-development/scripts/production_storyboard.py"
+        module = self.root / "installed" / name
+        original = module.read_bytes()
+        initial = (self.root / "production-state.json").read_bytes()
+        preview = run_installed(self.root, direct)["result"]["preview_id"]
+        for change, reason in ((None, "RUNTIME_MODULE_NOT_FOUND"),
+                               (b"import missing_first_entry_dependency", "missing_first_entry_dependency"),
+                               (b"def broken(:", "SyntaxError")):
+            with self.subTest(reason=reason):
+                module.unlink(missing_ok=True)
+                if change:
+                    module.write_bytes(change)
+                errors = [run_installed(self.root, cmd + ["--apply", "--preview-id", preview], 1)
+                          for cmd in (direct, via)]
+                self.assertEqual(*errors)
+                blocked = errors[0]
+                self.assertEqual(blocked["status"], "BLOCKED")
+                self.assertEqual(blocked["code"], "INIT_RUNTIME_UNAVAILABLE")
+                diag, = blocked["diagnostics"]
+                self.assertEqual(diag["gate_id"], "P0B-INIT-RUNTIME")
+                self.assertEqual(diag["limit"], name)
+                self.assertIn(reason, str(diag["actual"]))
+                self.assertEqual(diag["evidence"]["unit"], "EP0001")
+                self.assertEqual(diag["status"], "FAIL")
+                self.assertIn("N2D-OPENING-REPLAY", diag["requirement_source"])
+                self.assertFalse(self.delivery.exists())
+                self.assertEqual((self.root / "production-state.json").read_bytes(), initial)
+        legacy = self.root / "legacy.md"
+        legacy.write_text("# 旧文", encoding="utf-8")
+        for cmd in (direct, via):
+            run_installed(self.root, cmd[:cmd.index("--config")] + ["--legacy", legacy], 2)
+        module.write_bytes(original)
+        token = run_installed(self.root, via)["result"]["preview_id"]
+        run_installed(self.root, direct + ["--apply", "--preview-id", token])
+        self.assertEqual(run_installed(self.root, via)["result"]["changes"], [])
+
+    def test_broken_early_dependencies_use_the_same_gate(self):
+        commands = installed_commands(self.root, self.config, "main", "EP0001")
+        for name in ("production_state", "production_records"):
+            module = commands[0][0].with_name(name + ".py")
+            original = module.read_bytes()
+            module.unlink()
+            errors = [run_installed(self.root, cmd, 1) for cmd in commands]
+            self.assertEqual(*errors)
+            self.assertEqual(errors[0]["code"], "INIT_RUNTIME_UNAVAILABLE")
+            self.assertEqual(errors[0]["diagnostics"][0]["field"], "runtime." + name)
+            self.assertFalse(self.delivery.exists())
+            module.write_bytes(original)
+
+    def test_runtime_identity_is_checked_before_planning(self):
+        import production_runtime as runtime
+        from types import ModuleType
+        name = "production_storyboard"
+        impostor = ModuleType(name)
+        impostor.__file__ = str(self.root / "unrelated.py")
+        with patch.dict(sys.modules, {name: impostor}):
+            with self.assertRaises(runtime.RegistrationError) as caught:
+                self.preview()
+            self.assertEqual(caught.exception.diagnostic["code"], "INIT_RUNTIME_UNAVAILABLE")
+            self.assertIn("RUNTIME_MODULE_IDENTITY_CONFLICT", str(caught.exception))
+            self.assertEqual(caught.exception.diagnostic["actual"]["loaded"], impostor.__file__)
+            self.assertIs(sys.modules[name], impostor)
+        with patch.dict(runtime._REGISTERED_MODULES, {name: ("storyboard-development", "../outside.py")}):
+            with self.assertRaisesRegex(runtime.RegistrationError, "RUNTIME_MODULE_PATH_ESCAPE"):
+                self.preview()
+        self.assertFalse(self.delivery.exists())
+        self.assertTrue(self.preview()["changes"])
 
     def test_old_document_is_read_only(self):
         path = self.root / "old.md"
