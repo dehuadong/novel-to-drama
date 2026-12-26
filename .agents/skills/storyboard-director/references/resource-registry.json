@@ -2,6 +2,13 @@
   "schema_version": 1,
   "resources": [
     {
+      "id": "opening-replay",
+      "path": "storyboard-director/references/production-cli.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-OPENING-REPLAY"
+    },
+    {
       "id": "production-root-identity",
       "path": "storyboard-director/references/production-cli.md",
       "kind": "markdown",
@@ -26,17 +33,17 @@
       "id": "n2d-p0b-t01",
       "path": "storyboard-director/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P0B-T01",
-      "dependencies": ["production-delivery-contract", "production-root-identity"]
+      "dependencies": ["production-delivery-contract", "opening-replay", "production-root-identity"]
     },
     {
       "id": "n2d-p0b-t02",
       "path": "storyboard-director/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P0B-T02",
-      "dependencies": ["production-delivery-contract", "video-model-reference"]
+      "dependencies": ["production-delivery-contract", "opening-replay", "video-model-reference"]
     },
     {
       "id": "production-delivery-contract",
@@ -63,25 +70,25 @@
       "id": "n2d-p0b-t03",
       "path": "storyboard-director/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P0B-T03",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": ["production-delivery-contract", "opening-replay"]
     },
     {
       "id": "n2d-p0b-t04",
       "path": "storyboard-director/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P0B-T04",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": ["production-delivery-contract", "opening-replay"]
     },
     {
       "id": "n2d-p0b-t05",
       "path": "storyboard-director/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P0B-T05",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": ["production-delivery-contract", "opening-replay"]
     },
     {
       "id": "production-workflow-anchors",

@@ -78,10 +78,10 @@ class CLITests(unittest.TestCase):
     def test_resource_metadata(self):
         result = self.invoke("task", "N2D-P0B-T03")
         self.assertEqual(result["scope"]["phase"], "P0-B")
-        self.assertEqual(result["input_versions"]["task"], "1")
+        self.assertEqual(result["input_versions"]["task"], "2")
         self.assertEqual([item["id"] for item in result["result"]["resources"]],
-                         ["production-delivery-contract", "n2d-p0b-t03"])
-        self.assertEqual(result["coverage"]["resources"], 2)
+                         ["production-delivery-contract", "opening-replay", "n2d-p0b-t03"])
+        self.assertEqual(result["coverage"]["resources"], 3)
         self.assertEqual(result["coverage"]["task_dependencies"], 2)
         self.assertEqual(result["result"]["dependency_order"],
                          ["N2D-P0B-T01", "N2D-P0B-T02"])

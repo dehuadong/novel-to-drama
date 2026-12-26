@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from audit_contract import (Parser, INDEX, catalog, check_unit_decisions, evidence, cell,
-                            managed, plan, safe, snapshot, table, unit_page)
+                            BRIEF, managed, plan as opening_plan, safe, snapshot, table, unit_page)
 from production_state import (Error, HORIZONTAL_ID, _refs, atomic, checked_state, load_config, lock, read,
                               read_script, _preview, _snapshot)
 from production_resources import index, ROOT
@@ -262,8 +262,10 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
             raise Error("OBJECT_KIND_CHANGED", key)
         expected[key] = (obj["kind"], obj["basis"])
     if phase == "P0-B":
-        result["objects"] = [{"id": tid, "kind": "brief", "basis": "已核立项与集档",
-                              "actual": "交付/00_立项包.md", "status": "PENDING" if result["estimate"] else "CHECKED", "script": "audit_contract.plan"}]
+        if seen - {tid}:
+            raise Error("INVALID_OBJECT", f"{tid} requires its own brief")
+        result["objects"] = [dict(id=tid, kind="brief", basis=expected.get(tid, (None, "核立项与集档"))[1],
+                                  actual="交付/" + BRIEF, status="PENDING")]
         return
     split = board_selection(tid, request, rows, result.get("figure_scope", {}))
     if tid in BOARD_TASKS:
@@ -541,6 +543,15 @@ def previous_objects(text, tid, context=None):
     return result
 
 
+def opening_receipt(tid, source, wl, unit, methods, request, ledger, data, state):
+    """Bind the recheck to the authorized unit, not to later appended history."""
+    from audit_contract import END
+    basis, _, _ = evidence(data, state, wl)
+    return _snapshot([tid, source["sha256"], state["script_input"], data["script_input"], wl, unit,
+                      basis, methods, request,
+                      ledger.split(END, 1)[0]])
+
+
 def report(result, parents, old):
     tid = result["task"]
     label = "预算" if result["estimate"] else "复验"
@@ -564,6 +575,8 @@ def report(result, parents, old):
                                  and o.get("id") in bindings else o for o in job["objects"]])
     request = json.dumps(job, ensure_ascii=False).replace("|", r"\u007c").replace("<", r"\u003c")
     lines.append("复算输入 · " + request)
+    if "opening_receipt" in result:
+        lines.append("开工依据 · " + result["opening_receipt"])
     budget = result.get("budget")
     if budget:
         lines.append("预算报账 · {algorithm} · {unit} · 全读 {full_input} · 切片 {slice_input} · "
@@ -769,8 +782,8 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             from production_validation import board_plan
             board = next((r for r in rows if r["kind"] == "storyboard"), None)
             if board:
-                plan = board_plan(data, state, all_rows, board)[1]
-                result["segments"] = list(plan["segments"])
+                segment_plan = board_plan(data, state, all_rows, board)[1]
+                result["segments"] = list(segment_plan["segments"])
                 for kind in ("reference_plan", "generation_segment"):
                     if kind not in kinds:
                         continue
@@ -841,9 +854,32 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                         if c["status"] != "PASS":
                             result["failures" if c["status"] == "FAIL" else "pending"].append(c["id"])
             if not planning and phase == "P0-B":
-                opening, _ = plan(path, wl, uid)
-                if opening["changes"]:
+                from production_gate_contract import enrich_envelope
+                opening, _ = opening_plan(path, wl, uid)
+                # Bind even an unchanged plan to the files actually inspected.
+                result["opening_version"] = opening["inputs"]
+                obj = result["objects"][0]
+                obj["script"] = "audit_contract.plan"
+                changes = opening["changes"]
+                if not (state["script_input"].get("sha256") or data["script_input"].get("sha256")):
+                    result["pending"].append("OPENING_SOURCE_UNVERIFIED")
+                if changes:
                     result["pending"].append("REFRESH_INIT")
+                    obj["detail"] = dict(code="REFRESH_INIT", status="UNVERIFIED",
+                                         field="changes", actual=changes, limit=[],
+                                         reason="立项文件待刷新，先核差异再按原集复验",
+                                         evidence=dict(task=tid, unit=uid, workline=wl, inputs=opening["inputs"]))
+                    enrich_envelope([obj["detail"]])
+                elif "OPENING_SOURCE_UNVERIFIED" in result["pending"]:
+                    obj["detail"] = dict(code="OPENING_SOURCE_UNVERIFIED", status="UNVERIFIED",
+                                         field="script_input.sha256", actual=None, limit=source["sha256"],
+                                         reason="缺少建档时的剧本摘要，不能以当前文件自证同版",
+                                         evidence=dict(task=tid, unit=uid, workline=wl))
+                    enrich_envelope([obj["detail"]])
+                elif not result["pending"]:
+                    obj["status"] = "CHECKED"
+                    result["opening_receipt"] = opening_receipt(
+                        tid, source, wl, units[uid], methods, request, old, data, state)
     except (ValueError, OSError) as exc:
         code = getattr(exc, "code", "INPUT_UNREADABLE")
         key = "pending" if code in ("NEEDS_DECISION", "CONTEXT_REQUIRED", "BUDGET_REQUIRED", "LINES_REQUIRED") else "failures"
@@ -876,7 +912,7 @@ def execute(path, wl, uid, tid, phase, request, planning=False, apply=False, pre
         result["applied"] = True
         # The register is authoritative. A failed refresh is recoverable via --init.
         try:
-            refresh, original = plan(path, wl, uid)
+            refresh, original = opening_plan(path, wl, uid)
             if INDEX in refresh["changes"]:
                 target = safe(path.parent, "交付/" + INDEX)
                 if snapshot(target) != original[INDEX]:
