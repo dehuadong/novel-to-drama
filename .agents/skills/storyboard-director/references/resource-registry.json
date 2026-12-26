@@ -19,7 +19,7 @@
       "id": "storyboard-director-entry",
       "path": "storyboard-director/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-ENTRY-STORYBOARD-DIRECTOR"
     },
     {
@@ -173,6 +173,13 @@
       "anchor": "N2D-P10-M08"
     },
     {
+      "id": "p10-audit-read-scope",
+      "path": "storyboard-director/references/production-cli.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "P10-AUDIT-READ-SCOPE"
+    },
+    {
       "id": "n2d-first-entry",
       "path": "storyboard-director/references/production-cli.md",
       "kind": "markdown",
@@ -324,7 +331,7 @@
       "id": "n2d-p10-t04",
       "path": "visual-asset-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "5",
+      "version": "6",
       "anchor": "N2D-P10-T04",
       "dependencies": ["production-delivery-contract"]
     },
@@ -332,7 +339,7 @@
       "id": "n2d-p10-t05",
       "path": "visual-asset-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "6",
+      "version": "7",
       "anchor": "N2D-P10-T05",
       "dependencies": ["production-delivery-contract"]
     },

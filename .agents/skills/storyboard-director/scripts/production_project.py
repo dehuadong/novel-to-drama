@@ -120,15 +120,18 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
                                    "locator": item["locator"], "line": line},
                 "version": {"revision": artifact["revision"], "sha256": artifact["sha256"]},
                 "record_sha256": artifact["record_sha256"], "payload": payload})
+    from production_records import AuditView
+    view = state if isinstance(state, AuditView) else None
+    evidence, edges = view.binding_evidence(data, root, result) if view else ([], {})
     # Keep stale edges in impact traversal, but never use them as current evidence.
     current = {(r["scope"]["workline"], r["id"]): set() for r in result} if check_panels else None
     invalid = set()
     for row in result:
         key = (row["scope"]["workline"], row["id"])
-        for ref, declared in _declared_refs(row):
+        for ref, declared, candidates in _audit_refs(row, result, evidence, edges.get(row["id"], ())):
             if is_script_ref(ref, data["production_project_id"]):
                 continue
-            targets, error = reference_targets(ref, data["production_project_id"], result)
+            targets, error = reference_targets(ref, data["production_project_id"], candidates)
             if error:
                 invalid.add(key)
                 diagnostics.append({"code": error, "id": row["id"], "ref": ref})
@@ -148,13 +151,11 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
                     invalid.add(key)
             if "selector" in ref:
                 diagnostics.append({"code": "SELECTOR_COVERAGE_UNVERIFIED", "id": row["id"], "ref": ref})
-    from production_records import AuditView
-    view = state if isinstance(state, AuditView) else None
     from production_state import _managed, RECOVERY_KIND
     recovery = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
     validate_links(result, workline, grants, diagnostics, decisions=state.get("decisions", []),
                    reentry=recovery if recovery.get("mode") == "first_entry" else None,
-                   evidence=view.binding_evidence(root, result, workline) if view else (),
+                   evidence=evidence,
                    audit_unit=view.unit if view else None,
                    aspect_ratio=data.get("production_spec", {}).get("aspect_ratio"),
                    model=(data.get("production_spec", {}).get("video_model") or {}).get("model_key"))
@@ -629,6 +630,24 @@ def build_refs(row):
             refs.extend(item["ref"] for item in segment.get("reference_plan", [])
                         if isinstance(item, dict) and isinstance(item.get("ref"), dict))
     return list({json.dumps(r,sort_keys=True,ensure_ascii=False):r for r in refs}.values())
+
+
+def _audit_refs(row, rows, evidence, links):
+    """Only matched placement uses can consult an otherwise hidden return."""
+    if links:
+        ordinary = []
+        for ref in row["payload"]["uses"]:
+            route = next((edge for edge in links if edge["source"] == ref), None)
+            if route is None:
+                ordinary.append(ref)
+                continue
+            if not route["adjacent"]:
+                # Even an empty evidence list must reach reference_targets.
+                yield ref, False, evidence
+        row = dict(row, payload=dict(row["payload"], uses=ordinary))
+    # Even a relation to the same target must pass the normal resolver.
+    for ref, declared in _declared_refs(row):
+        yield ref, declared, rows
 
 
 def _declared_refs(row):

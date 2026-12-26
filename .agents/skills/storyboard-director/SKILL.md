@@ -7,6 +7,8 @@ description: 统筹用户已授权剧本的 P10—P14 AI影视制作提示词开
 
 首次缺导演入口或回填影响已回传稿时按 `references/production-cli.md#N2D-FIRST-ENTRY` 办理受限调度并恢复原任务。交接内逐项执行 `references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`，只返回已按同版场稿复验的入口。
 
+核分集与全片回传依据时必读 `references/production-cli.md#P10-AUDIT-READ-SCOPE`。
+
 已建档的制作任务开工及交接前必读 `references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实。写交付稿和复验时必读 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 的制作产物文档头，按本次装配逐条核实责任任务、方法章节和使用位置。缺项回补后回原任务复验。
 
 

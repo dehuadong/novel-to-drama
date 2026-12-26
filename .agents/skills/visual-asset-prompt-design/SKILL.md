@@ -64,6 +64,8 @@ N2D-P10-T01 必须先完成剧本/资产盘点和视觉需求提取。按获准�
 输出：人物及适用群像独立提示词。
 ### N2D-P10-T04 场景道具及静态特效提示词
 
+复核站位来源与分集交付时必读 `storyboard-director/references/production-cli.md#P10-AUDIT-READ-SCOPE`。
+
 首次缺入口或回填影响已回传稿时先读 N2D-P10-WHITE-CHECK 与 `storyboard-director/references/production-cli.md#N2D-FIRST-ENTRY`。仅在该场静态依据齐全并获准调度时请求受限场稿，回到原边界核对真实入口再制作或验收。
 
 场景选图先读 references/scene-prop-vfx-assets.md#N2D-P10-M04 和 N2D-P10-WHITE-CHECK，核授权与空间证据。融合出稿与验收均填 scene_fused=true，必读 N2D-P10-M08 和 N2D-P10-TPL-SCENE-FUSED。按场景分开装配，同一入口不混装独立白模。导演入口待补时保留所缺事实，补齐后回原图复核。
@@ -84,6 +86,8 @@ N2D-P10-T01 必须先完成剧本/资产盘点和视觉需求提取。按获准�
 输出：场景、道具及适用静态特效独立提示词。
 
 ### N2D-P10-T05 提示词验收
+
+复核站位来源与分集交付时必读 `storyboard-director/references/production-cli.md#P10-AUDIT-READ-SCOPE`。
 
 首次缺入口或回填影响已回传稿时先读 N2D-P10-WHITE-CHECK 与 `storyboard-director/references/production-cli.md#N2D-FIRST-ENTRY`。仅在该场静态依据齐全并获准调度时请求受限场稿，回到原边界核对真实入口再制作或验收。
 

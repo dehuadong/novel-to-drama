@@ -748,15 +748,16 @@
     {
       "gate_id": "P10-AUDIT-READ-SCOPE",
       "codes": [
-        "AUDIT_SCOPE_CHANGED"
+        "AUDIT_SCOPE_CHANGED",
+        "AUDIT_RETURN_INVALID"
       ],
       "requirement_source": "storyboard-director/references/production-cli.md#P10-AUDIT-READ-SCOPE",
       "responsible_owner": "storyboard-director",
-      "required_method": "重读完整登记，核保护摘要与原集场，重建有权视图后复验首错及受影响段边。",
+      "required_method": "核原集场授权、双摘要与逐次回传，重建视图后复验本集、邻集和全片。",
       "judgement": "hard",
       "audit_id": "P10-1031",
       "implementation": "production_records.AuditView.verify",
-      "tests": "tests/test_entry_recovery.py::test_audit_scope_snapshot; tests/test_entry_recovery.py::test_first_entry_voice_projection; tests/test_production_audit.py::test_unavailable_and_empty"
+      "tests": "tests/test_audit_return_scope.py::test_return_scope; tests/test_entry_recovery.py::test_audit_scope_snapshot; tests/test_entry_recovery.py::test_first_entry_voice_projection; tests/test_production_audit.py::test_unavailable_and_empty"
     },
     {
       "gate_id": "P10-ENTRY-REBIND",
