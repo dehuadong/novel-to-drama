@@ -331,6 +331,43 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                                          [body] if ctx.get("prop_interaction") else [])
                         self.assertNotIn("n2d-p11-block-m07", {r["id"] for r in rows})
 
+    def test_spatial_continuity_body_and_boundary_consumers(self):
+        from itertools import product
+
+        rid = "n2d-p11-block-m06"
+        path = ROOT / ".agents/skills/scene-blocking-design/references/spatial-continuity-and-review.md"
+        body = path.read_text(encoding="utf-8")
+        item = resource(rid)
+        self.assertEqual(item["content"], body)
+        deps = {row["id"] for row in item["resolved_dependencies"]}
+        self.assertTrue({"n2d-p11-block-m01", "n2d-p11-tpl-shot"} <= deps)
+        self.assertNotIn("n2d-p11-block-m07", deps)
+        consumers = {
+            "BLOCK": ("spatial_continuity", "segment_boundary"),
+            "EDIT": ("spatial_layout", "spatial_reconstruction"),
+            "REAL": ("spatial_layout",),
+            "MARTIAL": ("spatial_layout",),
+            "FANTASY": ("spatial_layout",),
+        }
+        for owner, keys in consumers.items():
+            for n in range(1, 4):
+                tid = f"N2D-P11-{owner}-T0{n}"
+                for values in product((None, False, True), repeat=len(keys)):
+                    ctx = {k: v for k, v in zip(keys, values) if v is not None}
+                    with self.subTest(task=tid, context=ctx):
+                        rows = task(tid, context=ctx)["resources"]
+                        loaded = (owner == "BLOCK" and n != 2) or any(values)
+                        self.assertEqual([r["content"] for r in rows if r["id"] == rid],
+                                         [body] if loaded else [])
+                        order = [r["id"] for r in rows]
+                        if loaded:
+                            self.assertTrue(deps <= set(order[:order.index(rid)]))
+                        if owner == "BLOCK":
+                            for target in ("n2d-p12-m06", "n2d-p12-tpl-boundary"):
+                                self.assertEqual(order.count(target), int(ctx.get("segment_boundary", False)))
+                        else:
+                            self.assertNotIn("n2d-p11-block-m07", order)
+
     def test_block_crowd_payloads_in_external_branches(self):
         folder = ROOT / ".agents/skills/scene-blocking-design/references"
         expected = [(f"n2d-p11-block-m0{i}", (folder / name).read_text(encoding="utf-8"))
