@@ -404,6 +404,19 @@ def plan(path, wl, uid, *, single=False, audit=False):
 
 
 def initialize(path, wl, uid, apply=False, preview_id=None):
+    from production_runtime import RegistrationError, load_registered_modules
+    try:
+        load_registered_modules()
+    except RegistrationError as exc:
+        from production_gate_contract import enrich_envelope
+        code = "INIT_RUNTIME_UNAVAILABLE"
+        diagnostic = dict(code=code, field="runtime." + exc.name,
+                          actual=dict(error=exc.cause, detail=str(exc), loaded=exc.loaded),
+                          limit=exc.expected, reason=str(exc),
+                          evidence=dict(operation="init", step="registration", workline=wl,
+                                        unit=uid, module=exc.name, source=exc.expected))
+        enrich_envelope({"diagnostics": [diagnostic]})
+        raise Error(code, str(exc), diagnostic=diagnostic) from exc
     path = Path(path).absolute()
     result, before = plan(path, wl, uid)
     _preview(result, preview_id, apply)
@@ -1208,7 +1221,10 @@ def main(argv=None):
         return 0
     except (ValueError, OSError) as exc:
         code = getattr(exc, "code", "INVALID_INPUT")
-        print(json.dumps({"status": "BLOCKED", "code": code, "message": str(exc)}, ensure_ascii=False))
+        blocked = {"status": "BLOCKED", "code": code, "message": str(exc)}
+        if code == "INIT_RUNTIME_UNAVAILABLE":
+            blocked["diagnostics"] = [exc.diagnostic]
+        print(json.dumps(blocked, ensure_ascii=False))
         return 2 if code in ("NEEDS_DECISION", "INVALID_ARGUMENTS", "INVALID_INPUT", "PREVIEW_REQUIRED") else 1
 
 

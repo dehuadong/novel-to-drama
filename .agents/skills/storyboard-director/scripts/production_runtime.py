@@ -120,6 +120,7 @@ def _registered_path(module_name: str) -> Path:
     scripts_root = (owner / "scripts").resolve()
     target = (scripts_root / filename).resolve()
     try:
+        scripts_root.relative_to(owner)
         target.relative_to(scripts_root)
     except ValueError as exc:
         raise RuntimeError(f"RUNTIME_MODULE_PATH_ESCAPE: {module_name}") from exc
@@ -150,7 +151,22 @@ def load_registered_module(module_name: str):
     return module
 
 
+class RegistrationError(RuntimeError):
+    """Identify the failed registration even when its own import failed."""
+
+    def __init__(self, name, cause):
+        skill, filename = _REGISTERED_MODULES[name]
+        self.name = name
+        self.expected = f"{skill}/scripts/{filename}"
+        self.loaded = getattr(sys.modules.get(name), "__file__", None)
+        self.cause = type(cause).__name__
+        super().__init__(str(cause))
+
+
 def load_registered_modules() -> None:
     """Load B's declared runtime dependencies in deterministic order."""
     for module_name in _LOAD_ORDER:
-        load_registered_module(module_name)
+        try:
+            load_registered_module(module_name)
+        except (RuntimeError, ImportError, OSError, SyntaxError, ValueError) as exc:
+            raise RegistrationError(module_name, exc) from exc

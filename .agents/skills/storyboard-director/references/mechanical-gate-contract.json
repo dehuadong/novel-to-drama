@@ -29,6 +29,16 @@
       "judgement": "hard"
     },
     {
+      "gate_id": "P0B-INIT-RUNTIME",
+      "codes": [
+        "INIT_RUNTIME_UNAVAILABLE"
+      ],
+      "requirement_source": "storyboard-director/references/production-cli.md#N2D-OPENING-REPLAY",
+      "responsible_owner": "storyboard-director",
+      "required_method": "按诊断核登记技能、脚本来源与依赖，恢复同版安装后用新进程重跑原工作线和原集建档预览，不改受限稿和在途状态。",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P0B-OPENING-REPLAY",
       "codes": [
         "REFRESH_INIT",

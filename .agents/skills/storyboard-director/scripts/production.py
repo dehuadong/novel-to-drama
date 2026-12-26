@@ -6,6 +6,13 @@ import sys
 import tempfile
 import hashlib
 from pathlib import Path
+
+# Project initialization owns its registration errors. Dispatch before the
+# eager loading required by other commands and existing library consumers.
+if __name__ == "__main__" and sys.argv[1:2] == ["audit"] and "--init" in sys.argv[2:]:
+    from audit_contract import main as audit_main
+    raise SystemExit(audit_main(sys.argv[2:]))
+
 # Resolve registered B-side modules by skill identity and internal module name.
 from production_runtime import load_registered_modules, load_registered_module
 load_registered_modules()
