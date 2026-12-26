@@ -135,6 +135,8 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" recover --config
 
 ### N2D-FIRST-ENTRY｜首次站位调度与回传
 
+预检逐图核 figures 的 ref、asset、units、sources 与版次。交稿前按 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT 分开核人物与实用图，再验证受限稿。
+
 仅限正在执行的 `visual-asset-prompt-design/SKILL.md#N2D-P10-T04` 或 `visual-asset-prompt-design/SKILL.md#N2D-P10-T05`。先读 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`。无站位需求走原流程，已核场稿先复用或按已有段入口增补。旧受限稿按下述重入。两端下列命令默认预检，复核后对同一命令加 `--apply` 才写入。
 
 ```bash

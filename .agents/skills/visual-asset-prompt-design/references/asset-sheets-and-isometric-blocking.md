@@ -56,6 +56,8 @@
 
 ## N2D-P10-WHITE-CHECK｜白模强制触发与跨段入口
 
+分离站位和融合图逐次承接 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT 的人物资产或实际变体、持有人及独立道具。按人物对应核图号、颜色与载体，身份冲突回原镜核实后再登记。
+
 逐场核剧本与场镜。任一命中记 required=true、触发码与依据到既有 inventory、场分镜及段记录，不另建账。不能以文字足够、已有五宫格、无图或槽位未知取消。
 
 | 触发码 | 判据 |

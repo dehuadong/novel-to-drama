@@ -100,7 +100,7 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
         self.assertEqual(registry["n2d-p11-tpl-panel"]["path"], "storyboard-development/references/storyboard-and-previs.md")
         self.assertEqual(registry["n2d-p11-m08"]["version"], "4")
         self.assertEqual(registry["n2d-p11-tpl-panel"]["version"], "2")
-        self.assertEqual(registry["n2d-p11-m07"]["version"], "6")
+        self.assertEqual(registry["n2d-p11-m07"]["version"], "7")
         self.assertEqual(registry["n2d-p11-m09"]["version"], "4")
         self.assertEqual(registry["n2d-p11-tpl-space"]["version"], "2")
 

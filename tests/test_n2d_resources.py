@@ -1936,7 +1936,7 @@ class ResourceTests(unittest.TestCase):
                     self.assertEqual(loaded["content"], evidence)
                     self.assertEqual(collaboration_id in ids, context.get("cross_professional_review") is True)
                     self.assertEqual(ids.count(collaboration_id), int(context.get("cross_professional_review") is True))
-                    self.assertEqual(result["definition_version"], "4")
+                    self.assertEqual(result["definition_version"], "5")
 
         design_off = {item["id"] for item in task("N2D-P11-BLOCK-T01")["resources"]}
         design_on = {item["id"] for item in task(

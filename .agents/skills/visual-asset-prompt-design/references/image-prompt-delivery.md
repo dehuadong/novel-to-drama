@@ -56,6 +56,8 @@ uses 数组按实际消费登记 Ref：scope、artifact_id、revision、sha256�
 
 ## N2D-P10-M07｜2. 独立提示词交付
 
+分离站位和融合图逐次承接 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT 的人物资产或实际变体、持有人及独立道具。按人物对应核图号、颜色与载体，身份冲突回原镜核实后再登记。
+
 交付任务与素材实际状态分开：资产生图、故事板、视频提示词是任务；待生成、外部已生成未核验、已取得可核验素材是状态。文字完成不等于图片完成或验收通过。
 
 ### 三层交付（复用现有文件）

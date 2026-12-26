@@ -1,4 +1,5 @@
 """Schema-2 physical delivery pairs; never index embedded Markdown records."""
+from contextvars import ContextVar
 from pathlib import Path
 import hashlib
 import json
@@ -1379,6 +1380,52 @@ def require_matching_white(state, target):
             fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH", w["state_key"])
 
 
+# Only the exact unreturned prior draft may be inspected for a same-scene
+# recovery. Registration, ordinary reads and all later revisions stay strict.
+_repair_draft = ContextVar("repair_draft", default=None)
+
+
+def person_figures(rows, inventory, wl):
+    """Resolve active figures and their independent asset and parent revisions on this line."""
+    index = {(r["source_locator"]["artifact_id"],r["id"]):r for r in rows if r["scope"]["workline"] == wl}
+
+    def lookup(link, kinds):
+        row = index.get((link["artifact_id"],link["record_id"]))
+        if (row and row["kind"] in kinds and row["scope"] == link["scope"]
+                and row["version"]["revision"] == link["revision"]
+                and ("sha256" not in link or row["version"]["sha256"] == link["sha256"])):
+            return row
+
+    figures = {}
+    for item in inventory.get("image_figures", []):
+        if item["state"] != "active":
+            continue
+        link = item["image_target_ref"]
+        row = lookup(link, {"image_target"})
+        if not row:
+            continue
+        image = row["payload"]
+        if not (image.get("template_id") or "").startswith(("CHAR-", "GROUP")):
+            continue
+        asset = lookup(image["asset_ref"], {"asset","variant"})
+        if (not asset or asset["payload"]["category"] not in CATEGORIES[:5]
+                or image["asset_id"] != asset["payload"]["asset_id"]):
+            continue
+        family = image["asset_ref"]
+        units = set(inventory.get("unit_ids", []))
+        for data in (image, asset["payload"]):
+            units.intersection_update(data.get("unit_ids", units))
+        if asset["kind"] == "variant":
+            family = asset["payload"]["parent_asset_ref"]
+            parent = lookup(family, {"asset"})
+            if not parent or parent["payload"]["category"] != asset["payload"]["category"]:
+                continue
+            units.intersection_update(parent["payload"].get("unit_ids", units))
+        figures[row["id"]] = dict(person=family, category=asset["payload"]["category"],
+            ref=link, asset=image["asset_ref"], units=sorted(units), number=item["figure_number"])
+    return figures
+
+
 def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), aspect_ratio=None,
                    model=None, evidence=(), audit_unit=None, reentry=None):
     """Cross-file figure/white-block identity checks, without semantic image claims."""
@@ -1432,6 +1479,25 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
     sources = [*rows, *evidence]
     drafts = {r["payload"]["scene_id"]:r for r in sources if r["kind"] == "storyboard"
               and r["scope"]["workline"] == wl and r["payload"].get("blocking_draft")}
+    people = person_figures(rows, inventory, wl)
+    for row in sources:
+        if row["kind"] != "storyboard" or row["scope"]["workline"] != wl:
+            continue
+        board = row["payload"]
+        if not board["white_block_check"]["required"]:
+            continue
+        unit = inventory.get("scene_unit_map", {}).get(board["scene_id"], (inventory.get("unit_ids") or [board["scene_id"]])[0])
+        if audit_unit and unit != audit_unit:
+            continue
+        if board.get("blocking_draft"):
+            if _repair_draft.get() == (wl, board["scene_id"], board["blocking_draft"], row.get("record_sha256")):
+                continue
+            if (reentry and reentry.get("previous") and reentry["workline"] == wl
+                    and reentry["recovery_id"] == board["blocking_draft"]
+                    and reentry["previous"]["record_sha256"] == row.get("record_sha256")):
+                continue
+        from production_storyboard import check_entry_identities
+        check_entry_identities(board, people, unit, locator=row["source_locator"])
     schemes = {}
     selected = set()
     outside_unit = set()
@@ -1562,7 +1628,7 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                 entry_colors, entry_people = {}, set()
                 for occupant in w["occupants"]:
                     actor = resolve(occupant["identity_ref"], owner, {"asset", "variant"})
-                    if fused and (actor["payload"]["category"] not in CATEGORIES[:5]
+                    if (actor["payload"]["category"] not in CATEGORIES[:5]
                                   or actor["version"]["revision"] != occupant["identity_ref"]["revision"]):
                         fail("INVALID_SCENE_SOURCE", occupant["identity_ref"])
                     if "group_count" in occupant and actor["payload"]["category"] not in ("ensembles","extras"):
@@ -1580,6 +1646,11 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                             fail("WHITE_BLOCK_COLOR_CHANGED", ident)
                     if entry_colors.setdefault(color,ident) != ident:
                         fail("WHITE_BLOCK_COLOR_COLLISION", color)
+                if (wl,owner["source_locator"]["artifact_id"],owner["id"]) in active:
+                    from production_storyboard import check_entry_identities
+                    for uid in p.get("unit_ids", inventory["unit_ids"]):
+                        check_entry_identities(dict(scene_id=owner["id"], entry_state=w), people, uid,
+                                               locator=owner["source_locator"])
         elif owner["kind"] == "generation_segment":
             boards = {r["payload"]["scene_id"]:r for r in rows if r["kind"]=="storyboard" and r["scope"]==owner["scope"]}
             plan = resolve(p["reference_plan_ref"],owner,{"reference_plan"})
@@ -1895,7 +1966,7 @@ class AuditView(dict):
             for item in obj["records"]:
                 evidence.append(dict(id=item["id"], kind=item["kind"], scope=inventory["scope"],
                                      source_locator=a, version=dict(revision=a["revision"], sha256=a["sha256"]),
-                                     payload=item["data"]))
+                                     payload=dict(item["data"], uses=item["uses"])))
         return evidence
 
     def inventory_for_unit(self, inventory):

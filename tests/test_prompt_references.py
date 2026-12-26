@@ -563,17 +563,27 @@ class PromptReferences(unittest.TestCase):
                 values=dict(changes="空场中增加红色人偶。", composition="东南斜俯视，灰白空间。",
                             people_count="一名简化人偶。", blocking="红色人偶面北站立在南门与北桌之间，目视北桌。",
                             prop_positions="北桌不动，无新增道具。", cutaway="保留门洞，移除屋顶。")))["prompt"]
-            def invoke():
+            from test_p12_deliverable_contract import portrait
+            view = rec("person-view", "image_target", dict(asset_id="person", asset_ref=person_ref,
+                       category="protagonists", template_id="CHAR-4", reference_roles=["identity"], source_refs=[]))
+            view["locator"]["heading"] = "图4｜周砚｜四格身份母版"
+
+            def invoke(with_view=True):
                 state["artifacts"]=[pair(root,"P10","asset_supplement","A1","scenes.md",[parent,master],wl="A",prompt_text={"room-master":scene}),
-                    pair(root,"P10","asset_supplement","CHAR","characters/protagonists.md",[person],wl="A"),
+                    pair(root,"P10","asset_supplement","CHAR","characters/protagonists.md",[person, view] if with_view else [person],
+                         wl="A", prompt_text={"person-view": portrait("周砚")} if with_view else {}),
                     pair(root,"P10","asset_supplement","WHITE","white-blocks.md",[empty,standing],wl="A",prompt_text={"standing":text,"empty":geometry}),
-                    figure_inventory(root, "A", [(1,"A1","room-master"),(2,"WHITE","empty"),(3,"WHITE","standing")],
+                    figure_inventory(root, "A", [(1,"A1","room-master"),(2,"WHITE","empty"),(3,"WHITE","standing")]
+                                     + ([(4,"CHAR","person-view")] if with_view else []),
                                      {"scenes":1,"protagonists":1,"white-blocks":2}, ["room","person"])]
                 (root/"production-state.json").write_text(json.dumps(state))
                 result=subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/".agents/skills/storyboard-director/scripts/production.py"),
                     "compile","image","--config",str(config),"--workline","A","--artifact","WHITE","--record","standing"],
                     capture_output=True,text=True)
                 return result.returncode,json.loads(result.stdout)
+            code,e=invoke(False)
+            self.assertNotEqual(code,0)
+            self.assertEqual(e["diagnostics"][0]["code"], "ENTRY_IDENTITY_INVALID")
             code,e=invoke()
             self.assertEqual(code,0,e)
             self.assertEqual(e["result"]["prompt"],text)

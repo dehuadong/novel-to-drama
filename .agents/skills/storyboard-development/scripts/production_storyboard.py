@@ -655,6 +655,78 @@ def verify_entry_text(entries, bodies):
         previous[scene] = figure
 
 
+def check_entry_identities(board, figures, unit, *, cited=None, locator=None):
+    """Check the written identity, not a substituted image or normalized physical signature."""
+    from production_state import Error
+
+    def reject(field, value, reason, **where):
+        record = value.get("record_id") if isinstance(value, dict) else value
+        image = figures.get(record, {}) if isinstance(record, str) else {}
+        evidence = dict(scene=board.get("scene_id"), unit=unit, source=locator,
+                        number=image.get("number"), candidate=image.get("asset"), **where)
+        raise Error("ENTRY_IDENTITY_INVALID", f"{board.get('scene_id')} {field}: {reason}",
+                    diagnostic=dict(field=field, actual=value, limit="本集有效人物资产或实际变体",
+                                    reason=reason, evidence=evidence))
+
+    def person(link, field, **where):
+        candidates = [v for v in figures.values() if v.get("asset") == link and v.get("person")
+                      and unit in v["units"]]
+        if not candidates:
+            reject(field, link, "核对图号、人物资产版次及本集适用范围", **where)
+        if ("uses" in board or board.get("blocking_draft")) and not any(
+                v["ref"] in board.get("uses", []) and (cited is None or v["number"] in cited) for v in candidates):
+            reject(field, link, "场稿须保留该身份的实用图与正文图号", **where)
+        return candidates[0]
+
+    def state_people(state, label):
+        people = {}
+        families = set()
+        colors = set()
+        for index, actor in enumerate(state.get("occupants", [])):
+            link = actor.get("identity_ref")
+            field = f"{label}.occupants[{index}].identity_ref"
+            image = person(link, field)
+            parent = image["person"]
+            family = parent["artifact_id"], parent["record_id"]
+            if family in families:
+                reject(field, link, "同一人物和变体不能重复入场")
+            families.add(family)
+            if "group_count" in actor and image["category"] not in ("ensembles", "extras"):
+                reject(field, link, "独立人物不可替代背景群体")
+            color = actor.get("marker_color")
+            if color is not None:
+                if not isinstance(color, str) or not color.strip() or color.strip().casefold() in colors:
+                    reject(field, link, "人物标色缺失或冲突")
+                colors.add(color.strip().casefold())
+            if actor.get("marker_carrier", "身体") not in ("身体","色座"):
+                reject(field, link, "标色载体无效")
+            people[link["record_id"]] = link
+        for prop in state.get("prop_positions", []):
+            holder = prop.get("holder_ref")
+            if holder is not None and holder not in people.values():
+                reject(label+".holder_ref", holder, "持有人须为本入口实际人物", prop=prop.get("prop_ref"))
+        return people
+
+    entry = board["entry_state"]
+    actors = state_people(entry, "entry_state")
+    state_people(board.get("exit_state", {}), "exit_state")
+    props = {p["prop_ref"]["record_id"] for p in entry.get("prop_positions", [])}
+    for event in board.get("state_events", []):
+        ident = event["instance_ref"]
+        where = dict(event=event["id"], phase=event.get("shot_or_phase_ref"))
+        if ident not in actors and ident not in props and ident in figures and figures[ident].get("person"):
+            reject("instance_ref", ident, "人物事件不能指向图记录", **where)
+        for field in ("identity_ref", "holder_ref"):
+            if field not in event["changes"]:
+                continue
+            for side in ("from", "to"):
+                value = event["changes"][field].get(side)
+                if field == "holder_ref" and value is None:
+                    continue
+                if value not in actors.values() or field == "identity_ref" and actors.get(ident) != value:
+                    reject(field+"."+side, value, "事件与原入口人物不符", **where)
+
+
 def entry_signature(state):
     """Physical facts only. Marker continuity is checked separately across the workline."""
     import json

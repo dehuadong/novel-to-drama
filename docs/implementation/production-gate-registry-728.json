@@ -818,6 +818,19 @@
       "tests": "tests/test_p12_deliverable_contract.py::test_white_block_hard_trigger_missing_entry_is_rejected"
     },
     {
+      "gate_id": "P11-ENTRY-IDENTITY",
+      "codes": [
+        "ENTRY_IDENTITY_INVALID"
+      ],
+      "requirement_source": "storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT",
+      "responsible_owner": "storyboard-development",
+      "required_method": "按 N2D-P11-WORLD-STATE-CONTRACT 查本集图与人物资产、变体，逐项复核持有人和事件，回原场同版复验。",
+      "judgement": "hard",
+      "audit_id": "P11-1039",
+      "implementation": "production_storyboard.check_entry_identities",
+      "tests": "tests/test_entry_recovery.py::test_entry_identity"
+    },
+    {
       "gate_id": "P11-WHITE-ENTRY-STATE",
       "codes": [
         "WHITE_BLOCK_ENTRY_STATE_MISMATCH",

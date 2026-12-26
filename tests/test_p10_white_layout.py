@@ -58,6 +58,39 @@ class WhiteLayoutTests(unittest.TestCase):
             self.assertEqual(old, new.replace("由灰褐色人偶", "由青色人偶"))
             self.assertEqual(render("青色"), old)
 
+    def test_person_variant_is_not_its_parent_or_figure(self):
+        from production_records import person_figures
+        from production_storyboard import check_entry_identities
+        scope = dict(project="bridge", workline="line")
+        def link(ident,revision):
+            return dict(scope=scope,artifact_id="cast",record_id=ident,revision=revision)
+        def row(kind,ident,revision,**data):
+            return dict(scope=scope, kind=kind, id=ident, source_locator=dict(artifact_id="cast"),
+                        version=dict(revision=revision), payload=dict(category="protagonists",**data))
+        base,variant,view = link("J","a"),link("J-WET","b"),link("FIG","c")
+        rows = [row("asset","J","a",asset_id="J"),
+                row("variant","J-WET","b",asset_id="wet",parent_asset_ref=base,unit_ids=["EP0002"]),
+                row("image_target","FIG","c",asset_ref=variant,asset_id="wet",template_id="CHAR-4")]
+        inv = dict(unit_ids=["EP0001","EP0002"],image_figures=[
+            dict(state="active",figure_number=3,image_target_ref=view)])
+        def check(ref,unit="EP0002",**extra):
+            board = dict(scene_id="SC000002",blocking_draft="first:one",uses=[view],
+                         entry_state=dict(occupants=[dict(identity_ref=ref)]),**extra)
+            check_entry_identities(board, person_figures(rows,inv,"line"), unit, cited={3})
+        check(variant)
+        for bad in (base,view,dict(variant, revision="c"),dict(variant,scope=dict(scope,workline="other"))):
+            with self.assertRaises(ConfigError):
+                check(bad)
+        with self.assertRaises(ConfigError):
+            check(variant,"EP0001")
+        for field in ("from","to"):
+            change = {"from":variant,"to":variant,field:view}
+            with self.assertRaises(ConfigError):
+                check(variant,state_events=[dict(id="drop",instance_ref="basket",changes=dict(holder_ref=change))])
+        rows[1]["payload"]["parent_asset_ref"] = dict(base,revision="stale")
+        with self.assertRaises(ConfigError):
+            check(variant)
+
     def test_empty_individual_and_grouped_positions(self):
         groups = "西区两人，东区三人"
         members = [("深蓝", "西门与西柱之间"), ("天蓝", "西柱与西窗之间"),

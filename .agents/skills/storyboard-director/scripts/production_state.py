@@ -1147,7 +1147,7 @@ def main(argv=None):
         print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
         return 0
     except (Error, OSError, ValueError) as exc:
-        if isinstance(exc, Error) and exc.code in ("FUSED_ENTRY_INVALID", "ENTRY_REBIND_REQUIRED", "ENTRY_EXECUTION_INVALID",
+        if isinstance(exc, Error) and exc.code in ("FUSED_ENTRY_INVALID", "ENTRY_REBIND_REQUIRED", "ENTRY_IDENTITY_INVALID", "ENTRY_EXECUTION_INVALID",
                                                    "BLOCKING_DRAFT_ONLY", "STORYBOARD_BODY_INVALID"):
             from production_gate_contract import error_diagnostic
             exc.diagnostic = {"diagnostics": [error_diagnostic("update-state", exc, {})]}
