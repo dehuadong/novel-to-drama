@@ -454,7 +454,7 @@ def image_finding(report, detail, diagnostic):
         issue[key] = diagnostic[key]
 
 
-def replay_requests(text, tasks, current=None):
+def replay_requests(text, tasks, current=None, *, opening_receipts=None):
     """Read only recheck inputs, never an estimate or a prior verdict."""
     from production_state import HORIZONTAL_ID
     from production_contract import BOARD_TASKS
@@ -518,6 +518,9 @@ def replay_requests(text, tasks, current=None):
                     if isinstance(obj, dict) and obj.get("id") in old and "binding" not in obj:
                         obj["legacy_source"] = old[obj["id"]]
             remember(tid, job)
+            if opening_receipts is not None and tasks[tid][0] == "P0-B":
+                stamps = [s.removeprefix("开工依据 · ") for s in block.splitlines() if s.startswith("开工依据 · ")]
+                opening_receipts[tid, _snapshot(job.get("context", {}))] = stamps
     if current and current[0] in tasks:
         remember(*current)
     return requests
@@ -599,7 +602,8 @@ def replay(report, text, rows, scenes, ctx, all_rows):
     from production_contract import figure_scope, reconcile, FIGURE_TASKS, BOARD_TASKS, request_targets
     tasks = definitions(report["due"])
     figures = figure_scope(all_rows, units, state, wl) if "P10" in report["due"] else {}
-    requests = replay_requests(text, tasks)
+    opening_receipts = {}
+    requests = replay_requests(text, tasks, opening_receipts=opening_receipts)
     actual = {(r["id"], r["kind"]) for r in rows}
     for tid, (phase, kinds) in tasks.items():
         if phase not in report["due"]:
@@ -613,7 +617,7 @@ def replay(report, text, rows, scenes, ctx, all_rows):
         targets = list(outputs_for(tid, kinds, rows, {}))
         if not jobs:
             from production_state import HORIZONTAL_ID
-            required = (expected or tid == f"N2D-{phase}-{RELEASE.get(phase)}" or
+            required = (phase == "P0-B" or expected or tid == f"N2D-{phase}-{RELEASE.get(phase)}" or
                         (targets and not HORIZONTAL_ID.fullmatch(tid)) or
                         any(r["kind"] == "professional_review" for r in targets))
             if required:
@@ -632,6 +636,10 @@ def replay(report, text, rows, scenes, ctx, all_rows):
                             and obj["id"] not in expected):
                         # reconcile verified an append-only scope correction.
                         continue
+                    if phase == "P0-B":
+                        if not isinstance(obj, dict) or obj.get("id") != tid or obj.get("kind") != "brief":
+                            raise Error("INVALID_OBJECT", tid)
+                        continue
                     if (obj["id"], obj["kind"]) not in actual:
                         finding(report, phase, "MISSING_OBJECT", [tid, obj])
                 context = job.get("context", {})
@@ -640,6 +648,12 @@ def replay(report, text, rows, scenes, ctx, all_rows):
                 matches = (request_targets(tid, kinds, rows, job) if tid in BOARD_TASKS
                            else outputs_for(tid, kinds, rows, context))
                 locators = [r["source_locator"] for r in matches]
+                if phase == "P0-B":
+                    from production_contract import opening_receipt
+                    locators = [{"path": "交付/" + BRIEF, "unit": uid}]
+                    stamp = opening_receipt(tid, source, wl, units[uid], methods, job, text, data, state)
+                    if opening_receipts.get((tid, _snapshot(context))) != [stamp]:
+                        finding(report, phase, "OPENING_REPLAY_REQUIRED", tid, "UNVERIFIED")
                 budget = estimate(root, source["content"], units, uid, state["range"], methods, upstream, job)
                 report["tasks"].append(dict(task=tid, methods=methods, budget=budget, targets=locators,
                                              warnings=warnings, review=job.get("review")))
@@ -877,7 +891,7 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
             try:
                 replay(report, text, scoped, scenes, (data, view, root, source, units), rows)
             except Error as exc:
-                finding(report, "P10", exc.code, str(exc))
+                finding(report, due[0], exc.code, str(exc))
         if "P10" in due and docs.get(f"{wl}/{SHARED}"):
             variants(report, docs[f"{wl}/{SHARED}"], scoped)
         if "P14" not in due:

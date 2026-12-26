@@ -2,6 +2,18 @@
   "schema_version": 1,
   "gates": [
     {
+      "gate_id": "P0B-OPENING-REPLAY",
+      "codes": [
+        "REFRESH_INIT",
+        "OPENING_REPLAY_REQUIRED",
+        "OPENING_SOURCE_UNVERIFIED"
+      ],
+      "requirement_source": "storyboard-director/references/production-cli.md#N2D-OPENING-REPLAY",
+      "responsible_owner": "storyboard-director",
+      "required_method": "对照七节立项包、本集登记与索引。按原集预览刷新差异，核准后重跑同版任务并回读回执。",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P10-CHARACTER-BOARD-SOURCE",
       "codes": [
         "BOARD_SELECTION_MISMATCH",

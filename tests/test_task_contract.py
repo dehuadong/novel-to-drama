@@ -60,6 +60,120 @@ class TaskContract(unittest.TestCase):
             return pc.execute(*args, True, result["preview_id"])
         return result
 
+    def bind_opening_source(self):
+        state = st.read(self.path)
+        script = self.root / state["script_input"]["path"]
+        state["script_input"]["sha256"] = hashlib.sha256(script.read_bytes()).hexdigest()
+        st.atomic(self.path, state, replace=True)
+
+    def opening_job(self, tid):
+        return dict(self.job, objects=[dict(kind="brief", id=tid, basis="按原集逐项核实")])
+
+    def test_opening_replay(self):
+        self.bind_opening_source()
+        def check():
+            return audit.audit(*self.args, phase="P0-B")
+        self.assertEqual(check()["exit"], 2)
+        for i in range(1, 6):
+            tid = f"N2D-P0B-T0{i}"
+            job = self.opening_job(tid)
+            estimate = self.run_task(tid, job, estimate=True)
+            self.assertEqual(estimate["objects"][0]["status"], "PENDING")
+            self.assertNotIn("opening_receipt", estimate)
+            preview = self.run_task(tid, job)
+            self.assertEqual(preview["professional"], "UNVERIFIED")
+            self.assertEqual(preview["objects"][0]["basis"], job["objects"][0]["basis"])
+            applied = self.run_task(tid, job, save=True)
+            self.assertEqual(applied["objects"][0]["status"], "CHECKED")
+            self.assertEqual(applied["index"], "CURRENT")
+            with self.assertRaises(st.Error) as stale:
+                pc.execute(*self.args, tid, None, job, apply=True, preview_id=preview["preview_id"])
+            self.assertEqual(stale.exception.code, "PREVIEW_CHANGED")
+        result = check()
+        self.assertEqual(result["reports"][0]["issues"], [])
+        self.assertEqual(len(result["reports"][0]["tasks"]), 5)
+        self.assertEqual(result["reports"][0]["professional"], "UNVERIFIED")
+        text = self.ledger.read_text(encoding="utf-8")
+        self.ledger.write_text(text.replace("开工依据 · ", "旧依据 · ", 1), encoding="utf-8")
+        self.assertEqual(check()["reports"][0]["issues"][0]["code"], "OPENING_REPLAY_REQUIRED")
+        tid = "N2D-P0B-T01"
+        self.run_task(tid, self.opening_job(tid), save=True)
+        self.assertEqual(check()["exit"], 0)
+
+    def test_opening_authority_source_and_index_recovery(self):
+        tid = "N2D-P0B-T02"
+        job = self.opening_job(tid)
+        unbound = self.run_task(tid, job)
+        self.assertIn("OPENING_SOURCE_UNVERIFIED", unbound["pending"])
+        self.assertEqual(unbound["objects"][0]["status"], "PENDING")
+        self.bind_opening_source()
+        before = self.ledger.read_bytes()
+        with self.assertRaises(st.Error) as denied:
+            pc.execute(*self.args[:2], "EP9999", tid, "P0-B", job)
+        self.assertEqual(denied.exception.code, "UNIT_NOT_AUTHORIZED")
+        state = st.read(self.path)
+        with self.assertRaises(st.Error) as revoked:
+            st.atomic(self.path, dict(state, decisions=[d for d in state["decisions"]
+                                                       if d["key"] != "authorization"]), replace=True)
+            self.run_task(tid, job)
+        self.assertEqual(revoked.exception.code, "NEEDS_DECISION")
+        st.atomic(self.path, state, replace=True)
+        script = self.root / st.read(self.args[0])["script_input"]["path"]
+        original = script.read_bytes()
+        self.assertTrue(script.resolve().is_relative_to(self.root))
+        script.write_bytes(original + b"!")
+        with self.assertRaises(st.Error) as changed:
+            self.run_task(tid, job)
+        self.assertEqual(changed.exception.code, "SCRIPT_CHANGED")
+        script.write_bytes(original)
+        self.assertEqual(self.ledger.read_bytes(), before)
+
+        def interrupt(dest, *args, **kwargs):
+            if dest.name == audit.INDEX:
+                raise OSError("interrupted")
+            st.atomic(dest, *args, **kwargs)
+        with patch.object(pc, "atomic", side_effect=interrupt):
+            result = self.run_task(tid, job, save=True)
+        self.assertEqual((result["status"], result["index"]), ("UNVERIFIED", "REFRESH_REQUIRED"))
+        saved = self.ledger.read_bytes()
+        self.assertEqual(saved.count(b"### N2D-P0B-T02"), 1)
+        plan = audit.initialize(*self.args)
+        self.assertEqual(plan["changes"], [audit.INDEX])
+        audit.initialize(*self.args, True, plan["preview_id"])
+        self.assertEqual(self.ledger.read_bytes(), saved)
+        self.assertEqual(audit.initialize(*self.args)["changes"], [])
+
+    def test_opening_refresh(self):
+        self.bind_opening_source()
+        tid = "N2D-P0B-T04"
+        job = self.opening_job(tid)
+        brief = self.root / "交付" / audit.BRIEF
+        old = brief.read_text(encoding="utf-8")
+        token = self.run_task(tid, job)["preview_id"]
+        brief.write_text(old + "人工尾注", encoding="utf-8")
+        with self.assertRaises(st.Error) as stale:
+            pc.execute(*self.args, tid, None, job, apply=True, preview_id=token)
+        self.assertEqual(stale.exception.code, "PREVIEW_CHANGED")
+        brief.write_text(old.replace("## 一、", "# 一、"), encoding="utf-8")
+        failed = self.run_task(tid, job)
+        self.assertIn("INVALID_DELIVERY_SECTIONS", failed["failures"][0])
+        self.assertEqual(failed["objects"][0]["status"], "PENDING")
+        brief.unlink()
+        result = self.run_task(tid, job, save=True)
+        self.assertIn("REFRESH_INIT", result["pending"])
+        self.assertEqual(result["objects"][0]["detail"]["gate_id"], "P0B-OPENING-REPLAY")
+        self.assertFalse(brief.exists())
+        audit.initialize(*self.args, True, audit.initialize(*self.args)["preview_id"])
+        self.assertTrue(brief.exists())
+        self.assertEqual(self.run_task(tid, job)["status"], "OBJECTS_CHECKED")
+        bad = self.run_task(tid, self.opening_job("N2D-P0B-T03"))
+        self.assertEqual(bad["status"], "FAIL")
+        small = dict(job, budget=dict(limit=10, reserve=2, output=1))
+        self.assertIn("PART_OVER_LIMIT", self.run_task(tid, small, save=True)["failures"])
+        self.assertIn("PART_OVER_LIMIT", self.ledger.read_text(encoding="utf-8"))
+        self.run_task(tid, job, save=True)
+        self.assertEqual(audit.initialize(*self.args)["changes"], [])
+
     def test_board_selection_and_correction(self):
         tid = "N2D-P10-T03"
         def job(*names):

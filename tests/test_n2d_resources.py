@@ -64,7 +64,8 @@ class P0BAssemblyTests(unittest.TestCase):
     contract = "references/p0-production-contract.md"
 
     def check_sections(self, tid, rows):
-        expected = [("production-delivery-contract", self.contract, "N2D-PRODUCTION-DELIVERY-CONTRACT")]
+        expected = [("production-delivery-contract", self.contract, "N2D-PRODUCTION-DELIVERY-CONTRACT"),
+                    ("opening-replay", "references/production-cli.md", "N2D-OPENING-REPLAY")]
         if tid == self.ids[0]:
             expected.append(("production-root-identity", "references/production-cli.md",
                              "N2D-PRODUCTION-ROOT-IDENTITY"))
@@ -118,7 +119,7 @@ class P0BAssemblyTests(unittest.TestCase):
                         key = (row["id"], row["version"], row["path"], row["anchor"], digest)
                         restored.append(unique.setdefault(key, row))
                     self.assertEqual(restored, isolated[tid]["resources"])
-                self.assertEqual(len(unique), 1 + size + len(set(subset) & set(self.ids[:2])))
+                self.assertEqual(len(unique), 2 + size + len(set(subset) & set(self.ids[:2])))
         for i in (4, 1, 3, 1, 4):
             self.assertEqual(task(self.ids[i]), isolated[self.ids[i]])
         downstream = task_with_context("N2D-P10-T01")
@@ -133,7 +134,7 @@ class P0BAssemblyTests(unittest.TestCase):
             copy = root / "skills" / self.skill.name
             registry = "references/resource-registry.json"
             (copy / "references").mkdir(parents=True)
-            for path in ("SKILL.md", self.contract, registry, "references/task-definitions.json"):
+            for path in ("SKILL.md", self.contract, registry, "references/production-cli.md", "references/task-definitions.json"):
                 shutil.copyfile(self.skill / path, copy / path)
             self.assertEqual(task(tid, root=root), original)
             data = json.loads((copy / registry).read_bytes())
@@ -714,7 +715,7 @@ class ResourceTests(unittest.TestCase):
             expected = [f"n2d-p0b-t{i:02d}"]
             self.assertEqual(result["required_resources"], expected)
             extra = {1: ["production-root-identity"], 2: ["video-model-reference"]}
-            actual_expected = ["production-delivery-contract"] + extra.get(i, []) + expected
+            actual_expected = ["production-delivery-contract", "opening-replay"] + extra.get(i, []) + expected
             self.assertEqual([r["id"] for r in result["resources"]], actual_expected)
             if i == 2:
                 for token in ("production_spec.video_model", "seedance25-v1", "authorization_id",

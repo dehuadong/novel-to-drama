@@ -180,6 +180,19 @@ python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --init --con
 
 写入时先核输入及锁，最后刷新索引。仅在标记区外补人工内容。遇预览变化或中断先重读，不覆盖人工记录；重复标识、基准不符、旧稿混放时保留原件并回来源核实。独立运行 scripts/audit_contract.py --init --legacy FILE 只列旧文标题、建议归属及回执疑点，返回 2，不支持写入；逐项核首集混排、跨集变体和原始机检记录后再按授权建档。
 
+### N2D-OPENING-REPLAY｜开工任务逐项复核
+
+仅在获准且已按集建档后执行。对照当前任务正文实读原件和七节立项包，逐项核身份与剧本、范围规格和授权、目录与初始文件、已有成果和版本、初始化交付与恢复位置。每次只核当前一项，不能由第五项代替前四项。按 N2D-TASK-DELIVERY-AUDIT 准备预算和专业依据，TASK 取当前完整任务号，JOB 的 objects 只填同号对象，kind 为 brief，basis 写本项实据，review 另写专业结论和回补位置。
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --estimate --config FILE --workline WL --unit UNIT --task TASK --input JOB
+python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --phase P0-B --config FILE --workline WL --unit UNIT --task TASK --input JOB
+```
+
+估算仅排预算。正式预览也可用同目录 production.py check 接第二条的全部参数。核准后仅对该次正式预览追加 --preview-id TOKEN --apply。回读本集登记、总索引与原任务，再以 production.py audit --phase P0-B --config FILE --workline WL --unit UNIT 重核五项。缺回执或依据过期按原任务重新预览核销。任务核销不替代专业判断或签收。
+
+缺建档摘要回查原授权版本和已留存的输入摘要，不能以当前文件自证。REFRESH_INIT 先查差异，按分集建档步骤用 --init 另做预览，获准才刷新。缺节或冲突回原件核对，不覆盖人工记录。失败和未核回执仍可按授权追加，不能作完成依据。索引刷新中断先看集档是否已写，再刷新索引，禁止重复追加。原稿、授权或依据改变后重做预览，不能沿用旧令牌。
+
 ### N2D-TASK-DELIVERY-AUDIT｜任务开工预算与逐对象核销
 
 先运行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project context --config FILE --workline WL`，无登记也从 coverage.source 列出授权内场次和每次发言。尚未登记范围与授权时，配置全稿的只读查询仍可核对输入，coverage.source 保持 UNVERIFIED，不得据此开工或签收。登记损坏另修原错误。阶段复验运行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase PHASE --workline WL`。按 PRODUCTION-SOURCE-COVERAGE 的原行、次序、最早责任阶段核实际去向。缺失或错指须修复，未决须补证。没有引用边也须从该段重列下游义务，复查原失败项、同工作线和受影响的后续阶段，回到原任务断点。单条预览不能代替整阶段签收。

@@ -4,6 +4,21 @@
   "note": "Current traceability registry for all audit findings addressed under #728; each entry names a runtime gate and real regression tests. Unregistered low-level codes still receive RUNTIME-DIAG-<code> fallback fields through the diagnostic contract.",
   "gates": [
     {
+      "gate_id": "P0B-OPENING-REPLAY",
+      "codes": [
+        "REFRESH_INIT",
+        "OPENING_REPLAY_REQUIRED",
+        "OPENING_SOURCE_UNVERIFIED"
+      ],
+      "requirement_source": "storyboard-director/references/production-cli.md#N2D-OPENING-REPLAY",
+      "responsible_owner": "storyboard-director",
+      "required_method": "对照七节立项包、本集登记与索引。按原集预览刷新差异，核准后重跑同版任务并回读回执。",
+      "judgement": "hard",
+      "audit_id": "P0B-1044",
+      "implementation": "production_contract.evaluate, audit_contract.replay",
+      "tests": "tests/test_task_contract.py::test_opening_replay; tests/test_task_contract.py::test_opening_refresh"
+    },
+    {
       "gate_id": "P10-CHARACTER-BOARD-SOURCE",
       "codes": [
         "BOARD_SELECTION_MISMATCH",
