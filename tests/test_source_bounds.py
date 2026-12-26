@@ -67,8 +67,11 @@ class SourceBounds(unittest.TestCase):
         self.assertEqual(result["script"]["content"], TWO.split("\r\n", 1)[1])
         self.assertNotIn("域外", str(result))
         budget = estimate(self.root, SCRIPT, entries, "EP0002", scope, [], [],
-                          dict(budget=dict(limit=1000, reserve=20, output=50)))
-        self.assertEqual(budget["full_input"] - budget["context_size"], len(result["script"]["content"]))
+                          dict(budget=dict(limit=1000, reserve=20, output=50)), bodies=[], identity={})
+        wrapping = budget["batches"][0]["costs"]["packaging"]
+        self.assertEqual(budget["full_input"] - budget["context_size"] - wrapping, len(result["script"]["content"]))
+        self.assertNotIn("域外", budget["readings"][0])
+        self.assertTrue(budget["readings"][0].endswith("乙：“拿好。”\r\n\n"))
         self.assertEqual(budget["spans"][0]["lines"], [5, 6])
         self.assertNotIn("lines", entries["EP0001"])
 

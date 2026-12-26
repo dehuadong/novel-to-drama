@@ -464,7 +464,7 @@ def image_finding(report, detail, diagnostic):
         issue[key] = diagnostic[key]
 
 
-def replay_requests(text, tasks, current=None, *, opening_receipts=None):
+def replay_requests(text, tasks, current=None, *, opening_receipts=None, receipts=None):
     """Read only recheck inputs, never an estimate or a prior verdict."""
     from production_state import HORIZONTAL_ID
     from production_contract import BOARD_TASKS
@@ -528,6 +528,12 @@ def replay_requests(text, tasks, current=None, *, opening_receipts=None):
                     if isinstance(obj, dict) and obj.get("id") in old and "binding" not in obj:
                         obj["legacy_source"] = old[obj["id"]]
             remember(tid, job)
+            if receipts is not None:
+                marks = [s.removeprefix("送读回执 · ") for s in block.splitlines() if s.startswith("送读回执 · ")]
+                try:
+                    receipts[tid, _snapshot(job)] = [json.loads(m) for m in marks]
+                except ValueError:
+                    receipts[tid, _snapshot(job)] = []
             if opening_receipts is not None and tasks[tid][0] == "P0-B":
                 stamps = [s.removeprefix("开工依据 · ") for s in block.splitlines() if s.startswith("开工依据 · ")]
                 opening_receipts[tid, _snapshot(job.get("context", {}))] = stamps
@@ -605,15 +611,15 @@ def storyboard_returns(root, data, state, rows, board, *, current_job=None):
 
 def replay(report, text, rows, scenes, ctx, all_rows):
     """Replay actual requests. A tick, estimate or old command cannot supply a result."""
-    from production_contract import budget_inputs, definitions, previous_objects, RELEASE, routing, outputs_for
-    from slice_context import assemble, estimate
+    from production_contract import measure, verify_budget, definitions, previous_objects, RELEASE, routing, outputs_for
     data, state, root, source, units = ctx
     wl, uid = report["workline"], report["unit"]
     from production_contract import figure_scope, reconcile, FIGURE_TASKS, BOARD_TASKS, request_targets
     tasks = definitions(report["due"])
     figures = figure_scope(all_rows, units, state, wl) if "P10" in report["due"] else {}
     opening_receipts = {}
-    requests = replay_requests(text, tasks, opening_receipts=opening_receipts)
+    receipts = {}
+    requests = replay_requests(text, tasks, opening_receipts=opening_receipts, receipts=receipts)
     actual = {(r["id"], r["kind"]) for r in rows}
     for tid, (phase, kinds) in tasks.items():
         if phase not in report["due"]:
@@ -653,8 +659,9 @@ def replay(report, text, rows, scenes, ctx, all_rows):
                     if (obj["id"], obj["kind"]) not in actual:
                         finding(report, phase, "MISSING_OBJECT", [tid, obj])
                 context = job.get("context", {})
-                methods, warnings, capacity = assemble(tid, context, data, state, wl, uid)
-                upstream = budget_inputs(rows, job, tid, phase)
+                methods, warnings, capacity, upstream, budget = measure(
+                    root, data, state, source, units, uid, wl, tid, phase, rows, job, text)
+                budget.pop("readings")
                 matches = (request_targets(tid, kinds, rows, job) if tid in BOARD_TASKS
                            else outputs_for(tid, kinds, rows, context))
                 locators = [r["source_locator"] for r in matches]
@@ -664,11 +671,12 @@ def replay(report, text, rows, scenes, ctx, all_rows):
                     stamp = opening_receipt(tid, source, wl, units[uid], methods, job, text, data, state)
                     if opening_receipts.get((tid, _snapshot(context))) != [stamp]:
                         finding(report, phase, "OPENING_REPLAY_REQUIRED", tid, "UNVERIFIED")
-                budget = estimate(root, source["content"], units, uid, state["range"], methods, upstream, job)
                 report["tasks"].append(dict(task=tid, methods=methods, budget=budget, targets=locators,
                                              warnings=warnings, review=job.get("review")))
-                if budget["oversize"]:
-                    finding(report, phase, "PART_OVER_LIMIT", [tid, budget["oversize"]])
+                diag = verify_budget(tid, uid, job, receipts, budget)
+                if diag:
+                    report["issues"].append(dict(diag, phase=phase, owner="storyboard-director",
+                                                 location=report["ledger"], detail=[tid, budget["oversize"]]))
                 if capacity and capacity != "satisfied":
                     finding(report, phase, "MODEL_CAPACITY", tid, "UNVERIFIED")
                 if phase == "P11" and "speakers" not in job:
@@ -678,7 +686,14 @@ def replay(report, text, rows, scenes, ctx, all_rows):
                     for err in errors:
                         finding(report, phase, err.split(":")[0], [tid, err])
             except (ValueError, OSError) as exc:
-                finding(report, phase, getattr(exc, "code", "METHOD_UNREADABLE"), [tid, str(exc)], "UNVERIFIED")
+                code = getattr(exc, "code", "METHOD_UNREADABLE")
+                if code in ("INPUT_SLICE_INVALID", "INPUT_BATCH_INVALID"):
+                    from production_contract import budget_diagnostic
+                    diag = budget_diagnostic(code, tid, uid, detail=str(exc))
+                    report["issues"].append(dict(diag, phase=phase, owner="storyboard-director",
+                                                 location=report["ledger"], detail=[tid, str(exc)]))
+                else:
+                    finding(report, phase, code, [tid, str(exc)], "UNVERIFIED")
 
 
 def variants(report, common, rows):

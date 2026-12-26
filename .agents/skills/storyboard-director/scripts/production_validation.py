@@ -1264,7 +1264,7 @@ def acceptance_error(failures):
                     if item["id"] == "P10_IMAGE_PROMPT" and
                     (item.get("diagnostic") or {}).get("code") == "IMAGE_BODY_INVALID")
     packages.extend(item["diagnostic"] for failure in failures for item in failure["checks"]
-                    if item["id"] in ("P14-REVIEW-BODY", "P14-REVIEW-EVIDENCE", "P14_SIGNOFF"))
+                    if item["id"] in ("P14-REVIEW-BODY", "P14-REVIEW-EVIDENCE", "P14_SIGNOFF", "TASK-INPUT-BUDGET"))
     return ConfigError("ACCEPTANCE_GATE_FAILED", acceptance_failure_detail(failures),
                        diagnostic={"diagnostics": packages} if packages else {})
 
