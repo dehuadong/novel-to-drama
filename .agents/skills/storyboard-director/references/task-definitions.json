@@ -218,7 +218,7 @@
       "id": "N2D-P10-T04",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "8",
+      "definition_version": "9",
       "required_resources": [
         "n2d-first-entry",
         "n2d-p10-white-check",
@@ -533,7 +533,7 @@
       "id": "N2D-P10-T05",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "11",
+      "definition_version": "12",
       "required_resources": [
         "n2d-first-entry",
         "n2d-p10-white-check",
@@ -996,7 +996,7 @@
       "id": "N2D-P11-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "7",
+      "definition_version": "8",
       "required_resources": [
         "n2d-first-entry",
         "n2d-p11-world-state-contract",
@@ -1040,7 +1040,7 @@
       "id": "N2D-P11-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "5",
+      "definition_version": "6",
       "required_resources": [
         "n2d-first-entry",
         "n2d-p11-world-state-contract",
@@ -1116,7 +1116,7 @@
       "id": "N2D-P11-T04",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "6",
+      "definition_version": "7",
       "required_resources": [
         "n2d-first-entry",
         "n2d-p11-world-state-contract",

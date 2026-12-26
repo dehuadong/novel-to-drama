@@ -291,6 +291,17 @@ class TaskContract(unittest.TestCase):
 
 
 class FigureUnitContract(unittest.TestCase):
+
+    def test_rebind_blocks_projection_until_publication(self):
+        from production_state import RECOVERY_KIND, Error
+        import json
+        for pending in (["SC000002"], []):
+            self.state["open_questions"] = [json.dumps(dict(kind=RECOVERY_KIND,mode="rebind_entry",
+                workline=WL,pending=pending,recovery_id="rebind:test"))]
+            with self.assertRaises(Error) as caught:
+                pc.figure_scope(self.rows,self.units,self.state,WL)
+            self.assertEqual(caught.exception.code,"ENTRY_REBIND_REQUIRED")
+
     def setUp(self):
         self.units = ["EP0001", "EP0002"]
         self.scope = {"project": PROJECT, "workline": WL}

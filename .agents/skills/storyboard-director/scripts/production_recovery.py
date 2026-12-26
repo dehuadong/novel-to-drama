@@ -97,6 +97,9 @@ def _recovery_entries(open_questions):
 
 def handoff(config, workline, request, *, apply=False):
     """Pause the exact P12 task and atomically hand control to its P11 source task."""
+    if isinstance(request, dict) and request.get("mode") == "rebind_entry":
+        from production_rebind import rebind
+        return rebind(config, workline, request, apply)
     if isinstance(request, dict) and request.get("mode") == "first_entry":
         from production_blocking import first_entry
         return first_entry(config, workline, request=request, apply=apply)
@@ -224,6 +227,11 @@ def handoff(config, workline, request, *, apply=False):
 
 def resume(config, workline, recovery_id, *, upstream_complete=False, impact_reviewed=False, apply=False, review=None, return_incomplete=False):
     """Resume only after the named P11 source changed and its explicit consumers were reviewed."""
+    if isinstance(recovery_id, str) and recovery_id.startswith("rebind:"):
+        from production_rebind import rebind
+        if return_incomplete or not (upstream_complete and impact_reviewed or isinstance(review, dict) and review.get("cancel") is True):
+            raise ConfigError("IMPACT_REVIEW_REQUIRED", recovery_id)
+        return rebind(config, workline, review, apply, recovery_id)
     if return_incomplete:
         from production_blocking import incomplete
         if upstream_complete or impact_reviewed:

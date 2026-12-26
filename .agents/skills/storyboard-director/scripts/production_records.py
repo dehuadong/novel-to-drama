@@ -1748,6 +1748,9 @@ def publish_pairs(config_path, new, staging, apply=False):
                 if (not body.startswith(prior_source) or
                     obj["records"][:len(prior_obj["records"])] != prior_obj["records"]):
                     fail("REVIEW_HISTORY_CHANGED", a["artifact_id"])
+        if any(a.get("entry_return") for a in old["artifacts"]):
+            from production_rebind import guard_publish
+            guard_publish(root, old, changed)
         def verify_candidate(stage):
             if (stage / path.name).read_bytes() != original_config:
                 fail("PUBLICATION_CHANGED", path)

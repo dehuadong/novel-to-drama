@@ -410,6 +410,109 @@ class EntryRecovery(unittest.TestCase):
 
 class FirstEntry(unittest.TestCase):
     """Start without any registered scene, segment or standing image."""
+
+    def test_rebind_distinguishes_verified_derivation_from_facts(self):
+        from production_rebind import comparable, preserve_sources
+        source = ref("p11-board","BOARD")
+        pin = dict(source=source, methods_sha256="old", state_version="g1")
+        check = dict(scene_id="SC000001", director_basis=pin)
+        rows = [dict(id="inv", kind="inventory", data=dict(white_block_checks=[check]), uses=[source])]
+        candidate = deepcopy(rows)
+        new = candidate[0]["data"]["white_block_checks"][0]["director_basis"]
+        new["source"]["revision"] = "r2"
+        new["methods_sha256"] = "new"
+        key = ("SC000001","p11-board")
+        original = comparable(rows, {key:"old"})
+        self.assertEqual(original, comparable(candidate, {key:"new"}))
+        self.assertNotEqual(original, comparable(candidate, {}))
+        new["state_version"] = "g2"
+        self.assertNotEqual(original, comparable(candidate, {key:"new"}))
+        preserve_sources("inv", rows, candidate)
+        candidate[0]["uses"] = []
+        with self.assertRaises(Error):
+            preserve_sources("inv", rows, candidate)
+        self.assertEqual(pin["methods_sha256"], "old")
+
+    def test_returned_rebind(self):
+        from production_rebind import guard_publish, closure, inventory, fingerprint
+        ident = self.start()
+        self.register(ident)
+        self.verify()
+        self.finish(ident)
+        before = self.path.read_bytes()
+        state = json.loads(before)
+        arts = inventory(state, WL)
+        affected, stale = closure(self.root, arts, {"p10-scenes"})
+        self.assertIn("p11-board", affected)
+        self.assertFalse(stale)
+        with self.assertRaises(Error) as caught:
+            guard_publish(self.root, state, [arts["p10-scenes"]])
+        self.assertEqual(caught.exception.code, "ENTRY_REBIND_REQUIRED")
+        guard_publish(self.root, state, [dict(arts["p10-scenes"], artifact_id="unrelated")])
+        req = {k:self.req[k] for k in ("project","range","revision","workline","original_task",
+                                      "completed_boundary","upstream_authorized")}
+        req.update(mode="rebind_entry", state_digest=fingerprint(state), scenes={},
+                   staging_dir=str(self.root.parent/"missing"))
+        for changes in ({"state_digest":"old"}, {"upstream_authorized":False},
+                        {"entry_return":{}}, {"workline":"other"}, {}):
+            with self.assertRaises(Error):
+                handoff(self.config, WL, dict(req, **changes), apply=True)
+        self.assertEqual(before, self.path.read_bytes())
+
+    def test_rebind_interrupt_drift_cancel_and_replay(self):
+        """Exercise managed transitions independently of image and scene authoring."""
+        from unittest.mock import patch
+        from production_rebind import fingerprint
+        ident = self.start()
+        self.register(ident)
+        self.verify()
+        self.finish(ident)
+        state = json.loads(self.path.read_text())
+        art = state["artifacts"][-1]
+        scene = dict(scene_id="SC000001", unit="EP0001", recovery_id=ident,
+                     record_sha256=art["record_sha256"])
+        proof = dict(changes={"p11-board":dict(before=art, after=art)},
+                     scenes=[dict(scene, tasks=list(self.fields), figures=["master"], entries=[])])
+        req = {k:self.req[k] for k in ("project","range","revision","workline","original_task",
+                                      "completed_boundary","upstream_authorized")}
+        with tempfile.TemporaryDirectory() as tmp, patch("production_rebind.candidate",
+                return_value=(state,proof)):
+            req.update(mode="rebind_entry", state_digest=fingerprint(state), scenes={}, staging_dir=tmp)
+            preview = handoff(self.config, WL, req)
+            req.update(preview_id=preview["preview_id"])
+            marker = Path(tmp)/"candidate"
+            marker.write_text("changed")
+            with self.assertRaises(Error):
+                handoff(self.config, WL, req, apply=True)
+            marker.unlink()
+            item = handoff(self.config, WL, req, apply=True)["recovery"]
+            self.assertEqual(item["pending"], ["SC000001"])
+            def step(data, apply=False):
+                return resume(self.config, WL, item["recovery_id"], upstream_complete=True,
+                              impact_reviewed=True,review=data,apply=apply)
+            before = self.path.read_bytes()
+            review = dict(scene, judgments=self.fields, independent_review=self.review["independent_review"],
+                          static_review={"master":"桌门关系未变"}, impact="桌边视线不变")
+            for invalid in [review,dict(review, unit="EP0002"),dict(review, record_sha256="wrong"),
+                            dict(publish=True)]:
+                with self.assertRaises(Error):
+                    step(invalid)
+            self.assertEqual(before,self.path.read_bytes())
+            review["independent_review"] = {t:"入门后同镜可见"+v for t,v in self.fields.items()}
+            token = step(review)["preview_id"]
+            self.assertFalse(step(dict(review,preview_id=token), True)["recovery"]["pending"])
+            with self.assertRaises(Error):
+                step(dict(review,preview_id=token), True)
+            marker.write_text("lost original")
+            with self.assertRaises(Error):
+                step(dict(publish=True))
+            token = step(dict(cancel=True))["preview_id"]
+            step(dict(cancel=True,preview_id=token),True)
+            self.assertEqual(state,json.loads(self.path.read_text()))
+            with self.assertRaises(Error):
+                step(dict(cancel=True,preview_id=token),True)
+
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
