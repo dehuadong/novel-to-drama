@@ -361,7 +361,16 @@ def complete_spec(path, additions, apply, preview_id):
         return result
 
 
+def require_no_rebind(state):
+    pending = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
+    if pending.get("mode") == "rebind_entry":
+        raise Error("ENTRY_REBIND_REQUIRED", pending["recovery_id"], diagnostic=dict(
+            field="pending", actual=pending["pending"], limit="完成受管重绑",
+            evidence={"workline":pending["workline"], "recovery_id":pending["recovery_id"]}))
+
+
 def audit_registration(state):
+    require_no_rebind(state)
     item = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
     if item.get("mode") == "first_entry":
         from production_blocking import guard_registration
@@ -394,6 +403,7 @@ def checked_state(data, state, root=None, requested_workline=None):
     if data["scope"].get("workline") and state.get("workline") != data["scope"]["workline"]:
         raise Error("STATE_SCOPE_MISMATCH", "workline")
     if root is not None:
+        require_no_rebind(state)
         from production_records import AuditView
         if type(state) is AuditView:
             state.verify(data, root, requested_workline)
@@ -1086,6 +1096,17 @@ def main(argv=None):
                         raise
                     checked_state(data, state)
                     parent = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
+                    if parent.get("mode") == "rebind_entry":
+                        from production_rebind import snapshot
+                        source = Path(parent["request"]["staging_dir"])
+                        try:
+                            intact = source.is_dir() and snapshot(source) == parent["candidate_digest"]
+                        except (OSError, Error):
+                            intact = False
+                        print(json.dumps(dict(status="OK", result=dict(rebind_entry=parent, candidate_intact=intact,
+                              state_digest=_snapshot(state), entry_check=dict(status="unverified", code=exc.code))),
+                              ensure_ascii=False))
+                        return 0
                     if parent.get("mode") != "first_entry":
                         raise
                     # A damaged input must not hide the return locator or permit execution.
@@ -1096,6 +1117,7 @@ def main(argv=None):
                 result = state if args.operation == "state" else {"configuration": data, "state": state}
                 if args.operation == "recover":
                     from production_decisions import project_readiness
+                    result["state_digest"] = _snapshot(state)
                     result["readiness"] = project_readiness(data, state, state["current_phase"])
                     managed = _managed(state)
                     parent = managed.get(RECOVERY_KIND, (None, {}))[1]
@@ -1125,7 +1147,7 @@ def main(argv=None):
         print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
         return 0
     except (Error, OSError, ValueError) as exc:
-        if isinstance(exc, Error) and exc.code in ("FUSED_ENTRY_INVALID", "ENTRY_EXECUTION_INVALID",
+        if isinstance(exc, Error) and exc.code in ("FUSED_ENTRY_INVALID", "ENTRY_REBIND_REQUIRED", "ENTRY_EXECUTION_INVALID",
                                                    "BLOCKING_DRAFT_ONLY", "STORYBOARD_BODY_INVALID"):
             from production_gate_contract import error_diagnostic
             exc.diagnostic = {"diagnostics": [error_diagnostic("update-state", exc, {})]}

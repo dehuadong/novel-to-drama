@@ -727,6 +727,19 @@
       "tests": "tests/test_entry_recovery.py::test_audit_scope_snapshot; tests/test_entry_recovery.py::test_first_entry_voice_projection; tests/test_production_audit.py::test_unavailable_and_empty"
     },
     {
+      "gate_id": "P10-ENTRY-REBIND",
+      "codes": [
+        "ENTRY_REBIND_REQUIRED"
+      ],
+      "requirement_source": "storyboard-director/references/production-cli.md#N2D-FIRST-ENTRY",
+      "responsible_owner": "storyboard-director",
+      "required_method": "回原资产断点核对全部受影响场、来源版本与逐入口证明，按同版独立复读结果整体重绑。",
+      "judgement": "hard",
+      "audit_id": "P10-1037",
+      "implementation": "production_rebind.rebind",
+      "tests": "tests/test_entry_recovery.py::test_returned_rebind"
+    },
+    {
       "gate_id": "P11-FIRST-ENTRY-EXECUTION",
       "codes": [
         "ENTRY_EXECUTION_INVALID"

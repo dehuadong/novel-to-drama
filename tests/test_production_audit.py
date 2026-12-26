@@ -180,6 +180,23 @@ def episode_project(case, *, partial=False):
 
 
 class AuditTests(unittest.TestCase):
+
+    def test_pending_rebind_excludes_audit(self):
+        from production_state import RECOVERY_KIND
+        p = self.root/"production-state.json"
+        state = json.loads(p.read_text())
+        state["open_questions"].append(json.dumps(dict(kind=RECOVERY_KIND, mode="rebind_entry",
+            workline=WL, pending=["SC000001"], recovery_id="rebind:test")))
+        p.write_text(json.dumps(state))
+        for call in (lambda: records(self.path, WL), lambda: audit.audit(self.path),
+                     lambda: audit.audit(self.path, WL, UNITS[0], "P10")):
+            try:
+                result = call()
+            except Error as exc:
+                self.assertEqual(exc.code,"ENTRY_REBIND_REQUIRED")
+            else:
+                self.assertIn("ENTRY_REBIND_REQUIRED", str(result))
+
     def setUp(self):
         self.path, self.orders = episode_project(self)
         self.root = self.path.parent

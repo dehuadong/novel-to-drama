@@ -293,9 +293,19 @@ def locate_column(item, link, bodies, *, legacy=False):
     return hits[0]
 
 
+def check_excerpt(item, proposal, old, tid):
+    from production_storyboard import SHOT_FIELDS
+    field = proposal["field"]
+    need(item, fingerprint(old) == proposal["mapping_sha256"] and proposal["column"] in SHOT_FIELDS
+         and field.strip(" ：:。") not in (*SHOT_FIELDS, "导演叙事", "人物表演", "场面调度", "写实动作",
+                                      "武打动作", "幻想动作", "剪辑衔接", "摄影设计")
+         and not re.fullmatch(r"(?:N2D-P11-)?(?:ACT|CAM|DIR|BLOCK|EDIT|REAL|MARTIAL|FANTASY)(?:-T0[123])?",
+                              field.strip(" ：:。"), re.I),
+         "mapping_revision", proposal, [tid, fingerprint(old), "具体镜栏正文"])
+
+
 def stage_location(root, item, active, art, req):
     from production_records import read_pair
-    from production_storyboard import SHOT_FIELDS
     proposal = req["mapping_revision"]
     need(item, active.get("revision_authorized") and active.get("before") == art
          and req.get("record_sha256") == art["record_sha256"] and isinstance(proposal, dict)
@@ -307,13 +317,7 @@ def stage_location(root, item, active, art, req):
     source, obj = read_pair(root, art)
     row = obj["records"][0]
     old = row["data"]["entry_methods"][tid]
-    field = proposal["field"]
-    need(item, fingerprint(old) == proposal["mapping_sha256"] and proposal["column"] in SHOT_FIELDS
-         and field.strip(" ：:。") not in (*SHOT_FIELDS, "导演叙事", "人物表演", "场面调度", "写实动作",
-                                      "武打动作", "幻想动作", "剪辑衔接", "摄影设计")
-         and not re.fullmatch(r"(?:N2D-P11-)?(?:ACT|CAM|DIR|BLOCK|EDIT|REAL|MARTIAL|FANTASY)(?:-T0[123])?",
-                              field.strip(" ：:。"), re.I),
-         "mapping_revision", proposal, [tid, fingerprint(old), "具体镜栏正文"])
+    check_excerpt(item, proposal, old, tid)
     active["original_column"] = locate_column(item, old, scene_columns(source, row, art), legacy="column" not in old)
     active["mapping_revision"] = proposal
 

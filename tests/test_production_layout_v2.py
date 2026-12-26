@@ -160,6 +160,21 @@ def event_board():
 
 
 class LayoutTests(unittest.TestCase):
+
+    def test_rebind_staging_and_rollback(self):
+        from production_rebind import snapshot, voice_body
+        from production_records import _swap_project
+        original = snapshot(self.root)
+        candidate = self.staging/"script.md"
+        candidate.write_text("雨中。")
+        token = snapshot(self.staging)
+        candidate.write_text("夜雨。")
+        self.assertNotEqual(token, snapshot(self.staging))
+        with self.assertRaisesRegex(ValueError, "reopen"):
+            _swap_project(self.root, self.staging, lambda: (_ for _ in ()).throw(ValueError("reopen")))
+        self.assertEqual(original, snapshot(self.root))
+        self.assertNotEqual(voice_body("输入来源：v1\n低声"), voice_body("输入来源：v2\n高声"))
+
     @classmethod
     def setUpClass(cls):
         sys.path.insert(0, str(CLI.parent))

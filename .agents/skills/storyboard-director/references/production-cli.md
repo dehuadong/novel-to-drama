@@ -147,6 +147,16 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project resume -
 3. 逐项 start、执行、提交待核结论后调用 `storyboard-development/SKILL.md#N2D-P11-T02`，按 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 写原路径 P11-storyboards/工作线/单元/场号.md 和配对记录。场头写原任务与边界、来源、几何版本及分区，白模栏只引已核实的空场或实景母版图号。镜行写双锚、朝向、占手、落点与可见性，段意图与段落镜定位源镜、相位和出现次序。记录 blocking_draft 填恢复 ID，uses 引同版剧本和实际静态来源，white_block_check 保持触发码与 scene_scheme。entry_state 引母版并写 geometry_revision，按实际事件和 segment_plan.spans 回算入口。仅用 update-state 暂存发布这一场，不写正式板或视频记录。
 4. 按调用契约逐项复验。另请独立复读者逐镜重演并指出影响。阻断项先退修。REVIEW.json 给同版 record_sha256 与 independent_review，后者按完整任务 ID 列明实际复读意见。核实人员独立性、具体落栏和适用性后才恢复。checked_entries 按段和出现序号返回源镜、相位与入口状态，resume_locator 返回原任务及边界。依据有误修正原稿再复核，换版须重新核准，不改状态绕行。按白模方法回填首入口，盘点升版后沿真实依赖逐项同步风格、静态图与场稿引用，使用同批次版本重新核入口，复验全套资产。完整签收后正式分镜沿原场稿升版，重核全场、段界、入口与两板，移除 blocking_draft 后才交正式稿。事实变更按授权重开并按段回补。
 
+**P10-ENTRY-REBIND｜已回传场稿随资产回填**
+
+直接与总控均从原资产断点用上面两条命令。普通发布命中回传依赖会报 ENTRY_REBIND_REQUIRED，已过期工程保留原诊断。此时禁止普通重入、删除引用或补写回执。先 recover 取 state_digest；保存原配对、决定、预检和各次复读输出到工程外。按同档、风格取用、状态与图号、场间承接反查到最后一个消费者。无关更新走原路。共享边缺权、决定冲突、现行原件损坏先停写回来源处理。
+
+1. REQUEST.json 用 mode=rebind_entry，填 project、workline、range、revision、original_task、completed_boundary、state_digest、upstream_authorized=true（有权时）。staging_dir 是工程外绝对目录，只放受影响的已登记路径下的新版正文和记录，不放状态。scenes 按场号给 unit、首次 recovery_id、camera 实际条件；分离另按段内每次出现依序列 targets 记录号，复用也逐次列。融合逐项核 entry_layout_ref、entry_span_id、entry_bindings。以跨集原场序一次一位写者，先定版次，再依次核盘点、风格、空场、站位和场稿，更新真实 uses、文头、事件、段版和同档来源。盘点 director_basis 可留空缺或保留旧值，由总控从最终场稿派生。禁止猜摘要。
+2. 重装原专业，按实际触发补齐 entry_methods。改定位时在该场 mapping_revisions 按原设计任务号提交受权修订，含同专业修订 task_id、独立 instance_id、parent 原实例号、context、revision_authorized=true、原映射 mapping_sha256、reason、impact 和候选同一 shot、phase、event、event_id、column、field。映射摘要取原对象按 Python json.dumps(sort_keys=True, ensure_ascii=False) 的 UTF-8 字节做 SHA-256。核本镜实际摘句和动作前后，禁止仅交栏名。
+3. handoff 预检核 recovery.proof 的 changes、references、stale 和 scenes。仅追加或换引用也须复读差异。旧证不足或事实变化按 full 从原相位重演，核视线、光路、持物、受力、声音与相邻段边，必要时退回重做。每次写入都把本次 result.preview_id 加到原输入再加 --apply。首次应用只登记交接，检查、编译与审计暂停消费。
+4. recover 看 rebind_entry 的 reviewed、pending、current_tasks、原断点及 candidate_intact。按首个待核场用 rebind: 恢复号 resume，REVIEW.json 取本场 scene_id、unit、首次 recovery_id、record_sha256，按 figures 逐图写 static_review，按 tasks 逐专业给 judgments 与独立复读者本版 independent_review，另写 impact。机械核齐备和定位；复读者判断实际效果，证据不足或有异议不得提交。每场各自预检再应用。漂移或丢失须同范围 resume 用 {"cancel":true} 预检再应用，恢复原状态（含原过期阻塞），重做预检。撤权立即冻结。
+5. 全部核清再单独用 {"publish":true} 预检、应用。总控复算绑定与回执，一次交换，重开失败回滚。保留输出，返回原资产任务逐图编译、核人物板、分集和全片，按原预算复装。重绑不产生签收。
+
 旧交接先 recover 看状态摘要和版本差异。同一恢复号还没有稿时，原 handoff 加 revalidate=true 与 recovery_id，保留原边界和保护值，重读方法后重新预检及应用。历史受限稿按原身份和恢复号加 reentry=true，核原授权、源和依赖，保留旧版后重新执行，另升版。未核稿不能复用。正式分镜只在资产签收后升版，去掉临时标记和映射。
 
 源或授权失效时停写，核实仍有状态写入权限才用 project resume --return-incomplete，带原 --id、--config、--workline 及 --input，输入含 recover 的 state_digest、unit、scene_id 与 reason。禁止同时声明完成。预检与应用均检查原断点。返回原任务并保留阻塞及旧稿，补件后重核原场。

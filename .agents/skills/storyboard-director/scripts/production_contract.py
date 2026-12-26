@@ -337,6 +337,9 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
 
 def figure_scope(rows, units, state, wl):
     """Resolve the complete inventory before projecting any episode. Never join a bare id."""
+    if state.get("open_questions"):
+        from production_state import require_no_rebind
+        require_no_rebind(state)
     scope = {"project": state["production_project_id"], "workline": wl}
     local = [r for r in rows if r["scope"] == scope]
     inventory = next((r for r in local if r["kind"] == "inventory"), None)
