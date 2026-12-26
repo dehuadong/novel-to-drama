@@ -300,6 +300,9 @@ def initialize(path, data, apply=False, *, decisions=None, preview_id=None):
     source = script_path(root, data)
     initial["script_input"]["sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
     if decisions is not None:
+        from production_decisions import STYLE_KEYS
+        if any(isinstance(d, dict) and d.get("key") in STYLE_KEYS for d in decisions):
+            raise Error("DECISIONS_INVALID", "在 P10 核同版风格正本后单独登记 visual_style")
         initial["decisions"] = decisions
     checked_state(data, initial)
     data = _fill_confirmed(data, initial)
@@ -350,12 +353,53 @@ def initialize(path, data, apply=False, *, decisions=None, preview_id=None):
         return result
 
 
+def register_style(path, data, root, old, addition, apply, preview_id):
+    """Append only the reviewed decision. Never rewrite the project or phase status."""
+    from production_decisions import visual_style, style_error
+    from production_project import records
+    from production_records import confirmed_style_medium
+    scope = addition.get("scope")
+    wl = old.get("workline") or (scope.get("workline") if isinstance(scope, dict) else None)
+    if not isinstance(wl, str) or not wl.strip():
+        style_error("缺工作线", addition.get("scope"), "workline", data["production_project_id"])
+    if _managed(old) or any(p["lifecycle"] == "accepted" for p in old["phases"]):
+        raise Error("PROJECT_ALREADY_ACTIVE", "先处理在途交接或按原阶段重开")
+    new = dict(old, decisions=old.get("decisions", []) + [addition])
+    _, _, rows, diagnostics = records(path, wl)
+    styles = [r for r in rows if r["kind"] == "style" and r["scope"]["workline"] == wl]
+    if len(styles) != 1:
+        style_error("须先核唯一同线风格配对", len(styles), 1, wl)
+    style = styles[0]
+    stale = [d for d in diagnostics if d.get("id") == style["id"] and d["code"] in
+             ("STALE_REFERENCE", "CROSS_WORKLINE_REFERENCE", "AMBIGUOUS_REFERENCE",
+              "UNRESOLVED_REFERENCE", "REFERENCE_ARTIFACT_MISMATCH")]
+    if stale:
+        style_error("先恢复风格正本的实际依赖", stale, "同版有效引用", style["source_locator"])
+    medium = confirmed_style_medium(style["payload"])
+    if medium != data["production_spec"].get("medium"):
+        style_error("风格与项目媒介不符", medium, data["production_spec"], style["source_locator"])
+    proof = visual_style(data, new, wl, style, writing=addition)
+    checked_state(data, new, root)
+    target = root / data["state_file"]
+    plan = _preview(dict(state=new, applied=False, previous=_snapshot([data, old]),
+                         script=read_script(root, data)["sha256"], style_decision=proof), preview_id, apply)
+    if apply:
+        if read(path) != data or read(target) != old:
+            raise Error("PREVIEW_CHANGED", "project changed")
+        atomic(target, new, replace=True)
+        plan["applied"] = True
+    return plan
+
+
 def complete_spec(path, additions, apply, preview_id):
     """Append genuine answers and fill only absent project fields, preserving historical facts."""
     with lock(path):
         data, root = load_config(path)
         state_path = root / data["state_file"]
         old = checked_state(data, read(state_path), root)
+        if (isinstance(additions, list) and len(additions) == 1 and isinstance(additions[0], dict)
+                and additions[0].get("key") == "visual_style"):
+            return register_style(path, data, root, old, additions[0], apply, preview_id)
         correction = isinstance(additions, dict) and "repair_board_selection" in additions
         if correction:
             from production_decisions import correct_board_selection
@@ -844,6 +888,11 @@ def horizontal_transition(data, root, state, action, request):
 
 def protect_managed_context(old, new):
     """Full-state replacement may register artifacts, not bypass managed transitions."""
+    from production_decisions import STYLE_KEYS
+    def styles(state):
+        return [d for d in state.get("decisions", []) if d["key"] in STYLE_KEYS]
+    if styles(old) != styles(new):
+        raise Error("DECISIONS_INVALID", "visual_style 须单独使用 update-state --complete-spec 预览和登记")
     before, after = _managed(old), _managed(new)
     def incomplete_notes(state):
         for raw in state["open_questions"]:
@@ -1184,7 +1233,7 @@ def main(argv=None):
         print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
         return 0
     except (Error, OSError, ValueError) as exc:
-        if isinstance(exc, Error) and exc.code in ("FUSED_ENTRY_INVALID", "ENTRY_REBIND_REQUIRED", "ENTRY_IDENTITY_INVALID", "ENTRY_EXECUTION_INVALID",
+        if isinstance(exc, Error) and exc.code in ("BLOCKING_STATIC_INVALID", "FUSED_ENTRY_INVALID", "ENTRY_REBIND_REQUIRED", "ENTRY_IDENTITY_INVALID", "ENTRY_EXECUTION_INVALID",
                                                    "BLOCKING_DRAFT_ONLY", "STORYBOARD_BODY_INVALID"):
             from production_gate_contract import error_diagnostic
             exc.diagnostic = {"diagnostics": [error_diagnostic("update-state", exc, {})]}

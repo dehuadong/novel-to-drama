@@ -164,6 +164,8 @@ class I03WenxiChainTests(unittest.TestCase):
         self.config.write_text(json.dumps(cfg))
         scope = {"project": cfg["production_project_id"]}
         self.state["decisions"] = [
+            user_decision("STYLE", "visual_style", dict(id="fixture-confirmed", version="1"),
+                          dict(scope, phase="P10", workline=WL, revision="script-r1")),
             user_decision("scope", "scope", "all", scope),
             user_decision("auth", "authorization", "fixture", scope),
             user_decision("spec", "production_requirements", cfg["production_spec"], scope),
@@ -480,6 +482,8 @@ class SourceCoverageTests(unittest.TestCase):
         self.data["production_spec"]["video_model"] = dict(model,decision_id="model")
         project = dict(project=self.data["production_project_id"])
         self.state["decisions"].extend([
+            user_decision("STYLE", "visual_style", dict(id="fixture-confirmed", version="1"),
+                          dict(project, phase="P10", workline=WL, revision="script-r1")),
             user_decision("scope","scope",scope,dict(project,revision="script-r1")),
             user_decision("permit","authorization","制作批准",project),
             user_decision("model","video_model",model,project)])

@@ -243,6 +243,7 @@ class AcceptanceTransitionTests(unittest.TestCase):
             user_decision('D-SCOPE', 'scope', data['script_input']['scope'], {'project': 'demo'}),
             user_decision('D-REQ', 'production_requirements', data['production_spec'], {'project': 'demo'}),
             user_decision('D-AUTH', 'authorization', data['scope']['authorization_note'], {'project': 'demo'}),
+            next(d for d in state["decisions"] if d["key"] == "visual_style"),
         ]
         return data, state
 
@@ -497,7 +498,7 @@ class AcceptanceTransitionTests(unittest.TestCase):
         state['phases'][0]['revision'] = 'phase-r2'
         for valid in (False, True):
             for d in state['decisions']:
-                expected = data['script_input']['revision'] if d['key']=='scope' else 'phase-r2'
+                expected = data['script_input']['revision'] if d["key"] in ("scope", "visual_style") else 'phase-r2'
                 d['scope'].update(revision=expected if valid else 'obsolete')
             checks = validate_configured(fixture.config, 'production', 'P10', 'line-a', state_override=state)
             verdicts = [c['status'] for c in checks['checks'] if c['id'] in

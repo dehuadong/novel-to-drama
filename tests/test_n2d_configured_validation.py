@@ -61,6 +61,7 @@ class ConfiguredValidationTests(unittest.TestCase):
         state_path=root/"production-state.json"
         state=json.loads(state_path.read_text())
         state["decisions"] = [
+            next(d for d in state["decisions"] if d["key"] == "visual_style"),
             {"decision_id": "D-SCOPE", "key": "scope", "value": data["script_input"]["scope"],
              "scope": {"project": "demo"}, "source": "user", "evidence": "用户确认剧本范围",
              "decided_at": "2026-12-20T00:00:00Z", "revision": "1"},

@@ -86,6 +86,9 @@ class RegistrationSharingTests(unittest.TestCase):
         style = rec("STYLE", "style", {"style_ref": {
             "id": "01", "version": "1", "branch": "live_action",
             "confirmation_source": "用户确认真人写实风格"}, "slot_decisions": []})
+        from test_production_acceptance_gates_728 import user_decision
+        self.state["decisions"].append(user_decision("STYLE", "visual_style", dict(id="01", version="1"),
+            dict(project="demo", phase="P10", workline="a", revision="s1")))
         required = [
             pair(self.root, "P10", "asset_inventory", "inventory", "inventory.md", [inventory], wl="a"),
             pair(self.root, "P10", "style_baseline", "style", "style.md", [style], wl="a"),

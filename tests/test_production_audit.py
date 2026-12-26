@@ -163,7 +163,7 @@ def episode_project(case, *, partial=False):
     workspace = Path(tmp.name).resolve()
     project = workspace/"production-project.json"
     shutil.copyfile(script, workspace/"script.md")
-    decisions = state["decisions"][:-1]
+    decisions = [d for d in state["decisions"][:-1] if d["key"] != "visual_style"]
     preview = init.state.initialize(project, cfg, decisions=decisions)
     init.state.initialize(project, cfg, True, decisions=decisions, preview_id=preview["preview_id"])
     args = project, WL, UNITS[0]

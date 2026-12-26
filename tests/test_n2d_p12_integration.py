@@ -251,7 +251,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             return rec(ident,"asset",{"asset_id":ident,"category":category,"template_id":"CHAR-4","reference_roles":[],"source_refs":[],"aliases":aliases})
         def target(ident, parent, wl="line-a", aid="p10-assets", rev="asset-r1"):
             return rec(ident,"image_target",{"asset_id":parent,"category":"protagonists","template_id":"CHAR-4",
-                         "reference_roles":["identity"],"source_refs":[],"asset_ref":ref(aid,rev,parent,wl)})
+                         "reference_roles":["identity"],"source_refs":[],"asset_ref":ref(aid,rev,parent,wl),
+                         "style_source_ref":ref("p10-style","r1","STYLE-FIXTURE")})
         board=storyboard_payload()
         board_data={k:v for k,v in board.items() if k not in ("id","kind","uses")}
         board_data.update(scene_id="SC000001",ordered_shots=[{"shot_id":"SC000001-SH0001","duration_budget_ms":6000,"speech":[],
@@ -318,6 +319,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         state = {'artifacts': artifacts, 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}
         state["decisions"] = [user_decision("FRAME", "production_requirements",
                                              config["production_spec"], {"project": "demo"}),
+                              user_decision("STYLE", "visual_style", dict(id="01", version="1"),
+                                            dict(project="demo", phase="P10", workline="line-a", revision="script-r1")),
                               user_decision("TEXT", "storyboard_artifact", False,
                                             {"project":"demo","workline":"line-a","phase":"P11"})]
         (self.root / "production-state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")

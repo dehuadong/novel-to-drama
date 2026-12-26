@@ -176,7 +176,7 @@
       "id": "n2d-first-entry",
       "path": "storyboard-director/references/production-cli.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-FIRST-ENTRY"
     },
     {
@@ -286,7 +286,7 @@
       "id": "style-fit",
       "path": "visual-asset-prompt-design/references/style-library-fit-and-selection.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-STYLE-FIT"
     },
     {
@@ -308,7 +308,7 @@
       "id": "n2d-p10-t02",
       "path": "visual-asset-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P10-T02",
       "dependencies": ["production-delivery-contract"]
     },
