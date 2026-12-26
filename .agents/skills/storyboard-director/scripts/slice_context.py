@@ -58,16 +58,16 @@ def pack(spans, shared, budget):
             "total_output": len(batches) * budget["output"]}
 
 
-def assemble(tid, context, data, state, wl, unit=None, *, bodies=None):
+def assemble(tid, context, data, state, wl, unit=None, *, bodies=None, origins=None):
     if tid == "N2D-P14-T03":
         context = {"review_target": "all", **context}
-    result = task(tid, context=context, project_config=data, state=state,
+    result = task(tid, context=context, origins=origins, project_config=data, state=state,
                   decisions=state["decisions"], decision_scope={"workline": wl, "unit": unit})
     delivery = index(ROOT, "task-definitions.json", "delivery").get("N2D-TASK-DELIVERY-AUDIT")
     if not delivery or delivery.get("required_resources") != ["task-input-budget"]:
         raise Error("RESOURCE_NOT_FOUND", "task-input-budget")
     required = result["required_resources"] + delivery["required_resources"]
-    result["resources"].append(read_method("task-input-budget"))
+    result["resources"].append(read_method("task-input-budget", origins=origins))
     selected = {r["resource_id"] for r in result["conditional_resources"] if condition(r["condition"], context)}
     methods = []
     for resource in result["resources"]:
@@ -83,7 +83,87 @@ def assemble(tid, context, data, state, wl, unit=None, *, bodies=None):
     return methods, result["warnings"], result.get("capacity_match", {}).get("status")
 
 
-def estimate(root, source, units, uid, scope, methods, rows, request, *, bodies, identity, groups=()):
+def _block_text(kind, header, body):
+    line = kind + " " + encode(header) + "\n"
+    return line if kind == "method-ref" else line + body + "\n"
+
+
+def method_blocks(methods, bodies, origins):
+    """Plan against the whole ordered table, including later parents."""
+    if origins is not None and (len(origins) != len(methods) or set(origins) != {m.get("id") for m in methods}):
+        raise Error("INPUT_SLICE_INVALID", "method origins")
+    if len(methods) != len(bodies):
+        raise Error("INPUT_SLICE_INVALID", "methods")
+    sources, spans, blocks = {}, [], []
+    for m, body in zip(methods, bodies):
+        header = [m["path"], m["anchor"], m["version"]]
+        if not isinstance(body, str) or m["revision"] != _snapshot(body) or m.get("size", len(body)) != len(body):
+            raise Error("INPUT_SLICE_INVALID", str(header))
+        origin = origins.get(m.get("id")) if origins is not None else None
+        if origin is not None:
+            path, anchor, version, digest, start, end = origin
+            if ([path, anchor, version] != header or sources.setdefault(path, digest) != digest
+                    or type(start) is not int or type(end) is not int or start < 0 or end-start != len(body)):
+                raise Error("INPUT_SLICE_INVALID", str(header))
+        spans.append(origin)
+        blocks.append(("methods", header, body))
+
+    for i, loc in enumerate(spans):
+        if not loc or not bodies[i]:
+            continue
+        path, _, _, _, start, end = loc
+        parents = [j for j, x in enumerate(spans) if x and x[0] == path
+                   and x[4] <= start and end <= x[5] and len(bodies[j]) > len(bodies[i])]
+        if not parents:
+            continue
+        j = max(parents, key=lambda n: len(bodies[n]))
+        offset = start - spans[j][4]
+        if bodies[j][offset:offset+len(bodies[i])] != bodies[i]:
+            raise Error("INPUT_SLICE_INVALID", str(i))
+        _, header, body = blocks[i]
+        ref = header + [j, offset, len(body)]
+        candidate = ("method-ref", ref, None)
+        if len(_block_text(*candidate)) < len(_block_text(*blocks[i])):
+            blocks[i] = candidate
+    return blocks
+
+
+def restore_methods(methods, blocks, origins):
+    """Read structured blocks only. Header-like lines inside a body are data."""
+    if len(blocks) != len(methods):
+        raise Error("INPUT_SLICE_INVALID", "methods")
+    restored = []
+    def reject(index):
+        raise Error("INPUT_SLICE_INVALID", f"methods[{index}]")
+
+    for i, (m, (kind, header, body)) in enumerate(zip(methods, blocks)):
+        if not isinstance(header, list) or header[:3] != [m["path"], m["anchor"], m["version"]]:
+            reject(i)
+        if kind == "method-ref":
+            if not origins or body is not None or len(header) != 6 or any(type(x) is not int for x in header[3:]):
+                reject(i)
+            j, offset, length = header[3:]
+            if not 0 <= j < len(blocks) or blocks[j][0] != "methods":
+                reject(i)
+            parent = blocks[j][2]
+            src = origins.get(m["id"])
+            dst = origins.get(methods[j]["id"])
+            if (not src or not dst or src[:3] != tuple(header[:3]) or src[0] != dst[0] or src[3] != dst[3]
+                    or not isinstance(parent, str) or not 0 < length < len(parent)
+                    or offset < 0 or offset + length > len(parent)
+                    or src[4:] != (dst[4]+offset, dst[4]+offset+length)):
+                reject(i)
+            body = parent[offset:offset+length]
+        elif kind != "methods" or len(header) != 3:
+            reject(i)
+        if (not isinstance(body, str) or len(body) != m.get("size", len(body))
+                or _snapshot(body) != m["revision"]):
+            reject(i)
+        restored.append(body)
+    return restored
+
+
+def estimate(root, source, units, uid, scope, methods, rows, request, *, bodies, identity, groups=(), origins=None):
     from production_project import _ALL, resolve_source, script_lines
     full_size = len(source)
     if scope not in _ALL:
@@ -117,11 +197,10 @@ def estimate(root, source, units, uid, scope, methods, rows, request, *, bodies,
     if set(full) - paths.keys():
         raise Error("INPUT_SLICE_INVALID", "full_paths outside task")
     context = encode(request)
-    if len(methods) != len(bodies) or any(m["revision"] != _snapshot(t) for m, t in zip(methods, bodies)):
-        raise Error("INPUT_SLICE_INVALID", "methods")
-    fixed = [("request", {}, context)]
-    for m, t in zip(methods, bodies):
-        fixed.append(("methods", [m["path"], m["anchor"], m["version"]], t))
+    blocks = method_blocks(methods, bodies, origins)
+    if restore_methods(methods, blocks, origins) != list(bodies):
+        raise Error("INPUT_SLICE_INVALID", "method readback")
+    fixed = [("request", {}, context), *blocks]
 
     def render(parts, selected, objects=()):
         blocks = fixed.copy()
@@ -139,8 +218,9 @@ def estimate(root, source, units, uid, scope, methods, rows, request, *, bodies,
         chunks = [encode(dict(identity, parts=ids, objects=objects)) + "\n"]
         sizes = dict(methods=0, upstream=0, request=0, script=0)
         for kind, header, body in blocks:
-            chunks.extend((kind, " ", encode(header), "\n", body, "\n"))
-            sizes[kind] += len(body)
+            chunks.append(_block_text(kind, header, body))
+            if kind != "method-ref":
+                sizes[kind] += len(body)
         text = "".join(chunks)
         sizes["packaging"] = len(text) - sum(sizes.values())
         cost = len(text)
@@ -172,12 +252,23 @@ def estimate(root, source, units, uid, scope, methods, rows, request, *, bodies,
             batch.update(shortfall=-batch["remaining"], minimum_input=batch["input"],
                          reason="共享材料超限" if batch["shared"] > available else "完整场段或图及依赖不可再拆")
     repeated = sum(b["input"] for b in batches) - single["input"]
-    return dict(request["budget"], repeated_shared=repeated, algorithm="unicode-codepoint-v2", unit="字符", resource_count=len(methods),
-                method_stamp=_snapshot(methods), context_size=len(context), upstream=paths, verification_input=sum(paths.values())+len(source),
+    return dict(request["budget"], repeated_shared=repeated, algorithm="unicode-codepoint-v3", unit="字符", resource_count=len(methods),
+                method_stamp=_snapshot(methods), origin_stamp=_snapshot(origins), context_size=len(context), upstream=paths, verification_input=sum(paths.values())+len(source),
                 full_input=single["input"]-single["costs"]["upstream"]-single["costs"]["script"]+sum(paths.values())+full_size,
                 slice_input=single["input"], spans=spans, available=available, batches=batches, readings=readings,
                 oversize=oversize, total_input=sum(b["input"] for b in batches),
                 total_output=len(batches)*request["budget"]["output"])
+
+
+def consume_readings(budget):
+    """Separate the verified payloads from the receipt at every replay boundary."""
+    readings = budget.pop("readings")
+    if len(readings) != len(budget["batches"]):
+        raise Error("INPUT_BATCH_INVALID", "readings")
+    for batch, text in zip(budget["batches"], readings):
+        if len(text) != batch["input"] or sha(text) != batch["sha256"]:
+            raise Error("INPUT_SLICE_INVALID", str(batch["parts"]))
+    return readings
 
 
 def greedy(items, render):

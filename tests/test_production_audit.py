@@ -576,6 +576,12 @@ class AuditTests(unittest.TestCase):
         task = next(t for t in view["reports"][0]["tasks"] if t["task"]=="N2D-P10-T01")
         self.assertEqual(task["budget"],result["budget"])
         self.assertEqual(task["methods"],result["methods"])
+        self.assertEqual(task["budget"]["algorithm"], "unicode-codepoint-v3")
+        receipt = self.second.read_bytes()
+        self.second.write_bytes(receipt.replace(task["budget"]["origin_stamp"].encode(), b"stale"))
+        changed = audit.audit(self.path, WL, UNITS[1], "P10")
+        self.assertIn("INPUT_REPLAY_REQUIRED", str(changed["reports"][0]["issues"]))
+        self.second.write_bytes(receipt)
         video = self.root/f"P12-video-prompts/{WL}/EP0002-video.md"
         saved = video.read_bytes()
         video.unlink()

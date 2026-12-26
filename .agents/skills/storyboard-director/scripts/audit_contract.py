@@ -638,6 +638,7 @@ def storyboard_returns(root, data, state, rows, board, *, current_job=None):
 def replay(report, text, rows, scenes, ctx, all_rows):
     """Replay actual requests. A tick, estimate or old command cannot supply a result."""
     from production_state import Error, _snapshot
+    from slice_context import consume_readings
     from production_contract import measure, verify_budget, definitions, previous_objects, RELEASE, routing, outputs_for
     data, state, root, source, units = ctx
     wl, uid = report["workline"], report["unit"]
@@ -688,7 +689,7 @@ def replay(report, text, rows, scenes, ctx, all_rows):
                 context = job.get("context", {})
                 methods, warnings, capacity, upstream, budget = measure(
                     root, data, state, source, units, uid, wl, tid, phase, rows, job, text)
-                budget.pop("readings")
+                consume_readings(budget)
                 matches = (request_targets(tid, kinds, rows, job) if tid in BOARD_TASKS
                            else outputs_for(tid, kinds, rows, context))
                 locators = [r["source_locator"] for r in matches]

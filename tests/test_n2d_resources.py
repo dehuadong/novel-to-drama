@@ -162,6 +162,34 @@ class P0BAssemblyTests(unittest.TestCase):
 
 
 class ResourceTests(unittest.TestCase):
+    def test_method_source_coordinates(self):
+        from production_resources import _read_resource
+        raw = "😀\r\n# ROOT\r\n~~~\r\n## N2D-P11-TPL-A\r\n~~~\r\n<!-- N2D-P11-TPL-A -->\r\n## 细节\r\n实文\r\n# 结束"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "text.md"
+            path.write_bytes(raw.encode())
+            text = path.read_text(encoding="utf-8")
+            entries = {"whole":dict(id="whole",path=path.name,version="1"),
+                       "part":dict(id="part",path=path.name,version="2",anchor="N2D-P11-TPL-A")}
+            loc = {}
+            for key in entries:
+                value = _read_resource(key,root,entries,loc)
+                _,_,_,digest,start,end = loc[key]
+                self.assertEqual(digest, hashlib.sha256(raw.encode()).hexdigest())
+                self.assertEqual(value["content"],text[start:end])
+            self.assertEqual(loc["whole"][4:],(0,len(text)))
+            self.assertEqual(loc["part"][4:],(text.index("<!--"),text.index("# 结束")))
+            old = loc["part"]
+            path.write_bytes(text.encode())
+            _read_resource("part",root,entries,loc)
+            self.assertNotEqual(old[3],loc["part"][3])
+            self.assertEqual(old[4:],loc["part"][4:])
+            path.write_bytes((text+"\n## N2D-P11-TPL-A\n").encode())
+            with self.assertRaises(ConfigError) as caught:
+                _read_resource("part",root,entries,loc)
+            self.assertEqual(caught.exception.code,"ANCHOR_AMBIGUOUS")
+
     def test_figure_supplement_and_video_handoff_resources(self):
         def bodies(key, **context):
             return {item["id"]: item["content"] for item in task_with_context(key, context)["resources"]}
