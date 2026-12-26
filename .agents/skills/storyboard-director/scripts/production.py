@@ -521,6 +521,9 @@ def main(argv=None):
                 result["coverage"] = validation["coverage"]
             else:
                 result = compile_prompt(args.compile_kind, data, resolved_records=resolved_image_records)
+                if args.compile_kind == "image" and data.get("asset_type") == "static_vfx":
+                    from production_compile import verify_static_vfx_coverage
+                    verify_static_vfx_coverage(data, result)
             if model_selection is not None:
                 result["adapter_selection"] = model_selection
             if style_source is not None:
@@ -561,12 +564,12 @@ def main(argv=None):
                 envelope["status"], code = "PARTIAL", 2
             if envelope["status"] != "PARTIAL":
                 envelope["status"] = "OK"
-            if args.format == "text":
-                output_text = result["prompt"]
             if args.output:
                 rendered = result["prompt"] if args.format == "text" else json.dumps(envelope, ensure_ascii=False, indent=2) + "\n"
                 atomic_write(args.output, rendered, args.input, input_digest, source_guards)
                 envelope["result"]["output_path"] = str(Path(args.output).absolute())
+            if args.format == "text":
+                output_text = result["prompt"]
         elif args.operation == "video-check":
             from production_video import validate_video
             data = load_input(args.input)

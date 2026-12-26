@@ -121,6 +121,30 @@ def master_error(code, payload, references):
     return ConfigError(code, reason, diagnostic={"field": location, "actual": actual, "limit": limit})
 
 
+def _static_vfx_coverage(references, checks):
+    return {"kind": "static_vfx", "prompt_blocks": 1,
+            "references": len(references), "reference_checks": len(checks)}
+
+
+def verify_static_vfx_coverage(payload, result):
+    """Reconcile the independent result with the input before exposing any text."""
+    from production_validation import check_prompt_references
+    refs = payload.get("references", [])
+    prompt = payload["prompt"].strip()
+    checks = check_prompt_references(prompt, refs)
+    expected = _static_vfx_coverage(refs, checks)
+    actual = result.get("coverage") if isinstance(result, dict) else None
+    if (actual == expected and all(type(actual[k]) is type(v) for k, v in expected.items())
+            and result.get("asset_type") == "static_vfx" and result.get("prompt") == prompt
+            and result.get("references") == refs and result.get("reference_checks") == checks):
+        return
+    raise ConfigError("STATIC_VFX_COVERAGE_INVALID", "静态特效编译返回与原正文、引用或检查项不符",
+                      diagnostic={"field": "result.coverage", "actual": actual, "limit": expected,
+                                  "evidence": {"operation": "compile.image", "asset_type": "static_vfx",
+                                               "asset_id": payload.get("asset_id"),
+                                               "missing": actual is None}})
+
+
 def _compile_prompt(kind, payload, *, resolved_records=None):
     if kind == "preview":
         from production_preview import compile_preview
@@ -145,6 +169,7 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
             if any(c["status"] == "FAIL" for c in checks):
                 raise ConfigError("IMAGE_REFERENCE_INVALID", "static VFX references")
             return {"asset_type": "static_vfx", "prompt": prompt.strip(), "references": references,
+                    "coverage": _static_vfx_coverage(references, checks),
                     "reference_checks": checks, "semantic_status": "NEEDS_REVIEW",
                     "media_readiness": "NOT_APPLICABLE", "acceptance_status": "NOT_ACCEPTED",
                     "resource_versions": []}

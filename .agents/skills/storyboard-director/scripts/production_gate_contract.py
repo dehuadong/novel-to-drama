@@ -126,7 +126,7 @@ def error_diagnostic(operation, exc, data):
         result = {**diag, **facts}
         _decorate(result)
         return result
-    if code == "PACKAGE_STRUCTURE_INVALID":
+    if code in ("PACKAGE_STRUCTURE_INVALID", "STATIC_VFX_COVERAGE_INVALID"):
         return {**diag, **facts}
     if operation == "task" and facts.get("evidence", {}).get("task_id") == "N2D-P10-T01":
         reason = {"TASK_NOT_FOUND": "文档路径和锚点不能作为任务 ID。",

@@ -259,6 +259,110 @@ class TemplateTests(unittest.TestCase):
         self.assertTrue(params["tone"]["conditions"])
         self.assertNotIn(params["tone"]["baseline_candidate"], result["prompt"])
 
+    def test_static_vfx_coverage_cli(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        prompt = "单幅静态特效。桌沿上方半透明冷蓝微光，中心略亮，边缘渐淡，仅相邻木纹泛蓝。"
+        from production_resources import resource
+        method = resource("n2d-p10-m07")["content"]
+        for key in ("prompt_blocks", "references", "reference_checks", "P10-STATIC-VFX-COVERAGE"):
+            self.assertIn(key, method)
+        planned = dict(asset="table", role="仅取桌沿木纹", status="planned")
+        available = dict(asset="stone", role="仅取石面色调", status="available")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "input.json"
+            target = path.with_name("out")
+            args = ["compile", "image", "--input", str(path)]
+
+            def run(extra, rc=0):
+                stream = StringIO()
+                with redirect_stdout(stream):
+                    self.assertEqual(production.main(args + extra), rc, stream.getvalue())
+                return stream.getvalue().rstrip("\n")
+
+            for refs, count in (([], 2), ([planned], 4), ([planned, available], 5)):
+                data = dict(schema_version=1, asset_type="static_vfx", prompt=prompt, references=refs)
+                path.write_text(json.dumps(data), encoding="utf-8")
+                out = json.loads(run(["--output", str(target)]))
+                result = out["result"]
+                expected = dict(kind="static_vfx", prompt_blocks=1, references=len(refs), reference_checks=count)
+                self.assertEqual(out["coverage"], expected)
+                self.assertEqual(result["coverage"], expected)
+                self.assertEqual(json.loads(target.read_text(encoding="utf-8"))["coverage"], expected)
+                self.assertEqual(len(result["reference_checks"]), count)
+                self.assertEqual(result["references"], refs)
+                self.assertEqual(result["prompt"], prompt)
+                self.assertEqual(result["semantic_status"], "NEEDS_REVIEW")
+                self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
+                self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
+                self.assertEqual(run(["--format", "text", "--output", str(target)]), prompt)
+                self.assertEqual(target.read_text(encoding="utf-8"), prompt)
+            original = path.read_bytes()
+            error = json.loads(run(["--format", "text", "--output", str(path)], 1))
+            self.assertEqual(error["diagnostics"][0]["code"], "OUTPUT_OVERWRITES_INPUT")
+            self.assertEqual(path.read_bytes(), original)
+            for changes, code in [
+                (dict(references=[dict(planned, role="")]), "IMAGE_REFERENCE_INVALID"),
+                (dict(references=[dict(planned, slot=1)]), "IMAGE_REFERENCE_INVALID"),
+                (dict(style_ref={"id": "12", "version": "0"}), "STALE_STYLE_VERSION"),
+                (dict(style_source_ref={}), "STYLE_SOURCE_UNRESOLVED"),
+                (dict(creation_mode="derivative"), "INVALID_STATIC_VFX_PROMPT"),
+                (dict(template_id="PROP-1"), "INVALID_STATIC_VFX_PROMPT"),
+                (dict(prompt="〔待定〕"), "INVALID_STATIC_VFX_PROMPT"),
+            ]:
+                path.write_text(json.dumps(dict(data, **changes)), encoding="utf-8")
+                error = json.loads(run(["--format", "text"], 1))
+                self.assertEqual(error["diagnostics"][0]["code"], code)
+                self.assertIsNone(error["result"])
+                path.write_bytes(original)
+                self.assertEqual(run(["--format", "text"]), prompt)
+
+    def test_static_vfx_invalid_return(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        from production_compile import compile_prompt
+
+        data = dict(schema_version=1, asset_type="static_vfx", references=[],
+                    prompt="单幅静态特效。桌沿上方半透明冷蓝微光，仅相邻木纹泛蓝。")
+        valid = compile_prompt("image", data)
+        expected = valid["coverage"]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "input.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            target = path.with_name("out")
+            target.write_text("保留", encoding="utf-8")
+            args = ["compile", "image", "--input", str(path), "--output", str(target)]
+            missing = dict(valid)
+            del missing["coverage"]
+            for bad in (missing, dict(valid, coverage={}), dict(valid, coverage=None),
+                        dict(valid, coverage=dict(expected, slots=0)),
+                        dict(valid, coverage=dict(expected, prompt_blocks=True)),
+                        dict(valid, coverage=dict(expected, references=2)),
+                        dict(valid, reference_checks=[], coverage=dict(expected, reference_checks=0))):
+                for fmt in ("json", "text"):
+                    stream = StringIO()
+                    with patch("production_compile.compile_prompt", return_value=bad), redirect_stdout(stream):
+                        self.assertEqual(production.main(args + ["--format", fmt]), 1)
+                    out = json.loads(stream.getvalue())
+                    self.assertEqual(out["status"], "ERROR")
+                    self.assertIsNone(out["result"])
+                    self.assertNotIn(data["prompt"], stream.getvalue())
+                    self.assertEqual(target.read_text(encoding="utf-8"), "保留")
+                    diag, = out["diagnostics"]
+                    self.assertEqual(diag["code"], "STATIC_VFX_COVERAGE_INVALID")
+                    self.assertEqual(diag["gate_id"], "P10-STATIC-VFX-COVERAGE")
+                    self.assertEqual(diag["responsible_owner"], "storyboard-director")
+                    self.assertEqual(diag["field"], "result.coverage")
+                    self.assertEqual(diag["limit"], expected)
+                    self.assertEqual(diag["status"], "FAIL")
+                    self.assertIn("N2D-P10-M07", diag["requirement_source"])
+                    self.assertIn("reference_checks", diag["limit"])
+            with redirect_stdout(StringIO()):
+                self.assertEqual(production.main(args + ["--format", "text"]), 0)
+            self.assertEqual(target.read_text(encoding="utf-8"), data["prompt"])
+
     def test_static_vfx_independent_style_translation(self):
         sys.path.insert(0, str(ROOT / "scripts"))
         from production_compile import compile_prompt
