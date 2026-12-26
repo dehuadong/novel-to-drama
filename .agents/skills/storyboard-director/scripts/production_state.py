@@ -653,13 +653,15 @@ def horizontal_transition(data, root, state, action, request):
     for key, field in (("project", "production_project_id"), ("workline", "workline"), ("range", "range")):
         if key in request and request[key] != state.get(field):
             raise Error("TASK_SCOPE_MISMATCH", key)
+    if isinstance(request.get("repair"), dict) and {"mapping_revision","defer_publication"}.intersection(request["repair"]):
+        raise Error("INVALID_TASK_CONTEXT", "checkpoint only")
     managed = _managed(state)
     if RECOVERY_KIND in managed:
         if managed[RECOVERY_KIND][1].get("mode") == "first_entry":
             from production_blocking import transition
             return transition(data, root, state, managed[RECOVERY_KIND], action, request)
         raise Error("RECOVERY_ALREADY_PENDING", RECOVERY_KIND)
-    if "submit_for_review" in request:
+    if {"submit_for_review", "mapping_revision", "defer_publication"}.intersection(request):
         raise Error("INVALID_TASK_CONTEXT", "first_entry checkpoint only")
     previous, item = managed.get(HORIZONTAL_KIND, (None, None))
     if action == "start":
@@ -1123,7 +1125,8 @@ def main(argv=None):
         print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
         return 0
     except (Error, OSError, ValueError) as exc:
-        if isinstance(exc, Error) and exc.code == "FUSED_ENTRY_INVALID":
+        if isinstance(exc, Error) and exc.code in ("FUSED_ENTRY_INVALID", "ENTRY_EXECUTION_INVALID",
+                                                   "BLOCKING_DRAFT_ONLY", "STORYBOARD_BODY_INVALID"):
             from production_gate_contract import error_diagnostic
             exc.diagnostic = {"diagnostics": [error_diagnostic("update-state", exc, {})]}
         if isinstance(exc, Error) and exc.code in {"CONFIG_LOCATION", "PUBLICATION_CHANGED",

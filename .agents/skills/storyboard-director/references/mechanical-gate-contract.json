@@ -621,7 +621,7 @@
       ],
       "requirement_source": "storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT",
       "responsible_owner": "storyboard-director",
-      "required_method": "回首次交接核集场、恢复号和专业触发，按同版场稿逐项复验并独立复读后返回原资产任务。",
+      "required_method": "回首次交接核集场、恢复号和专业触发，受权修订对照原摘要、镜栏、相位与事件，按同版场稿逐项复验并独立复读后返回原资产任务。",
       "judgement": "hard"
     },
     {

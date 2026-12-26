@@ -180,6 +180,9 @@ def need(item, condition, field, actual, limit):
     if not condition:
         evidence = {k:item.get(k) for k in ("workline", "unit", "scene_id", "recovery_id",
                                            "revision", "original_task", "completed_boundary")}
+        active = item.get("active") or {}
+        evidence.update(instance=active.get("instance_id"), before=active.get("before"),
+                        proposed=active.get("mapping_revision"))
         raise Error("ENTRY_EXECUTION_INVALID", f"{field}: {actual} / {limit}",
                     diagnostic=dict(field=field, actual=actual, limit=limit, evidence=evidence,
                                     reason=f"首次调度未满足 {field}"))
@@ -256,15 +259,108 @@ def refresh(data, root, state, item):
             fingerprint(m["content"]) == basis["method_versions"].get(m["id"]) for m in methods),
             "methods", tid, "重新核验装配")
     active = item.get("active")
-    if active:
-        from production_state import _context_identity
-        _context_identity(data, root, state, active)
+    from production_state import _context_identity
+    for child in [*item.get("parked", []), *item.get("awaiting_impact", []), active]:
+        if child:
+            _context_identity(data, root, state, child)
+            if child.get("repair_methods"):
+                need(item, method_spec(child["task_id"], child["context"]) == child["repair_methods"],
+                     "methods", child["task_id"], "重新核验修订依据")
     for instance in [*item["contributions"].values(), active]:
         if instance and instance["mode"] == "design":
             _refs(root, state, instance["source_refs"])
 
 
-def mapped(item, board, source):
+POSITION = ("shot", "phase", "event", "event_id", "column", "field")
+
+
+def scene_columns(source, row, art):
+    from production_storyboard import storyboard_body
+    bodies = {}
+    storyboard_body(source, dict(id=row["id"], payload=row["data"], version=dict(revision=art["revision"]),
+                                 source_locator=dict(path=art["path"], locator=row["locator"])), bodies=bodies)
+    return bodies
+
+
+def locate_column(item, link, bodies, *, legacy=False):
+    from production_storyboard import SHOT_FIELDS
+    field = link["field"]
+    columns = bodies.get(link["shot"], {})
+    names = SHOT_FIELDS if legacy else (link["column"],)
+    hits = [k for k in names if k in SHOT_FIELDS and field in columns.get(k, "")]
+    need(item, len(hits) == 1 and columns[hits[0]].find(field) == columns[hits[0]].rfind(field),
+         "column", {k:link.get(k) for k in POSITION}, "指定镜行唯一实栏及摘句")
+    return hits[0]
+
+
+def stage_location(root, item, active, art, req):
+    from production_records import read_pair
+    from production_storyboard import SHOT_FIELDS
+    proposal = req["mapping_revision"]
+    need(item, active.get("revision_authorized") and active.get("before") == art
+         and req.get("record_sha256") == art["record_sha256"] and isinstance(proposal, dict)
+         and set(proposal) == {*POSITION, "mapping_sha256", "reason", "impact"}
+         and all(text(v) for k,v in proposal.items() if k != "event")
+         and type(proposal["event"]) is int and proposal["event"] >= 0,
+         "mapping_revision", active["instance_id"], "受权子实例、当前稿与完整定位")
+    tid = active["parent"]["task_id"]
+    source, obj = read_pair(root, art)
+    row = obj["records"][0]
+    old = row["data"]["entry_methods"][tid]
+    field = proposal["field"]
+    need(item, fingerprint(old) == proposal["mapping_sha256"] and proposal["column"] in SHOT_FIELDS
+         and field.strip(" ：:。") not in (*SHOT_FIELDS, "导演叙事", "人物表演", "场面调度", "写实动作",
+                                      "武打动作", "幻想动作", "剪辑衔接", "摄影设计")
+         and not re.fullmatch(r"(?:N2D-P11-)?(?:ACT|CAM|DIR|BLOCK|EDIT|REAL|MARTIAL|FANTASY)(?:-T0[123])?",
+                              field.strip(" ：:。"), re.I),
+         "mapping_revision", proposal, [tid, fingerprint(old), "具体镜栏正文"])
+    active["original_column"] = locate_column(item, old, scene_columns(source, row, art), legacy="column" not in old)
+    active["mapping_revision"] = proposal
+
+
+def derive_revision(root, old, new):
+    """Derive only after protecting external state. checked_state validates the candidate in staging."""
+    from production_records import read_pair
+    raw, item = _managed(old).get(RECOVERY_KIND, (None, {}))
+    active = item.get("active")
+    if item.get("mode") != FIRST or not active or active["mode"] != "revision":
+        return new
+    before, after = guard_registration(old, item), guard_registration(new, item)
+    if before == after:
+        return new
+    parked = item.pop("parked", [])
+    need(item, before["sha256"] != after["sha256"] and (not parked or active.get("mapping_revision"))
+         and active.get("position", len(parked)) == len(parked),
+         "publication", after["revision"], "同批受权修订和新的正文")
+    links = read_pair(root, before)[1]["records"][0]["data"]["entry_methods"]
+    parts = item["contributions"]
+    history = dict(before=before, after=after, links=links, repairs=[], reviews={})
+    for tid, part in parts.items():
+        history["reviews"][tid] = {k:part.pop(k) for k in ("verified","judgment") if k in part}
+    for child in [*parked, active]:
+        parent = child["parent"]
+        tid = parent["task_id"]
+        proposal = child.get("mapping_revision")
+        need(item, child["before"] == before and child["revision_authorized"]
+             and parent["instance_id"] == parts[tid]["instance_id"] and parent["mapping"] == parts[tid]["mapping"]
+             and (not proposal or proposal["mapping_sha256"] == fingerprint(links[tid])),
+             "mapping_sha256", tid, before["record_sha256"])
+        parent.pop("verified", None)
+        parent.pop("judgment", None)
+        if proposal:
+            parts[tid]["mapping"].update({k:proposal[k] for k in POSITION})
+            parent["mapping"] = parts[tid]["mapping"]
+        history["repairs"].append(dict(task=tid, instance=child["instance_id"], proposal=proposal,
+                                       original_column=child.get("original_column")))
+    item.setdefault("revision_history", []).append(history)
+    if parked:
+        item["awaiting_impact"] = parked
+    questions = list(new["open_questions"])
+    questions[questions.index(raw)] = json.dumps(item, ensure_ascii=False, sort_keys=True)
+    return dict(new, open_questions=questions)
+
+
+def mapped(item, board, source, bodies):
     methods = board.get("entry_methods")
     parts = item.get("contributions", {})
     need(item, isinstance(methods, dict) and methods.keys() == parts.keys() == item.get("required_tasks", {}).keys()
@@ -282,6 +378,13 @@ def mapped(item, board, source):
              and 0 <= n < len(board["state_events"]), "event", [tid, n], "实际镜、相位和事件")
         ref = board["state_events"][n]["shot_or_phase_ref"]
         need(item, ref["id"] in (link["shot"],link["phase"]), "shot_or_phase_ref", ref, link["phase"])
+        if "column" in link:
+            event = board["state_events"][n]
+            need(item, event.get("id") == link["event_id"]
+                 and ref.get("kind") in ("shot","phase") and ref["id"] == link[ref["kind"]],
+                 "event_id", [tid, n, event.get("id"), ref], [link["event_id"], link["shot"], link["phase"]])
+            locate_column(item, link, bodies)
+            continue
         from production_records import locator_text
         body, _ = locator_text(source, shot["locator"])
         need(item, any(link["field"] in line and not line.lstrip().startswith("#")
@@ -300,6 +403,11 @@ def transition(data, root, state, parent, action, req):
     published = art and art != old
     scope = {k:item[k] for k in ("recovery_id","unit","scene_id","workline")}
     need(item, all(req.get(k) == v for k,v in scope.items()), "scope", ident, scope)
+    parked = item.get("parked", [])
+    if "mapping_revision" in req or "defer_publication" in req:
+        need(item, action == "checkpoint" and published and active and active.get("parent")
+             and "mapping_revision" in req and "submit_for_review" not in req
+             and type(req.get("defer_publication", False)) is bool, "mapping_revision", ident, "受权修订 checkpoint")
     if "submit_for_review" in req:
         need(item, action == "checkpoint" and req["submit_for_review"] is True, "submission", action, "checkpoint")
     if action == "start":
@@ -315,7 +423,16 @@ def transition(data, root, state, parent, action, req):
              and {r["artifact_id"] for r in child["source_refs"]} <= allowed,
              "source_refs", tid, spec["locator"])
         active = dict(child, **scope)
+    elif action == "resume" and not active and any(c["instance_id"] == ident for c in parked):
+        position = next(i for i,c in enumerate(parked) if c["instance_id"] == ident)
+        need(item, req.get("record_sha256") == art["record_sha256"] and parked[position]["before"] == art,
+             "record_sha256", ident, art["revision"])
+        active = parked.pop(position)
+        active["position"] = position
+        active["lifecycle"] = "in_progress"
     elif action == "resume" and not active:
+        need(item, ident not in [c["parent"]["instance_id"] for c in parked],
+             "instance_id", ident, "先恢复暂挂子实例")
         part = one((c for c in parts.values() if c["instance_id"] == ident), "instance_id")
         active = dict(part)
         if published:
@@ -339,6 +456,12 @@ def transition(data, root, state, parent, action, req):
             if action == "pause":
                 need(item, text(req.get("question")), "question", ident, "待补事项")
                 active.update(question=req["question"], lifecycle="blocked")
+            elif "mapping_revision" in req:
+                stage_location(root, item, active, art, req)
+                if req.get("defer_publication"):
+                    active["lifecycle"] = "blocked"
+                    item.setdefault("parked", []).insert(active.pop("position", len(parked)), active)
+                    active = None
             elif req.get("submit_for_review") is True:
                 deps = req.get("dependencies", [])
                 need(item, not published and active["mode"] == "design" and text(req.get("decision"))
@@ -352,13 +475,22 @@ def transition(data, root, state, parent, action, req):
         elif action == "repair":
             need(item, published and not active.get("parent") and isinstance(req.get("repair"),dict),
                  "repair", ident, "限一层本场退修")
+            dependents = {tid}
+            for _ in parts:
+                dependents.update(k for k,c in parts.items() if dependents.intersection(c["dependencies"]))
+            need(item, not active.get("needs_recheck") and not item.get("awaiting_impact")
+                 and all(c["parent"]["task_id"] not in dependents for c in parked)
+                 and all(req["repair"].get(k,v) == v for k,v in scope.items()),
+                 "repair", tid, "按依赖先后、同场、先核销上轮影响")
             child = _new_horizontal(data, root, state, req["repair"])
             need(item, child["mode"] == "revision" and child["task_id"] == tid[:-1]+"2"
                  and child["instance_id"] not in {c["instance_id"] for c in parts.values()}
+                 and child["instance_id"] not in {c["instance_id"] for c in parked}
                  and child["locator"] == active["locator"] and len(child["source_refs"]) == 1
                  and child["source_refs"][0]["artifact_id"] == art["artifact_id"],
                  "repair", child["locator"], art["path"])
-            active = dict(child, parent=active, before=art, **scope)
+            active = dict(child, parent=active, before=art, **scope,
+                          repair_methods=method_spec(child["task_id"], child["context"]))
         elif action == "resume":
             need(item, req.get("resolved") is True and (not active.get("needs_recheck")
                  or req.get("impact_reviewed") is True and req.get("reviewed") is True),
@@ -380,16 +512,21 @@ def transition(data, root, state, parent, action, req):
                 from production_project import affected
                 impact = affected(root / "production-project.json", item["workline"], before["artifact_id"],
                                   before["revision"], before["sha256"])
-                need(item, sorted(req.get("affected_records", [])) == sorted(r["id"] for r in impact["records"]),
+                need(item, isinstance(req.get("affected_records"), list) and all(text(k) for k in req["affected_records"])
+                     and sorted(req["affected_records"]) == sorted(r["id"] for r in impact["records"]),
                      "affected_records", ident, [r["id"] for r in impact["records"]])
-                for part in parts.values():
-                    part.pop("verified", None)
-                    part.pop("judgment", None)
+                if item.get("revision_history"):
+                    impacts = item["revision_history"][-1].setdefault("impacts", {})
+                    impacts[tid] = {k:req[k] for k in ("affected", "judgment", "record_sha256",
+                                                      "evidence", "affected_records")}
                 active = dict(active["parent"], needs_recheck=True, review_version=art["record_sha256"])
             else:
                 need(item, active.get("review_version") == art["record_sha256"], "resume", ident, art["revision"])
                 parts[tid].update(verified=art["record_sha256"], judgment=req["judgment"])
-                active = None
+                queue = item.get("awaiting_impact", [])
+                active = queue.pop(0) if queue else None
+                if active:
+                    active["lifecycle"] = "in_progress"
         else:
             raise Error("INVALID_ARGUMENTS", action)
     if active:
@@ -604,6 +741,8 @@ def first_entry(config, wl, *, request=None, recovery_id=None, apply=False, revi
             art = guard_registration(state, item)
             parts = item["contributions"]
             opinions = review.get("independent_review") if isinstance(review, dict) else None
+            need(item, not item.get("parked") and not item.get("awaiting_impact"),
+                 "repair", recovery_id, "完成全部受权修订与影响复验")
             need(item, art and not item.get("active") and parts.keys() == item["required_tasks"].keys()
                  and all(c.get("verified") == art["record_sha256"] for c in parts.values()),
                  "verified", recovery_id, "同版逐项复验")
@@ -680,13 +819,9 @@ def guard_draft(state, root, item):
         if (len(rows) != 1 or rows[0]["data"]["scene_id"] != item["scene_id"]
                 or rows[0]["data"].get("blocking_draft") != item["recovery_id"]):
             raise Error("BLOCKING_DRAFT_ONLY", expected)
+        bodies = scene_columns(source, rows[0], art)
         if item.get("required_tasks") and art != item.get("previous"):
-            mapped(item, rows[0]["data"], source)
-        from production_storyboard import storyboard_body
-        row = rows[0]
-        storyboard_body(source, dict(id=row["id"], payload=row["data"],
-                                     version=dict(revision=art["revision"]),
-                                     source_locator=dict(path=expected, locator=row["locator"])))
+            mapped(item, rows[0]["data"], source, bodies)
 
 
 def director_basis(board, point):

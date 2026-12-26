@@ -57,6 +57,8 @@
 2. checkpoint 加 submit_for_review=true，给 decision 写取舍和输入影响，field 指向拟落入镜行的具体文字，dependencies 列已提交的前置任务 ID。释放活动位置，结论仍待核。未暂存前可按原实例 resume 重做并重交受影响项。全部集齐才由导演写唯一受限稿，按场稿模板映射到实物。切换实例与暂存分开执行。
 3. 暂存后按实例 resume，给当前 record_sha256。独立从镜前状态重演接触、视线、机位、揭示顺序、段界与后继。证据成立才 complete，附同版 record_sha256、场稿 evidence、judgment、reviewed=true 与 impact_reviewed=true。逐条核位置和理由，不要求专业语言逐字重复。个人复验不能替代独立复读。
 4. 不成立即 pause。repair 的 repair 对象给同专业修订任务、同场定位、授权 revision_authorized=true 与修前场稿引用。仅此子实例可升版本场稿。按 project affected 查修前版本，complete 附修后同一身份的版本证据、affected 影响说明和 affected_records 实际记录 ID。回父项仍暂停。复验影响后给 resolved、reviewed 和 impact_reviewed 恢复。所有旧核验失效，逐项按新摘要再读；不得再嵌套或由修订者自行签收。
+5. 仅已发布稿的原落栏失效时，受权修订子实例在 checkpoint 同给修前 record_sha256 与 mapping_revision。后者只给 mapping_sha256（修前本专业完整 entry_methods 项按 json.dumps 排序键、ensure_ascii=False、默认分隔符、UTF-8 的 SHA-256）、shot、phase、event、event_id、column、field、reason 和 impact。照场稿模板逐一回读，说明为何移位、哪些接触、镜段与后继须复演。重提以当前原稿为准，覆盖该实例前提议。沿用原定位则省略。禁止换结论、源版、授权、定义或其他专业项。
+6. 多项失效按依赖先后，各自 checkpoint 同给 defer_publication=true 暂挂，交回总控，再按第 3、4 步启动下一专业。最后一项不暂挂。重提时用子实例号和修前 record_sha256 单独 resume，前项改后仍按原序暂挂，后项复核后由末项发布。以当前受管状态作 update-state 输入，仅换同场配对登记，镜行 professional_refs 已引用改句时同步其摘引，--staging-dir 同次暂存所有获准定位与新稿。不编辑 open_questions。失败复看原稿，摘要失配整批重核，触发或版本变化回原交接重新核定。发布即废弃全场旧核验。先核当前子项及暂停父项，再依次处理自动恢复的暂挂子项与各自父项。查 revision_history 的旧定位、差异及影响，逐项复演视线、手物、接触、受力、出口。改述同证可采信，旧句被否定、主体错置或看不见须退修。不得把可定位当作签收。
 
 - 当前只有一个活动实例；从纵向或下游任务进入时保留发起任务及精确位置。普通暂停保留未决问题和完成边界；等待决定保持 blocked，跨会话 recover 读取本实例，不重跑整场。
 - 只读诊断、独立审查不得改责任源；授权返修才允许修改明确的 `storyboard-development` 责任源。被阻塞的专业任务可启动一次独立返修，保留原实例位置；返修完成后恢复原实例为 blocked，确认影响、原判据与更新版本后才 resume。禁止嵌套返修或静默覆盖活动实例。

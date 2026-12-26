@@ -1793,6 +1793,8 @@ def publish_pairs(config_path, new, staging, apply=False):
                         fail("PATH_ALIAS", a[field])
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(candidate, target)
+            from production_blocking import derive_revision
+            new = derive_revision(root, old, new)
             atomic(stage / data["state_file"], new, replace=True)
             prepared = _tree_snapshot(stage)
             with _publication_view(root, stage, data):
