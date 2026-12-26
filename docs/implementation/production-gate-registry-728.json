@@ -96,6 +96,19 @@
       "tests": "tests/test_production_layout_v2.py::test_publication_root_matrix; tests/test_production_layout_v2.py::test_publication_rollback"
     },
     {
+      "gate_id": "P10-STATIC-VFX-COVERAGE",
+      "codes": [
+        "STATIC_VFX_COVERAGE_INVALID"
+      ],
+      "requirement_source": "visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07",
+      "responsible_owner": "storyboard-director",
+      "required_method": "对照独立输入核单块正文、引用列表和实际检查项，修复编译返回后按原图重跑 JSON 与 text，对读同版登记正文，不补模板槽。",
+      "judgement": "hard",
+      "audit_id": "P10-1060",
+      "implementation": "production_compile.verify_static_vfx_coverage, production.main",
+      "tests": "tests/test_n2d_templates.py::test_static_vfx_coverage_cli; tests/test_n2d_templates.py::test_static_vfx_invalid_return"
+    },
+    {
       "gate_id": "P10-IMAGE-BODY",
       "codes": [
         "IMAGE_BODY_INVALID"

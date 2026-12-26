@@ -591,7 +591,8 @@ class P12DeliverableContractTests(unittest.TestCase):
         self.state["artifacts"].append(write_pair(self.root, "p10-glow", "P10", "asset_supplement",
             "P10-assets/line-a/static-vfx.md", [
                 make_record("GLOW", "asset", "微光", 0, fields),
-                make_record("GLOW-T", "image_target", title, 1, dict(fields, asset_ref=ref("p10-glow", "GLOW")))],
+                make_record("GLOW-T", "image_target", title, 1, dict(fields, asset_ref=ref("p10-glow", "GLOW"),
+                    style_source_ref=ref("p10-style", "STYLE")))],
             f"## 微光\n\n纸面反射。\n\n## {title}\n\n{FENCE}text\n{static}\n{FENCE}\n"))
 
         def extend(obj):
@@ -607,6 +608,16 @@ class P12DeliverableContractTests(unittest.TestCase):
             result, _ = compile_registered("image", self.config, WL, source, key)
             self.assertEqual(result["prompt"], expected)
             self.assertEqual([r["figure_number"] for r in result["image_body_reviews"]], figures)
+        self.assertIn("STYLE", [item["record_id"] for item in result["sources"]])
+        self.assertNotIn("coverage", result)
+        self.rewrite("p10-glow", mutate=lambda obj: obj["records"][-1]["data"].update(
+            style_ref={"id": "12", "version": "0"}))
+        with self.assertRaises(ConfigError) as error:
+            compile_registered("image", self.config, WL, "p10-glow", "GLOW-T")
+        self.assertEqual(error.exception.code, "BLOCKING_STATIC_INVALID")
+        self.rewrite("p10-glow", mutate=lambda obj: obj["records"][-1]["data"].pop("style_ref"))
+        recovered, _ = compile_registered("image", self.config, WL, "p10-glow", "GLOW-T")
+        self.assertEqual(recovered["prompt"], static)
         self.rewrite(aid, mutate=lambda obj: obj["records"][-1]["data"].update(source_refs=[ref(aid, "CHAR-2-T")]))
         with self.assertRaises(ConfigError) as error:
             compile_registered("image", self.config, WL, aid, "DETAIL")

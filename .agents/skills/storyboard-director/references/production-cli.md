@@ -27,7 +27,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config F
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase P11 --workline LINE
 ```
 
-当前独立文字编译入口支持 `compile image|preview|video|audio|package`。image复用九个锁定资产模板；preview按已确认面板映射逐页装配。既有template、storyboard及style-library入口保留。实际媒体生成不适用。
+当前独立文字编译入口支持 `compile image|preview|video|audio|package`。image 按图类复用九个锁定资产模板，独立静态特效走无模板分支。先读 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07`，按图核独立输入与登记来源。preview 按已确认面板映射逐页装配。既有template、storyboard及style-library入口保留。实际媒体生成不适用。
 
 制作命令输出JSON；0表示本次机械操作成功，1表示检查失败，2表示未决或无法完成。PARTIAL/UNVERIFIED不是通过；参数解析错误输出INVALID_ARGUMENTS JSON诊断；--help仍输出帮助文本。scope、input_versions及coverage按实际操作返回任务、资源、配置契约版本、剧本版本及检查覆盖计数；未登记版本不推测。当前任务定义已登记P0-B、`visual-asset-prompt-design`、`storyboard-development`、`shot-prompt-design`、`audio-editing-design`、`ai-production-prompt-development`任务；`storyboard-development`条件资源按复杂空间、动作复杂度和术法/VFX实际需求调用。`audio-editing-design`声音记录可通过共享项目查询索引；compile audio已支持基于显式`shot-prompt-design`/`audio-editing-design`引用生成文字声音提示词；compile package已支持基于`visual-asset-prompt-design`–`audio-editing-design`显式来源与目标映射生成`ai-production-prompt-development`文字交付视图。不得把机械结果当内容验收或自动推进依据。
 

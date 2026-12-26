@@ -14,6 +14,10 @@ def compile_prompt(kind, payload, *, resolved_records=None):
     result = _compile_prompt(kind, payload, resolved_records=resolved_records)
     if kind == "image" and "template_id" in result:
         result["resource_versions"] = [{"kind": "template", "id": result["template_id"], "sha256": result["sha256"]}]
+    return _apply_style(kind, payload, result)
+
+
+def _apply_style(kind, payload, result):
     if isinstance(payload, dict) and "style_ref" in payload:
         import hashlib
         import json
@@ -121,6 +125,30 @@ def master_error(code, payload, references):
     return ConfigError(code, reason, diagnostic={"field": location, "actual": actual, "limit": limit})
 
 
+def _static_vfx_coverage(references, checks):
+    return {"kind": "static_vfx", "prompt_blocks": 1,
+            "references": len(references), "reference_checks": len(checks)}
+
+
+def verify_static_vfx_coverage(payload, result):
+    """Reconcile the independent result with the input before exposing any text."""
+    from production_validation import check_prompt_references
+    refs = payload.get("references", [])
+    prompt = payload["prompt"].strip()
+    checks = check_prompt_references(prompt, refs)
+    expected = _static_vfx_coverage(refs, checks)
+    actual = result.get("coverage") if isinstance(result, dict) else None
+    if (actual == expected and all(type(actual[k]) is type(v) for k, v in expected.items())
+            and result.get("asset_type") == "static_vfx" and result.get("prompt") == prompt
+            and result.get("references") == refs and result.get("reference_checks") == checks):
+        return
+    raise ConfigError("STATIC_VFX_COVERAGE_INVALID", "静态特效编译返回与原正文、引用或检查项不符",
+                      diagnostic={"field": "result.coverage", "actual": actual, "limit": expected,
+                                  "evidence": {"operation": "compile.image", "asset_type": "static_vfx",
+                                               "asset_id": payload.get("asset_id"),
+                                               "missing": actual is None}})
+
+
 def _compile_prompt(kind, payload, *, resolved_records=None):
     if kind == "preview":
         from production_preview import compile_preview
@@ -145,6 +173,7 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
             if any(c["status"] == "FAIL" for c in checks):
                 raise ConfigError("IMAGE_REFERENCE_INVALID", "static VFX references")
             return {"asset_type": "static_vfx", "prompt": prompt.strip(), "references": references,
+                    "coverage": _static_vfx_coverage(references, checks),
                     "reference_checks": checks, "semantic_status": "NEEDS_REVIEW",
                     "media_readiness": "NOT_APPLICABLE", "acceptance_status": "NOT_ACCEPTED",
                     "resource_versions": []}
@@ -520,6 +549,22 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
     readings = registered_readings(root, data, state, rows, row["scope"]) if kind in ("audio", "package") else {}
     extract = partial(registered_prompt, readings=readings, rows=rows, root=root, reviews=reviews, project=data, state=state, current_job=current_job)
     prompt = extract(path.read_bytes().decode("utf-8"), row, figure)
+    if kind == "image" and row["payload"].get("category") == "static-vfx":
+        from production_decisions import check_image_style
+        from production_records import confirmed_style_medium
+        styles = [r for r in rows if r["kind"] == "style" and r["scope"] == row["scope"]]
+        if len(styles) != 1:
+            raise ConfigError("STYLE_SOURCE_UNRESOLVED", record)
+        style = styles[0]
+        check_image_style(row, style)
+        confirmed_style_medium(style["payload"])
+        payload = row["payload"]
+        if "style_translation" in payload or "inherited_style" in payload:
+            # Validate supplied evidence against the located block without adding
+            # independent compilation fields to the registered result.
+            _apply_style("image", dict(payload, style_ref=style["payload"]["style_ref"]), {"prompt": prompt})
+        if style not in relevant:
+            relevant.append(style)
     guards = [{"path": str(path), "sha256": row["version"]["sha256"]},
               {"path": str(machine), "sha256": row["record_sha256"]}]
     if kind == "storyboard":

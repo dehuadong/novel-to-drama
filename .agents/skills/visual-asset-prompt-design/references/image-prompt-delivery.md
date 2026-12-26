@@ -134,6 +134,10 @@ references 逐项填 asset、template_id、role、status 和实体键。人物�
 
 按 N2D-P10-M05、N2D-P10-M06 定单一可见瞬间，按 N2D-P10-M03 核纯净。独立输入填 schema_version=1、asset_type=static_vfx、完整 prompt 和 references 数组，省略 template_id。用卡按 N2D-STYLE-TRANSLATE 提交 style_ref 与 style_translation。
 
+仅用基础稿（creation_mode 缺省或 base）。独立编译的 JSON 顶层 coverage 与 result.coverage 同值。kind 为 static_vfx，prompt_blocks 为 1，references 统计声明的引用条数（可为零），reference_checks 统计实际检查行数，含正文检查。两项都不说明文件已挂载或获准。无 slots、provided_slots。text 只取同一正文，失败读结构化诊断。遇 P10-STATIC-VFX-COVERAGE 由总控核返回与原输入，修复后重跑原图，禁止补假槽或交出异常正文。
+
+登记编译按原图号、来源版本和唯一正文块核 record_id、sources 与 image_body_reviews，不补独立统计。按 N2D-STYLE-FIT 核本工作线同版 style_ref 或 style_source_ref，兼写须都相符；已写转译或继承依据须与当前卡和本块正文相符。对读两端正文及图外引用用途。逐图核附着对象、比例、受光、可见边界和应排除物；错误回原图或上游事实修复。沿原镜核出现、残留、消退相位，再核视频引用时窗。编译成功仍待专业复核，不证明媒体就绪或用户签收。
+
 ### 八格细节板的身份依赖
 
 CHAR-8 衍生稿的 values 只填 changes 与 composition，遵守固定细节格位。基础与衍生均须唯一同 identity_id 的 CHAR-4，asset 指向已登记目标，role 写继承与排除。不同肉身不共用。planned 可无图，不填 file 或 slot。
