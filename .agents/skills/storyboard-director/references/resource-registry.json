@@ -155,7 +155,7 @@
       "id": "n2d-p10-m07",
       "path": "visual-asset-prompt-design/references/image-prompt-delivery.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P10-M07"
     },
     {
@@ -169,14 +169,14 @@
       "id": "n2d-first-entry",
       "path": "storyboard-director/references/production-cli.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-FIRST-ENTRY"
     },
     {
       "id": "n2d-p10-white-check",
       "path": "visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P10-WHITE-CHECK"
     },
     {
@@ -381,7 +381,7 @@
       "id": "n2d-p11-m07",
       "path": "storyboard-development/references/storyboard-and-state-templates.md",
       "kind": "markdown",
-      "version": "6",
+      "version": "7",
       "anchor": "N2D-P11-M07",
       "include_nested_anchors": true
     },
@@ -432,7 +432,7 @@
       "id": "n2d-p11-tpl-state",
       "path": "storyboard-development/references/storyboard-and-state-templates.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-TPL-STATE"
     },
     {
@@ -826,7 +826,7 @@
       "id": "n2d-p11-world-state-contract",
       "path": "storyboard-development/references/world-state-contract.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-WORLD-STATE-CONTRACT"
     },
     {

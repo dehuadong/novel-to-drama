@@ -108,6 +108,8 @@ def static_basis(config, data, root, state, item, rows):
     required -= targeted - applicable
     missing = required - {r["payload"]["asset_id"] for r in selected.values()}
     require(not missing, "static_assets", sorted(missing), "适用身份、道具和特效图")
+    from production_records import person_figures
+    people = person_figures(rows, inv, wl)
     inventory = {}
     for key, row in selected.items():
         payload = row["payload"]
@@ -120,7 +122,10 @@ def static_basis(config, data, root, state, item, rows):
         inventory[key] = dict(number=figures[key]["number"], path=row["source_locator"]["path"],
                               locator=row["source_locator"]["locator"], ref=reference(row),
                               asset=payload["asset_ref"], template=payload["template_id"],
+                              units=figures[key]["units"], sources=payload["source_refs"],
                               version=fingerprint([row["version"],row["record_sha256"]]))
+        if key in people:
+            inventory[key].update(people[key])
     return dict(figures=inventory, anchors=anchors, style=reference(style), triggers=check["trigger_codes"],
                 script_sha256=script["sha256"], settings=fingerprint([data, state["decisions"]]))
 
@@ -139,6 +144,8 @@ def draft_entries(data, root, state, item, basis, board):
     allowed = basis["figures"]
     numbers = {v["number"] for v in allowed.values()}
     cited = {int(n) for n in re.findall(r"图([1-9]\d*)", source)}
+    from production_storyboard import check_entry_identities
+    check_entry_identities(payload, allowed, item["unit"], cited=cited, locator=board["source_locator"])
     require(cited <= numbers and allowed[item["master"]]["number"] in cited, "图号", sorted(cited), sorted(numbers))
     model = data["production_spec"].get("video_model") or {}
     cap = model_capability(model.get("model_key") or payload.get("model_key"))
@@ -164,7 +171,7 @@ def draft_entries(data, root, state, item, basis, board):
             for entity in layout[collection]:
                 link = entity[field]
                 ref(link)
-                require(any(link in (v["ref"], v["asset"]) and v["number"] in cited
+                require(any((link == v["asset"] or field == "prop_ref" and link == v["ref"]) and v["number"] in cited
                             and (v["template"] or "").startswith(categories) for v in allowed.values()),
                         field, link, "同集静态来源及正文图号")
         if point["scheme"] == "fused" and point is not entries[0]:
@@ -599,6 +606,11 @@ def publication(data, root, stage, old, new, changed):
             need(parent, parent.get("mode") == FIRST and parent.get("required_tasks")
                  and board["blocking_draft"] == parent["recovery_id"] and not art.get("entry_return"),
                  "blocking_draft", art["path"], "仅限已登记的首次交接")
+            from production_storyboard import check_entry_identities
+            source, pair = read_pair(stage, art)
+            check_entry_identities(dict(board, uses=pair["records"][0]["uses"]), parent["basis"]["figures"],
+                                   parent["unit"], cited={int(n) for n in re.findall(r"图([1-9]\d*)", source)},
+                                   locator=art["path"])
         elif prior and read_pair(root, prior)[1]["records"][0]["data"].get("blocking_draft"):
             accepted = any(p["phase"] == "P10" and p["lifecycle"] == "accepted" for p in old["phases"])
             need(parent, accepted and prior.get("entry_return") and not art.get("entry_return")
@@ -690,23 +702,33 @@ def first_entry(config, wl, *, request=None, recovery_id=None, apply=False, revi
             state["status"] = "in_progress"
         if state.get("current_task") != expected or state["status"] != "in_progress":
             raise Error("ACTIVE_TASK_MISMATCH", expected)
-        _, _, rows, diagnostics = records(config, wl)
-        blocked = [d for d in diagnostics if d["code"] != "DEPENDENCY_COVERAGE_UNVERIFIED"
-                   and not (item.get("previous") and d["code"] == "SCENE_ENTRY_PENDING"
-                            and d["id"] == item["scene_id"])]
-        if blocked:
-            raise Error("PROJECT_INDEX_BLOCKED", str(blocked))
-        rows = [r for r in rows if r["scope"]["workline"] == wl]
-        boards = [r for r in rows if r["kind"] == "storyboard" and r["payload"]["scene_id"] == item["scene_id"]]
-        require(len(boards) == int(not opening or reentry), "existing_board", len(boards), int(not opening or reentry))
+        from production_records import _repair_draft
+        repair_token = None
         if reentry:
-            board = boards[0]
             previous_art = one((a for a in state["artifacts"] if a["path"] ==
                 f'P11-storyboards/{wl}/{item["unit"]}/{item["scene_id"]}.md'), "previous")
-            need(item, text(item.get("recovery_id")) and board["payload"].get("blocking_draft") == item["recovery_id"]
-                 and not previous_art.get("entry_return"), "reentry", item["scene_id"], "同场未核旧稿")
-            item["previous"] = previous_art
-        basis = static_basis(config, data, root, state, item, rows)
+            need(item, text(item.get("recovery_id")) and not previous_art.get("entry_return"),
+                 "reentry", item["scene_id"], "同场未核旧稿")
+            repair_token = _repair_draft.set((wl, item["scene_id"], item["recovery_id"], previous_art["record_sha256"]))
+        try:
+            _, _, rows, diagnostics = records(config, wl)
+            blocked = [d for d in diagnostics if d["code"] != "DEPENDENCY_COVERAGE_UNVERIFIED"
+                       and not (item.get("previous") and d["code"] == "SCENE_ENTRY_PENDING"
+                                and d["id"] == item["scene_id"])]
+            if blocked:
+                raise Error("PROJECT_INDEX_BLOCKED", str(blocked))
+            rows = [r for r in rows if r["scope"]["workline"] == wl]
+            boards = [r for r in rows if r["kind"] == "storyboard" and r["payload"]["scene_id"] == item["scene_id"]]
+            require(len(boards) == int(not opening or reentry), "existing_board", len(boards), int(not opening or reentry))
+            if reentry:
+                board = boards[0]
+                need(item, text(item.get("recovery_id")) and board["payload"].get("blocking_draft") == item["recovery_id"]
+                     and not previous_art.get("entry_return"), "reentry", item["scene_id"], "同场未核旧稿")
+                item["previous"] = previous_art
+            basis = static_basis(config, data, root, state, item, rows)
+        finally:
+            if repair_token is not None:
+                _repair_draft.reset(repair_token)
         methods = {}
         versions = {}
         for tid, context in ((DIRECTOR, {"complex_space":True}), ("N2D-P11-T03",item.get("camera")),

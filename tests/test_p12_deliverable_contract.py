@@ -1245,6 +1245,8 @@ def build_white(root):
 
     def update_board(obj):
         data = obj["records"][0]["data"]
+        obj["records"][0]["uses"].extend([ref("p10-protagonists","CHAR-1-T"),
+                                           ref("p10-protagonists","CHAR-2-T")])
         data["entry_state"] = entry
         data["exit_state"] = entry
         data["white_block_check"] = {"trigger_codes": ["WB07"], "required": True,
@@ -1359,6 +1361,21 @@ class WhiteBlockContractTests(unittest.TestCase):
             register_image(self.root, obj["records"][0]["data"], 6, "@图片2")
         self.rewrite("p12-wiring", md_text=text, mutate=bind)
         self.assertEqual(self.compile_video()["result"]["prompt"], planned)
+
+    def test_entry_identity_consumption_and_repair(self):
+        original = self.compile_video()["result"]["prompt"]
+        def set_actor(value):
+            def change(obj):
+                obj["records"][0]["data"]["entry_state"]["occupants"][0]["identity_ref"] = value
+            self.rewrite("p11-board",mutate=change)
+        for value in (ref("p10-protagonists","CHAR-1-T"),ref("p10-protagonists","CHAR-1","old"),
+                      ref("p10-protagonists","CHAR-2")):
+            set_actor(value)
+            diagnostic = self.compile_video(1)["diagnostics"][0]
+            self.assertEqual(diagnostic["gate_id"],"P11-ENTRY-IDENTITY")
+            self.assertEqual(diagnostic["responsible_owner"],"storyboard-development")
+        set_actor(ref("p10-protagonists","CHAR-1"))
+        self.assertEqual(original,self.compile_video()["result"]["prompt"])
 
     def test_white_binding_faults_recover_the_same_segment_and_figures(self):
         baseline = self.compile_video()["result"]

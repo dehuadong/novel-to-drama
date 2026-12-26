@@ -265,6 +265,13 @@ class ProjectAssetTests(unittest.TestCase):
                          white_block_checks=[check], image_figures=[
                              dict(figure_number=n, image_target_ref=reference(key), state="active")
                              for n, key in enumerate(("master", "entry"), 1)])
+        visitor = rec("visitor-view", "image_target", dict(asset_id="visitor", category="protagonists",
+                      template_id="CHAR-4", asset_ref=reference("visitor", "cast"), source_refs=[], reference_roles=[]))
+        visitor["locator"]["heading"] = "图3｜来客｜四格身份母版"
+        portrait = body("CHAR-4", ["真人写实", "皮肤与布纹可见", "来客，三十岁男子，宽肩长腿",
+                         "方脸浓眉，高鼻阔口", "黑发束顶", "灰麻短褂配黑裤，布带黑靴"])
+        inventory["image_figures"].append(dict(figure_number=3, image_target_ref=reference("visitor-view", "cast"),
+                                               state="active"))
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             config, state, save, call = self.fixture(root, "来客进厅，回头看窗。")
@@ -279,7 +286,7 @@ class ProjectAssetTests(unittest.TestCase):
                     pair(root, "P10", "asset_inventory", "inv", "inventory.md",
                          [rec("inv", "inventory", inventory)], wl="A"),
                     pair(root, "P10", "asset_supplement", "cast", "characters/protagonists.md",
-                         [self.asset("visitor", "protagonists")], wl="A"),
+                         [self.asset("visitor", "protagonists"), visitor], wl="A", prompt_text={"visitor-view": portrait}),
                     pair(root, "P10", "asset_supplement", "room", "scenes.md",
                          [self.asset("hall", "scenes"), *images], wl="A", prompt_text={"master": source, "entry": prompt})]
                 state["artifacts"].extend(props)
@@ -303,11 +310,11 @@ class ProjectAssetTests(unittest.TestCase):
             cup = reference("cup-view", "props")
             prop = rec("cup-view", "image_target", dict(asset_id="cup", category="props", template_id="PROP-1",
                        asset_ref=reference("cup", "props"), source_refs=[], reference_roles=[]))
-            prop["locator"]["heading"] = "图3｜茶杯｜单幅"
+            prop["locator"]["heading"] = "图4｜茶杯｜单幅"
             cup_text = body("PROP-1", ["写实", "白瓷茶杯", "一掌宽", "圆口直壁", "白釉", "完好", "纯灰", "平拍", "无字"])
             props = [pair(root, "P10", "asset_supplement", "props", "props.md",
                           [self.asset("cup", template_id="PROP-1"), prop], wl="A", prompt_text={"cup-view": cup_text})]
-            inventory["image_figures"].append(dict(figure_number=3, image_target_ref=cup, state="active"))
+            inventory["image_figures"].append(dict(figure_number=4, image_target_ref=cup, state="active"))
             inventory["category_counts"]["props"] = 1
             inventory["asset_ids"].append("cup")
             held = dict(prop_ref=cup, holder_ref=occupant["identity_ref"], hand="右手", position="胸前")

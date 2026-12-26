@@ -97,12 +97,66 @@ def voice_body(md):
     return lines
 
 
-def preserve_sources(ident, before, after):
+def original_figures(root, old, project, wl):
+    """Read the protected pairs without accepting a historic draft as a current consumer."""
+    from production_records import person_figures
+    rows = []
+    inventory = {}
+    for ident, art in old.items():
+        if art["phase_anchor"] != "N2D-P10":
+            continue
+        for row in read_pair(root, art)[1]["records"]:
+            if row["kind"] == "inventory":
+                inventory = row["data"]
+            rows.append(dict(id=row["id"], kind=row["kind"], payload=row["data"],
+                             scope=dict(project=project, workline=wl), source_locator=dict(artifact_id=ident),
+                             version=dict(revision=art["revision"], sha256=art["sha256"])))
+    return person_figures(rows, inventory, wl)
+
+
+def historical_sources(row, other, people, unit):
+    """Project only proven person slots for comparison. Never rewrite a stored record or a prop."""
+    before = deepcopy(row["data"])
+    after = other["data"]
+    mapping = {}
+
+    def actor(link):
+        image = people.get(link["record_id"])
+        if not image:
+            return link
+        require(link == image["ref"] and unit in image["units"]
+                and any(key(x) == key(link) for x in other["uses"]),
+                "identity_source", link, "同集有效人物图且新版仍取用", scene=row["id"])
+        mapping[link["record_id"]] = image["asset"]["record_id"]
+        return image["asset"]
+
+    for label in ("entry_state", "exit_state"):
+        for item in before[label].get("occupants", []):
+            item["identity_ref"] = actor(item["identity_ref"])
+        for prop in before[label].get("prop_positions", []):
+            if prop.get("holder_ref"):
+                prop["holder_ref"] = actor(prop["holder_ref"])
+    revised = {e["id"]:e for e in after["state_events"]}
+    for event in before["state_events"]:
+        for name in ("identity_ref", "holder_ref"):
+            for side, value in event["changes"].get(name, {}).items():
+                if side in ("from", "to") and value:
+                    event["changes"][name][side] = actor(value)
+        if event["instance_ref"] in mapping:
+            expected = mapping[event["instance_ref"]]
+            require(revised.get(event["id"], {}).get("instance_ref") == expected,
+                    "instance_ref", event["id"], expected, scene=row["id"])
+    return before
+
+
+def preserve_sources(ident, before, after, people=None, unit=None):
     """Compare after the controller has reconstructed omitted director back-edges."""
     current = {row["id"]:row for row in after}
     for row in before:
         other = current.get(row["id"])
         require(other and other["kind"] == row["kind"], "history", ident, "保留同档原记录")
+        if row["kind"] == "storyboard" and people:
+            row = dict(row, data=historical_sources(row, other, people, unit))
         for field in ("uses", "data"):
             require({key(x) for x in edges(row.get(field))} <= {key(x) for x in edges(other.get(field))},
                     "dependencies", row["id"], "保留实际取用及嵌套来源", artifact=ident, section=field)
@@ -361,6 +415,7 @@ def candidate(root, stage, data, state, req, source):
     for row in local:
         if row["kind"] == "image_target" and row["source_locator"]["artifact_id"] in changed:
             compile_registered("image", config, wl, row["source_locator"]["artifact_id"], row["id"])
+    people = original_figures(root, old, req["project"], wl)
     changes = {}
     references = []
     prior_methods = {}
@@ -377,7 +432,8 @@ def candidate(root, stage, data, state, req, source):
             for row in pair["records"]:
                 references.extend(dict(owner=k, record=row["id"], version=version, target=edge)
                                   for edge in edges(row))
-        preserve_sources(k, left["records"], right["records"])
+        unit = req["scenes"][left["records"][0]["data"]["scene_id"]]["unit"] if k in boards else None
+        preserve_sources(k, left["records"], right["records"], people, unit)
         original = comparable(left["records"], prior_methods)
         updated = comparable(right["records"], final_methods)
         same = current.startswith(prior) and updated[:len(original)] == original

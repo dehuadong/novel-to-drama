@@ -433,6 +433,57 @@ class FirstEntry(unittest.TestCase):
             preserve_sources("inv", rows, candidate)
         self.assertEqual(pin["methods_sha256"], "old")
 
+    def test_entry_identity(self):
+        from production_storyboard import check_entry_identities
+        from production_rebind import historical_sources
+        from production_records import publish_pairs
+        from production_gate_contract import error_diagnostic
+        ident = self.start()
+        original = self.path.read_bytes()
+        self.register(ident)
+        state = json.loads(self.path.read_text())
+        art = state["artifacts"][-1]
+        row = json.loads((self.root/art["record_path"]).read_text())["records"][0]
+        figures = self.item["basis"]["figures"]
+        actor = figures["CHAR-1-T"]["asset"]
+        image = figures["CHAR-1-T"]["ref"]
+        self.assertIn("EP0001", figures["CHAR-1-T"]["units"])
+        self.assertIn("sources", figures["CHAR-1-T"])
+        def check(data, uses=row["uses"]):
+            check_entry_identities(dict(data, uses=uses), figures, "EP0001", cited={2,3})
+        check(row["data"])
+        for key in ("entry_state", "exit_state"):
+            bad = deepcopy(row["data"])
+            bad[key]["occupants"][0]["identity_ref"] = image
+            with self.assertRaises(Error) as caught:
+                check(bad)
+            self.assertEqual(caught.exception.diagnostic["evidence"]["candidate"], actor)
+        with self.assertRaises(Error):
+            check(row["data"], [link for link in row["uses"] if link != image])
+        prior = deepcopy(row)
+        prior["data"]["entry_state"]["occupants"][0]["identity_ref"] = image
+        prior["data"]["state_events"][0]["instance_ref"] = image["record_id"]
+        self.assertEqual(historical_sources(prior, row, figures, "EP0001")["entry_state"], row["data"]["entry_state"])
+        with self.assertRaises(Error):
+            historical_sources(prior, prior, figures, "EP0001")
+        self.path.write_bytes(original)
+        with tempfile.TemporaryDirectory() as temp:
+            stage = Path(temp)
+            for field in ("path","record_path"):
+                target = stage/art[field]
+                target.parent.mkdir(parents=True,exist_ok=True)
+                (self.root/art[field]).rename(target)
+            def wrong(obj):
+                obj["records"][0]["data"]["entry_state"]["occupants"][0]["identity_ref"] = image
+            _mutate_pair(stage,art,wrong)
+            with self.assertRaises(Error) as caught:
+                publish_pairs(self.config,state,stage,apply=True)
+            diagnostic = error_diagnostic("update-state",caught.exception,{})
+            self.assertEqual(diagnostic["gate_id"],"P11-ENTRY-IDENTITY")
+            self.assertEqual(diagnostic["evidence"]["number"],2)
+            self.assertEqual(original,self.path.read_bytes())
+            self.assertFalse((self.root/art["path"]).exists())
+
     def test_returned_rebind(self):
         from production_rebind import guard_publish, closure, inventory, fingerprint
         ident = self.start()
@@ -624,6 +675,7 @@ class FirstEntry(unittest.TestCase):
         data = json.loads(self.config.read_text())
         script = read_script(self.root, data)
         obj["records"][0]["uses"] = [board["entry_state"]["scene_ref"],
+            ref("p10-protagonists","CHAR-1-T"), ref("p10-protagonists","CHAR-2-T"),
             dict(scope=dict(project=data["production_project_id"]),artifact_id="script-input",
                  record_id="SCRIPT",revision=script["revision"],sha256=script["sha256"])]
         board["white_block_check"].update(trigger_codes=["WB03"], scene_scheme="fused")
