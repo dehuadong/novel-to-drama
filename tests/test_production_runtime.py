@@ -430,7 +430,7 @@ class ProductionRuntimeTests(unittest.TestCase):
                                      {"prop_interaction": True, "spatial_continuity": True}, finding)
 
     def test_block_initial_design_uses_script_without_old_shot(self):
-        self._start_script_design("N2D-P11-BLOCK-T01", "2", {"spatial_layout": True})
+        self._start_script_design("N2D-P11-BLOCK-T01", "3", {"spatial_layout": True})
 
     def test_camera_review_locations_survive_failed_registration_and_retry(self):
         finding = dict(locator="SC000001-SH0001/交接", criterion="双方手位同时可辨",
@@ -725,10 +725,10 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.assertEqual(restored, origin)
 
     def test_act_new_design_can_use_script_location_without_existing_shot(self):
-        self._start_script_design("N2D-P11-ACT-T01", "1", {"character_profile": True})
+        self._start_script_design("N2D-P11-ACT-T01", "2", {"character_profile": True})
 
     def test_cam_new_design_can_use_script_location_without_existing_shot(self):
-        self._start_script_design("N2D-P11-CAM-T01", "2", {"camera_geometry": True})
+        self._start_script_design("N2D-P11-CAM-T01", "3", {"camera_geometry": True})
 
     def _start_script_design(self, task_id, version, context):
         self.cli = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
@@ -752,10 +752,12 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.horizontal_setup()
         self.horizontal_action("start", self.horizontal_request("N2D-P11-ACT-T01", "design"))
         before = self.horizontal_context()
-        out = self.horizontal_action("checkpoint", dict(instance_id=before["instance_id"],
-            completed_boundary="已见动作", submit_for_review=True), success=False)
-        self.assertEqual(out["code"], "INVALID_TASK_CONTEXT")
-        self.assertEqual(before, self.horizontal_context())
+        for extra in (dict(submit_for_review=True), dict(mapping_revision={}), dict(defer_publication=True)):
+            with self.subTest(extra=extra):
+                out = self.horizontal_action("checkpoint", dict(instance_id=before["instance_id"],
+                    completed_boundary="已见动作", **extra), success=False)
+                self.assertEqual(out["code"], "INVALID_TASK_CONTEXT")
+                self.assertEqual(before, self.horizontal_context())
 
     def test_horizontal_design_lifecycle_and_no_silent_overwrite(self):
         origin = self.horizontal_setup()

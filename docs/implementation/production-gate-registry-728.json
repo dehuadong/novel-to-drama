@@ -733,11 +733,11 @@
       ],
       "requirement_source": "storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT",
       "responsible_owner": "storyboard-director",
-      "required_method": "回首次交接核集场、恢复号和专业触发，按同版场稿逐项复验并独立复读后返回原资产任务。",
+      "required_method": "回首次交接核集场、恢复号和专业触发，受权修订对照原摘要、镜栏、相位与事件，按同版场稿逐项复验并独立复读后返回原资产任务。",
       "judgement": "hard",
       "audit_id": "P11-1028",
       "implementation": "production_blocking.transition",
-      "tests": "tests/test_entry_recovery.py::test_first_round_trip; tests/test_entry_recovery.py::test_entry_guard_and_exit"
+      "tests": "tests/test_entry_recovery.py::test_first_round_trip; tests/test_entry_recovery.py::test_entry_guard_and_exit; tests/test_entry_recovery.py::test_revision_mapping_publication"
     },
     {
       "gate_id": "P11-BLOCKING-DRAFT",
@@ -750,7 +750,7 @@
       "judgement": "hard",
       "audit_id": "P11-1021",
       "implementation": "production_blocking.guard_draft",
-      "tests": "tests/test_entry_recovery.py::test_first_round_trip; tests/test_entry_recovery.py::test_scope_and_reentry"
+      "tests": "tests/test_entry_recovery.py::test_first_round_trip; tests/test_entry_recovery.py::test_scope_and_reentry; tests/test_entry_recovery.py::test_revision_mapping_rejections"
     },
     {
       "gate_id": "P10-FUSED-ENTRY-BINDING",

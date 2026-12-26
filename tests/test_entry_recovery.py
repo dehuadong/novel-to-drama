@@ -644,6 +644,127 @@ class FirstEntry(unittest.TestCase):
             checked_state(data, AuditView(state, WL, ["P10", "P11"], None, True), self.root, WL)
         self.assertEqual(error.exception.code, "BLOCKING_DRAFT_ONLY")
 
+    def open_revision(self):
+        from production_blocking import method_spec, fingerprint
+        self.register(self.start())
+        self.verify()
+        tid = "N2D-P11-CAM-T01"
+        art = json.loads(self.path.read_text())["artifacts"][-1]
+        parent = self.act("resume", tid, record_sha256=art["record_sha256"])["active"]
+        self.act("pause", tid, question="取景落栏需改述", completed_boundary="首镜")
+        child = dict(parent, instance_id="fix", mode="revision", task_id="N2D-P11-CAM-T02",
+                     revision_authorized=True, source_refs=[{k:art[k] for k in ("artifact_id","revision","sha256")}])
+        child["definition_version"] = method_spec(child["task_id"],child["context"])["version"]
+        self.act("repair", tid, repair=child)
+        link = json.loads((self.root/art["record_path"]).read_text())["records"][0]["data"]["entry_methods"][tid]
+        loc = dict(mapping_sha256=fingerprint(link), shot=link["shot"], phase="PH1", event=0, event_id="look",
+                   column="摄影", field="南边略低平视", reason="改述低机位", impact="复核手部遮挡和视线")
+        return tid, dict(instance_id="fix", completed_boundary="复核首镜", mapping_revision=loc,
+                         record_sha256=art["record_sha256"])
+
+    def publish_revision(self, tid, loc, *, apply=False, duplicate=False, tamper=False, second=None):
+        from production_records import publish_pairs
+        from production_blocking import POSITION
+        state = json.loads(self.path.read_text())
+        art = state["artifacts"][-1]
+        records = json.loads((self.root/art["record_path"]).read_text())["records"]
+        link = records[0]["data"]["entry_methods"][tid]
+        link.update({k:loc[k] for k in POSITION})
+        if tamper:
+            link.update(decision="改写原结论")
+        md = (self.root/art["path"]).read_text().replace("南侧略低平视","南边略低平视"*(2 if duplicate else 1))
+        if second:
+            other = records[0]["data"]["entry_methods"]["N2D-P11-BLOCK-T01"]
+            md = md.replace(other["field"], second["field"])
+            other.update({k:second[k] for k in POSITION})
+        with tempfile.TemporaryDirectory() as tmp:
+            state["artifacts"][-1] = write_pair(Path(tmp), art["artifact_id"], "P11", "storyboard",
+                                                art["path"], records, md, "r2")
+            original = deepcopy(state)
+            result = publish_pairs(self.config, state, tmp, apply=apply)
+            self.assertEqual(original, state)
+            return json.loads(result["state"]["open_questions"][0])
+
+    def test_revision_mapping_publication(self):
+        tid, req = self.open_revision()
+        self.act("checkpoint", tid, defer_publication=True, **req)
+        with self.assertRaises(Error):
+            self.finish(self.item["recovery_id"])
+        self.act("resume", tid, instance_id="fix", record_sha256=req["record_sha256"])
+        loc = req["mapping_revision"]
+        before = self.path.read_bytes()
+        preview = self.publish_revision(tid, loc)
+        self.assertEqual(before, self.path.read_bytes())
+        item = self.publish_revision(tid, loc, apply=True)
+        self.assertEqual(preview, item)
+        self.assertTrue(all("verified" not in c and "judgment" not in c for c in item["contributions"].values()))
+        self.assertEqual(item["revision_history"][0]["links"][tid]["field"], self.fields[tid])
+        self.assertEqual(item["contributions"][tid]["mapping"]["field"], loc["field"])
+        self.assertEqual(item["active"]["parent"]["lifecycle"], "blocked")
+        with self.assertRaises(Error):
+            self.act("checkpoint", tid, **req)
+
+    def test_revision_group_is_atomic_and_resumable(self):
+        from production_blocking import fingerprint, method_spec
+        from production_provenance import artifact_contexts
+        tid, req = self.open_revision()
+        self.act("checkpoint", tid, defer_publication=True, **req)
+        other = "N2D-P11-BLOCK-T01"
+        art = json.loads(self.path.read_text())["artifacts"][-1]
+        parent = self.act("resume", other, record_sha256=art["record_sha256"])["active"]
+        self.act("pause", other, question="桌东通路复核", completed_boundary="首镜")
+        child = dict(parent, instance_id="second", mode="revision", task_id="N2D-P11-BLOCK-T02",
+                     revision_authorized=True, source_refs=[{k:art[k] for k in ("artifact_id","revision","sha256")}])
+        child["definition_version"] = method_spec(child["task_id"], child["context"])["version"]
+        with self.assertRaises(Error):
+            self.act("repair", other, repair=dict(child,instance_id="fix"))
+        self.act("repair", other, repair=child)
+        link = json.loads((self.root/art["record_path"]).read_text())["records"][0]["data"]["entry_methods"][other]
+        loc = dict(req["mapping_revision"], mapping_sha256=fingerprint(link), column="调度",
+                   field="循桌东侧走至桌前", reason="改述路径", impact="核门线")
+        self.act("checkpoint", other, **dict(req, mapping_revision=loc, instance_id="second", defer_publication=True))
+        self.act("resume", tid, instance_id="fix", record_sha256=art["record_sha256"])
+        self.act("checkpoint", tid, defer_publication=True, **req)
+        self.act("resume", other, instance_id="second", record_sha256=art["record_sha256"])
+        before = self.path.read_bytes()
+        with self.assertRaises(Error):
+            self.publish_revision(tid, req["mapping_revision"], apply=True)
+        self.assertEqual(before, self.path.read_bytes())
+        item = self.publish_revision(tid, req["mapping_revision"], second=loc, apply=True)
+        self.assertEqual(item["awaiting_impact"][0]["instance_id"], "fix")
+        self.assertEqual(item["active"]["instance_id"], "second")
+        data, _, rows, _ = records(self.config, WL)
+        state = json.loads(self.path.read_text())
+        contexts = artifact_contexts(self.root, data, state, WL, rows, art["path"], unit="EP0001")
+        self.assertTrue(self.fields.keys() <= contexts.keys())
+        self.assertNotIn(child["task_id"], contexts)
+
+    def test_revision_mapping_rejections(self):
+        tid, req = self.open_revision()
+        loc = req["mapping_revision"]
+        before = self.path.read_bytes()
+        with self.assertRaises(Error):
+            self.publish_revision(tid, loc, apply=True)
+        for changes in (dict(mapping_sha256="stale"), dict(task_id=tid), dict(field="摄影"),
+                        dict(field=" "), dict(event=True), dict(event=-1), dict(column="镜题")):
+            with self.subTest(changes=changes), self.assertRaises(Error):
+                self.act("checkpoint", tid, **dict(req, mapping_revision=dict(loc, **changes)))
+        self.assertEqual(before, self.path.read_bytes())
+        for changes in (dict(shot="SC000001-SH0002"), dict(phase="PH2"), dict(column="构图"),
+                        dict(event=1), dict(event_id="old"), dict(field="不在本镜")):
+            bad = dict(loc, **changes)
+            self.act("checkpoint", tid, **dict(req, mapping_revision=bad))
+            before = self.path.read_bytes()
+            with self.subTest(changes=changes), self.assertRaises(Error):
+                self.publish_revision(tid, bad, apply=True)
+            self.assertEqual(before, self.path.read_bytes())
+        self.act("checkpoint", tid, **req)
+        before = self.path.read_bytes()
+        for kw in (dict(duplicate=True), dict(tamper=True)):
+            with self.assertRaises(Error):
+                self.publish_revision(tid, loc, apply=True, **kw)
+        self.assertEqual(before, self.path.read_bytes())
+
     def test_entry_method_drift_and_scoped_revision(self):
         from unittest.mock import patch
         from production_blocking import method_spec

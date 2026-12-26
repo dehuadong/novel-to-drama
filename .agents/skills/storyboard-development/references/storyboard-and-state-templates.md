@@ -4,6 +4,8 @@
 
 受限调度稿的配对记录仅在 blocking_draft 下给 entry_methods。按完整专业任务 ID，取 contributions 对应的 mapping（实例、条件、任务与方法版本、来源、结论、正文定位和依赖），补 shot 实际镜号、phase 镜内相位和 event 在 state_events 的零基序号。field 须能在该镜实际栏目定位，事件归属该镜或该相位。交接前不得预造镜号，禁止在稿中自评或写自身摘要。道具明确无人承托时 holder_ref 可显式为空，拾起须从该已知空值转到实际持有人。缺字段仍待核。
 
+已发布受限稿重定位时，按 storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT 交回提议。仅将获准项的 shot、phase、event、event_id、column、field 同步入 entry_methods。按唯一镜题找十栏中的 column 原名，field 摘该栏仅出现一次的具体动作或决定，禁用栏目名、裸专业标签和标题。旧稿未记栏目须先查出唯一原栏。event 取零基序号，event_id 取该事件实际 id，核对归属镜或相位，重排后重新指认。其余身份、专业结论及剧本原句照原契约复核。
+
 按单元和 SEG 逐次核对同版场稿与段计划，段首镜所在场保存唯一制作板，跨场后续镜仍引原场。启用时每场在 storyboard 的 story_deduction 登记 trigger 与 reason。重场、多人互动、点名逐场交剧情格，纯过渡、空镜、无人转场或非触发写具体依据。先列应交再逐段逐场核实交与豁免，漏段回原段，身份与接触变化回原镜，禁止用局部观察抵扣整段。
 
 ### 从实际镜序定段

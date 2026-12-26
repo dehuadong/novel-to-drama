@@ -18,6 +18,18 @@ def ids(result):
 
 class P11SpecialistIntegrationTests(unittest.TestCase):
     """End-to-end contracts through the production task/resource assembler."""
+    def test_revision_contract_assembled_for_each_specialist(self):
+        contract = resource("p11-horizontal-call-contract")
+        for token in ("mapping_revision", "defer_publication", "mapping_sha256", "revision_history"):
+            self.assertIn(token, contract["content"])
+        for name in ("ACT","CAM","DIR","BLOCK","EDIT","REAL","MARTIAL","FANTASY"):
+            tid = "N2D-P11-" + name + "-T02"
+            definition = index(ROOT, "task-definitions.json", "tasks")[tid]
+            context = dict.fromkeys(definition.get("context_choices", {}), False)
+            resources = task(tid, context=context)["resources"]
+            self.assertEqual([r["content"] for r in resources if r["id"] == contract["id"]], [contract["content"]])
+        self.assertIn("event_id、column、field", resource("n2d-p11-m07")["content"])
+
     def test_first_entry_installed_mapping_and_prop_pickup(self):
         from production_runtime import load_registered_module
         load_registered_module("production_storyboard")
@@ -745,7 +757,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 f"N2D-P11-DIR-T{number:02d}",
                 context=dict.fromkeys(decisions, False),
             )
-            self.assertEqual(assembled["definition_version"], "2")
+            self.assertEqual(assembled["definition_version"], "3")
             loaded = [item for item in assembled["resources"]
                       if item["id"] == "n2d-p11-dir-output-templates"]
             self.assertEqual(len(loaded), 1)

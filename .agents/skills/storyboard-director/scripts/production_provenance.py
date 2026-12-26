@@ -352,8 +352,23 @@ def artifact_contexts(root, data, state, wl, rows, path, *, unit=None, current=N
                         task(tid, context=context)
                     add(tid, context)
     if path.startswith("P11-"):
-        from production_state import active_horizontal
+        from production_state import active_horizontal, RECOVERY_KIND
+        recovery = _managed(state).get(RECOVERY_KIND, (None, {}))[1]
+        if recovery.get("mode") == "first_entry" and (not unit or unit == recovery["unit"]):
+            from production_blocking import guard_draft, refresh
+            from production_state import audit_registration
+            draft = audit_registration(state)
+            if (draft and draft["path"] == path and draft != recovery.get("previous")
+                    and len(targets) == 1 and targets[0]["record_sha256"] == draft["record_sha256"]
+                    and targets[0]["payload"].get("blocking_draft") == recovery["recovery_id"]):
+                refresh(data, root, state, recovery)
+                guard_draft(state, root, recovery)
+                for task_id, part in recovery["contributions"].items():
+                    add(task_id, part["context"])
         live = active_horizontal(state)
+        # A revision reads its predecessor. It cannot certify the replacement as that predecessor.
+        if live and live[1].get("before") and live[1]["before"] not in state["artifacts"]:
+            live = None
         if live and live[1]["workline"] == wl and any(
                 ref["artifact_id"] == artifact for ref in live[1]["source_refs"]):
             item = live[1]
