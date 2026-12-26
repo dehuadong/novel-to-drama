@@ -833,6 +833,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             elif not planning and phase != "P0-B" and tid != "N2D-P13-T01":
                 checks = validate_configured(path, "production", phase, wl, state_override=state)["checks"]
                 if phase == "P11" and tid in ("N2D-P11-T04", "N2D-P11-T05"):
+                    checks = [c for c in checks if c.get("unit") in (None, uid)]
                     result["panel_manifest"] = [c["manifest"] for c in checks
                                                 if c.get("unit") == uid and "manifest" in c]
                     for c in checks:

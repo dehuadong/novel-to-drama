@@ -70,6 +70,9 @@ class BoardScope(unittest.TestCase):
         for i, scene in enumerate(mapping, 1):
             rows.append(dict(kind="storyboard", scope=scope, payload=dict(scene_id=scene, segment_plan=[self.seg])))
             checks = self.check(rows)
+            for check in checks:
+                if check["status"] != "PASS":
+                    self.assertEqual(check["diagnostic"]["unit"], check["unit"])
             self.assertEqual([c["unit"] for c in checks if c["id"] == "BOARD-PLAN"], ["EP0002"] if i == 1 else [])
             self.assertEqual([c["unit"] for c in checks if c["id"] == "P11-PANEL-DELIVERY"],
                              list(mapping.values())[:i])

@@ -461,7 +461,16 @@ def storyboard_acceptance_checks(data, state, workline, rows):
             if kind == "manual_previs" or (group["planned"] and kind in ("production", "story_deduction")):
                 continue
             selected.append(artifact)
-        checks.extend(_panel_decision_checks(local, decision, selected, group, boards, mapping))
+        scoped = _panel_decision_checks(local, decision, selected, group, boards, mapping)
+        owners = [uid for uid, scenes in by_unit.items() if scenes & group["scenes"]]
+        for check in scoped:
+            if len(owners) == 1:
+                check["unit"] = owners[0]
+            checks.append(check)
+    # The all-unit auditor dispatches on diagnostic.unit, not the nested evidence scope.
+    for check in checks:
+        if check.get("unit") and "diagnostic" in check:
+            check["diagnostic"]["unit"] = check["unit"]
     return checks
 
 
