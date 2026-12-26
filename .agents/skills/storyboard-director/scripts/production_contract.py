@@ -9,7 +9,7 @@ from production_state import (Error, HORIZONTAL_ID, _refs, atomic, checked_state
                               read_script, _preview, _snapshot)
 from production_resources import index, ROOT
 from production_records import CATEGORIES, workline, locator_text, figure_lineage, figure_error
-from slice_context import assemble, estimate
+from slice_context import assemble, estimate, consume_readings
 
 # Record kinds are the link to existing producers; conditions and methods stay in task().
 OUTPUTS = {
@@ -653,10 +653,11 @@ def _registered_duties(root, data, state, phase, wl, rows, audit_unit):
             try:
                 source = read_script(root, data)
                 budget = measure(root, data, state, source, units, uid, wl, task_id, phase, scoped, job, text)[-1]
-                budget.pop("readings")
+                consume_readings(budget)
                 diag = verify_budget(task_id, uid, job, receipts, budget)
             except (ValueError, OSError) as exc:
-                diag = budget_diagnostic("INPUT_SLICE_INVALID", task_id, uid,
+                diag = budget_diagnostic("INPUT_BATCH_INVALID" if getattr(exc, "code", None) == "INPUT_BATCH_INVALID"
+                                         else "INPUT_SLICE_INVALID", task_id, uid,
                                          detail=f"{getattr(exc, 'code', 'UNREADABLE')}: {exc}")
             if diag:
                 checks.append(dict(id="TASK-INPUT-BUDGET", unit=uid, status=diag["status"], diagnostic=diag))
@@ -798,8 +799,8 @@ def measure(root, data, state, source, units, uid, wl, tid, phase, rows, request
     from production_records import AuditView
     from slice_context import key
     context = request.get("context", {})
-    bodies = []
-    methods, warnings, capacity = assemble(tid, context, data, state, wl, uid, bodies=bodies)
+    bodies, origins = [], {}
+    methods, warnings, capacity = assemble(tid, context, data, state, wl, uid, bodies=bodies, origins=origins)
     previous = previous_objects(text, tid, context)
     roots = budget_inputs(rows, request, tid, phase, previous=previous)
     available, returns = list(rows), set()
@@ -846,7 +847,7 @@ def measure(root, data, state, source, units, uid, wl, tid, phase, rows, request
     identity = dict(task=tid, workline=wl, unit=uid, pending=absent, revision=source["revision"],
                     path=data["script_input"]["path"], sha256=source["sha256"], scope=state["range"])
     budget = estimate(root, source["content"], units, uid, state["range"], methods, upstream, request,
-                      bodies=bodies, identity=identity, groups=groups)
+                      bodies=bodies, identity=identity, groups=groups, origins=origins)
     return methods, warnings, capacity, upstream, budget
 
 
@@ -856,7 +857,10 @@ def budget_diagnostic(code, tid, uid, budget=None, detail=None):
     diag = dict(code=code, field="budget.batches", actual=worst.get("input"), limit=(budget or {}).get("available"),
                 status="UNVERIFIED" if code == "INPUT_REPLAY_REQUIRED" else "FAIL",
                 evidence=dict(task=tid, unit=uid, parts=worst.get("parts"), objects=worst.get("objects"),
-                              costs=worst.get("costs"), sha256=worst.get("sha256")),
+                              costs=worst.get("costs"), sha256=worst.get("sha256"),
+                              shared=worst.get("shared"), largest=worst.get("largest"),
+                              minimum_input=worst.get("minimum_input"), shortfall=worst.get("shortfall"),
+                              origin_stamp=(budget or {}).get("origin_stamp")),
                 reason=detail or worst.get("reason") or "缺少同版送读依据，不能核定预算")
     enrich_envelope([diag])
     return diag
@@ -960,7 +964,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             result["request"] = request
         methods, warnings, capacity, upstream, budget = measure(
             root, data, state, source, units, uid, wl, tid, phase, rows, request, old)
-        result.update(methods=methods, warnings=warnings, budget=budget, readings=budget.pop("readings"))
+        result.update(methods=methods, warnings=warnings, budget=budget, readings=consume_readings(budget))
         if capacity and capacity != "satisfied":
             result["pending"].append("MODEL_CAPACITY:" + capacity)
         result["inputs"] = [dict(r["source_locator"], **r["version"], record_sha256=r["record_sha256"])

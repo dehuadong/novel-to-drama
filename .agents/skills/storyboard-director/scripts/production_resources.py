@@ -1,5 +1,6 @@
 """Resolve registered resources without guessing paths or anchors."""
 import re
+import hashlib
 from production_state import Error as ConfigError, inside, read as read_json
 from pathlib import Path
 from production_runtime import repository_root, skill_root, skills_dir, resolve_skill_resource
@@ -49,6 +50,11 @@ def index(root, filename, key):
 
 
 def extract(text, anchor, include_nested_anchors=False):
+    start, end = _section_bounds(text, anchor, include_nested_anchors)
+    return text[start:end]
+
+
+def _section_bounds(text, anchor, include_nested_anchors=False):
     lines = text.splitlines(keepends=True)
     visible = []
     fence = None
@@ -120,9 +126,10 @@ def extract(text, anchor, include_nested_anchors=False):
     later_anchors = [i for i in visible if i > (heading_hits[0][0] if heading_hits else comment_hits[0]) and next_anchor.search(lines[i])]
     if later_anchors:
         end = min(end, later_anchors[0])
-    return "".join(lines[start:end])
+    return sum(map(len, lines[:start])), sum(map(len, lines[:end]))
 
-def _read_resource(resource_id, root, entries):
+
+def _read_resource(resource_id, root, entries, origins=None):
     if resource_id not in entries:
         raise ConfigError("RESOURCE_NOT_FOUND", resource_id)
     entry = entries[resource_id]
@@ -137,11 +144,18 @@ def _read_resource(resource_id, root, entries):
     except (RuntimeError, ConfigError) as exc:
         raise ConfigError("RESOURCE_PATH_INVALID", str(exc)) from exc
     try:
-        content = path.read_text(encoding="utf-8")
+        raw = path.read_bytes()
+        # Match read_text's universal newlines. Coordinates never index raw bytes.
+        text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
     except OSError as exc:
         raise ConfigError("RESOURCE_UNREADABLE", str(path)) from exc
+    start, end = 0, len(text)
     if entry.get("anchor"):
-        content = extract(content, entry["anchor"], include_nested_anchors=entry.get("include_nested_anchors", False))
+        start, end = _section_bounds(text, entry["anchor"], entry.get("include_nested_anchors", False))
+    content = text[start:end]
+    if origins is not None:
+        origins[resource_id] = (reference, entry.get("anchor"), entry["version"],
+                                hashlib.sha256(raw).hexdigest(), start, end)
     return {**entry, "content": content}
 
 
@@ -168,10 +182,10 @@ def dependency_order(ids, entries, missing, cycle):
     return ordered
 
 
-def resource(resource_id, root=ROOT):
+def resource(resource_id, root=ROOT, *, origins=None):
     entries = index(root, "resource-registry.json", "resources")
     order = dependency_order([resource_id], entries, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
-    result = _read_resource(resource_id, root, entries)
+    result = _read_resource(resource_id, root, entries, origins)
     result["resolved_dependencies"] = [_read_resource(key, root, entries) for key in order[:-1]]
     return result
 
@@ -582,7 +596,7 @@ def _capacity_review_resources(match):
     return list(dict.fromkeys(resources))
 
 
-def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=None, decision_scope=None, state=None):
+def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=None, decision_scope=None, state=None, origins=None):
     entries = index(root, "task-definitions.json", "tasks")
     if task_id not in entries:
         if isinstance(task_id, str) and task_id.endswith("#N2D-P10-T01") and "N2D-P10-T01" in entries:
@@ -683,7 +697,7 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
             selected.extend(_capacity_review_resources(model_result["capacity_match"]))
     resources = dependency_order(selected, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
     try:
-        loaded = [_read_resource(r, root, registry) for r in resources]
+        loaded = [_read_resource(r, root, registry, origins) for r in resources]
     except ConfigError as exc:
         if entry["phase"] != "P14":
             raise

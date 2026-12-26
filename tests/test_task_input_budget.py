@@ -22,6 +22,71 @@ class TaskReadings(unittest.TestCase):
     def task(self, job, **kwargs):
         return pc.execute(*self.args, self.tid, "P10", job, **kwargs)
 
+    def test_contained_methods_and_readback(self):
+        child = "😀正文\nmethod-ref [0,-1,2]\n" * 3
+        middle = "前" + child + "末"
+        parent = "总" + middle + child + "尾"
+        bodies = [child, middle, parent, parent, child, child, child, "总"]
+        methods = [dict(id=str(i), path="b" if i == 5 else "a", anchor=str(i), version=str(i+1),
+                        size=len(t), revision=st._snapshot(t)) for i,t in enumerate(bodies)]
+        starts = [2, 1, 0, 0, 1+len(middle), 2, len(parent)-1, 0]
+        origins = {m["id"]: (m["path"], m["anchor"], m["version"], "raw", start, start+m["size"])
+                   for m,start in zip(methods,starts)}
+        blocks = sc.method_blocks(methods, bodies, origins)
+        self.assertEqual([i for i,b in enumerate(blocks) if b[0]=="method-ref"], [0,1,4])
+        self.assertEqual(blocks[0][1][3:], [2,2,len(child)])
+        self.assertEqual(blocks[4][1][3:], [2,1+len(middle),len(child)])
+        self.assertEqual(sc.restore_methods(methods, blocks, origins), bodies)
+        self.assertEqual(sc.method_blocks(methods[:1], bodies[:1], {"0": origins["0"]})[0][2], child)
+        self.assertTrue(all(k=="methods" for k,_,_ in sc.method_blocks(methods, bodies, None)))
+        for j,off,n in ((-1,2,len(child)),(True,2,len(child)),(0,0,len(child)),(1,1,len(child)),
+                        (2,-1,len(child)),(2,2,9999),(2,1+len(middle),len(child)),(8,2,len(child))):
+            bad = [("method-ref", blocks[0][1][:3]+[j,off,n], None)] + blocks[1:]
+            self.assertRaises(st.Error, sc.restore_methods, methods, bad, origins)
+        self.assertRaises(st.Error, sc.restore_methods, methods, blocks[:-1], origins)
+        for field,value in ((2,"changed"),(3,"different snapshot")):
+            bad = list(origins["0"])
+            bad[field] = value
+            self.assertRaises(st.Error, sc.method_blocks, methods, bodies, {**origins,"0":tuple(bad)})
+        self.assertRaises(st.Error, sc.method_blocks, methods[1:], bodies[1:], origins)
+        self.assertRaises(st.Error, sc.method_blocks, [dict(methods[0],revision="forged")]+methods[1:], bodies, origins)
+
+    def test_reference_packaging_and_repeated_batches(self):
+        from copy import deepcopy
+        child = "甲😀" * 50
+        parent = "开" + child + "合"
+        bodies = [parent,child]
+        methods = [dict(id=str(i),path="a",anchor=str(i),version="1",size=len(t),
+                        revision=st._snapshot(t)) for i,t in enumerate(bodies)]
+        origins = {m["id"]: ("a",m["id"],"1","source",i,i+len(t))
+                   for i,(m,t) in enumerate(zip(methods,bodies))}
+        source = "SC000001\n"+"雨"*280+"\nSC000002\n"+"雪"*280
+        parts = [dict(kind="scene",id="A",end=2),dict(kind="scene",id="B",end=4)]
+        units = {"EP0001":dict(id="EP0001",lines=[1,4],parts=parts)}
+        def run(limit):
+            return sc.estimate(self.root,source,units,"EP0001","all",methods,[],
+                               dict(budget=dict(limit=limit,output=10,reserve=10)),bodies=bodies,
+                               identity={},origins=origins)
+        v = run(700)
+        self.assertEqual(len(v["batches"]),2)
+        for text,b in zip(v["readings"],v["batches"]):
+            self.assertIn('method-ref ["a","1","1",0,1,100]\n', text)
+            self.assertEqual(text.count(child),1)
+            self.assertEqual(b["costs"]["methods"],len(parent))
+            self.assertEqual(sum(b["costs"].values()),len(text))
+            self.assertEqual(b["shared"],len(text)-b["costs"]["script"])
+        self.assertEqual(v["repeated_shared"], v["total_input"]-v["slice_input"])
+        self.assertEqual(run(100)["batches"][0]["reason"], "共享材料超限")
+        self.assertEqual(run(1000)["context_size"],run(999)["context_size"]+1)
+        for delta in (0,-1,1):
+            b = run(v["batches"][0]["input"]+20+delta)["batches"][0]
+            self.assertEqual(b["remaining"],delta)
+        for change in (lambda r:r.pop(), lambda r:r.reverse()):
+            bad=deepcopy(v)
+            change(bad["readings"])
+            self.assertRaises(st.Error,sc.consume_readings,bad)
+        self.assertEqual(sc.consume_readings(deepcopy(v)),v["readings"])
+
     def test_exact_boundary(self):
         before = self.task(self.job, planning=True)
         self.assertIn("TASK-INPUT-BUDGET", before["readings"][0])
@@ -55,8 +120,11 @@ class TaskReadings(unittest.TestCase):
         p = self.root / "交付" / WL / "分集登记/SC000001.md"
         text = p.read_text(encoding="utf-8")
         self.assertNotIn(result["readings"][0], text)
-        for old in (result["budget"]["batches"][0]["sha256"], "unicode-codepoint-v2"):
-            p.write_text(text.replace(old, "old"), encoding="utf-8")
+        self.assertIn("unicode-codepoint-v3", text)
+        for old, replacement in ((result["budget"]["batches"][0]["sha256"], "old"),
+                                 ("unicode-codepoint-v3", "unicode-codepoint-v2"),
+                                 (result["budget"]["method_stamp"], "forged")):
+            p.write_text(text.replace(old, replacement), encoding="utf-8")
             self.assertEqual(checks()[0]["diagnostic"]["code"], "INPUT_REPLAY_REQUIRED")
             for args in (self.args, (self.args[0],)):
                 issues = audit.audit(*args, phase="P10")["reports"][0]["issues"]
