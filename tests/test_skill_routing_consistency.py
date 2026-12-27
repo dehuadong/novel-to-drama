@@ -38,18 +38,17 @@ P11_HORIZONTAL_SKILLS = {
     "CAM": "cinematography-design",
     "BLOCK": "scene-blocking-design",
     "EDIT": "editing-and-transition-design",
-    "REAL": "realistic-combat-design",
-    "MARTIAL": "martial-combat-design",
-    "FANTASY": "fantasy-combat-design",
+    "FIGHT": "fight-scene-director",
+    "VFX": "visual-effects-design",
     "DIR": "director-narrative-design",
 }
 P11_HORIZONTAL_TASK = re.compile(
-    r"N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-T([0-9]{2})"
+    r"N2D-P11-(ACT|CAM|BLOCK|EDIT|FIGHT|VFX|DIR)-T([0-9]{2})"
 )
 P11_HORIZONTAL_MODULE = re.compile(
-    r"(?m)^(?:<!-- (N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-M[0-9]{2}) -->"
-    r"|锚点：\x60(N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-M[0-9]{2})\x60"
-    r"|#{1,6} (N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-M[0-9]{2})｜.*)$"
+    r"(?m)^(?:<!-- (N2D-P11-(ACT|CAM|BLOCK|EDIT|FIGHT|VFX|DIR)-M[0-9]{2}) -->"
+    r"|锚点：\x60(N2D-P11-(ACT|CAM|BLOCK|EDIT|FIGHT|VFX|DIR)-M[0-9]{2})\x60"
+    r"|#{1,6} (N2D-P11-(ACT|CAM|BLOCK|EDIT|FIGHT|VFX|DIR)-M[0-9]{2})｜.*)$"
 )
 
 
@@ -143,9 +142,8 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
             "cinematography-design": "N2D-ENTRY-P11-CAM",
             "scene-blocking-design": "N2D-ENTRY-P11-BLOCK",
             "editing-and-transition-design": "N2D-ENTRY-P11-EDIT",
-            "realistic-combat-design": "N2D-ENTRY-P11-REAL",
-            "martial-combat-design": "N2D-ENTRY-P11-MARTIAL",
-            "fantasy-combat-design": "N2D-ENTRY-P11-FANTASY",
+            "fight-scene-director": "N2D-ENTRY-P11-FIGHT",
+            "visual-effects-design": "N2D-ENTRY-P11-VFX",
             "director-narrative-design": "N2D-ENTRY-P11-DIR",
         }
         for slug, anchor in expected.items():
@@ -161,7 +159,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 )
                 self.assertEqual(occurrences, 1, f"{anchor} must be unique across the skill tree")
                 self.assertEqual(anchor_count(content, "N2D-ENTRY-P11"), 0)
-                self.assertIn("横向独立专业入口", content)
+                self.assertIn("独立" if slug in ("fight-scene-director", "visual-effects-design") else "横向独立专业入口", content)
                 self.assertRegex(content, r"(?m)^description: [^\n]+$")
 
     def test_p11_horizontal_task_ids_are_full_unique_and_match_their_skill(self):
@@ -252,7 +250,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         tasks = {x["id"]: x for x in json.loads((refs / "task-definitions.json").read_text(encoding="utf-8"))["tasks"]}
         resources = {x["id"]: x for x in json.loads((refs / "resource-registry.json").read_text(encoding="utf-8"))["resources"]}
         examples = {"ACT": "听到名字", "CAM": "跟拍方向", "BLOCK": "让出通道", "EDIT": "反应镜",
-                    "REAL": "失衡", "MARTIAL": "轻功", "FANTASY": "护符",
+                    "FIGHT": "失衡", "VFX": "护符",
                     "DIR": "观众信息"}
         seen = set()
         for row in rows:
@@ -305,9 +303,8 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("N2D-P11-CAM-T03", tasks)
         self.assertIn("N2D-P11-BLOCK-T03", tasks)
         self.assertIn("N2D-P11-EDIT-T03", tasks)
-        self.assertIn("N2D-P11-REAL-T03", tasks)
-        self.assertIn("N2D-P11-MARTIAL-T03", tasks)
-        self.assertIn("N2D-P11-FANTASY-T03", tasks)
+        self.assertIn("N2D-P11-FIGHT-T03", tasks)
+        self.assertIn("N2D-P11-VFX-T03", tasks)
         self.assertIn("N2D-P11-DIR-T03", tasks)
         self.assertIn("director-narrative-design", tasks)
 
@@ -343,9 +340,9 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         mapping = (ROOT / "docs/implementation/p11-dir-method-source-mapping.md").read_text(encoding="utf-8")
         self.assertIn("DIR-I03 已完成 storyboard-director 横向路由与 P11 T01/T05 协调接线", mapping)
         self.assertNotIn("未提前接线，DIR-I02", mapping)
-        mixed = next(line for line in routing.splitlines() if "落地失衡" in line)
-        self.assertEqual(P11_HORIZONTAL_TASK.findall(mixed),
-                         [("REAL", "02"), ("MARTIAL", "02"), ("FANTASY", "02")])
+        mixed = next(line for line in routing.splitlines() if "护盾光纹" in line)
+        self.assertIn("一次完成", mixed)
+        self.assertIn("独立委托", mixed)
         contract = workflow.split("## N2D-P11-HORIZONTAL-CALL-CONTRACT｜P11横向调用契约", 1)[1]
         for term in ("纯诊断与审查", "professional-review-contract.md", "N2D-P11-BLOCK-T02",
                      "N2D-P11-CAM-T02", "仅编译错误留在`shot-prompt-design`", "project affected", "恢复原任务及原位置"):
@@ -355,7 +352,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         p11 = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
         tasks = p11.split("## 任务入口与路由", 1)[1].split("## P11正式协调模块与模板资源", 1)[0]
         self.assertIn("必须明确填写 complex_space", tasks)
-        self.assertIn("必须明确填写 real_action、martial_action、fantasy_action、style_fit", tasks)
+        self.assertIn("必须明确填写 style_fit", tasks)
         self.assertNotIn("action_complexity", tasks)
         self.assertNotIn("spell_vfx", tasks)
         self.assertIn("N2D-P11-T02", tasks)

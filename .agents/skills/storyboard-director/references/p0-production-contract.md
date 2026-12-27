@@ -125,7 +125,7 @@ P10 仍以 `P10-assets/<WL>/...` 为工作线共享层，不按集复制身份�
 
 
 
-每条按「责任技能 / 完整任务 ID → 资源所属技能/references/文件.md#完整锚点」写全，多条用中文分号分隔。兼容路径后接「§锚点」或「的 锚点」。例如以下场稿在确认复杂空间后采用跨包站位方法。
+每条按「责任技能 / 完整任务 ID → 资源所属技能/references/文件.md#完整锚点（单文件特效方法用 visual-effects-design/SKILL.md#N2D-P11-TPL-VFX）（单文件特效方法用 visual-effects-design/SKILL.md#N2D-P11-TPL-VFX）」写全，多条用中文分号分隔。兼容路径后接「§锚点」或「的 锚点」。例如以下场稿在确认复杂空间后采用跨包站位方法。
 
 > 权威源：storyboard-development / N2D-P11-T01 → storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01；storyboard-development / N2D-P11-T02 → visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08
 
@@ -141,7 +141,7 @@ P10 仍以 `P10-assets/<WL>/...` 为工作线共享层，不按集复制身份�
 | style_baseline | 选型/转译；已选/卡；版本；媒介；确认；例外 |
 | asset_supplement | 模板/方法；剧本；设计；继承/母版/变体；参考；状态 |
 | asset_supplement 白模 | 触发/WB；入口/来源；继承/不继承 |
-| storyboard | DIR/CAM/BLOCK/ACT/EDIT/REAL/MARTIAL/FANTASY 等专业；剧本；版本 |
+| storyboard | DIR/CAM/BLOCK/ACT/EDIT/FIGHT/VFX 等专业；剧本；版本 |
 | storyboard_panels | 类型；用途；验证/核验；不能验证/不验证/盲区；投喂 |
 | professional_review | 被审；版本；判据/方法；证据；结论；责任/复验 |
 | generation_segments | 生成段；场/镜/相位；版本；模型；画幅；模式 |
@@ -157,7 +157,7 @@ P10 仍以 `P10-assets/<WL>/...` 为工作线共享层，不按集复制身份�
 | `visual-asset-prompt-design` style.md | N2D-P10-T02 选型/转译方法、已选卡与版本、适用媒介、确认来源、已批准例外。 |
 | `visual-asset-prompt-design` 人物/场景/道具/静态特效出图稿 | 对应生成/设计方法与模板；剧本事实与专业设计补充分开；母版/变体继承关系；本目标的计划参考与绑定状态。 |
 | `visual-asset-prompt-design` 白模目标 | WB 触发依据、来源场/镜与入口状态、继承与明确不继承的内容。 |
-| `storyboard-development` 场分镜 | 实际采用的 DIR/CAM/BLOCK/ACT/EDIT/REAL/MARTIAL/FANTASY 等任务与方法、剧本及上游版本；不同专业责任落在对应小节。 |
+| `storyboard-development` 场分镜 | 实际采用的 DIR/CAM/BLOCK/ACT/EDIT/FIGHT/VFX 等任务与方法、剧本及上游版本；不同专业责任落在对应小节。 |
 | `storyboard-development` 面板与预演附件 | 附件类型、用途、来源场/镜/相位与版本；要验证什么、不能验证什么；是否进入投喂。按五类文件分别写本类的覆盖声明与 panel_coverage。 |
 | 专业审查 | 被审对象与当前版本、审查方法与判据、证据范围、结论、责任方与复验去向。 |
 | `shot-prompt-design` UNIT-video.md | 对应生成段、`storyboard-development` 场/镜/相位版本与跨度、基础方法、已确认模型/画幅/模式约束；接线职责另见 wiring。 |

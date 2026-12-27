@@ -21,14 +21,13 @@ class StoryboardResourceTests(unittest.TestCase):
             1: {"n2d-p11-t01", "n2d-p11-m01", "n2d-p10-m01", "n2d-p10-m09"},
             2: {"n2d-p11-t02", "n2d-p11-block-t01", "n2d-p11-act-t01",
                 "n2d-p10-m04", "n2d-p10-m06", "n2d-p11-m07"},
-            3: {"n2d-p11-t03", "n2d-p11-cam-t01", "style-translation"},
+            3: {"n2d-p11-t03", "style-translation"},
             4: {"n2d-p11-t04", "n2d-p11-m07"},
             5: {"n2d-p11-t05", "n2d-p11-m09"},
         }
         contexts = {
             2: {"complex_space": False},
-            3: {"real_action": False, "martial_action": False,
-                "fantasy_action": False, "style_fit": False},
+            3: {"style_fit": False},
             4: {"storyboard_artifact": False},
         }
         for number, required in expected.items():
@@ -43,32 +42,14 @@ class StoryboardResourceTests(unittest.TestCase):
         self.assertNotIn("n2d-p11-m02", t2_simple)
         self.assertNotIn("n2d-p11-m03", t2_simple)
 
-        t3_real = {r["id"] for r in task("N2D-P11-T03", context={
-            "real_action": True, "martial_action": False,
-            "fantasy_action": False, "style_fit": False})["resources"]}
-        self.assertIn("n2d-p11-real-t01", t3_real)
-        self.assertNotIn("n2d-p11-martial-t01", t3_real)
-        self.assertNotIn("n2d-p11-fantasy-t01", t3_real)
-
-        t3_fantasy = {r["id"] for r in task("N2D-P11-T03", context={
-            "real_action": False, "martial_action": False,
-            "fantasy_action": True, "style_fit": False})["resources"]}
-        self.assertIn("n2d-p11-fantasy-t01", t3_fantasy)
-        self.assertNotIn("n2d-p11-real-t01", t3_fantasy)
-        self.assertNotIn("n2d-p11-martial-t01", t3_fantasy)
-
-        t3_mixed = {r["id"] for r in task("N2D-P11-T03", context={
-            "real_action": True, "martial_action": True,
-            "fantasy_action": True, "style_fit": False})["resources"]}
-        self.assertTrue({"n2d-p11-real-t01", "n2d-p11-martial-t01",
-                         "n2d-p11-fantasy-t01"} <= t3_mixed)
-        self.assertIn("n2d-p11-cam-t01", t3_mixed)
+        t3_mixed = {r["id"] for r in task("N2D-P11-T03", context={"style_fit": False})["resources"]}
+        for owner in ("real", "martial", "fantasy", "cam", "fight", "vfx"):
+            self.assertNotIn(f"n2d-p11-{owner}-t01", t3_mixed)
         for legacy in ("n2d-p11-m04", "n2d-p11-m05", "n2d-p11-m06"):
             self.assertNotIn(legacy, t3_mixed)
 
         t3_style = {r["id"] for r in task("N2D-P11-T03", context={
-            "real_action": False, "martial_action": False,
-            "fantasy_action": False, "style_fit": True})["resources"]}
+            "style_fit": True})["resources"]}
         self.assertTrue({"n2d-p10-m09", "style-fit", "style-translation"} <= t3_style)
 
     def test_scene_inputs_and_budget_reach_their_task_slices(self):

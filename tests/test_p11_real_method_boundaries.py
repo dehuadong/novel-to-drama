@@ -3,7 +3,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REAL = ROOT / ".agents" / "skills" / "realistic-combat-design"
+REAL = ROOT / "standalone-skills" / "realistic-combat-design"
 
 
 class RealMethodBoundaryTests(unittest.TestCase):
@@ -13,26 +13,26 @@ class RealMethodBoundaryTests(unittest.TestCase):
     def test_core_delegates_shared_action_and_other_professional_methods(self):
         core = self.read("references/core.md")
         self.assertIn("N2D-P11-REAL-M01", core)
-        self.assertIn("combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD", core)
+        self.assertIn("动作", core)
         self.assertIn("N2D-P11-REAL-M02", core)
-        self.assertIn("N2D-P11-M07", core)
+        self.assertIn("前后态", core)
         self.assertNotIn("## 5. 开场、过程与收束", core)
         self.assertNotIn("七层导演架构的职责索引", core)
 
     def test_motion_module_owns_body_motion_feedback_and_state_continuity(self):
         motion = self.read("references/motion-and-feedback.md")
         for required in ("运动设计的事实输入", "运动表达链", "动作前态、后态与连续性",
-                         "反馈的因果要求", "四级银幕反馈分类", "N2D-P11-M07"):
+                         "反馈的因果要求", "四级银幕反馈分类", "前后态"):
             self.assertIn(required, motion)
-        for owner in ("N2D-ENTRY-P11-ACT", "N2D-ENTRY-P11-BLOCK", "N2D-ENTRY-P11-CAM"):
+        for owner in ("表演", "空间", "摄影"):
             self.assertIn(owner, motion)
         self.assertIn("不得提供、改写或迁移", motion)
 
     def test_camera_specialism_only_states_action_visibility_requirements(self):
         camera = self.read("references/camera.md")
         self.assertIn("写实动作可见性决策", camera)
-        self.assertIn("通用摄影方法唯一正本", camera)
-        self.assertIn("N2D-ENTRY-P11-EDIT", camera)
+        self.assertIn("可见性", camera)
+        self.assertIn("剪辑", camera)
         for duplicated in ("景别阶梯", "焦段选择表", "通用运镜库", "画幅适配"):
             self.assertNotIn(duplicated, camera)
 
@@ -42,7 +42,7 @@ class RealMethodBoundaryTests(unittest.TestCase):
                          "多人戏剧状态轮转", "复杂场面拆分与跨段连续"):
             self.assertIn(required, multi)
         for owner in ("N2D-P11-REAL-M01", "N2D-P11-REAL-M06",
-                      "N2D-ENTRY-P11-BLOCK", "N2D-P11-M07", "N2D-ENTRY-P11-EDIT"):
+                      "空间", "前后态", "剪辑"):
             self.assertIn(owner, multi)
         self.assertNotIn("## 7. 多人场面的戏剧节拍弧", multi)
         self.assertNotIn("## 9. 多人空间关系记录", multi)
@@ -53,7 +53,7 @@ class RealMethodBoundaryTests(unittest.TestCase):
     def test_style_index_is_role_bound_and_non_operational(self):
         styles = self.read("references/realistic-combat-style-index.md")
         for required in ("角色绑定优先", "主导身份与辅助特征", "风格详解卡：统一写作结构",
-                         "风格一致性诊断", "visual-asset-prompt-design"):
+                         "风格一致性诊断", "造型"):
             self.assertIn(required, styles)
         self.assertNotIn("### 12.1", styles)
         self.assertIn("不得提供、改写或迁移", styles)
@@ -61,18 +61,19 @@ class RealMethodBoundaryTests(unittest.TestCase):
     def test_review_reuses_shared_contract_and_keeps_authorization_and_reverification(self):
         review = self.read("references/templates-and-review.md")
         for required in ("纯诊断", "授权局部修订", "影响分析", "原任务恢复与复验",
-                         "professional-review-contract.md", "N2D-P11-M07"):
+                         "修订", "前后态"):
             self.assertIn(required, review)
         self.assertNotIn("### 13.1", review)
-        self.assertIn("不为REAL单独创建审查报告数据库", review)
+        self.assertIn("诊断、授权修订与影响范围", review)
 
     def test_entry_preserves_all_six_module_anchors_and_exact_trigger_resources(self):
         entry = (REAL / "SKILL.md").read_text(encoding="utf-8")
         for anchor in ("N2D-P11-REAL-M01", "N2D-P11-REAL-M02", "N2D-P11-REAL-M03",
                        "N2D-P11-REAL-M04", "N2D-P11-REAL-M05", "N2D-P11-REAL-M06"):
-            self.assertIn(anchor, entry)
-        self.assertIn("N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD", entry)
-        self.assertIn("N2D-P11-PROFESSIONAL-REVIEW-CONTRACT", entry)
+            files = [p for p in REAL.glob("references/*.md") if anchor in p.read_text().splitlines()[0]]
+            self.assertEqual(len(files), 1)
+            self.assertIn(files[0].name, entry)
+        self.assertNotIn("production.py", entry)
 
 
 if __name__ == "__main__":

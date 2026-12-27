@@ -10,9 +10,8 @@ P11_SKILLS = {
     "cinematography-design",
     "scene-blocking-design",
     "editing-and-transition-design",
-    "realistic-combat-design",
-    "martial-combat-design",
-    "fantasy-combat-design",
+    "fight-scene-director",
+    "visual-effects-design",
     "director-narrative-design",
     "storyboard-development",
 }
@@ -64,7 +63,7 @@ def anchor_count(text, anchor):
 # In the reviewed prose, Chinese characters delimit role names. ASCII identifier
 # characters keep registered anchors and machine keys intact.
 ROLE_TOKEN = re.compile(
-    r"(?<![A-Za-z0-9_-])(?:CAM|BLOCK|ACT|DIR|EDIT|REAL|MARTIAL|FANTASY)(?![A-Za-z0-9_-])"
+    r"(?<![A-Za-z0-9_-])(?:CAM|BLOCK|ACT|DIR|EDIT|FIGHT|VFX)(?![A-Za-z0-9_-])"
 )
 METHOD_LINK = re.compile(r"(?P<path>[A-Za-z0-9_./-]+\.md)#(?P<anchor>[A-Za-z0-9_-]+)")
 
@@ -200,7 +199,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                 source = (SKILL_ROOT / target["path"]).read_text(encoding="utf-8")
                 self.assertEqual(anchor_count(source, target["anchor"]), 1)
                 self.assertIn(f"`{target['path']}#{target['anchor']}`", body)
-            self.assertNotRegex(body, r"(?<![A-Za-z0-9_-])(?:DIR|CAM|BLOCK|EDIT|ACT|REAL|MARTIAL|FANTASY|[TM]\d\d)\b")
+            self.assertNotRegex(body, r"(?<![A-Za-z0-9_-])(?:DIR|CAM|BLOCK|EDIT|ACT|FIGHT|VFX|[TM]\d\d)\b")
             self.assertNotRegex(body, r"(?<!#)N2D-P(?:10|12)-|(?<!#)N2D-P11-(?!BLOCK-)")
 
     def test_camera_specialties_bind_related_methods_and_the_shot_template(self):
@@ -221,7 +220,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                 self.assertEqual(anchor_count(path.read_text(encoding="utf-8"), anchor), 1)
                 ref = path.name if path.parent == folder else target["path"]
                 self.assertIn(f"{ref}#{anchor}", body)
-            self.assertNotRegex(body, r"(?<![-\w])(?:CAM|BLOCK|ACT|DIR|EDIT|REAL|MARTIAL|FANTASY)\b")
+            self.assertNotRegex(body, r"(?<![-\w])(?:CAM|BLOCK|ACT|DIR|EDIT|FIGHT|VFX)\b")
             self.assertNotRegex(body, r"(?<!#)N2D-P11-(?!CAM-)")
 
     def test_camera_core_and_geometry_bind_methods_and_formal_records(self):
@@ -242,7 +241,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
         for body, key in ((core, "n2d-p11-tpl-shot"), (geometry, "n2d-p11-m07")):
             target = targets[key]
             self.assertIn(target["path"] + "#" + target["anchor"], body)
-            self.assertNotRegex(body, r"(?<![-\w])(?:CAM|BLOCK|ACT|DIR|EDIT|REAL|MARTIAL|FANTASY)\b")
+            self.assertNotRegex(body, r"(?<![-\w])(?:CAM|BLOCK|ACT|DIR|EDIT|FIGHT|VFX)\b")
             self.assertNotRegex(body, r"(?<!#)N2D-P11-(?!CAM-)")
 
     def test_camera_conditions_bind_the_actual_template_and_evidence_sections(self):
@@ -300,7 +299,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
             extra = ("tpl-beat", "tpl-action", "tpl-shot") if number == 1 else ("block-m04",)
             for suffix in ("world-state-contract", "m07", "tpl-state", "professional-review-contract", *extra):
                 self.assertIn(targets["n2d-p11-" + suffix], text)
-            self.assertNotRegex(text, r"(?<![\w-])(?:DIR|ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)\b")
+            self.assertNotRegex(text, r"(?<![\w-])(?:DIR|ACT|CAM|BLOCK|EDIT|FIGHT|VFX)\b")
 
 
     def test_act_condition_targets_match_their_registered_owners(self):
@@ -314,7 +313,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
             for suffix in ("world-state-contract", "m07", "professional-review-contract",
                            "professional-review-evidence"):
                 self.assertIn(targets["n2d-p11-" + suffix], source)
-            self.assertNotRegex(source, r"(?<![\w-])(?:DIR|ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|[TM]\d{2})\b")
+            self.assertNotRegex(source, r"(?<![\w-])(?:DIR|ACT|CAM|BLOCK|EDIT|FIGHT|VFX|[TM]\d{2})\b")
             self.assertNotRegex(source, r"(?<!#)N2D-P11-(?:M\d+|TPL-[A-Z]+)\b")
         rows = dict(re.findall(r"(?m)^\|\s*`([a-z_]+)(?:=true)?`\s*\|([^|]+)\|", skill))
         for key in ("beat", "action", "shot", "state", "space"):
@@ -442,9 +441,8 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
             "cinematography-design": "CAM",
             "scene-blocking-design": "BLOCK",
             "editing-and-transition-design": "EDIT",
-            "realistic-combat-design": "REAL",
-            "martial-combat-design": "MARTIAL",
-            "fantasy-combat-design": "FANTASY",
+            "fight-scene-director": "FIGHT",
+            "visual-effects-design": "VFX",
         }
         for skill_id, code in specialist_tasks.items():
             with self.subTest(skill=skill_id):
@@ -463,9 +461,8 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
             (2, "scene-blocking-design", "BLOCK"),
             (2, "acting-performance-design", "ACT"),
             (3, "cinematography-design", "CAM"),
-            (3, "realistic-combat-design", "REAL"),
-            (3, "martial-combat-design", "MARTIAL"),
-            (3, "fantasy-combat-design", "FANTASY"),
+            (3, "fight-scene-director", "FIGHT"),
+            (3, "visual-effects-design", "VFX"),
             (4, "editing-and-transition-design", "EDIT"),
         )
 
@@ -493,7 +490,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                      package / "references/combat-construction-and-load.md"):
             text = path.read_text(encoding="utf-8")
             with self.subTest(path=path.name):
-                self.assertNotRegex(text, r"(?<![a-zA-Z0-9_-])(?:DIR|ACT|BLOCK|CAM|EDIT|REAL|MARTIAL|FANTASY|[TM]\d\d|TPL-[A-Z]+)(?![a-zA-Z0-9_])")
+                self.assertNotRegex(text, r"(?<![a-zA-Z0-9_-])(?:DIR|ACT|BLOCK|CAM|EDIT|FIGHT|VFX|[TM]\d\d|TPL-[A-Z]+)(?![a-zA-Z0-9_])")
                 self.assertNotRegex(text, r"(?<![#a-zA-Z0-9_-])N2D-(?:P11-[A-Z]+-[TM]\d\d|P1[0234]-|STYLE-TRANSLATE)")
 
     def test_every_p11_task_resource_resolves_to_its_registered_file_and_anchor(self):
@@ -526,7 +523,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
         scene = section_by_anchor(source, "N2D-P11-M09")
         contract = (root / "professional-review-contract.md").read_text(encoding="utf-8")
         for text in (scene, contract):
-            self.assertNotRegex(text, r"(?<![A-Za-z0-9_-])(?:DIR|ACT|BLOCK|CAM|EDIT|REAL|MARTIAL|FANTASY|[TM]\d\d)(?![A-Za-z0-9_-])")
+            self.assertNotRegex(text, r"(?<![A-Za-z0-9_-])(?:DIR|ACT|BLOCK|CAM|EDIT|FIGHT|VFX|[TM]\d\d)(?![A-Za-z0-9_-])")
             for skill in sorted(P11_SKILLS - {"storyboard-development"}):
                 with self.subTest(skill=skill):
                     calls = [line for line in text.splitlines() if f"调用 `{skill}`" in line]
@@ -535,7 +532,10 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                     entries = [m["anchor"] for m in refs if m["skill_file"]]
                     self.assertEqual(len(entries), 1)
                     self.assertRegex(entries[0] or "", r"^#N2D-P11-[A-Z]+-T03$")
-                    self.assertTrue(any(m["file"] and "review" in m["file"] for m in refs))
+                    if skill in ("fight-scene-director", "visual-effects-design"):
+                        self.assertIn("核", calls[0])
+                    else:
+                        self.assertTrue(any(m["file"] and "review" in m["file"] for m in refs))
                     for ref in refs:
                         target = SKILL_ROOT / skill / ("references/" + ref["file"] if ref["file"] else "SKILL.md")
                         self.assertEqual(anchor_count(target.read_text(encoding="utf-8"), ref["anchor"][1:]), 1)

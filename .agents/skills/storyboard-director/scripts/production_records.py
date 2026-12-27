@@ -4,6 +4,12 @@ import json
 import re
 from production_state import Error, inside, read_json
 
+# Frozen identities are readable without discovering or importing retired packages.
+RETIRED_ACTION_TASKS = frozenset(
+    f"N2D-P11-{owner}-T0{mode}"
+    for owner in ("REAL", "MARTIAL", "FANTASY") for mode in (1, 2, 3)
+)
+
 OUTPUT_PATHS = {"assets": "P10-assets", "storyboards": "P11-storyboards",
                 "video_prompts": "P12-video-prompts", "audio_prompts": "P13-audio-prompts",
                 "delivery": "P14-delivery"}
@@ -540,7 +546,9 @@ def validate_data(kind, data, record_id=None):
             if not isinstance(data[field], str) or not data[field].strip():
                 fail("INVALID_REVIEW_EVIDENCE", field)
         if (data["mode"] not in ("diagnosis","review") or
-            not re.fullmatch(r"N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-T0[23]", data["task_id"]) or
+            not (re.fullmatch(r"N2D-P11-(ACT|CAM|BLOCK|EDIT|DIR|FIGHT|VFX)-T0[23]", data["task_id"])
+                 or data["task_id"] in RETIRED_ACTION_TASKS) or
+            (data["task_id"] in RETIRED_ACTION_TASKS and data["definition_version"] != "1") or
             data["task_id"].rsplit("-",1)[-1] != ("T02" if data["mode"]=="diagnosis" else "T03") or
             not re.fullmatch(r"[0-9a-f]{64}", data["script_sha256"])):
             fail("INVALID_REVIEW_EVIDENCE", data["task_id"])
@@ -1555,6 +1563,11 @@ def publish_pairs(config_path, new, staging, apply=False):
                 if (not source.startswith(prior_source) or
                     obj["records"][:len(prior_obj["records"])] != prior_obj["records"]):
                     fail("REVIEW_HISTORY_CHANGED", a["artifact_id"])
+            if a["kind"] == "professional_review":
+                offset = len(prior_obj["records"]) if previous else 0
+                for row in obj["records"][offset:]:
+                    if row["data"].get("task_id") in RETIRED_ACTION_TASKS:
+                        fail("INVALID_REVIEW_EVIDENCE", row["data"]["task_id"])
         with tempfile.TemporaryDirectory(prefix=".production-publish-", dir=root.parent) as t:
             stage = type(root)(t) / root.name
             shutil.copytree(root, stage, symlinks=True)

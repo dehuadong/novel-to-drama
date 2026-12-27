@@ -40,7 +40,8 @@ class FlatReferenceLayoutTests(unittest.TestCase):
         expected = {f"{skill}/references/{name}"
                     for skill, names in FLATTENED.items() for name in names}
         for path in expected:
-            self.assertTrue((SKILLS / path).is_file(), path)
+            base = ROOT / "standalone-skills" if "-combat-design/" in path else SKILLS
+            self.assertTrue((base / path).is_file(), path)
         entries = [row for row in registry["resources"] if row.get("path") in expected]
         # The shared review contract has a full resource and a narrow evidence-only anchor resource.\n        self.assertEqual(len(entries), 23)
         for row in entries:

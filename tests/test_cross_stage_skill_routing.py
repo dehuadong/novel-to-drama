@@ -20,9 +20,8 @@ SKILLS = {
     "acting-performance-design": ".agents/skills/acting-performance-design/SKILL.md",
     "cinematography-design": ".agents/skills/cinematography-design/SKILL.md",
     "editing-and-transition-design": ".agents/skills/editing-and-transition-design/SKILL.md",
-    "realistic-combat-design": ".agents/skills/realistic-combat-design/SKILL.md",
-    "martial-combat-design": ".agents/skills/martial-combat-design/SKILL.md",
-    "fantasy-combat-design": ".agents/skills/fantasy-combat-design/SKILL.md",
+    "fight-scene-director": ".agents/skills/fight-scene-director/SKILL.md",
+    "visual-effects-design": ".agents/skills/visual-effects-design/SKILL.md",
     "director-narrative-design": ".agents/skills/director-narrative-design/SKILL.md",
     "shot-prompt-design": ".agents/skills/shot-prompt-design/SKILL.md",
     "audio-editing-design": ".agents/skills/audio-editing-design/SKILL.md",
@@ -78,7 +77,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                         active_controller = self.screenplay_controller
                     elif route["skill"] == "storyboard-director":
                         active_controller = self.production_controller
-                    elif route["skill"] in {"acting-performance-design", "cinematography-design", "scene-blocking-design", "editing-and-transition-design", "realistic-combat-design", "martial-combat-design", "fantasy-combat-design", "director-narrative-design"}:
+                    elif route["skill"] in {"acting-performance-design", "cinematography-design", "scene-blocking-design", "editing-and-transition-design", "fight-scene-director", "visual-effects-design", "director-narrative-design"}:
                         active_controller = self.p11_routing
                     elif route["entry"] in {f"N2D-ENTRY-P{i}" for i in range(1, 10)}:
                         active_controller = self.screenplay_controller

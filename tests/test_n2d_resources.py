@@ -236,7 +236,7 @@ class ResourceTests(unittest.TestCase):
     def test_skill_task_and_module_anchors_are_markdown_headings(self):
         root = Path(__file__).resolve().parents[1]
         anchor_id = (r"N2D-(?:P\d+-(?:T|M)\d+"
-                     r"|P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-(?:T|M)\d+"
+                     r"|P11-(?:ACT|CAM|BLOCK|EDIT|FIGHT|VFX|DIR)-(?:T|M)\d+"
                      r"|ENTRY-P\d+-T\d+)\b")
         for path in (root / ".agents/skills").rglob("*.md"):
             lines = path.read_text(encoding="utf-8").splitlines()
@@ -270,7 +270,7 @@ class ResourceTests(unittest.TestCase):
         self.assertNotIn("Next module", complete)
 
     def test_horizontal_package_module_boundaries(self):
-        packages = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY", "DIR")
+        packages = ("ACT", "CAM", "BLOCK", "EDIT", "FIGHT", "VFX", "DIR")
         for package in packages:
             source = "\n".join([
                 f"<!-- N2D-P11-{package}-M01 -->",
@@ -287,7 +287,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertNotIn(f"N2D-P11-{package}-M02", result)
 
     def test_horizontal_package_task_boundaries(self):
-        packages = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY", "DIR")
+        packages = ("ACT", "CAM", "BLOCK", "EDIT", "FIGHT", "VFX", "DIR")
         for package in packages:
             source = "\n".join([
                 f"<!-- N2D-P11-{package}-T01 -->",
@@ -880,7 +880,7 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p10-m08", ids("N2D-P11-T02", {"complex_space": True}))
         self.assertIn("n2d-p10-tpl-white-block", ids("N2D-P11-T02", {"complex_space": True}))
         self.assertNotIn("n2d-p10-m08", ids("N2D-P11-T02", {"complex_space": False}))
-        self.assertIn("style-fit", ids("N2D-P11-T03", {"real_action": False, "martial_action": False, "fantasy_action": False, "style_fit": True}))
+        self.assertIn("style-fit", ids("N2D-P11-T03", {"style_fit": True}))
         self.assertIn("n2d-p11-m08", ids("N2D-P11-T04", {"storyboard_artifact": True}))
         self.assertNotIn("n2d-p11-m08", ids("N2D-P11-T04", {"storyboard_artifact": False}))
         for task_id in ("N2D-P11-T02", "N2D-P11-T03", "N2D-P11-T04"):
@@ -1864,7 +1864,7 @@ class ResourceTests(unittest.TestCase):
             ids = {item["id"] for item in result["resources"]}
             self.assertTrue({"n2d-p11-block-m02", "n2d-p11-block-m04",
                              "n2d-p11-professional-review-contract"} <= ids)
-            self.assertFalse(any(re.fullmatch(r"n2d-p11-(block|act|real|martial|fantasy|edit)-t[0-9]+", x)
+            self.assertFalse(any(re.fullmatch(r"n2d-p11-(block|act|fight|vfx|edit)-t[0-9]+", x)
                                  for x in ids))
             self.assertEqual(result["dependencies"], [])
 
@@ -1984,7 +1984,7 @@ class ResourceTests(unittest.TestCase):
                              "n2d-p11-m08", "n2d-p11-tpl-panel",
                              "n2d-p11-professional-review-contract"} <= set(ids))
             self.assertNotIn("n2d-p10-tpl-white-block", ids)
-            self.assertFalse(any(re.fullmatch(r"n2d-p11-(act|cam|real|martial|fantasy|edit)-t[0-9]+", x)
+            self.assertFalse(any(re.fullmatch(r"n2d-p11-(act|cam|fight|vfx|edit)-t[0-9]+", x)
                                  for x in ids))
             self.assertEqual(result["dependencies"], [])
 
@@ -2260,7 +2260,7 @@ class ResourceTests(unittest.TestCase):
                              "n2d-p11-tpl-panel", "n2d-p11-professional-review-contract",
                              "p11-horizontal-call-contract"} <= set(ids))
             self.assertNotIn("workflow-anchors", ids)
-            self.assertFalse(any(re.fullmatch(r"n2d-p11-(act|cam|block|real|martial|fantasy)-t[0-9]+", x)
+            self.assertFalse(any(re.fullmatch(r"n2d-p11-(act|cam|block|fight|vfx)-t[0-9]+", x)
                                  for x in ids))
             self.assertEqual(result["dependencies"], [])
         for rid in ("n2d-p12-tpl-segment", "n2d-p12-tpl-sound", "n2d-p12-tpl-boundary"):
@@ -2320,297 +2320,25 @@ class ResourceTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             self.assertEqual(actual + "\n<!-- N2D-P11-ACT-M99 -->\nleaked next module\n", expected)
 
-    def test_real_independent_tasks_and_exact_module_extraction(self):
-        root = Path(__file__).resolve().parents[1]
-        for n in range(1, 4):
-            tid = f"N2D-P11-REAL-T{n:02d}"
-            result = task(tid)
-            self.assertEqual(result["dependency_order"], [])
-            ids = {r["id"] for r in result["resources"]}
-            self.assertEqual({rid for rid in ids if "-real-" in rid},
-                             {tid.lower(), "n2d-p11-real-m01", "n2d-p11-real-m06"})
-            self.assertIn("n2d-p11-tpl-shot", ids)
-            self.assertEqual("n2d-p11-m09" in ids, n > 1)
-            self.assertEqual("n2d-p11-professional-review-evidence" in ids, n > 1)
-            self.assertNotIn("n2d-p11-professional-review-contract", ids)
-            body = resource(tid.lower())["content"]
-            self.assertEqual([x for x in heading_anchors(body) if re.fullmatch(r"N2D-P11-REAL-T\d+", x)], [tid])
-        for n in range(1, 7):
-            item = resource(f"n2d-p11-real-m{n:02d}")
-            source = (root / ".agents" / "skills" / item["path"]).read_text(encoding="utf-8")
-            self.assertEqual(item["content"].strip(), source.strip())
+    def test_retired_tasks_never_resolve_in_current_install(self):
+        from production_records import RETIRED_ACTION_TASKS
+        self.assertEqual(len(RETIRED_ACTION_TASKS), 9)
+        for tid in RETIRED_ACTION_TASKS:
+            with self.assertRaises(ConfigError):
+                task(tid)
 
-    def test_real_conditions_and_absent_branches(self):
-        cases = {
-            "body_motion": "real-m02", "dynamic_state": "m07 tpl-state world-state-contract real-m02",
-            "motion_continuity": "real-m02 tpl-state", "action_camera": "real-m03 real-m02 cam-m01",
-            "style_signature": "real-m04", "multi_person": "real-m05",
-            "complex_action": "combat-construction-and-load", "camera_geometry": "cam-m02",
-            "camera_optics": "cam-m03", "camera_movement": "cam-m04", "camera_framing": "cam-m05",
-            "acting_reaction": "act-m02 act-m04", "acting_dialogue": "act-m03",
-            "spatial_layout": "block-m02 block-m06", "crowd_layout": "real-m05 block-m04",
-            "prop_interaction": "block-m05 real-m02", "shot_assembly": "edit-m02",
-            "transition_design": "edit-m03", "continuity_boundary": "edit-m04",
-            "cross_professional_review": "professional-review-contract",
-            "upstream_recovery": "professional-review-contract",
-        }
-        tid = "N2D-P11-REAL-T01"
-        self.assertEqual(set(task(tid)["optional_context_choices"]), set(cases))
-        baseline = {r["id"] for r in task(tid, context=dict.fromkeys(cases, False))["resources"]}
-        for key, names in cases.items():
-            with self.subTest(key=key):
-                ids = {r["id"] for r in task(tid, context={key: True})["resources"]}
-                self.assertTrue({("workflow-anchors" if name == "workflow-anchors" else "n2d-p11-" + name) for name in names.split()} <= ids - baseline)
-                self.assertEqual("n2d-p11-real-m05" in ids, key in {"multi_person", "crowd_layout"})
-                self.assertEqual("n2d-p11-real-m04" in ids, key == "style_signature")
-        style = resource("n2d-p11-real-m04")
-        self.assertTrue(style["path"].endswith("/realistic-combat-style-index.md"))
-        self.assertIn("速查索引", style["content"])
-        self.assertIn("风格详解卡：统一写作结构", style["content"])
-        self.assertNotIn("n2d-p11-real-m03", baseline)
-
-    def test_real_composite_does_not_execute_other_tasks(self):
-        for n in range(1, 4):
-            tid = f"N2D-P11-REAL-T{n:02d}"
-            context = dict.fromkeys(task(tid)["optional_context_choices"], True)
-            result = task(tid, context=context)
-            ids = [r["id"] for r in result["resources"]]
-            self.assertEqual(result["dependency_order"], [])
-            self.assertEqual(len(ids), len(set(ids)))
-            self.assertEqual([rid for rid in ids if re.search(r"-t\d+$", rid)], [tid.lower()])
-            for pack in ("act", "cam", "block", "edit"):
-                self.assertIn(f"p11-{pack}-entry", ids)
-            for m in range(1, 7):
-                self.assertIn(f"n2d-p11-real-m{m:02d}", ids)
-            self.assertLess(ids.index("n2d-p11-real-m02"), ids.index("n2d-p11-real-m03"))
-
-    def test_real_invalid_context_anchors_and_dependencies(self):
-        for invalid in ("true", 1, None, []):
-            with self.assertRaises(ConfigError) as error:
-                task("N2D-P11-REAL-T02", context={"action_camera": invalid})
-            self.assertEqual(error.exception.code, "INVALID_CONTEXT")
-        rid = "n2d-p11-real-m04"
-        item = resource(rid)
-        for source, code in [(item["content"], "ANCHOR_MISSING"),
-                             (item["content"] * 2, "ANCHOR_AMBIGUOUS")]:
-            with self.assertRaises(ConfigError) as error:
-                extract(source, item["anchor"] if code == "ANCHOR_AMBIGUOUS" else "WRONG")
-            self.assertEqual(error.exception.code, code)
-        for dep, code in [("missing", "RESOURCE_NOT_FOUND"), (rid, "RESOURCE_DEPENDENCY_CYCLE")]:
-            with self.assertRaises(ConfigError) as error:
-                dependency_order([rid], {rid: {"dependencies": [dep]}},
-                                 "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
-            self.assertEqual(error.exception.code, code)
-
-    def test_martial_tasks_and_complete_sources(self):
-        root = Path(__file__).resolve().parents[1]
-        for n in range(1, 4):
-            tid = f"N2D-P11-MARTIAL-T{n:02d}"
-            result = task(tid)
-            self.assertEqual(result["dependency_order"], [])
-            resources = {r["id"]: r["content"] for r in result["resources"]}
-            self.assertEqual([x for x in heading_anchors(resources[tid.lower()]) if re.fullmatch(r"N2D-P11-MARTIAL-T\d+", x)], [tid])
-            self.assertEqual({i for i in resources if "-martial-" in i},
-                             {tid.lower(), "n2d-p11-martial-m01", "n2d-p11-martial-m06"})
-            self.assertIn("n2d-p11-tpl-shot", resources)
-            self.assertEqual("n2d-p11-combat-construction-and-load" in resources, n == 1)
-            self.assertEqual("n2d-p11-m09" in resources, n > 1)
-            self.assertEqual("n2d-p11-professional-review-contract" in resources, False)
-            self.assertEqual("n2d-p11-professional-review-evidence" in resources, n > 1)
-            if n == 3:
-                self.assertTrue({"n2d-p11-tpl-space", "n2d-p11-tpl-state"} <= resources.keys())
-        for suffix in [f"m{i:02d}" for i in range(1, 7)] + ["character-styles", "scene-presets"]:
-            item = resource("n2d-p11-martial-" + suffix)
-            self.assertEqual(item["content"].strip(), (root / ".agents" / "skills" / item["path"]).read_text(encoding="utf-8").strip())
-
-    def test_martial_preset_selection_is_independent_and_ordered(self):
-        prefix = "n2d-p11-martial-"
-        for n in range(1, 4):
-            for character in (False, True):
-                for scene in (False, True):
-                    result = task(f"N2D-P11-MARTIAL-T{n:02d}", context={
-                        "character_style": character, "scene_preset": scene})
-                    paths = {r["id"]: r["path"] for r in result["resources"]}
-                    self.assertEqual(prefix + "m04" in paths, character or scene)
-                    for enabled, suffix, filename in (
-                        (character, "character-styles", "character-martial-styles.md"),
-                        (scene, "scene-presets", "scene-and-visual-style-presets.md"),
-                    ):
-                        self.assertEqual(prefix + suffix in paths, enabled)
-                        if enabled:
-                            self.assertLess(list(paths).index(prefix + "m04"), list(paths).index(prefix + suffix))
-                            self.assertEqual(Path(paths[prefix + suffix]), Path(paths[prefix + "m04"]).with_name(filename))
-
-    def test_martial_conditional_methods_and_shared_contracts(self):
-        cases = {
-            "body_motion": "martial-m02", "motion_continuity": "martial-m02 tpl-state",
-            "dynamic_state": "m07 tpl-state world-state-contract", "action_camera": "martial-m03 cam-m01",
-            "multi_person": "martial-m05 block-m04 cam-m01 tpl-space tpl-state combat-construction-and-load",
-            "camera_geometry": "cam-m02", "camera_optics": "cam-m03", "camera_movement": "cam-m04",
-            "camera_framing": "cam-m05", "complex_action": "combat-construction-and-load",
-            "acting_reaction": "act-m02 act-m04", "acting_dialogue": "act-m03",
-            "spatial_layout": "block-m02 block-m06 tpl-space", "prop_interaction": "block-m05 martial-m02",
-            "shot_assembly": "edit-m02", "transition_design": "edit-m03", "continuity_boundary": "edit-m04",
-            "mixed_mechanism": "martial-m04", "vfx_handoff": "tpl-vfx",
-            "storyboard_previsualization": "m08 tpl-panel", "character_style": "martial-character-styles",
-            "scene_preset": "martial-scene-presets", "cross_professional_review": "professional-review-contract",
-            "upstream_recovery": "professional-review-contract",
-        }
-        tid = "N2D-P11-MARTIAL-T02"
-        self.assertEqual(set(task(tid)["optional_context_choices"]), set(cases))
-        base = {r["id"] for r in task(tid, context=dict.fromkeys(cases, False))["resources"]}
-        for key, names in cases.items():
-            with self.subTest(key=key):
-                ids = {r["id"] for r in task(tid, context={key: True})["resources"]}
-                self.assertTrue({("workflow-anchors" if name == "workflow-anchors" else "n2d-p11-" + name) for name in names.split()} <= ids)
-                self.assertEqual("n2d-p11-martial-m05" in ids, key == "multi_person")
-                self.assertEqual("n2d-p11-martial-m04" in ids, key in {"character_style", "scene_preset", "mixed_mechanism"})
-                if key in {"multi_person", "action_camera"}:
-                    self.assertNotIn("n2d-p11-martial-m02", ids)
-                self.assertTrue(ids - base)
-        for n in range(1, 4):
-            tid = f"N2D-P11-MARTIAL-T{n:02d}"
-            result = task(tid, context=dict.fromkeys(cases, True))
-            ids = [r["id"] for r in result["resources"]]
-            self.assertEqual(len(ids), len(set(ids)))
-            self.assertEqual([i for i in ids if re.search(r"-t\d+$", i)], [tid.lower()])
-            self.assertTrue({f"n2d-p11-martial-m{i:02d}" for i in range(1, 7)} <= set(ids))
-            self.assertEqual(result["dependency_order"], [])
-
-    def test_martial_rejects_invalid_context_and_broken_resources(self):
-        for invalid in (None, 1, "false", []):
-            with self.assertRaises(ConfigError) as error:
-                task("N2D-P11-MARTIAL-T01", context={"character_style": invalid})
-            self.assertEqual(error.exception.code, "INVALID_CONTEXT")
-        item = resource("n2d-p11-martial-m04")
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            registry = root / ".agents/skills/storyboard-director/references/resource-registry.json"
-            registry.parent.mkdir(parents=True)
-            source = root / "index.md"
-            for content, deps, code in (
-                (None, [], "RESOURCE_UNREADABLE"), ("# Missing", [], "ANCHOR_MISSING"),
-                (item["content"] * 2, [], "ANCHOR_AMBIGUOUS"),
-                (item["content"], ["missing"], "RESOURCE_NOT_FOUND"),
-                (item["content"], [item["id"]], "RESOURCE_DEPENDENCY_CYCLE"),
-            ):
-                entry = {"id": item["id"], "path": source.name, "kind": "markdown",
-                         "anchor": item["anchor"], "dependencies": deps}
-                registry.write_text(json.dumps({"schema_version": 1, "resources": [entry]}), encoding="utf-8")
-                if content is not None:
-                    source.write_text(content, encoding="utf-8")
-                with self.assertRaises(ConfigError) as error:
-                    resource(item["id"], root=root)
-                self.assertEqual(error.exception.code, code)
-
-class FantasyResourceTests(unittest.TestCase):
-    prefix = "n2d-p11-fantasy-"
-
-    def assemble(self, number=1, **context):
-        tid = f"N2D-P11-FANTASY-T{number:02d}"
-        result = task(tid, context=context)
-        self.assertEqual(result["dependency_order"], [])
-        ids = [r["id"] for r in result["resources"]]
-        self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual([i for i in ids if re.search(r"-t\d+$", i)], [tid.lower()])
-        return {r["id"]: r["content"] for r in result["resources"]}
-
-    def test_independent_tasks_and_source_coverage(self):
-        root = Path(__file__).resolve().parents[1]
-        for n in range(1, 4):
-            tid = f"N2D-P11-FANTASY-T{n:02d}"
-            base = self.assemble(n)
-            expected_base = {tid.lower(), self.prefix + "m01", self.prefix + "m07", "n2d-p11-m01",
-                             "p11-horizontal-call-contract", "production-delivery-contract"}
-            if n >= 2:
-                expected_base.add("n2d-p11-professional-review-evidence")
-            self.assertEqual(set(base), expected_base)
-            self.assertEqual([x for x in heading_anchors(base[tid.lower()]) if re.fullmatch(r"N2D-P11-FANTASY-T\d+", x)], [tid])
-            keys = task(tid)["optional_context_choices"]
-            self.assertEqual(base, self.assemble(n, **dict.fromkeys(keys, False)))
-            combined = self.assemble(n, **dict.fromkeys(keys, True))
-            self.assertTrue({self.prefix + f"m{i:02d}" for i in range(1, 8)} <= combined.keys())
-            self.assertTrue({f"p11-{pack}-entry" for pack in ("act", "cam", "block", "edit")} <= combined.keys())
-        # Reassemble each segmented file in source order to detect gaps and overlap.
-        files = {}
-        for rid, entry in index(root, "resource-registry.json", "resources").items():
-            if (rid.startswith(self.prefix) or rid == "n2d-p11-tpl-vfx") and "/references/" in entry["path"]:
-                files.setdefault(entry["path"], []).append(combined[rid])
-        self.assertEqual(len(files), 11)
-        for path, fragments in files.items():
-            source = (root / ".agents" / "skills" / path).read_text(encoding="utf-8")
-            self.assertEqual("".join(sorted(fragments, key=source.index)), source, path)
-
-    def test_camera_section_boundaries(self):
-        for key, expected in (("action_camera", "12367"), ("protective_feedback", "123567"),
-                              ("close_action", "1234567")):
-            data = self.assemble(**{key: True})
-            self.assertTrue({"p11-cam-entry", "n2d-p11-cam-m01", "n2d-p11-tpl-shot"} <= data.keys())
-            sections = [s for rid, body in data.items()
-                        if rid == self.prefix + "m03" or rid.startswith(self.prefix + "camera-")
-                        for s in re.findall(r"^#{2,3}\s+(?:N2D-[A-Za-z0-9-]+｜)?(\d+)\.", body, re.M)]
-            self.assertEqual(sorted(sections), list(expected))
-        remote = self.assemble(2, persistent_effect=True, camera_optics=True)
-        self.assertNotIn(self.prefix + "camera-close", remote)
-        self.assertNotIn(self.prefix + "camera-feedback", remote)
-        self.assertIn("n2d-p11-cam-m03", remote)
-
-    def test_presets_and_artifact_are_independent(self):
-        choices = {"character_signature": "preset-character", "scene_preset": "preset-scene",
-                   "visual_style": "preset-style", "artifact_design": "m06"}
-        for mask in range(16):
-            ctx = {key: bool(mask & (1 << i)) for i, key in enumerate(choices)}
-            data = self.assemble(3, **ctx)
-            for key, suffix in choices.items():
-                self.assertEqual(self.prefix + suffix in data, ctx[key])
-            self.assertEqual(self.prefix + "presets" in data, bool(mask & 7))
-            self.assertEqual(self.prefix + "m02" in data, ctx["artifact_design"])
-
-    def test_scale_and_battlefield_branches(self):
-        cases = {
-            "scale_domain": "m04", "formations": "m04 formations", "ink_vfx": "m02 m04 ink",
-            "ultimate_arrays": "m04 formations arrays",
-            "battlefield": "m05 battle-color battle-scale battle-background",
-            "continuous_motion": "m05 battle-motion", "form_change": "m02 m05 battle-change m06",
-            "long_take_battle": "m03 m05 battle-color battle-scale battle-background",
-        }
-        scope = set(" ".join(cases.values()).split())
-        for key, names in cases.items():
-            data = self.assemble(**{key: True})
-            self.assertEqual({s for s in scope if self.prefix + s in data}, set(names.split()), key)
-        data = self.assemble(2, ultimate_arrays=True, ink_vfx=True, long_take_battle=True)
-        self.assertTrue({"n2d-p11-block-m04", "n2d-p11-cam-m04", "n2d-p11-tpl-space",
-                         "n2d-p11-combat-construction-and-load", self.prefix + "arrays",
-                         self.prefix + "ink", self.prefix + "formations"} <= data.keys())
-        self.assertNotIn(self.prefix + "camera-close", data)
-
-    def test_state_review_and_recovery(self):
-        for key in ("persistent_effect", "dynamic_state", "continuous_motion", "form_change"):
-            data = self.assemble(2, **{key: True})
-            self.assertTrue({"n2d-p11-m07", "n2d-p11-tpl-state", "n2d-p11-world-state-contract"} <= data.keys())
-        data = self.assemble(3, upstream_recovery=True, director_review=True, complex_action=True,
-                             dynamic_cast=True, storyboard_previsualization=True)
-        self.assertTrue({"n2d-p11-professional-review-contract", "n2d-p11-m09",
-                         "n2d-p11-tpl-panel", "p11-horizontal-call-contract"} <= data.keys())
-        self.assertNotIn("workflow-anchors", data)
-
-    def test_invalid_decisions_and_broken_section_links(self):
-        for invalid in (1, "true", None, []):
-            with self.assertRaises(ConfigError) as err:
-                self.assemble(close_action=invalid)
-            self.assertEqual(err.exception.code, "INVALID_CONTEXT")
-        rid = self.prefix + "camera-close"
-        item = resource(rid)
-        for content, code in [("", "ANCHOR_MISSING"), (item["content"] * 2, "ANCHOR_AMBIGUOUS")]:
-            with self.assertRaises(ConfigError) as err:
-                extract(content, item["anchor"])
-            self.assertEqual(err.exception.code, code)
-        for dep, code in [("missing", "RESOURCE_NOT_FOUND"), (rid, "RESOURCE_DEPENDENCY_CYCLE")]:
-            with self.assertRaises(ConfigError) as err:
-                dependency_order([rid], {rid: {"dependencies": [dep]}},
-                                 "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
-            self.assertEqual(err.exception.code, code)
-
+    def test_new_professional_task_boundaries(self):
+        for owner in ("FIGHT", "VFX"):
+            for mode in (1, 2, 3):
+                tid = f"N2D-P11-{owner}-T0{mode}"
+                rows = task(tid)["resources"]
+                content = next(x["content"] for x in rows if x["id"] == tid.lower())
+                self.assertEqual(re.findall(r"N2D-P11-[A-Z]+-T\d+", content), [tid])
+                for key in ("action_camera", "body_motion", "spell_energy", "vfx_handoff"):
+                    with self.assertRaises(ConfigError):
+                        task(tid, context={key: True})
+                with self.assertRaises(ConfigError):
+                    task(tid, context={"upstream_recovery": "false"})
 
     def test_act_au_dictionary_covers_au_inventory_without_provenance_material(self):
         root = Path(__file__).resolve().parents[1]
@@ -2784,14 +2512,13 @@ class HorizontalDispatchTests(unittest.TestCase):
         rows = [line for line in controller.splitlines() if line.startswith("|") and "N2D-ENTRY-P11-" in line]
         cases = {"ACT": ("dialogue_or_listening", "act-m03"), "CAM": ("optics_and_focus", "cam-m03"),
                  "BLOCK": ("spatial_layout", "block-m02"), "EDIT": ("shot_assembly", "edit-m02"),
-                 "REAL": ("body_motion", "real-m02"), "MARTIAL": ("character_style", "martial-character-styles"),
-                 "FANTASY": ("protective_feedback", "fantasy-camera-feedback"),
+                 "FIGHT": (None, "fight-m02"), "VFX": (None, "tpl-vfx"),
                   "DIR": ("perspective", "dir-m02")}
         seen = set()
         for row in rows:
             for tid in re.findall(r"N2D-P11-[A-Z]+-T\d+", row):
                 key, suffix = cases[tid.split("-")[2]]
-                context = {key: True}
+                context = {key: True} if key else {}
                 if key == "perspective":
                     context.update({
                         "audience_information": True, "dramatic_beats": False,
@@ -2806,11 +2533,11 @@ class HorizontalDispatchTests(unittest.TestCase):
                     self.assertIn(tid.lower(), ids)
                     self.assertFalse(any(re.fullmatch(r"n2d-p11-t\d+", i) for i in ids))
                     if key in {"dialogue_or_listening", "optics_and_focus", "spatial_layout"}:
-                        self.assertFalse(any(re.match(r"n2d-p11-(real|martial|fantasy)-", i) for i in ids))
-                    if key == "protective_feedback":
-                        self.assertNotIn("n2d-p11-fantasy-camera-close", ids)
+                        self.assertFalse(any(re.match(r"n2d-p11-(fight|vfx)-", i) for i in ids))
+                    if tid.startswith("N2D-P11-VFX-"):
+                        self.assertNotIn("n2d-p11-fight-m02", ids)
                     seen.add(tid)
-        self.assertEqual(len(seen), 24)
+        self.assertEqual(len(seen), 21)
 
     def test_vertical_director_tasks_load_dir_handoffs_without_vertical_dependencies(self):
         t01 = task("N2D-P11-T01")
@@ -2835,8 +2562,8 @@ class HorizontalDispatchTests(unittest.TestCase):
         self.assertIn("N2D-P11-TPL-BEAT", rows["n2d-p11-m01"])
 
     def test_extracted_director_tasks_preserve_specialist_handoffs(self):
-        for number, packs in [(2, ("ACT", "BLOCK")), (3, ("CAM", "REAL", "MARTIAL", "FANTASY")),
-                              (4, ("EDIT",)), (5, ("ACT", "BLOCK", "CAM", "REAL", "MARTIAL", "FANTASY", "EDIT"))]:
+        for number, packs in [(2, ("ACT", "BLOCK")), (3, ("CAM", "FIGHT", "VFX")),
+                              (4, ("EDIT",)), (5, ("ACT", "BLOCK", "CAM", "FIGHT", "VFX", "EDIT"))]:
             content = resource(f"n2d-p11-t{number:02d}")["content"]
             suffix = "T03" if number == 5 else "T01"
             for pack in packs:
@@ -2907,24 +2634,19 @@ class P11LegacyModuleCutoverTests(unittest.TestCase):
         vfx_entry = registry["n2d-p11-tpl-vfx"]
         self.assertEqual(
             vfx_entry["path"],
-            "fantasy-combat-design/references/templates-and-review.md",
+            "visual-effects-design/SKILL.md",
         )
         self.assertEqual(vfx_entry["anchor"], "N2D-P11-TPL-VFX")
         self.assertFalse(vfx_entry.get("include_nested_anchors", False))
         self.assertEqual(sum(item.get("anchor") == "N2D-P11-TPL-VFX" for item in registry.values()), 1)
         vfx = resource("n2d-p11-tpl-vfx", root=root)
         self.assertIn("剧本机制及定位", vfx["content"])
-        self.assertIn("持续/消散及后态", vfx["content"])
+        self.assertIn("持续、消散与后态", vfx["content"])
 
-        # FANTASY-M07 and its nested template are extracted as disjoint resources.
-        fantasy_review = resource("n2d-p11-fantasy-m07", root=root)
-        self.assertNotIn("<!-- N2D-P11-TPL-VFX -->", fantasy_review["content"])
-        dependency_ids = [item["id"] for item in fantasy_review["resolved_dependencies"]]
-        self.assertNotIn("n2d-p11-tpl-vfx", dependency_ids)
-        fantasy_plain = task("N2D-P11-FANTASY-T01", root=root, context={"spell_energy": False})
-        self.assertNotIn("n2d-p11-tpl-vfx", [item["id"] for item in fantasy_plain["resources"]])
-        fantasy_vfx = task("N2D-P11-FANTASY-T01", root=root, context={"spell_energy": True})
-        self.assertIn("n2d-p11-tpl-vfx", [item["id"] for item in fantasy_vfx["resources"]])
+        effect = resource("n2d-p11-tpl-vfx", root=root)
+        self.assertEqual(effect["path"], "visual-effects-design/SKILL.md")
+        self.assertNotIn("N2D-P11-VFX-T01", effect["content"])
+
 
     def test_p11_t02_and_t03_assemble_only_new_specialist_routes(self):
         root = Path(__file__).resolve().parents[1]
@@ -2937,24 +2659,15 @@ class P11LegacyModuleCutoverTests(unittest.TestCase):
 
         camera_only = task(
             "N2D-P11-T03", root=root,
-            context={"real_action": False, "martial_action": False,
-                     "fantasy_action": False, "style_fit": False},
+            context={"style_fit": False},
         )
         camera_ids = [item["id"] for item in camera_only["resources"]]
-        self.assertIn("n2d-p11-cam-t01", camera_ids)
+        self.assertNotIn("n2d-p11-cam-t01", camera_ids)
         for specialist in ("n2d-p11-real-t01", "n2d-p11-martial-t01",
                            "n2d-p11-fantasy-t01"):
             self.assertNotIn(specialist, camera_ids)
 
-        mixed = task(
-            "N2D-P11-T03", root=root,
-            context={"real_action": True, "martial_action": True,
-                     "fantasy_action": True, "style_fit": False},
-        )
-        mixed_ids = [item["id"] for item in mixed["resources"]]
-        self.assertIn("n2d-p11-cam-t01", mixed_ids)
-        for specialist in ("n2d-p11-real-t01", "n2d-p11-martial-t01",
-                           "n2d-p11-fantasy-t01"):
-            self.assertIn(specialist, mixed_ids)
+        for k in ("fight", "vfx"):
+            self.assertNotIn(f"n2d-p11-{k}-t01", camera_ids)
         for legacy in ("n2d-p11-m04", "n2d-p11-m05", "n2d-p11-m06"):
-            self.assertNotIn(legacy, mixed_ids)
+            self.assertNotIn(legacy, camera_ids)

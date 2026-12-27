@@ -1,6 +1,6 @@
 ---
 name: storyboard-director
-description: 统筹用户已授权剧本的 P10—P14 AI影视制作提示词开发，包括视觉资产、导演分镜、八个P11横向专业包（含DIR导演叙事）、镜头/生成段提示词、声音剪辑及最终覆盖审查验收。适用于制作项目独立初始化、直接接收外部只读剧本、阶段路由、局部修订、制作域跨专业回退与验收协调。
+description: 统筹用户已授权剧本的 P10—P14 AI影视制作提示词开发，包括视觉资产、导演分镜、七个P11横向专业包（含DIR导演叙事）、镜头/生成段提示词、声音剪辑及最终覆盖审查验收。适用于制作项目独立初始化、直接接收外部只读剧本、阶段路由、局部修订、制作域跨专业回退与验收协调。
 ---
 
 # N2D-ENTRY-STORYBOARD-DIRECTOR｜导演分镜提示词总控（storyboard-director）
@@ -13,7 +13,7 @@ description: 统筹用户已授权剧本的 P10—P14 AI影视制作提示词开
 本技能是 `visual-asset-prompt-design`—`ai-production-prompt-development` 制作提示词开发的独立总控入口，负责本项目初始化、专业技能协调、状态管理与成果验收。
 
 - `visual-asset-prompt-design`：`visual-asset-prompt-design`
-- `storyboard-development`：`storyboard-development` 是唯一整场导演协调主体；并按任务事实调用八个横向专业技能：`acting-performance-design`、`cinematography-design`、`scene-blocking-design`、`editing-and-transition-design`、`realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design`、`director-narrative-design`。
+- `storyboard-development`：`storyboard-development` 是唯一整场导演协调主体；并按任务事实调用七个横向专业技能：`acting-performance-design`、`cinematography-design`、`scene-blocking-design`、`editing-and-transition-design`、`fight-scene-director`、`visual-effects-design`、`director-narrative-design`。
 - `shot-prompt-design`：`shot-prompt-design`
 - `audio-editing-design`：`audio-editing-design`
 - `ai-production-prompt-development`：`ai-production-prompt-development`（阶段验收技能，不是总控）。
@@ -74,9 +74,9 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 | P13 | `audio-editing-design` | `N2D-ENTRY-P13` | 配音、环境/动作声、音乐、声桥及剪辑设计 |
 | P14 | `ai-production-prompt-development` | `N2D-ENTRY-P14` | 覆盖、连续性、引用展开、冲突审查与交付验收 |
 
-### P11 八个横向专业技能路由
+### P11 七个横向专业技能路由
 
-八个横向专业技能均属于 专业能力，不构成额外阶段。依据实际修改对象调用，不因当前阶段或任务熟悉程度省略必需的专业模块。
+七个横向专业技能均属于 专业能力，不构成额外阶段。依据实际修改对象调用，不因当前阶段或任务熟悉程度省略必需的专业模块。
 
 | 专业对象 | 技能 | 责任范围 |
 |---|---|---|
@@ -84,9 +84,8 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 | 摄影 | `cinematography-design` | 机位、构图、镜头光学、运动及视觉连续性 |
 | 空间/群像调度 | `scene-blocking-design` | 空间拓扑、人物站位、路径、轴线和群体运动 |
 | 剪辑/转场 | `editing-and-transition-design` | 镜间关系、切点、转场及节奏组织 |
-| 写实动作 | `realistic-combat-design` | 写实动作因果、接触、反馈与战术可读性 |
-| 武侠动作 | `martial-combat-design` | 武侠动作设计、武器/招式与动作节奏 |
-| 玄幻动作 | `fantasy-combat-design` | 术法、特效动作机制、视觉反馈及规则连续性 |
+| 动作分镜 | `fight-scene-director` | 完整追逐与交锋，含动作特效 |
+| 视觉特效 | `visual-effects-design` | 独立效果、异象与特效转场 |
 | 导演叙事 | `director-narrative-design` | 导演剧本解读、叙事视角、观众信息与悬念、戏剧行动/节拍、观众情绪/张力、叙事时空、视觉修辞、类型媒介策略及 VO/OS 叙事功能 |
 
 完整专业任务分流及授权执行必须读取 `references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 与 `references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`。
