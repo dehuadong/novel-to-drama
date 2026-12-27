@@ -710,7 +710,7 @@ def verify_entry_text(entries, bodies):
         if scene not in previous or previous[scene] == figure:
             text += " " + values["白模"]
         if ("待补站位" in text or not re.search(rf"图{figure}(?![0-9])", text)):
-            where = {k:entry[k] for k in ("unit","segment_id","occurrence","shot_ref","start_ms")}
+            where = {k:entry[k] for k in ("unit","scene_id","segment_id","occurrence","shot_ref","start_ms") if k in entry}
             raise Error("WHITE_BLOCK_ENTRY_STATE_MISMATCH", f"{where} 请回原镜登记图{figure}",
                         diagnostic=dict(field="调度",actual=text,limit=f"图{figure}",evidence=where))
         previous[scene] = figure
@@ -728,7 +728,7 @@ def entry_signature(state):
             ordered(state["prop_positions"]))
 
 
-def entry_points(boards, segments, unit):
+def entry_points(boards, segments, unit, *, source_only=False):
     """Project each occurrence on its source clock, including a return to a prior scene."""
     from production_records import white_state_at, validate_placement
     scenes = {r["payload"]["scene_id"]: r["payload"] for r in boards}
@@ -745,7 +745,9 @@ def entry_points(boards, segments, unit):
             validate_placement(state)
             signature = (scene, entry_signature(state))
             if signature != previous:
-                yield dict(unit=unit, segment_id=sid, occurrence=index, scene_id=scene,
+                # A director's shot has its own clock, not a generation occurrence.
+                position = {} if source_only else dict(segment_id=sid, occurrence=index)
+                yield dict(unit=unit, **position, scene_id=scene,
                            shot_ref=span["shot_ref"], phase_refs=span["phase_refs"],
                            start_ms=span["start_ms"], revision=segment["revision"],
                            state=state, binding=span.get("entry_ref"),

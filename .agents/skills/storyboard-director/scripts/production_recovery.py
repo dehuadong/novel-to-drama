@@ -314,7 +314,7 @@ def audit_return(state, issues, due, unit, tasks):
     boundary = context.get("completed_boundary")
     replayed = [t for t in tasks if t["task"] == task_id]
     locator = context.get("locator")
-    if context.get("kind") == RECOVERY_KIND:
+    if context.get("kind") == RECOVERY_KIND and not locator:
         locator = {key: context.get(key) for key in ("path", "segment_id", "source_record")}
     if not context and len(replayed) == 1 and len(replayed[0]["targets"]) == 1:
         # A re-located target is not proof of how far its author had progressed.
@@ -368,12 +368,11 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
         if (state["current_task"] not in ("N2D-P11-T04","N2D-P11-T05","N2D-P12-T01","N2D-P12-T03")
                 or request.get("original_task") != state["current_task"]):
             raise ConfigError("ACTIVE_TASK_MISMATCH", str(state["current_task"]))
-        for k in ("unit","segment_id","source_record","completed_boundary"):
+        for k in ("unit","source_record","completed_boundary"):
             if not isinstance(request.get(k),str) or not request[k].strip():
                 raise ConfigError("MISSING_FIELD",k)
-        if type(request.get("occurrence")) is not int:
-            raise ConfigError("MISSING_FIELD","occurrence")
-        item = {k:request[k] for k in ("original_task","unit","segment_id","source_record","occurrence","completed_boundary")}
+        item = {k: request[k] for k in ("original_task", "unit", "source_record", "completed_boundary",
+                                         "segment_id", "occurrence") if k in request}
     else:
         if len(pending) != 1 or pending[0][1].get("recovery_id") != recovery_id:
             raise ConfigError("RECOVERY_CONTEXT_NOT_UNIQUE",recovery_id)
@@ -389,13 +388,28 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
     source = _storyboard_for_shot(local,item["source_record"])
     boards, plan = board_plan(data,state,rows,source, execution=item["original_task"].startswith("N2D-P12-"))
     entries = plan["entries"]
-    matches = [e for e in entries if e["unit"] == item["unit"] and e["segment_id"] == item["segment_id"]
-               and e["occurrence"] == item["occurrence"] and e["shot_ref"] == item["source_record"]]
+    source_only = plan.get("source_only", False)
+    keys = ("unit", "scene_id", "shot_ref", "phase_refs", "start_ms", "revision")
+    if source_only:
+        if "segment_id" in item or "occurrence" in item:
+            raise ConfigError("RECOVERY_SCOPE_MISMATCH", "新版源镜不得使用生成段定位")
+    else:
+        if not isinstance(item.get("segment_id"), str) or not item["segment_id"].strip():
+            raise ConfigError("MISSING_FIELD", "segment_id")
+        if type(item.get("occurrence")) is not int:
+            raise ConfigError("MISSING_FIELD", "occurrence")
+        keys += ("segment_id", "occurrence")
+    matches = [e for e in entries if e["unit"] == item["unit"] and e["shot_ref"] == item["source_record"]
+               and (source_only or (e["segment_id"], e["occurrence"]) == (item["segment_id"], item["occurrence"]))]
     if len(matches) != 1:
-        raise ConfigError("RECOVERY_SCOPE_MISMATCH",str(item["source_record"]))
+        raise ConfigError("RECOVERY_SCOPE_MISMATCH", str(item["source_record"]))
     point = matches[0]
     loc = source["source_locator"]
-    locator = {k:point[k] for k in ("unit","scene_id","segment_id","occurrence","shot_ref","phase_refs","start_ms","revision")}
+    locator = {k: point[k] for k in keys}
+    if opening:
+        for key, value in dict(locator, workline=wl).items():
+            if key in request and request[key] != value:
+                raise ConfigError("RECOVERY_SCOPE_MISMATCH", key)
     locator.update(path=loc["path"],completed_boundary=item["completed_boundary"])
     figures, pinned = _entry_snapshot(root, rows, wl)
     protected = {a["artifact_id"]:a["record_sha256"] for a in state["artifacts"]
@@ -410,7 +424,9 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
     if opening:
         if point["action"] == "reuse":
             raise ConfigError("WHITE_BLOCK_ENTRY_STATE_MISMATCH","已有匹配目标，先复用")
-        recovery_id = "entry:" + ":".join(map(str,(wl,item["unit"],item["segment_id"],item["occurrence"])))
+        position = ("source", point["shot_ref"], point["revision"]) if source_only else (
+            point["segment_id"], point["occurrence"])
+        recovery_id = "entry:" + ":".join(map(str, (wl, item["unit"], *position)))
         item.update(kind=RECOVERY_KIND,workline=wl,range=state["range"],source_task=upstream,
                     recovery_id=recovery_id,locator=locator,figures=figures,pinned=pinned,protected=protected,
                     rebuild_geometry=geometry)
@@ -444,5 +460,5 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
     return dict(scope=source["scope"],records=boards,coverage=dict(records=len(boards),entries=len(entries)),
                 diagnostics=[],recovery=item,entry=point,active_task=dict(phase=phase,task=tid),
                 resume_locator=locator,checked_entries=entries,
-                next_check="N2D-P11-T04: 回原镜登记图号，复核相邻入口后再交 P12",
+                next_check=item["original_task"] + ": 回原位置核实图号与相邻入口",
                 assembled_resources={upstream:[r["id"] for r in methods]})

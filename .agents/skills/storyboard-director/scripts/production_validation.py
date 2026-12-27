@@ -344,11 +344,11 @@ def require_entries(plan):
     missing = [e for e in plan["entries"] if e["action"] != "reuse"]
     if missing:
         raise ConfigError("WHITE_BLOCK_REQUIRED", str(missing), diagnostic=dict(
-            field="segment_plan.spans", evidence=missing, actual="missing", limit="同版入口图号"))
+            field="ordered_shots" if plan.get("source_only") else "segment_plan.spans", evidence=missing, actual="missing", limit="同版入口图号"))
 
 
 def board_plan(data, state, rows, board, *, execution=False):
-    from production_records import plan_boards
+    from production_records import match_entries, plan_boards
     from production_resources import model_capability
     from production_storyboard import director_sources, segment_plan
     unit, boards = plan_boards(rows, board["scope"], board["payload"]["scene_id"])
@@ -359,6 +359,7 @@ def board_plan(data, state, rows, board, *, execution=False):
     if not legacy:
         source = director_sources(boards)
         if not execution:
+            source["entries"] = match_entries(rows, boards, source, unit)
             return boards, source
     reference = data.get("production_spec", {}).get("video_model") or {}
     model = reference.get("model_key") or board["payload"].get("model_key")
@@ -373,7 +374,6 @@ def board_plan(data, state, rows, board, *, execution=False):
     else:
         limit = (model_capability(model) or {}).get("max_duration_seconds")
         plan = segment_plan(boards, limit and limit*1000, decisions=state.get("decisions", []), unit=unit)
-    from production_records import match_entries
     plan["entries"] = match_entries(rows, boards, plan, unit)
     return boards, plan
 
