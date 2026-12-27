@@ -178,13 +178,15 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn("声音剪辑节奏", skill)
         self.assertIn("N2D-P13-T04｜声音剪辑、声桥与声画预算", skill)
         self.assertIn("N2D-P13-M04｜5. 声音剪辑与声画关系", guide)
-        self.assertIn("`editing-and-transition-design`已批准的画面镜序、切点/禁切范围", guide)
+        self.assertIn("editing-and-transition-design/SKILL.md#N2D-P11-EDIT-T01", guide)
+        self.assertIn("已批准画面镜序、切点/禁切范围", guide)
         self.assertIn("不得改变、增删或重新批准画面镜序、切点", guide)
         self.assertIn("声音先入（J-cut）", guide)
         self.assertIn("声音后延（L-cut）", guide)
         self.assertIn("声音桥", guide)
-        self.assertIn("`shot-prompt-design`生成段内对白、声音事件及声画同步事实仍以N2D-P12-M07为源", guide)
-        self.assertIn("N2D-P13-M03中已有的Cue ID", guide)
+        self.assertIn("生成段内对白、声音事件及声画同步以 "
+                      "`shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07` 为源", guide)
+        self.assertIn("N2D-P13-M03 中已有的 Cue ID", guide)
         self.assertNotIn("逐段说明切点、动作匹配、视线匹配", guide)
 
     def test_p14_assembly_review_reference_is_wired(self):

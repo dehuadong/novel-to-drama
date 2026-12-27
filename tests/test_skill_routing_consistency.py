@@ -404,7 +404,6 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
 
     def test_p13_optional_professional_subtasks_require_explicit_decisions(self):
         p13 = (SKILL_ROOT / "audio-editing-design/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("bgm_cue_sheet", p13)
         self.assertIn("music_search", p13)
         self.assertIn("original_music_prompt", p13)
         self.assertIn("segment_audio", p13)
@@ -412,6 +411,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("必须明确填写", p13)
         defs = json.loads((SKILL_ROOT / "storyboard-director/references/task-definitions.json").read_text(encoding="utf-8"))
         by_id = {item["id"]: item for item in defs["tasks"]}
+        self.assertNotIn("bgm_cue_sheet", by_id["N2D-P13-T03"].get("optional_context_choices", {}))
         self.assertEqual(set(by_id["N2D-P13-T03"]["context_choices"]),
                          {"music_search", "original_music_prompt"})
         self.assertEqual(set(by_id["N2D-P13-T04"]["context_choices"]), {"segment_audio", "music_cue"})

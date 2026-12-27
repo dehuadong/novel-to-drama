@@ -1158,23 +1158,33 @@ class ResourceTests(unittest.TestCase):
             task("N2D-P13-T03", context={})
         self.assertEqual(error.exception.code, "CONTEXT_REQUIRED")
         for key in choices:
-            with self.subTest(trigger=key):
-                enabled = task_with_context("N2D-P13-T03", context={key: True})
-                disabled = task_with_context("N2D-P13-T03", context={key: False})
-                self.assertIn("n2d-p13-m03", {r["id"] for r in enabled["resources"]})
-                self.assertIn("n2d-p13-m03", {r["id"] for r in disabled["resources"]})
+            with self.assertRaises(ConfigError) as missing:
+                task("N2D-P13-T03", context={key: False})
+            self.assertEqual(missing.exception.code, "CONTEXT_REQUIRED")
+        for search, original in itertools.product((False, True), repeat=2):
+            ctx = {"music_search": search, "original_music_prompt": original}
+            with self.subTest(context=ctx):
+                texts = {r["id"]: r["content"] for r in task("N2D-P13-T03", context=ctx)["resources"]}
+                music = texts["n2d-p13-m03"]
+                for term in ("不造空 Cue", "含单段", "同时提供中英文检索关键词及筛选条件、独立原创音乐文字提示词",
+                             "已批准曲目", "授权状态与剪辑方式", "完整交付不得用开关省略任一项"):
+                    self.assertIn(term, music)
+                self.assertNotRegex(music, r"不要求同时|第\s*7\.4\s*节")
 
     def test_p13_editing_cross_stage_resources_fail_closed(self):
-        with self.assertRaises(ConfigError) as error:
-            task("N2D-P13-T04", context={})
-        self.assertEqual(error.exception.code, "CONTEXT_REQUIRED")
-        for key, resource_id in (("segment_audio", "n2d-p12-m07"),
-                                 ("music_cue", "n2d-p13-m03")):
-            with self.subTest(trigger=key):
-                enabled = {r["id"] for r in task_with_context("N2D-P13-T04", context={key: True})["resources"]}
-                disabled = {r["id"] for r in task_with_context("N2D-P13-T04", context={key: False})["resources"]}
-                self.assertIn(resource_id, enabled)
-                self.assertNotIn(resource_id, disabled)
+        for ctx in ({}, {"segment_audio": True}, {"music_cue": False}):
+            with self.assertRaises(ConfigError) as error:
+                task("N2D-P13-T04", context=ctx)
+            self.assertEqual(error.exception.code, "CONTEXT_REQUIRED")
+        for segment, cue in itertools.product((False, True), repeat=2):
+            ctx = {"segment_audio": segment, "music_cue": cue}
+            with self.subTest(context=ctx):
+                texts = {r["id"]: r["content"] for r in task("N2D-P13-T04", context=ctx)["resources"]}
+                self.assertEqual("n2d-p12-m07" in texts, segment)
+                self.assertEqual("n2d-p13-m03" in texts, cue)
+                self.assertIn("朗读原文：", texts["n2d-p13-m02"])
+                self.assertIn("声音验收及未验证事项", texts["n2d-p13-m04"])
+
     def test_p14_quality_review_reuses_p12_single_source(self):
         result = task_with_context("N2D-P14-T04")
         ids = {item["id"] for item in result["resources"]}
