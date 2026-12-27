@@ -4,17 +4,21 @@
 
 
 ## 职责
-必读 storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07。只读同版 segment_plan，按单元、段号、段内序将 spans 逐项转到 generation_segment.ordered_spans 与 shot_map，plan_revision 引用源段修订。核每次出现的源镜、相位、区间及出入口。缺段、旧版或无法容纳时先核能否只修正文，必须改段则回 storyboard-development/SKILL.md#N2D-P11-T04，重读新段与相邻缝后从原位置续接；不把每个镜头强制变成独立提示词。生成段可包含单镜、多镜、一个镜头的多个相位，或在必要时拆分单镜内部的可执行区间。段记录必须引用`storyboard-development`入口/出口状态；段本地、全片故事、源分镜及剪辑区间使用不同domain，不得混用。划分依据是叙事节拍、动作/对白容量、空间与状态交接、模型适配能力及后期剪辑意图。
+必读 storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07。按已确认场序读取源镜。N2D-P12-T01 估算返回 generation_plan 候选。先保整镜，再减少调用，优先场界、剪辑点并避免短尾。仅在 resume_ms 内选未穿过 speech、protected 的点，keep_next 禁止镜末拆分。容量或槽位不足先重排。无解报告镜号、时窗与限制，确需改导演事实才回原任务。生成段可包含单镜、多镜、一个镜头的多个相位，或在必要时拆分单镜内部的可执行区间。段记录必须引用`storyboard-development`入口/出口状态；段本地、全片故事、源分镜及剪辑区间使用不同domain，不得混用。划分依据是叙事节拍、动作/对白容量、空间与状态交接、模型适配能力及后期剪辑意图。
 
-先按工作线、单元、段和当前修订核实开工决定。缺决定、撤回或范围不明退回总控核定，不能凭缺图免板。逐段从 segment_plan 展开 spans，按次序在 ordered_spans 给每次出现唯一 span_id，核源镜号、镜内起止毫秒、相位顺序、入口出口与段缝。跨场读首镜场所存段板，逐镜仍回所属场。镜内拆分、获准重叠与复用保留各自区间和目的，本地时窗另算。再由 shot_map 对照实际镜号、连续时码及景别。不得以镜号集合或镜数相等代替逐次核对。
+先按工作线、单元、段和当前修订核实开工决定。缺决定、撤回或范围不明退回总控核定，不能凭缺图免板。逐段按实际区间展开，按次序在 ordered_spans 给每次出现唯一 span_id，核源镜号、镜内起止毫秒、相位顺序、入口出口与段缝。跨场逐场取源格，逐镜仍回所属场。镜内拆分、获准重叠与复用保留各自区间和目的，本地时窗另算。再由 shot_map 对照实际镜号、连续时码及景别。不得以镜号集合或镜数相等代替逐次核对。
 
-有生产板时必读 `shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03`，合并格逐镜展开。合法免板沿 ordered_spans 与 shot_map 直接转镜行，接线说明保留生效决定及段例外理由，panel_map 留空。旧文字范围只约束相应生产板。免板不减镜、不改对白或终稿预演职责。源相位缺失退回分镜，段界变化后重读新板、重新接线并复验邻缝。
+有生产板时必读 `shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03`，合并格逐镜展开。合法免板沿 ordered_spans 与 shot_map 直接转镜行，接线说明保留生效决定及段例外理由，panel_map 留空。旧文字范围只约束相应生产板。免板不减镜、不改对白或终稿预演职责。源相位缺失退回分镜，段界变化后重新组板、重新接线并复验邻缝。
 
 ## 输入与输出
 输入：`storyboard-development`场/节拍/镜/相位版本、状态入口/出口、`visual-asset-prompt-design`资产及风格版本、有效模型适配、剧本对白定位。
 输出：生成段映射、段内ordered_spans、全片计划时间映射、剪辑边界意图、对白/动作/声音并行预算及风险说明。
 
 ## N2D-P12-TPL-SEGMENT｜生成段记录
+实际 segment_plan 只由本单元按序 generation_segment 构成。SEG 加六位数，order 从 1 连排，逐段登记 strategy、cut、entry、exit、五项 intents（同源场五项格式，取本段实际镜栏），后段 entry 对齐前段 exit 并写 handoff。每次 ordered_spans 用 source_interval 记镜内左闭右开毫秒，镜内拆分补 handoff，跨场续镜补 board_ref，多入口同状态用 entry_ref。重叠须有当前单元、P12、段及版本的 segment_overlap 决定，附 decision_id 与 purpose。叙事只计一次。
+
+候选只有在相位明确时才返回 plan_revision。多相位镜内续接先按源相位落点补齐各次 phase_refs，不能整串复制。另选合法分组时用 production_video.plan_revision(boards, model, groups) 按授权场稿记录序、模型键和各段 ordered_spans 计算。接线及终稿预演记录同值。只改误映保持计划，模型或组段变化重核单元覆盖、变化段及左右缝，旧引用查 project affected。核销时按执行计划版本区分历史段，未标版本的明确义务与声音记录仍逐项核。旧稿只读，获准重编先核原区间和许可，原格无可用瞬间时不得推定可复用。
+
 直接消费剧本的记录使用项目级 Ref（scope 仅含 project，artifact_id=script-input，record_id=SCRIPT），revision、sha256 取自实际消费时的 project context；变更查询使用当前剧本 revision、sha256，不覆盖旧消费基线。未登记依赖不得视为无影响。
 
 段ID｜模型注册标识（segment.model_key）｜`visual-asset-prompt-design`/`storyboard-development`/剧本完整Ref及版本｜源场/节拍/镜ID及镜内相位区间｜本地起止时间（从零）｜全片计划时间｜动作及对白并行预算｜切点/连续意图｜入口/出口状态引用｜参考需求｜风险。
@@ -61,4 +65,4 @@ generation_segment（外层 id 即段 ID，不再复制）必须含 model_key、
 
 ## 对白与动作声音的并行预算
 
-普通中文主要对白 4.5 字/秒初估；只有普通、短促且未指定演法的次要对白才可用 6 字/秒。慢说、换气、句中停顿、吞咽、拖长尾音等指定演法另留时间；标点不算发音字；其他语言按实际朗读估算，不机械套中文字速。逐句按实际发声窗记录字数、估算语速、气口和预算，不以整镜时长替代发声窗；动作余量独立计入，同时发生的动作与对白按时间覆盖核算，不重复相加。整镜足时但发声窗不足不得放行；预算不足时按 N2D-P12-M01 的既定模型内调整，先在已批准时窗内修表达，必须拆段时退回分镜；涉及切点或表演变更回 `storyboard-development`，不得用删字、改原文、换词或加速演法硬塞。
+普通中文主要对白 4.5 字/秒初估；只有普通、短促且未指定演法的次要对白才可用 6 字/秒。慢说、换气、句中停顿、吞咽、拖长尾音等指定演法另留时间；标点不算发音字；其他语言按实际朗读估算，不机械套中文字速。逐句按实际发声窗记录字数、估算语速、气口和预算，不以整镜时长替代发声窗；动作余量独立计入，同时发生的动作与对白按时间覆盖核算，不重复相加。整镜足时但发声窗不足不得放行；预算不足时按 N2D-P12-M01 的既定模型内调整，先在已批准时窗内修表达，必须拆段时按许可重排；涉及切点或表演变更回 `storyboard-development`，不得用删字、改原文、换词或加速演法硬塞。

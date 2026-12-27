@@ -333,7 +333,8 @@ def board_scope(data, state, wl, unit=None, segment=None):
 def board_duties(data, state, wl, unit, segment, scenes):
     """Only reduce an obligation against a live grant or a scoped professional finding."""
     sid = segment["id"]
-    choice = board_scope(data, state, wl, unit, sid)
+    # Before compilation the key is a scene, so a segment grant cannot waive source cells.
+    choice = board_scope(data, state, wl, unit, sid if sid.startswith("SEG") else None)
     if choice["status"] != "READY":
         raise Error("BOARD_SCOPE_PENDING", f"{unit}/{sid} storyboard_artifact NEEDS_DECISION")
     decision = next(d for d in state["decisions"] if d["decision_id"] == choice["decision_id"])

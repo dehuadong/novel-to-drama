@@ -67,6 +67,64 @@ class PanelFeed(unittest.TestCase):
     def compile(self):
         return compile_registered("video", self.t.config, WL, "p12-video", SID)[0]
 
+    def test_source_grid_to_execution(self):
+        from production_project import records
+        from production_video import plan_generation
+        from production_validation import storyboard_body_checks
+        t = self.t
+        def data(name):
+            return json.loads((t.root/t.artifact(name)["record_path"]).read_text())["records"][0]["data"]
+        old = data("p11-board")["segment_plan"][0]
+        def migrate(obj):
+            p = obj["records"][0]["data"]
+            p["source_intents"] = p.pop("segment_plan")[0]["intents"]
+            p.pop("model_key")
+        t.rewrite("p11-board", mutate=migrate, md_text="\n".join(line for line in t.md_text("p11-board").splitlines()
+                  if not line.startswith(("段意图 ", "段落镜 ")))+"\n")
+        def grid(obj):
+            cover = obj["records"][0]["data"]
+            cover["source_grid"] = cover.pop("segments")[0]
+            cover["source_grid"].pop("segment_id")
+            for row in obj["records"][1:]:
+                row["locator"]["heading"] = TITLE.replace(SID,"SC000001")
+                row["data"].pop("segment_id")
+                item = row["data"]["occurrences"][0]
+                item.pop("start_ms")
+                item.pop("end_ms")
+                item["key_ms"] = 1500
+        body = t.md_text("grids").replace(SID, "SC000001")
+        t.rewrite("grids", mutate=grid, md_text=body)
+        config, _, rows, _ = records(t.config, WL)
+        boards = [r for r in rows if r["kind"] == "storyboard"]
+        upstream = [r for r in rows if not r["source_locator"]["path"].startswith("P12-")]
+        checks = storyboard_body_checks(t.root, config, t.state, WL, upstream)
+        self.assertTrue(checks and all(c["status"] == "PASS" for c in checks), checks)
+        bad = [r for r in upstream if r["id"] != "GRID-2"]
+        self.assertTrue(any(c["status"] == "FAIL" for c in storyboard_body_checks(t.root,config,t.state,WL,bad)))
+        rev = plan_generation(boards, "seedance25", 15000)["plan_revision"]
+        def video(obj):
+            p = obj["records"][0]["data"]
+            p.update({k:old[k] for k in ("order","strategy","cut","entry","exit","intents")})
+            p["plan_revision"] = rev
+        t.rewrite("p12-video", mutate=video)
+        def stamp(obj):
+            obj["records"][0]["data"]["plan_revision"] = rev
+        t.rewrite("p12-previs", mutate=stamp)
+        text = t.md_text("p12-wiring").replace("逐格承接｜"+TITLE,"逐格承接｜"+SID+"｜生产故事板")
+        text += "\n```text\n"+body.split("```text\n")[1]
+        t.rewrite("p12-wiring", md_text=text, mutate=stamp)
+        self.assertEqual(len(self.compile()["p12_contract"]["panel_feed"]["trace"]),2)
+        for name in ("p12-wiring","p12-previs"):
+            t.rewrite(name, mutate=lambda o:o["records"][0]["data"].update(plan_revision="stale"))
+            with self.assertRaises(Error):
+                self.compile()
+            t.rewrite(name, mutate=stamp)
+        t.rewrite("grids",mutate=lambda o:o["records"][1]["data"]["occurrences"][0].update(key_ms=5000))
+        with self.assertRaises(Error):
+            self.compile()
+        t.rewrite("grids",mutate=lambda o:o["records"][1]["data"]["occurrences"][0].update(key_ms=1500))
+        self.compile()
+
     def test_panel_feed(self):
         contract = self.compile()["p12_contract"]
         feed = contract["panel_feed"]

@@ -587,3 +587,33 @@ class AuditTests(unittest.TestCase):
             checks = validate_configured(self.path,"production",phase,WL)["checks"]
             self.assertEqual([c["status"] for c in checks if c["id"]=="PRODUCTION-SOURCE-COVERAGE"],["PASS"])
         self.assertEqual(audit.audit(self.path)["exit"],0)
+
+    def test_t01_estimate_from_director_without_registered_video(self):
+        import production_contract as contract
+        from test_p12_deliverable_contract import _mutate_pair
+        state_path = self.root/"production-state.json"
+        state = read(state_path)
+        state["artifacts"] = [a for a in state["artifacts"] if a["phase_anchor"] in ("N2D-P10","N2D-P11")]
+        for phase in state["phases"]:
+            if phase["phase"] in ("P12","P13","P14"):
+                phase.update(lifecycle="pending", review_status="not_started")
+        art = next(a for a in state["artifacts"] if a["kind"]=="storyboard" and UNITS[0] in a["path"])
+        def change(obj):
+            data = obj["records"][0]["data"]
+            data["source_intents"] = data.pop("segment_plan")[0]["intents"]
+            data["ordered_shots"][0]["resume_ms"] = [6000]
+            data.pop("model_key",None)
+        text = (self.root/art["path"]).read_text()
+        _mutate_pair(self.root, art, change, "\n".join(l for l in text.splitlines()
+                     if not l.startswith(("段意图 ", "段落镜 ")))+"\n")
+        save(state_path, state)
+        before = (self.root/art["record_path"]).read_bytes()
+        job = dict(context=dict(video_requirements=dict(planned_generation_duration_ms=6000,
+                   reference_counts=dict(image=1,video=0,audio=0),prompt_characters=1500)),
+                   budget=dict(limit=500000,reserve=50,output=500))
+        result = contract.execute(self.path,WL,UNITS[0],"N2D-P12-T01",None,job,planning=True)
+        self.assertIn("generation_plan",result,result.get("failures"))
+        draft = result["generation_plan"]
+        self.assertTrue(draft["plan_revision"].startswith("exec-"))
+        self.assertEqual(draft["groups"][-1][-1]["source_interval"]["end_ms"],12000)
+        self.assertEqual((self.root/art["record_path"]).read_bytes(),before)

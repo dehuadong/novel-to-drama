@@ -114,6 +114,39 @@ def _grid(source, cells, layout, where, production):
                 panels=[r["id"] for r in cells], count=len(cells))
 
 
+def _source_grid(source, cells, layout, scene):
+    """Cover source shots in order. Multiple instants may come from one shot."""
+    sid = scene["id"]
+    _need(layout.get("revision") == scene["revision"] and layout.get("panels") == [r["id"] for r in cells]
+          and "segment_id" not in layout, sid, "源格顺序或场稿修订")
+    result = _grid(source, cells, layout, sid, True)
+    expected = {s["shot_ref"]: s for s in scene["spans"]}
+    seen, last = {}, {}
+    for row in cells:
+        p = row["payload"]
+        items = p.get("occurrences")
+        _need("segment_id" not in p and isinstance(items, list) and 1 <= len(items) <= 2,
+              sid, "源格须定位镜内瞬间")
+        keys, phases = [], []
+        for item in items:
+            _need(isinstance(item, dict), row["id"], "源格瞬间")
+            key, t = item.get("shot_ref"), item.get("key_ms")
+            refs = item.get("phase_refs")
+            _need(key in expected and type(t) is int and last.get(key, -1) < t < expected[key]["end_ms"]
+                  and (key not in seen or key == next(reversed(seen))) and isinstance(refs, list) and refs
+                  and all(x in expected[key]["phase_refs"] for x in refs), row["id"], "瞬间越界或相位错序")
+            keys.append(key)
+            phases.extend(refs)
+            seen.setdefault(key, []).extend(refs)
+            last[key] = t
+        _need(p["shot_ref"] == keys[0] and p["phase_refs"] == list(dict.fromkeys(phases))
+              and p["source_refs"] == [dict(kind="shot", id=k) for k in dict.fromkeys(keys)]
+              and (len(items) == 1 or _text(p.get("merge_reason"))), row["id"], "源格引用或合格依据")
+    _need(list(seen) == list(expected) and all(list(dict.fromkeys(seen[k])) == s["phase_refs"]
+          for k, s in expected.items()), sid, "漏镜、漏相位或顺序错误")
+    return dict(result, scene_id=sid, shots=len(expected))
+
+
 def _production(source, cells, layout, segment):
     sid, spans = segment["id"], segment["spans"]
     _need(layout.get("revision") == segment["revision"] and layout.get("segment_id") == sid
@@ -247,7 +280,7 @@ def panel_delivery(root, boards, plan, duties, rows, decisions):
                 _need(named & local <= declared and declared and declared <= local, scene, "点名节拍未覆盖")
                 summary["story_deduction"].append(dict(_story(source, cells, cover, scene), scene_id=scene))
                 continue
-            layouts = cover.get("segments")
+            layouts = [cover.get("source_grid")] if plan.get("source_only") else cover.get("segments")
             shots = dict.fromkeys(span["shot_ref"] for seg in due for span in seg["spans"])
             _need(cover["scope_refs"] == [dict(kind="shot", id=s) for s in shots]
                   and isinstance(layouts, list) and len(layouts) == len(due), where, "应交段或完整镜序不符")
@@ -263,7 +296,8 @@ def panel_delivery(root, boards, plan, duties, rows, decisions):
                 _need(isinstance(layout, dict) and isinstance(layout.get("panels"), list)
                       and layout.get("decision_ref") == duties[sid]["decision_id"], sid, "段决定与布局")
                 end = offset + len(layout["panels"])
-                entry = _production(source, cells[offset:end], layout, seg)
+                validate = _source_grid if plan.get("source_only") else _production
+                entry = validate(source, cells[offset:end], layout, seg)
                 _need(entry["heading"] == heading and heading not in headings, sid, "跨段共板或正文错序")
                 headings.add(entry["heading"])
                 summary["production"].append(entry)
@@ -285,7 +319,7 @@ def registered_grid(root, project, state, rows, row):
     unit, boards = plan_boards(rows, row["scope"], scene)
     wl = row["scope"]["workline"]
     if not any(d["key"] == "storyboard_artifact" for d in state.get("decisions", [])):
-        if any("segment_id" in r["payload"] or "segments" in r["payload"] for r in rows
+        if any("source_grid" in r["payload"] or "segment_id" in r["payload"] or "segments" in r["payload"] for r in rows
                if r["source_locator"]["path"] == row["source_locator"]["path"]):
             raise ConfigError("BOARD_SCOPE_PENDING", "正式交付缺当前决定")
         return dict(status="NEEDS_DECISION")

@@ -999,13 +999,16 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
                                 fail("P14_UNIT_VIEW_SCOPE", item["id"])
             if isinstance(state, AuditView):
                 inventory = state.inventory_for_unit(inventory)
+            videos = [(a["path"], item["id"], item["data"]) for a in owned
+                      if a["kind"] == "generation_segments"
+                      for item in loaded[(wl, a["artifact_id"])]["records"] if item["kind"] == "generation_segment"]
             for phase in sorted(active):
                 if isinstance(state, AuditView) and phase not in state.due:
                     continue
-                require_phase_delivery(phase, wl, owned, inventory, state=state, boards=boards)
+                require_phase_delivery(phase, wl, owned, inventory, state=state, boards=boards, videos=videos)
 
 
-def _previs_due(wl, unit, inventory, state, boards):
+def _previs_due(wl, unit, inventory, state, boards, videos):
     """Missing evidence cannot remove a file obligation."""
     from production_decisions import board_duties
     if not state or not boards or not inventory:
@@ -1013,12 +1016,15 @@ def _previs_due(wl, unit, inventory, state, boards):
     mapping = inventory.get("scene_unit_map") or {}
     scenes = [sc for sc in inventory["scene_ids"] if mapping.get(sc, unit) == unit]
     segments = [s for sc in scenes for s in boards.get((wl, sc), {}).get("segment_plan", [])]
+    active = [(sid,p) for path,sid,p in videos if path.endswith("/"+unit+"-video.md")]
+    if any(str(p.get("plan_revision")).startswith("exec-") for _,p in active):
+        segments = [dict(p, id=sid, revision=p["plan_revision"], spans=p["ordered_spans"]) for sid,p in active]
     if not segments:
         return True
     return any(board_duties(state, state, wl, unit, seg, scenes)["final_previs"] for seg in segments)
 
 
-def require_phase_delivery(phase, wl, owned, inventory, *, state=None, boards=None):
+def require_phase_delivery(phase, wl, owned, inventory, *, state=None, boards=None, videos=()):
     """One registered-file contract for check, ready_for_review and accepted."""
     prefix = f"{ROOTS[phase]}/{wl}/"
     paths = {a["path"] for a in owned if a["phase_anchor"] == "N2D-" + phase}
@@ -1053,7 +1059,7 @@ def require_phase_delivery(phase, wl, owned, inventory, *, state=None, boards=No
         for unit in sorted(units):
             require_file(f"{unit}-video.md")
             require_file(f"{unit}-wiring.md")
-            if prefix + unit + "-previs.md" not in paths and _previs_due(wl, unit, inventory, state, boards):
+            if prefix + unit + "-previs.md" not in paths and _previs_due(wl, unit, inventory, state, boards, videos):
                 require_file(f"{unit}-previs.md")
     elif phase == "P13":
         require_file("voice-profiles.md")
@@ -1358,7 +1364,11 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                     if target["kind"] == "panel":
                         panel = target["payload"]
                         if (target["scope"] != owner["scope"] or panel.get("selection_kind") != "production"
-                                or panel.get("cell") != 1 or not panel.get("segment_id")
+                                or (not panel.get("segment_id") and not (
+                                    str(item.get("plan_revision")).startswith("exec-")
+                                    and isinstance(item.get("panels"), list) and item["panels"]
+                                    and item["panels"][0] == target["id"]))
+                                or (panel.get("segment_id") and panel.get("cell") != 1)
                                 or target["version"]["revision"] != item["image_target_ref"]["revision"]):
                             fail("P12_PANEL_FEED_INVALID", item)
         elif owner["kind"] == "reference_plan":

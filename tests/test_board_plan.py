@@ -215,7 +215,9 @@ class BoardPlanTests(unittest.TestCase):
             out=task("N2D-P11-T04",project_config=self.data,state=self.state,decisions=self.state["decisions"],
                      decision_scope=dict(workline=WL))
             resources={r["id"]:r["content"] for r in out["resources"]}
-            self.assertIn("segment_plan",resources["n2d-p11-m07"])
+            self.assertIn("source_intents",resources["n2d-p11-m07"])
+            self.assertIn("resume_ms",resources["n2d-p11-m07"])
+            self.assertNotIn("生成唯一段计划",resources["n2d-p11-t04"])
             self.assertIn("final_previs",resources["n2d-p11-board-scope"])
             self.assertEqual("n2d-p11-m08" in resources,enabled)
 
@@ -335,3 +337,92 @@ class BoardPlanTests(unittest.TestCase):
         self.assertEqual(fixture.compile_video(1)["diagnostics"][0]["code"],"BOARD_PLAN_MISMATCH")
         revise("r1")
         self.assertEqual(video(),prompt)
+
+    def source(self, lengths):
+        source = deepcopy(self.board)
+        p = source["payload"]
+        intents = p.pop("segment_plan")[0]["intents"]
+        p["source_intents"] = intents
+        first = p["ordered_shots"][0]
+        p["ordered_shots"] = [dict(first, shot_id=f"SC000001-SH{i:04}", duration_budget_ms=duration,
+                                   speech=[], phase_ids=[f"phase-{i}"]) for i,duration in enumerate(lengths,1)]
+        for link in intents.values():
+            link.update(shot_ref=first["shot_id"])
+        return source
+
+    def test_model_change_preserves_director(self):
+        from production_video import plan_generation
+        from production_validation import board_plan
+        board = self.source([4000,5000,5000,4000,6000])
+        frozen = deepcopy(board)
+        self.assertEqual(board_plan({}, {}, [board], board)[1]["narrative_ms"],24000)
+        versions = set()
+        for cap in (15000,10000):
+            draft = plan_generation([board],str(cap),cap)
+            versions.add(draft["plan_revision"])
+            groups = draft["groups"]
+            self.assertEqual(len(groups), 2 if cap == 15000 else 3)
+            self.assertEqual([s["shot_ref"] for g in groups for s in g],
+                             [s["shot_id"] for s in board["payload"]["ordered_shots"]])
+            self.assertTrue(all(sum(s["source_interval"]["end_ms"] for s in g)<=cap for g in groups))
+        self.assertEqual(len(versions),2)
+        self.assertEqual(board,frozen)
+
+    def test_execution_window_permissions_and_stale_revision(self):
+        from production_video import plan_generation, execution_plan, plan_revision
+        board = self.source([12000])
+        p = board["payload"]
+        shot = p["ordered_shots"][0]
+        shot.update(resume_ms=[5400,6000], present=["甲"])
+        def split(t):
+            spans = [[dict(shot_ref=shot["shot_id"],span_id=f"S{i}",phase_refs=shot["phase_ids"],
+                           source_domain="shot:"+shot["shot_id"],
+                           source_interval=dict(domain="shot:"+shot["shot_id"],start_ms=a,end_ms=b),
+                           local_interval=dict(domain="segment",start_ms=0,end_ms=b-a),handoff="接稳再松手")]
+                     for i,(a,b) in enumerate(((0,t),(t,12000)))]
+            rev = plan_revision([board],"m",spans)
+            return [dict(id=f"SEG{i:06}",payload=dict(model_key="m",plan_revision=rev,order=i,
+                         strategy="续接",cut="落架",entry=str(i),exit=str(i+1),handoff="落架",
+                         planned_generation_duration_ms=s[0]["local_interval"]["end_ms"],
+                         intents=p["source_intents"],ordered_spans=s)) for i,s in enumerate(spans,1)]
+        def verify(videos):
+            return execution_plan([board],videos,"m",7000,[],self.unit)
+        original = split(6000)
+        later = split(5400)
+        self.assertEqual(verify(later)["narrative_ms"],12000)
+        for sid in verify(later)["segments"]:
+            row = next(x for x in original if x["id"] == sid)
+            with self.assertRaises(Error):
+                compare_plan(row["payload"],sid,verify(later))
+        slipped = deepcopy(later)
+        slipped[1]["payload"]["ordered_spans"][0]["local_interval"]["start_ms"] = 10
+        for bad in (later[:1], later[::-1], original[:1]+later[1:], slipped):
+            with self.assertRaises(Error):
+                verify(bad)
+        for field in ("speech","protected"):
+            shot[field] = [dict(start_ms=5300,end_ms=5800)]
+            self.assertEqual(plan_generation([board],"m",7000)["groups"][0][0]["source_interval"]["end_ms"],6000)
+            with self.assertRaises(Error):
+                verify(later)
+            verify(original)
+            shot[field] = []
+        shot["protected"] = [dict(start_ms=5200,end_ms=6200)]
+        with self.assertRaisesRegex(Error, "无合法续接"):
+            plan_generation([board],"m",7000)
+        shot["protected"] = []
+        self.assertEqual(verify(original)["narrative_ms"],12000)
+
+    def test_replan_retires_only_versioned_video_duties(self):
+        from production_contract import previous_objects
+        task_id = "N2D-P12-T01"
+        text = """### N2D-P12-T01 · 复验
+执行计划版本 · exec-old
+| N2D-P12-T01 | 对象 | SEG000003 | generation_segment | 原段 | x | x | x |
+| N2D-P12-T01 | 对象 | SE1 | sound_event | 声音 | x | x | x |
+### N2D-P12-T01 · 预算
+| N2D-P12-T01 | 对象 | SEG000004 | generation_segment | 点名 | x | x | x |
+"""
+        row = dict(kind="generation_segment", payload=dict(plan_revision="exec-old"))
+        self.assertEqual(len(previous_objects(text, task_id, rows=[row])), 3)
+        row["payload"]["plan_revision"] = "exec-new"
+        self.assertEqual(set(previous_objects(text, task_id, rows=[row])), {"SE1","SEG000004"})

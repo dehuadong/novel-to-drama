@@ -149,7 +149,7 @@ def video_release_checks(config_path, data, workline, phase, *, state=None):
         try:
             unit, sources = plan_boards(rows, board["scope"], board["payload"]["scene_id"])
             if sources[0]["id"] == board["id"]:
-                expected[unit] = list(board_plan(data, state or {}, rows, board)[1]["segments"])
+                expected[unit] = list(board_plan(data, state or {}, rows, board, execution=True)[1]["segments"])
         except ConfigError as exc:
             checks.append(dict(id="BOARD-PLAN", status="FAIL", diagnostic=dict(code=exc.code, detail=str(exc))))
     for row in segments:
@@ -313,7 +313,7 @@ def _scope_ref_key(refs):
     return tuple(sorted(result))
 
 
-def read_storyboard_body(root, data, state, rows, board, source, *, current_job=None):
+def read_storyboard_body(root, data, state, rows, board, source, *, current_job=None, execution_plan=None):
     from production_storyboard import storyboard_body
     from production_records import digest
     from production_state import ConfigError
@@ -334,6 +334,8 @@ def read_storyboard_body(root, data, state, rows, board, source, *, current_job=
     require_entries(plan)
     verify_entry_text(plan["entries"], bodies)
     verify_plan_text(boards, plan, bodies)
+    if execution_plan is not None:
+        verify_plan_text(boards, execution_plan, bodies)
     return prompt
 
 
@@ -345,15 +347,32 @@ def require_entries(plan):
             field="segment_plan.spans", evidence=missing, actual="missing", limit="同版入口图号"))
 
 
-def board_plan(data, state, rows, board):
+def board_plan(data, state, rows, board, *, execution=False):
     from production_records import plan_boards
     from production_resources import model_capability
-    from production_storyboard import segment_plan
+    from production_storyboard import director_sources, segment_plan
     unit, boards = plan_boards(rows, board["scope"], board["payload"]["scene_id"])
+    legacy = all("segment_plan" in r["payload"] for r in boards)
+    if legacy and any("source_intents" in r["payload"] for r in boards):
+        from production_state import ConfigError
+        raise ConfigError("BOARD_PLAN_MISMATCH", "场稿同时声明历史计划和新源镜")
+    if not legacy:
+        source = director_sources(boards)
+        if not execution:
+            return boards, source
     reference = data.get("production_spec", {}).get("video_model") or {}
     model = reference.get("model_key") or board["payload"].get("model_key")
-    limit = (model_capability(model) or {}).get("max_duration_seconds")
-    plan = segment_plan(boards, limit and limit*1000, decisions=state.get("decisions", []), unit=unit)
+    videos = [r for r in rows if r["kind"] == "generation_segment" and r["scope"] == board["scope"]
+              and r["source_locator"]["path"].endswith("/"+unit+"-video.md")] if execution else []
+    if not legacy or any(str(r["payload"].get("plan_revision")).startswith("exec-") for r in videos):
+        from production_video import execution_plan
+        from production_resources import resolve_execution_model
+        model = resolve_execution_model(data, state.get("decisions", []), state, board["scope"]["workline"])["key"]
+        limit = (model_capability(model) or {}).get("max_duration_seconds")
+        plan = execution_plan(boards, videos, model, limit and limit*1000, state.get("decisions", []), unit)
+    else:
+        limit = (model_capability(model) or {}).get("max_duration_seconds")
+        plan = segment_plan(boards, limit and limit*1000, decisions=state.get("decisions", []), unit=unit)
     from production_records import match_entries
     plan["entries"] = match_entries(rows, boards, plan, unit)
     return boards, plan
@@ -399,7 +418,7 @@ def storyboard_acceptance_checks(data, state, workline, rows):
     target = phase_scope(data, state, "P11", workline)
     decisions = state.get("decisions", [])
     decision = decision_for(decisions, "storyboard_artifact", target)
-    planned = [r for r in rows if r.get("kind") == "storyboard" and "segment_plan" in r["payload"]
+    planned = [r for r in rows if r.get("kind") == "storyboard" and ("segment_plan" in r["payload"] or "source_intents" in r["payload"])
                and r["scope"]["workline"] == workline]
     artifacts = [a for a in state.get("artifacts", []) if a.get("workline") == workline
                  and a.get("kind") == "storyboard_panels"]
@@ -542,7 +561,9 @@ def delivery_check(phase, workline, state, rows):
     try:
         boards = {(r["scope"]["workline"], r["payload"]["scene_id"]): r["payload"]
                   for r in rows if r["kind"] == "storyboard"}
-        require_phase_delivery(phase, workline, owned, inventory, state=state, boards=boards)
+        videos = [(r["source_locator"]["path"],r["id"],r["payload"]) for r in rows
+                  if r["kind"] == "generation_segment" and r["scope"]["workline"] == workline]
+        require_phase_delivery(phase, workline, owned, inventory, state=state, boards=boards, videos=videos)
     except ConfigError as exc:
         return {"id": gate, "status": "UNVERIFIED", "diagnostic": {
             "code": exc.code, "detail": str(exc), "gate_id": gate, "field": "artifacts.path",

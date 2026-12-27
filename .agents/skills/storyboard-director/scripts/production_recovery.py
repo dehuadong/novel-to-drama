@@ -387,7 +387,7 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
         raise ConfigError("PROJECT_INDEX_BLOCKED", str(blocking))
     local = [r for r in rows if r["scope"]["workline"] == wl]
     source = _storyboard_for_shot(local,item["source_record"])
-    boards, plan = board_plan(data,state,rows,source)
+    boards, plan = board_plan(data,state,rows,source, execution=item["original_task"].startswith("N2D-P12-"))
     entries = plan["entries"]
     matches = [e for e in entries if e["unit"] == item["unit"] and e["segment_id"] == item["segment_id"]
                and e["occurrence"] == item["occurrence"] and e["shot_ref"] == item["source_record"]]
@@ -431,7 +431,7 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
                 if pos[field] not in image["prompt"]:
                     raise ConfigError("WHITE_BLOCK_ENTRY_STATE_MISMATCH", f"图{point['figure_number']} {field} 缺对应落点")
         # All source pairs remain pinned until control returns to the original task.
-        # The new number is written by the P11 owner, never by the P10 handoff.
+        # The original task owns the binding. The P10 handoff cannot rewrite it.
         from production_validation import require_entries
         require_entries(plan)
         state["open_questions"].remove(serialized)

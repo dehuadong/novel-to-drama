@@ -257,20 +257,31 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
             result["failures"].append(getattr(exc, "code", "UNREADABLE") + ":" + key)
 
 
-def previous_objects(text, tid, context=None):
+def previous_objects(text, tid, context=None, *, rows=()):
     """Only read obligations. Historical pass/fail values never supply current evidence."""
     import html
     result = {}
+    revisions = {r["payload"].get("plan_revision") for r in rows
+                 if tid.startswith("N2D-P12-") and r["kind"] == "generation_segment"}
+    active = next(iter(revisions)) if len(revisions) == 1 else None
     selected = context is None
+    revision = None
     for line in text.splitlines():
         if line.startswith("### N2D-"):
-            selected = context is None
+            selected, revision = context is None, None
+        if line.startswith("执行计划版本 · "):
+            revision = line.split(" · ",1)[1]
         if line.startswith("条件 · ") and context is not None:
             selected = line == "条件 · " + cell(context)
         if selected and line.startswith("| " + tid + " | 对象 | "):
             cols = [html.unescape(s.strip()) for s in line.split("|")[1:-1]]
             if len(cols) != 8 or not all(cols[:5]):
                 raise Error("INVALID_CONTRACT_ROW", line)
+            # Retire only version-bound generated outputs. Keep explicit obligations
+            # without a version and all sound, source and specialist evidence.
+            if (revision and str(active).startswith("exec-") and revision != active
+                    and cols[3] in ("generation_segment","reference_plan","previs_prompt")):
+                continue
             result[cols[2]] = (cols[3], cols[4])
     return result
 
@@ -287,6 +298,8 @@ def report(result, parents, old):
     lines.append(f'### {tid} · {label} · {result["status"]} · {datetime.now(timezone.utc).isoformat()}')
     lines.append(f'工作线 {result["workline"]} · {result["unit"]} · {result["phase"]} · 仅本任务范围')
     # JSON escapes keep Markdown delimiters and original literal entities distinct.
+    if result.get("plan_revision"):
+        lines.append("执行计划版本 · " + result["plan_revision"])
     for manifest in result.get("panel_manifest", []):
         for key, label in (("production","生产板"), ("story_deduction","剧情格"), ("exemptions","免交依据")):
             for entry in manifest[key]:
@@ -344,7 +357,7 @@ def registered_duties(root, data, state, phase, wl, rows, audit_unit=None):
         scoped, _ = select(rows, uid, wl, len(units) == 1)
         actual = {(r["id"], r["kind"]) for r in scoped}
         for tid in tasks:
-            expected = previous_objects(text, tid)
+            expected = previous_objects(text, tid, rows=scoped)
             for key, (kind, basis) in expected.items():
                 if (key, kind) not in actual:
                     checks.append({"id": "PLANNED_OBJECT_MISSING", "status": "FAIL",
@@ -440,12 +453,24 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             result["pending"].append("MODEL_CAPACITY:" + capacity)
         _, _, all_rows, diagnostics = records(path, wl, include_reviews=True, state_override=state)
         rows, scenes = select(all_rows, uid, wl, len(units) == 1)
+        if tid == "N2D-P12-T01" and planning:
+            from production_video import plan_generation
+            from production_records import plan_boards
+            from production_resources import model_capability
+            board = next((r for r in rows if r["kind"] == "storyboard"), None)
+            if board and "source_intents" in board["payload"]:
+                _, sources = plan_boards(all_rows, board["scope"], board["payload"]["scene_id"])
+                model = data["production_spec"]["video_model"]["model_key"]
+                seconds = (model_capability(model) or {}).get("max_duration_seconds")
+                result["generation_plan"] = plan_generation(sources, model, seconds and seconds*1000)
         if phase == "P12" and not planning:
             from production_validation import board_plan
             board = next((r for r in rows if r["kind"] == "storyboard"), None)
             if board:
-                plan = board_plan(data, state, all_rows, board)[1]
+                plan = board_plan(data, state, all_rows, board, execution=True)[1]
                 result["segments"] = list(plan["segments"])
+                if plan.get("execution"):
+                    result["plan_revision"] = next(iter(plan["segments"].values()))["revision"]
                 for kind in ("reference_plan", "generation_segment"):
                     if kind not in kinds:
                         continue
@@ -473,7 +498,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
         if not planning:
             result["pending"].extend(d["code"] for d in diagnostics if d["code"] != "NO_INDEXED_RECORDS")
         if not result["failures"]:
-            expand(result, request, rows, scenes, previous_objects(old, tid, result["context"]), path, root, source, state)
+            expand(result, request, rows, scenes, previous_objects(old, tid, result["context"], rows=rows), path, root, source, state)
             if not planning and phase != "P0-B":
                 from production_provenance import artifact_header_checks
                 for check in artifact_header_checks(root, state, wl, phase, data=data, rows=rows,

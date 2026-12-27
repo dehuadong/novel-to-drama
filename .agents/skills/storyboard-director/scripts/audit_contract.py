@@ -120,7 +120,7 @@ def segment_plan(item, limit):
     duration = item.get("duration_ms")
     if not duration or not limit:
         reason = "未给时长" if not duration else "单段能力未核"
-        result = f"{reason}，段数待核，P11 由时窗定段界，P12 只读复核"
+        result = f"{reason}，段数待核，P11 核源镜时窗，P12 按许可编排实际生成段"
     else:
         step = limit * 1000
         count = (duration + step - 1) // step
@@ -570,7 +570,7 @@ def replay(report, text, rows, scenes, ctx):
     for tid, (phase, kinds) in tasks.items():
         if phase not in report["due"]:
             continue
-        expected = previous_objects(text, tid)
+        expected = previous_objects(text, tid, rows=rows)
         for ident, (kind, basis) in expected.items():
             if phase != "P0-B" and (ident, kind) not in actual:
                 finding(report, phase, "PLANNED_OBJECT_MISSING", [tid, ident, basis])
