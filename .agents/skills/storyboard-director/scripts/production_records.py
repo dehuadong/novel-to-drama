@@ -1137,7 +1137,7 @@ def match_entries(rows, boards, plan, unit):
     targets = {(r["source_locator"]["artifact_id"],r["id"]): r for r in local if r["kind"] == "image_target"}
     schemes = {c["scene_id"]:c.get("scene_scheme") for c in inventory.get("white_block_checks", [])}
     entries = []
-    for point in entry_points(boards,plan["segments"],unit):
+    for point in entry_points(boards, plan["segments"], unit, source_only=plan.get("source_only", False)):
         state = point["state"]
         scheme = schemes.get(point["scene_id"]) or point["scheme"]
         candidates, geometry = [], False
@@ -1174,7 +1174,7 @@ def match_entries(rows, boards, plan, unit):
             if not candidates:
                 fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH", (unit,point["segment_id"],point["occurrence"],binding))
         if len(candidates) > 1:
-            fail("WHITE_STATE_ENTRY_UNVERIFIED", (unit,point["segment_id"],"entry_ref"))
+            fail("WHITE_STATE_ENTRY_UNVERIFIED", (unit, point.get("segment_id", point["shot_ref"]), "entry_ref"))
         point["action"] = "reuse" if candidates else "supplement" if geometry else "rebuild_geometry"
         if candidates:
             point.update(candidates[0])
