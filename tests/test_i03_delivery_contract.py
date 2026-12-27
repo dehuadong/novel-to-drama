@@ -92,9 +92,32 @@ class I03DeliveryContractTests(unittest.TestCase):
                 self.assertIn("真实音频待验", texts[module])
                 for i, title in enumerate(SECTION_TITLES, 1):
                     self.assertIn(f"{i}. **{title}**", texts[module])
-        p14 = (ROOT / ".agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md").read_text(encoding="utf-8")
-        for term in ("delivery.md", "review.md", "DLV-01", "DLV-09", "用户验收待确认状态"):
-            self.assertIn(term, p14)
+
+    def test_p14_templates_follow_task_outputs(self):
+        from production_contract import definitions
+        templates = {
+            "delivery_manifest": ("delivery", ("delivery.md", "范围：工作线｜单元ID", "交付：记录ID@修订",
+                                               "1. 覆盖范围", "2. P10 资产与风格", "3. P11 导演分镜",
+                                               "4. P12 视频/接线/预演", "5. P13 声音", "6. 实际缺失/未验证项")),
+            "delivery_review": ("review", ("review.md", "逐项验收结果", "问题与责任源", "用户验收待确认状态",
+                                           "criterion_id", "DLV-01", "DLV-09", "相邻段：", "摘录：", "机械：", "专业：",
+                                           "可直接执行", "需补充素材", "需返工", "待用户裁定")),
+        }
+        outputs = definitions(["P14"])
+        for n in range(1, 6):
+            tid = f"N2D-P14-T0{n}"
+            parts = task(tid, context=task_context(tid))["resources"]
+            entry = next(r["content"] for r in parts if r["id"] == tid.lower())
+            for kind, (suffix, terms) in templates.items():
+                key = "n2d-p14-tpl-" + suffix
+                expected = kind in outputs[tid][1]
+                with self.subTest(task=tid, template=key):
+                    texts = [r["content"] for r in parts if r["id"] == key]
+                    self.assertEqual(key.upper() in entry, expected)
+                    self.assertEqual(texts, [resource(key)["content"]] if expected else [])
+                    if expected:
+                        for term in terms:
+                            self.assertIn(term, texts[0])
 
     def test_delivery_methods_reach_their_consumers_including_review_evidence(self):
         for n, terms in ((1, ("先列应交对象", "实际引用", "其他单元")),

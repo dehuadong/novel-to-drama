@@ -231,9 +231,9 @@
       "codes": [
         "TARGET_NOT_PROVIDED"
       ],
-      "requirement_source": "ai-production-prompt-development/references/prompt-assembly-and-review.md",
+      "requirement_source": "ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M01",
       "responsible_owner": "ai-production-prompt-development",
-      "required_method": "report not_provided gap and request input",
+      "required_method": "按 N2D-P14-M01 核授权与实物，漏映射获准后自修，缺件回源，不适用核依据，范围或授权未明交用户，阻塞记恢复条件，补齐后复验原范围",
       "judgement": "warning->PARTIAL"
     },
     {

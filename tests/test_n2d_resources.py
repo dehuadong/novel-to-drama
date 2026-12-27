@@ -1224,6 +1224,29 @@ class ResourceTests(unittest.TestCase):
             actual = {item["id"] for item in task_with_context(task_id)["resources"]}
             self.assertTrue(expected <= actual, task_id)
 
+    def test_p14_review_scope_and_professional_sources(self):
+        tid = "N2D-P14-T03"
+        for target in ("image", "video", "audio", "all"):
+            ctx = {"review_target": target, "model_adapter": "seedance25"}
+            with self.subTest(target=target):
+                texts = {r["id"]: r["content"] for r in task(tid, context=ctx)["resources"]}
+                for kind, key in (("image", "n2d-p10-m08"), ("video", "n2d-p12-m03"), ("audio", "n2d-p13-m03")):
+                    self.assertEqual(key in texts, target in ("all", kind))
+                for term in ("single", "separate", "fused", "取声范围", "独立取出", "辅助平面图不能自动替代"):
+                    self.assertIn(term, texts["n2d-p14-m03"])
+        with self.assertRaises(ConfigError) as bad:
+            task(tid, context={"review_target": "bad"})
+        self.assertEqual(bad.exception.code, "INVALID_CONTEXT")
+        for task_id, context in ((tid, {"review_target": "video"}), ("N2D-P14-T04", {})):
+            with self.assertRaises(ConfigError) as missing:
+                task(task_id, context=context)
+            self.assertEqual(missing.exception.code, "NEEDS_DECISION")
+        review = {r["id"]: r["content"] for r in task_with_context("N2D-P14-T04")["resources"]}
+        for key in ("n2d-p12-m08", "n2d-p12-m04", "n2d-p13-m03"):
+            self.assertEqual(review[key], resource(key)["content"])
+        for term in ("终稿人工预演不得挂入模型槽", "听者反应", "发声窗不足", "中英文检索", "独立原创文字"):
+            self.assertIn(term, review["n2d-p14-m04"])
+
     def test_p14_delivery_module_contains_source_and_execution_contract(self):
         delivery = resource("n2d-p14-m05")["content"]
         self.assertIn("可维护源稿", delivery)
