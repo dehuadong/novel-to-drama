@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
 import production  # noqa: F401
+from production_audio import SECTION_TITLES
 from production_resources import task, resource
 from test_n2d_resources import task_context
 
@@ -66,10 +67,31 @@ class I03DeliveryContractTests(unittest.TestCase):
         p11 = (ROOT / ".agents/skills/storyboard-development/SKILL.md").read_text(encoding="utf-8")
         for term in ("时间预算：", "摄影：景别｜等效焦段｜机位与角度｜运镜及其用途", "构图：", "调度：", "光影：", "剪辑："):
             self.assertIn(term, p11)
-        p13 = (ROOT / ".agents/skills/audio-editing-design/SKILL.md").read_text(encoding="utf-8")
-        for term in ("voice-profiles.md", "固定声线锁", "声音策略与生成/后期归属表", "声音验收及未验证事项",
-                     "N2D-P13-AUDIOVISUAL-PRESETS", "N2D-P13-DIALECT-VOICE"):
-            self.assertIn(term, p13)
+        for n in range(1, 5):
+            tid = f"N2D-P13-T0{n}"
+            texts = {r["id"]: r["content"] for r in task(tid, context=task_context(tid))["resources"]}
+            entry = texts[tid.lower()]
+            module = f"n2d-p13-m0{n}"
+            self.assertIn("voice-sound-music-editing.md#" + module.upper(), entry)
+            self.assertEqual(texts[module], resource(module)["content"])
+            if n in (1, 2):
+                self.assertIn("N2D-P13-DIALECT-VOICE", entry)
+            if n in (1, 3):
+                self.assertIn("N2D-P13-AUDIOVISUAL-PRESETS", entry)
+            if n == 1:
+                self.assertIn("voice-profiles.md", entry)
+                for term in ("工作线声景基准", "完整音色描述", "固定声线锁", "description_locator",
+                             "lock_locator", "Voice Description", "Voice Lock"):
+                    self.assertIn(term, texts[module])
+            if n == 2:
+                for term in ("performance_locator", "朗读原文：", "声学距离", "重音", "换气"):
+                    self.assertIn(term, texts[module])
+            if n == 4:
+                self.assertIn("N2D-P13-M02", entry)
+                self.assertEqual(texts["n2d-p13-m02"], resource("n2d-p13-m02")["content"])
+                self.assertIn("真实音频待验", texts[module])
+                for i, title in enumerate(SECTION_TITLES, 1):
+                    self.assertIn(f"{i}. **{title}**", texts[module])
         p14 = (ROOT / ".agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md").read_text(encoding="utf-8")
         for term in ("delivery.md", "review.md", "DLV-01", "DLV-09", "用户验收待确认状态"):
             self.assertIn(term, p14)
