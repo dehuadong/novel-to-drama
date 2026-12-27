@@ -33,6 +33,17 @@ class C02NodeTests(unittest.TestCase):
             render_section({"ordered_nodes": [node]}, "场景资产", segment)
         self.assertEqual(error.exception.code, "EXCLUDED_PLANNED_REFERENCE")
 
+    def test_exclusion_guards_each_alias_even_when_another_use_survives(self):
+        for token in ("@图片1", "@图片12", "@图1", "@视频1", "@音频1"):
+            use = {"kind": "conditional", "condition_status": "exclude",
+                   "text": f"服饰参考{token}。"}
+            for prefix in ([], [{"kind": "text", "text": f"外观参考{token}。"}]):
+                with self.subTest(token=token, prefix=prefix), self.assertRaises(ConfigError) as error:
+                    render_section({"ordered_nodes": prefix + [use]}, "核心人物")
+                self.assertEqual(error.exception.code, "EXCLUDED_PLANNED_REFERENCE")
+            use["condition_status"] = "include"
+            self.assertEqual(render_section({"ordered_nodes": [use]}, "核心人物"), use["text"])
+
     def test_reference_token_exclusion_is_an_independent_guard(self):
         node = {"kind": "conditional", "condition_status": "exclude", "text": "参考@图1。"}
         with self.assertRaises(ConfigError) as error:

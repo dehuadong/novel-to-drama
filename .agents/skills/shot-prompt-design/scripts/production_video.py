@@ -33,7 +33,7 @@ _FIGURE = re.compile(r"图\s*(\d+)")
 _IMAGE_ALIAS = re.compile(r"@图片\s*(\d+)")
 _LEGACY_MEDIA_TOKEN = re.compile(r"@图\s*\d+")
 _FULLWIDTH = re.compile(r"[\s\u3000]")
-TOKEN = re.compile(r"@(?:图|视频|音频)[0-9]+")
+TOKEN = re.compile(r"@(?:图片?|视频|音频)\s*\d+")
 UNRESOLVED = re.compile(r"\{\{[^{}]+\}\}|〔[^〕]+〕")
 _DIALOGUE_CATEGORIES = {"dialogue", "os", "vo", "voice", "voice_over", "monologue"}
 _WINDOW_TOLERANCE_MS = 50
@@ -54,6 +54,10 @@ _FEED_INTERNAL_TOKEN = re.compile(
     r"decision_id|workline|artifact_id|record_id|continuity_mode|reference_plan|"
     r"reference_bindings|source_ref|schema_version|entry_state_ref|exit_state_ref|"
     r"sound_refs|professional_refs|voice_refs|white_block_checks|actual_slot|mount_evidence)(?![A-Za-z0-9])")
+_FEED_DEVELOPMENT = re.compile(
+    r"(?i)(?<![a-z0-9_])(?:ordered_nodes|condition_status|source_refs)(?![a-z0-9_])|"
+    r'(?<![a-z0-9_])kind"?\s*[:=]\s*"?(?:conditional|text)(?![a-z0-9_])|'
+    r"(?<![a-z0-9_])compile\s+video\s+--(?:input|config)(?![a-z0-9_-])")
 _FEED_PLACEHOLDER = re.compile(
     r"场景中文名|角色中文名|关键道具中文名|场景/空间职责|身份[/与]当前造型职责|道具职责|"
     r"站位身份|具体描述(?:即可)?|必要状态|待补(?:充|全)?|待完善|留空|自行发挥|图[NMK](?![A-Za-z])")
@@ -1328,7 +1332,9 @@ def collect_prompt_anchors(sections, protected_texts=None):
 def validate_feed_translation(sections, protected_texts=None):
     """Reject process-specific wording in executable prose, without censoring sourced dialogue."""
     for title, text in sections.items():
-        masked = _mask_spans(text, _protected_spans(text, protected_texts))
+        # An original line in the timeline cannot authorize the same marker in another section.
+        originals = protected_texts if title == "时间轴分镜" else None
+        masked = _mask_spans(text, _protected_spans(text, originals))
         normal = unicodedata.normalize("NFKC", masked)
         compact = _compact(normal)
         if compact in _PLACEHOLDER_VALUES:
@@ -1337,6 +1343,7 @@ def validate_feed_translation(sections, protected_texts=None):
                 (re.compile(r"照板生成|按板生成|面板号|出口帧六项|第[0-9]+格[：:]|(?:重音|状态锁|运镜锁|道具单实例锁)[：:]|\bGRID-[0-9]+"),
                  "P12_FEED_PROCESS_LANGUAGE", "板格或检查标签须转为具体画面与声音"),
                 (_FEED_STAGE_REFERENCE, "P12_INTERNAL_STAGE_REFERENCE", "正文包含阶段编号或流程指代"),
+                (_FEED_DEVELOPMENT, "P12_FEED_PROCESS_LANGUAGE", "移除条件节点字段或开发命令，保留实际视听内容"),
                 (_FEED_INTERNAL_TOKEN, "P12_INTERNAL_STAGE_REFERENCE", "正文包含内部标识或字段名"),
                 (_LEGACY_MEDIA_TOKEN, "P12_LEGACY_ANCHOR_SYNTAX", "旧 @图N 需改为 @图片N"),
                 (_ANCHOR, "P12_LEGACY_ANCHOR_SYNTAX", "旧 @中文名（图N，职责）需改为 @图片N 与独立自然语言"),
@@ -1930,6 +1937,17 @@ def _validate_frame(header, config, state, workline, video, rows):
     if ((int(width) >= int(height) and re.search("竖[版幅屏]", text)) or
             (int(width) <= int(height) and re.search("横[版幅屏]", text))):
         reject("P12_FRAME_MISMATCH", "orientation", "横竖方向冲突", ratio)
+
+    # registered_video_payload already checked the segment against the project selection.
+    project_model = config["production_spec"].get("video_model") or {}
+    model = video["payload"].get("model_key") or project_model.get("model_key")
+    if model == "seedance25":
+        values = re.findall(r"(?i)(?<![a-z0-9_])model\s*=\s*([^\s,;。、“”]*)", text)
+        expected = "model=seedance-2.5"
+        if values == ["seedance25"]:
+            reject("P12_MODEL_LEGACY", "model", "旧稿短写 model=seedance25", "请规范为 " + expected)
+        if values != ["seedance-2.5"]:
+            reject("P12_MODEL_DECLARATION", "model", values or "缺失", "仅声明一次 " + expected)
 
     # A hybrid declaration may name its component media after the declaration.
     declaration = text[ratios[0].end():].lstrip(" ,、;:，")
