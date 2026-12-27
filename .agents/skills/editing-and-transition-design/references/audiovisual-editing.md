@@ -2,7 +2,7 @@
 
 ## 一、确定声音与画面的关系
 
-涉及 J-cut、L-cut、声桥、跨场声音延续、对白或反应声剪辑、静默点、音乐入出及声画诊改时，必须完整读取本模块与 `editing-and-transition-design/references/core.md#N2D-P11-EDIT-M01`。交付、诊断、授权修订与审查必读 `editing-and-transition-design/references/editing-templates-and-review.md#N2D-P11-EDIT-M06`。仅调整画面硬切且无声音关系时，保留原有声音安排，不新增音乐、音效或静默方案。
+涉及 J-cut、L-cut、声桥、跨场声音延续、对白或反应声剪辑、静默点、音乐入出及声画诊改时，必须完整读取本模块与 `core.md#N2D-P11-EDIT-M01`。交付、诊断、授权修订与审查必读 `editing-templates-and-review.md#N2D-P11-EDIT-M06`。仅调整画面硬切且无声音关系时，保留原有声音安排，不新增音乐、音效或静默方案。
 
 先定位获准剧本版本、原句位置、场与节拍、切点前后镜、镜内相位及已有声音引用。核对 `storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01` 的信息揭示意图和 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT` 的表演、声音与切点意图。沿实际对象继续读取：
 
@@ -10,10 +10,10 @@
 |---|---|---|
 | 相邻镜组接、反应与叙事省略 | N2D-P11-EDIT-M02 | 观众何时得到信息，画面何时离开说话者 |
 | 转场选型或空镜替换 | N2D-P11-EDIT-M03 | 声音是否足以完成过渡，是否仍需另一个画面 |
-| 段界、回切、跨场连续 | N2D-P11-EDIT-M04、N2D-P11-M07、N2D-P12-M02、N2D-P12-M06 | 声画是否跨越同一个边界，状态与时间如何承接 |
-| 生成段内对白、动作声、环境声、已有音乐 | N2D-P12-M07、N2D-P12-TPL-SOUND | 哪个声音事件与哪次可见动作或气口对应 |
-| 独立配乐、音乐变化与静默安排 | N2D-P13-M03 | 哪个既有 Cue 的哪一段与画面发生关系 |
-| 跨段声音剪辑、声桥制作与混音 | N2D-P13-M04、N2D-P13-T04 | 指明画面切点、声音先后及需保护的内容，交后期处理 |
+| 段界、回切、跨场连续 | N2D-P11-EDIT-M04、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`、`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06` | 声画是否跨越同一个边界，状态与时间如何承接 |
+| 生成段内对白、动作声、环境声、已有音乐 | `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`、`shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-TPL-SOUND` | 哪个声音事件与哪次可见动作或气口对应 |
+| 独立配乐、音乐变化与静默安排 | `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03` | 哪个既有 Cue 的哪一段与画面发生关系 |
+| 跨段声音剪辑、声桥制作与混音 | `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04`、`audio-editing-design/SKILL.md#N2D-P13-T04` | 指明画面切点、声音先后及需保护的内容，交后期处理 |
 
 画面切点由 `storyboard-development` 导演批准。声音提前或延续不自动授权移镜、删镜或改动禁切区。明确指定的声画修改按用户授权范围执行；只问原因、比较候选或请求审查时不写回。
 
@@ -61,7 +61,7 @@
 
 将气口、重音、停顿和动作说明写在引号外。对照说话者何时可见、何时转为画外、听者在哪个语义点获得足够信息。声音身份可持续，语气会随行为变化。按实际呼吸和节拍判断停顿，不用固定字速、字数或标点时长。
 
-长句跨生成段时，先查原句在 N2D-P12-TPL-SOUND 的事件及实际段界。选择语义可停且语气可续的位置。后段从尚未采用的内容开始，保留同一发声者和未完的语气。生成素材为衔接而有重叠时，区分候选余量和计划采用部分。重复引用不能导致成片重复说话或重复计算时长。
+长句跨生成段时，先查原句在 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-TPL-SOUND` 的事件及实际段界。选择语义可停且语气可续的位置。后段从尚未采用的内容开始，保留同一发声者和未完的语气。生成素材为衔接而有重叠时，区分候选余量和计划采用部分。重复引用不能导致成片重复说话或重复计算时长。
 
 若段界落在否定词与核心谓语之间，先交 `shot-prompt-design` 调整分组或时间预算。没有安全拆分位置时，保留原文并指出受影响的镜头，涉及画面切点变化再回导演。不能通过强加快语速、删除气口、改为旁白或吞掉尾句解决。
 
@@ -88,7 +88,7 @@
 
 需要音乐关系时读取 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03` 已有 Cue 的实际 ID、版本及作用范围。在剪辑方案只引用该范围与画面锚点的关系。没有 Cue 时可说明简单音乐意图或待上游确认的需求，不造编号、不补空表、不复制整张音乐曲线。
 
-先检查 N2D-P12-M07 已有音乐事件。对照声音功能、时间覆盖、声源身份和版本，判断 `audio-editing-design` 的 relation_to_p12 是否有依据：
+先检查 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07` 已有音乐事件。对照声音功能、时间覆盖、声源身份和版本，判断 `audio-editing-design` 的 relation_to_p12 是否有依据：
 
 - **none**：确认不存在需要补充或替代的对应关系。若仅因没拿到上游记录而未知，先标待核。
 - **supplement**：例如段内已有场内收音机音乐，后期只在收音机关闭后的回忆部分引入独立配乐。核对后期承担的新功能、起点和批准范围，避免两份相同功能的音乐重复覆盖。

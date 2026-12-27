@@ -2056,17 +2056,37 @@ class ResourceTests(unittest.TestCase):
                 pending.extend(registry[rid].get("dependencies", []))
             return closure
 
+        originals = {}
+
+        def checked_ids(rows):
+            ids = [row["id"] for row in rows]
+            self.assertEqual(len(ids), len(set(ids)), ids)
+            seen = set()
+            for row in rows:
+                rid = row["id"]
+                if rid not in originals:
+                    originals[rid] = resource(rid)
+                expected = originals[rid]
+                self.assertTrue(row["content"].strip(), rid)
+                self.assertEqual(row["content"], expected["content"], rid)
+                self.assertEqual(row["version"], expected["version"], rid)
+                self.assertTrue(set(registry[rid].get("dependencies", [])) <= seen, rid)
+                seen.add(rid)
+            return seen
+
         for n in range(1, 4):
             tid = f"N2D-P11-EDIT-T{n:02d}"
-            baseline = {x["id"] for x in task(tid)["resources"]}
+            baseline = checked_ids(task(tid)["resources"])
             for condition, expected_direct in cases.items():
                 with self.subTest(task=tid, condition=condition):
-                    on = {x["id"] for x in task(tid, context={condition: True})["resources"]}
-                    off = {x["id"] for x in task(tid, context={condition: False})["resources"]}
+                    on = checked_ids(task(tid, context={condition: True})["resources"])
+                    off = checked_ids(task(tid, context={condition: False})["resources"])
                     expected = dependency_closure(expected_direct) - baseline
                     self.assertEqual(off, baseline)
                     self.assertEqual(on - baseline, expected)
                     self.assertEqual(on, baseline | expected)
+            combined = checked_ids(task(tid, context=dict.fromkeys(cases, True))["resources"])
+            self.assertEqual(combined, baseline | dependency_closure(set().union(*cases.values())))
             with self.assertRaises(ConfigError) as err:
                 task(tid, context={"transition_design": "yes"})
             self.assertEqual(err.exception.code, "INVALID_CONTEXT")
@@ -2088,18 +2108,16 @@ class ResourceTests(unittest.TestCase):
                 continue
             condition = cells[1]
             detail = cells[2]
-            anchors = set(re.findall(r"N2D-P(?:10|11|12|13|14)-[A-Z0-9-]+", detail))
-            ids = {
-                anchor_to_id[anchor] for anchor in anchors
-                if anchor in anchor_to_id
-                and not (
-                    anchor == "N2D-P11-HORIZONTAL-CALL-CONTRACT"
-                    and "workflow-anchors" in detail
-                )
-            }
-            if "workflow-anchors" in detail:
-                ids.add("workflow-anchors")
-            matrix[condition] = ids
+            self.assertNotIn(condition, matrix)
+            links = re.findall(r"([a-zA-Z0-9_./-]+\.md)#(N2D-[A-Z0-9-]+)", detail)
+            self.assertTrue(links, condition)
+            matrix[condition] = set()
+            for path, anchor in links:
+                self.assertIn(anchor, anchor_to_id, condition)
+                rid = anchor_to_id[anchor]
+                expected = registry[rid]["path"].removeprefix("editing-and-transition-design/")
+                self.assertEqual(path, expected, (condition, anchor))
+                matrix[condition].add(rid)
 
         task_maps = []
         for n in range(1, 4):
@@ -2131,7 +2149,6 @@ class ResourceTests(unittest.TestCase):
 
         self.assertEqual(task_maps[0], task_maps[1])
         self.assertEqual(task_maps[1], task_maps[2])
-        self.assertIn("同一矩阵适用于 T01 设计、T02 诊改、T03 独立审查", skill)
 
     def test_edit_hard_cut_does_not_require_audio_or_generation(self):
         for n in range(1, 4):

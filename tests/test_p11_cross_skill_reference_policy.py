@@ -139,6 +139,25 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
             with self.subTest(source=source, text=text):
                 self.assertEqual(reviewed_reference_errors(source, text, targets), [])
 
+    def test_editing_references_resolve_in_entry_and_methods(self):
+        folder = SKILL_ROOT / "editing-and-transition-design"
+        for path in [folder / "SKILL.md", *sorted((folder / "references").glob("*.md"))]:
+            with self.subTest(source=path.name):
+                body = path.read_text(encoding="utf-8")
+                self.assertNotRegex(body, ROLE_TOKEN)
+                self.assertNotRegex(body, r"(?<!#)N2D-(?:P1[0-4]-(?!EDIT-)|ENTRY-P11-(?!EDIT))")
+                for link in METHOD_LINK.finditer(body):
+                    name, anchor = link.group("path", "anchor")
+                    if name == "SKILL.md" or name.startswith("references/"):
+                        target = folder / name
+                    elif "/" not in name:
+                        target = path.with_name(name)
+                    else:
+                        target = SKILL_ROOT / name
+                    self.assertTrue(target.is_file(), link.group())
+                    self.assertEqual(anchor_count(target.read_text(encoding="utf-8"), anchor),
+                                     1, link.group())
+
     def test_block_delivery_binds_the_actual_templates_and_evidence(self):
         folder = SKILL_ROOT / "scene-blocking-design"
         registry = json.loads((SKILL_ROOT / "storyboard-director/references/resource-registry.json")
