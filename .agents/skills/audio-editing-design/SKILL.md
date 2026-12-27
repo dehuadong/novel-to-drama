@@ -9,7 +9,7 @@ description: 为影视制作设计角色声音基准、逐句配音、环境声�
 
 先交工作线声音基准，再按 UNIT 设计独立后期声音。沿用 `P13-audio-prompts/<WL>/voice-profiles.md`、`P13-audio-prompts/<WL>/<UNIT>-audio.md` 和 `records/<WL>/P13/` 同名 JSON。按 `storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT` 对应行写正式产物文档头、配对登记正文与定位。时间计划与实测分开，只交文字，不生成或录制音频。
 
-收到“这句配音太平”“音乐不合适”“声桥听不出来”等反馈，先定位工作线、版本、人物或事件与时窗。诊断只读，缺少会影响归属或授权的信息才问。获准后只修责任对象，先调后期演法或混音，模型分组与同步回 `shot-prompt-design`，源镜表演与画面剪辑回 `storyboard-development`，改原句交用户决定。保留原稿和未决项，未解决不交付相关段。修复后回原任务复验并检查受影响下游。
+**自然语言修改入口。** 收到“这句配音太平”“音乐不合适”“声桥听不出来”等反馈，先定位工作线、版本、人物或事件与时窗。只诊断时不写回，缺少会影响归属或授权的信息才问。获准后只修责任对象，先调后期演法或混音，模型分组与同步回 `shot-prompt-design/SKILL.md#N2D-P12-T04`，源镜表演回 `storyboard-development`，画面镜序与切点交 `editing-and-transition-design/SKILL.md#N2D-P11-EDIT-T02` 诊断，改原句交用户决定。保留原稿和未决项，未解决不交付相关段。修复后回原任务复验并检查受影响下游。
 
 ## N2D-P13-T01｜角色声音基准与声音对象整理（前置）
 
