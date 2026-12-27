@@ -61,6 +61,38 @@ class RuntimeContractSeparationTests(unittest.TestCase):
 
 
 class ProductionGateContractOutputTests(unittest.TestCase):
+    def test_video_diagnostics_resolve_the_responsible_method(self):
+        import sys
+        sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
+        import production
+        from production_gate_contract import enrich_envelope, registry
+        from production_resources import extract, resource
+
+        skills = RUNTIME.parents[2]
+        for gate in registry()["gates"]:
+            source = gate["requirement_source"]
+            if source.startswith("shot-prompt-design/"):
+                with self.subTest(gate=gate["gate_id"]):
+                    path, anchor = source.split("#")
+                    text = (skills / path).read_text(encoding="utf-8")
+                    self.assertTrue(extract(text, anchor, include_nested_anchors=True).strip())
+
+        # A valid anchor for an unrelated module must not pass this check.
+        for code, method in (
+            ("VIDEO_SOURCE_INVALID", "n2d-p12-m02"),
+            ("P12_VOICE_REFS_COVERAGE", "n2d-p12-m07"),
+            ("P12_DIALOGUE_BUDGET_EXCEEDED", "n2d-p12-m07"),
+            ("P12_DIALOGUE_BUDGET_RATE", "n2d-p12-m07"),
+            ("P12_SHOT_CAMERA_MISMATCH", "n2d-p12-m05"),
+        ):
+            with self.subTest(code=code):
+                diag = {"code": code}
+                enrich_envelope([diag])
+                target = resource(method)
+                self.assertEqual(diag["requirement_source"], target["path"] + "#" + target["anchor"])
+                self.assertEqual(diag["responsible_owner"], "shot-prompt-design")
+                self.assertIn(target["anchor"], diag["required_method"])
+
     def test_cli_diagnostic_carries_registered_contract_fields(self):
         import subprocess
         import sys
