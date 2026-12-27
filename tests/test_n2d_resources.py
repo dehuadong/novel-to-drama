@@ -465,6 +465,29 @@ class ResourceTests(unittest.TestCase):
                 if tid == "N2D-P12-T05":
                     self.assertIn("独审不写稿", loaded["n2d-p12-t05"])
 
+    def test_p12_continuity_sound_and_review_consumers(self):
+        def bodies(tid, **options):
+            items = task_with_context(tid, options)["resources"]
+            self.assertEqual(len(items), len({item["id"] for item in items}))
+            return {item["id"]: item["content"] for item in items}
+
+        writing = bodies("N2D-P12-T03")
+        for key in ("n2d-p12-m06", "n2d-p12-m07"):
+            method = writing[key]
+            self.assertIn("generation-segment-planning.md#N2D-P12-M02", method)
+            self.assertNotRegex(method, r"无法安全拆分时回")
+        sound = writing["n2d-p12-m07"]
+        self.assertIn("4.5 字/秒", sound)
+        self.assertIn("6 字/秒", sound)
+        self.assertEqual(bodies("N2D-P13-T04", segment_audio=True)["n2d-p12-m07"], sound)
+        review = bodies("N2D-P12-T05")["n2d-p12-m08"]
+        self.assertEqual(bodies("N2D-P14-T04")["n2d-p12-m08"], review)
+        self.assertIn("audio-and-dialogue-sync.md#N2D-P12-M07", review)
+        self.assertNotIn("ai-production-prompt-development", review)
+        self.assertIn("storyboard-director", review)
+        for text in (writing["n2d-p12-m05"], sound, review):
+            self.assertRegex(text, r"纯旁白[^。]*空镜[^。]*不[^。]*闭口")
+
     def test_p12_capacity_resources_respect_unknown_missing_and_nonvideo(self):
         task_id = "N2D-P12-T04"
         for model, demand, status, expected in (
