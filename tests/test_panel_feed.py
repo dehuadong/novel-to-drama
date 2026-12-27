@@ -310,7 +310,7 @@ def three_segments(t):
                 p.update(ordered_spans=[],shot_map=[],planned_generation_duration_ms=n*1000, model_key="seedance25")
                 p["reference_plan_ref"]["record_id"] = f"REFPLAN-{order:03}"
                 body += heading+section.split("\n",1)[1].split("00:00-")[0].replace(
-                    "model=happywan","model=seedance25").replace("@甲坐在桌旁，面向西窗，右手持杯",
+                    "model=happywan","model=seedance-2.5").replace("@甲坐在桌旁，面向西窗，右手持杯",
                     "甲站在桌左，面向西窗，"+seg["entry"])
             else:
                 p["segment_ref"]["record_id"] = sid

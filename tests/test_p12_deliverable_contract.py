@@ -86,7 +86,7 @@ def video_body(style_extra=None):
     """The concrete nine-title prompt used as the I02 confirmation fixture."""
     return (
         "【画幅风格】\n"
-        "9:16竖屏，真人实景写实，傍晚渡口茶棚的安静观察，model=seedance25。\n"
+        "9:16竖屏，真人实景写实，傍晚渡口茶棚的安静观察，model=seedance-2.5。\n"
         "【STYLE｜视觉风格 · 全片锁死】\n"
         "成像与形体：真实成年人物比例，自然发丝与皮肤纹理，棉布衣料形态可信。\n"
         "影调：傍晚暖灰主调，暗部保留木纹和脸部层次，亮部不过曝。\n"
@@ -886,6 +886,77 @@ class P12DeliverableContractTests(unittest.TestCase):
         self.rewrite("p10-style", mutate=lambda obj: obj["records"][0]["data"].update(
             style_ref={"id": "29", "version": "1", "confirmation_source": "用户确认二维风格"}))
         self.assertEqual(self.compile_video()["result"]["p12_contract"]["frame"]["medium"], "animation_2d")
+
+    def test_registered_model_declaration_and_p14_replay(self):
+        from production_compile import compile_registered
+        from production_validation import video_release_checks
+        from test_production_acceptance_gates_728 import user_decision
+        config = json.loads(self.config.read_text())
+        config["scope"]["authorization_note"] = "approved"
+        config["production_spec"]["video_model"] = dict(
+            model_key="seedance25", source="default_execution_path",
+            policy_ref="seedance25-v1", authorization_id="grant")
+        self.config.write_text(json.dumps(config))
+        self.state["decisions"].append(user_decision(
+            "grant", "authorization", "approved", {"project": PROJECT}))
+        self.save_state()
+
+        def compile_segment():
+            return compile_registered("video", self.config, WL, "p12-video", "SEG000001")[0]["prompt"]
+
+        def review():
+            return video_release_checks(self.config, config, WL, "P14", state=self.state)
+
+        md = self.md_text("p12-video")
+        canonical = "model=seedance-2.5"
+        expected = compile_segment()
+        self.assertIn(canonical, expected)
+        for value in ("", "model=other", "model=seedance25", canonical + "，" + canonical,
+                      canonical + "；model=other"):
+            with self.subTest(value=value):
+                # A mention outside the frame section cannot supply the missing declaration.
+                changed = md.replace(canonical, value).replace("禁止换脸换装", canonical + "。禁止换脸换装")
+                self.rewrite("p12-video", md_text=changed)
+                before = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+                with self.assertRaises(ConfigError) as error:
+                    compile_segment()
+                code = "P12_MODEL_LEGACY" if value == "model=seedance25" else "P12_MODEL_DECLARATION"
+                self.assertEqual(error.exception.code, code)
+                self.assertIn("SEG000001【画幅风格】", str(error.exception))
+                self.assertIn(canonical, str(error.exception))
+                self.assertEqual([r["diagnostic"]["code"] for r in review() if r["status"] == "FAIL"], [code])
+                self.assertEqual(before, {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
+                self.rewrite("p12-video", md_text=md)
+                self.assertEqual(compile_segment(), expected)
+                self.assertEqual([r["status"] for r in review()], ["PASS"] * 5)
+
+    def test_registered_developer_syntax_is_checked_only_inside_the_feed(self):
+        from production_compile import compile_registered
+        md = self.md_text("p12-video")
+
+        def read():
+            return compile_registered("video", self.config, WL, "p12-video", "SEG000001")[0]["prompt"]
+
+        prompt = read()
+        for fragment in ("ordered_nodes", "condition_status=exclude", "compile video --input FILE"):
+            with self.subTest(fragment=fragment):
+                self.rewrite("p12-video", md_text=md.replace("禁止换脸换装", "“" + fragment + "”。禁止换脸换装"))
+                with self.assertRaises(ConfigError) as error:
+                    read()
+                self.assertEqual(error.exception.code, "P12_FEED_PROCESS_LANGUAGE")
+                self.rewrite("p12-video", md_text=md + "\n内部说明：" + fragment + "。\n")
+                self.assertEqual(read(), prompt)
+
+    def test_recorded_technical_dialogue_is_literal(self):
+        old, new = "你总算来了。", "ordered_nodes。"
+        self.change_script(old, new)
+        self.update_sound_event("SE-S01", original_text=new,
+                                interval={"domain": "segment", "start_ms": 1800, "end_ms": 4900})
+        md = self.md_text("p12-video").replace(old, new).replace("1.8–3.6s", "1.8–4.9s")
+        self.rewrite("p12-video", md_text=md)
+        self.assertIn(new, self.compile_video()["result"]["prompt"])
+        self.rewrite("p12-video", md_text=md.replace("禁止换脸换装", new + "禁止换脸换装"))
+        self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "P12_FEED_PROCESS_LANGUAGE")
 
     def test_registered_delivery_compiles_with_nine_titles(self):
         out = self.compile_video()

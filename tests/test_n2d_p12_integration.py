@@ -160,14 +160,14 @@ def storyboard_payload():
     }
 
 
-def segment_payload():
+def segment_payload(model="happywan"):
     return {
         "id": "SEG000001", "kind": "generation_segment", "schema_version": 1,
         "scope": {"project": "demo", "workline": "line-a"},
         "source_versions": {"storyboard": "story-r2"},
         "segment": {
             "id": "SEG000001", "plan_revision":"story-r2",
-            "model_key": "happywan",
+            "model_key": model,
             "planned_generation_duration_ms": 6000,
             "entry_state_ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
             "exit_state_ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
@@ -200,7 +200,7 @@ def segment_payload():
                                     "trigger_codes": [], "required": False, "entry_white_ref": None}]
         },
         "sections": {
-            "画幅风格": "9:16真人写实，低饱和自然光，model=happywan。",
+            "画幅风格": "9:16真人写实，低饱和自然光，model=" + ("seedance-2.5" if model == "seedance25" else model) + "。",
             "STYLE｜视觉风格 · 全片锁死": (
                 "成像与形体：真人摄影，成年人物自然比例，肤色与发丝细节真实。\n"
                 "影调：午后柔和自然光，暗部保有层次。\n"
@@ -1118,7 +1118,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         selected.pop("capabilities")
         gate = video_release_checks(self.config, cfg, "line-a", "P12", state=state)[0]
         self.assertEqual((gate["status"], gate["sources"]), ("PASS", selected["sources"]))
-        data = segment_payload()
+        data = segment_payload("seedance25")
         del data["segment"]["model_key"]
         for op in (("compile", "video"), ("video-check",)):
             result = self.assert_video_cli(op, data, 0)
@@ -1210,7 +1210,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         state = json.loads(path.read_text())
         next(p for p in state["phases"] if p["phase"] == "P12")["revision"] = "r2"
         decision = state["decisions"][0]
-        data = segment_payload()
+        data = segment_payload("seedance25")
         del data["segment"]["model_key"]
         for line, revision, allowed in (("line-b", "r2", False), ("line-a", "r1", False),
                                         ("line-a", "r2", True)):
@@ -1227,10 +1227,10 @@ class P10P11P12IntegrationTests(unittest.TestCase):
 
     def test_project_model_inheritance_across_all_three_entries(self):
         from production_resources import model_capability
-        data = segment_payload()
-        del data["segment"]["model_key"]
         for source, key in (("confirmed", "seedance25"), ("default_execution_path", "happywan")):
             with self.subTest(source=source):
+                data = segment_payload(key)
+                del data["segment"]["model_key"]
                 digest = self.configure_video_model(key, source)
                 state_bytes = (self.root / "production-state.json").read_bytes()
                 config_bytes = self.config.read_bytes()
@@ -1325,7 +1325,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
 
     def test_long_shot_source_clock_continues_past_single_generation_limit(self):
         self.configure_video_model("seedance25")
-        data = segment_payload()
+        data = segment_payload("seedance25")
         del data["segment"]["model_key"]
         span = data["segment"]["ordered_spans"][0]
         def source_window(start):
@@ -1393,9 +1393,9 @@ class P10P11P12IntegrationTests(unittest.TestCase):
     def test_requirement_matching_three_cli_entries_use_same_registered_limits(self):
         self.configure_video_model("seedance25")
         config_before = self.config.read_bytes()
-        data = segment_payload()
+        data = segment_payload("seedance25")
         del data["segment"]["model_key"]
-        length = len(compile_video(segment_payload())["prompt"])
+        length = len(compile_video(segment_payload("seedance25"))["prompt"])
         context = self.root / "requirements.json"
         for chars in (length, 15001):
             with self.subTest(chars=chars):
@@ -1433,7 +1433,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.configure_video_model("seedance25")
         sources = ("script.md", *(a["path"] for a in self.artifacts), *(a["record_path"] for a in self.artifacts), "production-project.json", "production-state.json")
         source_bytes = {name: (self.root / name).read_bytes() for name in sources}
-        original = segment_payload()
+        original = segment_payload("seedance25")
         del original["segment"]["model_key"]
         required = original["segment"]["reference_plan"][0]
         for i in range(30):
@@ -1468,8 +1468,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             self.assertIn(reason, {d["code"] for d in compiled["capacity_match"]["diagnostics"]})
             self.assertIsNone(compiled["result"])
         revised = deepcopy(ref_revision)
-        revised["sections"]["画幅风格"] = segment_payload()["sections"]["画幅风格"]
-        estimated = len(compile_video(segment_payload())["prompt"])
+        revised["sections"]["画幅风格"] = segment_payload("seedance25")["sections"]["画幅风格"]
+        estimated = len(compile_video(segment_payload("seedance25"))["prompt"])
         second = check_task({"planned_generation_duration_ms": 6000,
                              "reference_counts": {"image": 1, "video": 0, "audio": 0},
                              "prompt_characters": estimated})

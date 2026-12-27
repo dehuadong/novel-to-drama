@@ -97,7 +97,9 @@
 
 ## 条件整句与机械编译
 
-纯数据开发夹具调用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile video --input FILE` 时（作品项目使用 --config FILE --workline WL --artifact ARTIFACT_ID --record SEGMENT_ID，读取已登记的正文），九节仍可直接提供已确认正文字符串；需要条件装配时，在对应节使用 `ordered_nodes`，固定正文节点为 `kind=text`，条件整句节点为 `kind=conditional`，由专业设计确认 `condition_status=include/exclude`。每个节点的 text 自带所需标点及换行；排除时删除整个节点，不留孤立标点。未决条件不得发布，不由脚本猜测。计划素材尚未生成不构成排除条件。节点及状态属于正文外管理结构，最终仍输出唯一九标题自然语言正文，九节均须完整。接口细节以本模板的条件节点规则为准。
+登记项目按当前工作线、产物和段号读取已登记的九标题正文，不再按节点裁剪。Seedance 2.5 只在【画幅风格】声明一次 `model=seedance-2.5`。遇旧稿短写 `model=seedance25`，定位原段，获准后规范并复验。
+
+纯数据输入的每节可直接使用已确认的正文字符串。需条件装配时，在该节的 `ordered_nodes` 中按序写固定文字（`kind=text`）和条件整句（`kind=conditional`）。由专业设计确认 `condition_status=include/exclude`。每个节点的 `text` 自带标点和换行，排除时整句删除，不留孤立标点。未决不得发布。计划素材尚未生成不能作为排除依据。节点、状态和调用命令留在正文外，最终九节均须完整。
 
 ## 从每格写到实际镜行
 

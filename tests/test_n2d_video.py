@@ -641,6 +641,19 @@ class VideoCompilationTests(unittest.TestCase):
         self.assertNotEqual(b["sha256"], compile_video(second)["sha256"])
         self.assertEqual(a, compile_video(first))
 
+    def test_feed_rejects_developer_syntax_without_banning_ordinary_words(self):
+        data = payload()
+        original = data["sections"]["强制禁止项"]
+        for fragment in ("ordered_nodes", "“condition_status=exclude”", "kind=conditional",
+                         '"kind": "text"', "compile video --input FILE",
+                         "compile  video --config=project.json", "source_refs"):
+            data["sections"]["强制禁止项"] = original + fragment + "。"
+            with self.subTest(fragment=fragment), self.assertRaises(ConfigError) as error:
+                compile_video(data)
+            self.assertEqual(error.exception.code, "P12_FEED_PROCESS_LANGUAGE")
+        data["sections"]["强制禁止项"] = original + "不增加画面外的输入设备或视频。"
+        self.assertIn(data["sections"]["强制禁止项"], compile_video(data)["prompt"])
+
     def test_explicit_conditional_sentence_preserves_punctuation_and_planned_reference(self):
         data = payload()
         data["sections"]["场景资产"] = {"ordered_nodes": [
