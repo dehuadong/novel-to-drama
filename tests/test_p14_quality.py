@@ -118,7 +118,14 @@ class Quality(unittest.TestCase):
             for n in range(1,6):
                 p = run(n)
                 self.assertEqual(p.returncode, 0, p.stdout[:400]+p.stderr)
-                self.assertIn(f"n2d-p14-m0{n}", [r["id"] for r in json.loads(p.stdout)["result"]["resources"]])
+                installed = json.loads(p.stdout)["result"]["resources"]
+                direct = task(f"N2D-P14-T0{n}", context={"model_adapter": "seedance25"})["resources"]
+                self.assertEqual([(r["id"], r["content"]) for r in installed],
+                                 [(r["id"], r["content"]) for r in direct])
+                texts = {r["id"]: r["content"] for r in installed}
+                self.assertIn(f"n2d-p14-m0{n}", texts)
+                self.assertEqual("n2d-p14-tpl-delivery" in texts, n in (1, 3, 5))
+                self.assertEqual("n2d-p14-tpl-review" in texts, n in (2, 4, 5))
             path = skills/"shot-prompt-design/references/reference-asset-mapping.md"
             backup = path.read_bytes()
             path.unlink()

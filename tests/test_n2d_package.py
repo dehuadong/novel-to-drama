@@ -163,7 +163,17 @@ class PackageCoverageTests(unittest.TestCase):
         self.assertEqual(result["coverage"]["not_provided"], 1)
         self.assertEqual(result["coverage"]["not_applicable"], 1)
         self.assertEqual(result["coverage"]["missing"], 0)
-        self.assertIn("TARGET_NOT_PROVIDED", {d["code"] for d in result["diagnostics"]})
+        diag = next(d for d in result["diagnostics"] if d["code"] == "TARGET_NOT_PROVIDED")
+        self.assertEqual(diag["gate_id"], "P14-NOT-PROVIDED")
+        self.assertEqual(diag["status"], "WARN")
+        self.assertEqual(diag["requirement_source"],
+                         "ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M01")
+        for step in ("漏映射", "缺件回源", "不适用", "授权", "复验原范围"):
+            self.assertIn(step, diag["required_method"])
+        data["expected_targets"].pop(-2)
+        recovered = validate_package(data)
+        self.assertEqual(recovered["status"], "OK")
+        self.assertEqual(recovered["coverage"]["not_applicable"], 1)
 
     def test_unindexed_source_is_partial_not_missing_or_not_applicable(self):
         validation = validate_package(package_input())
