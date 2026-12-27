@@ -40,7 +40,7 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 ### N2D-P0B-T02：确认制作范围、规格与授权
 
-启用分镜先定两板。取同项目、工作线和版本的 storyboard_artifact 决定，说明每段生产板供编写、每段终稿预演供人工反查，推荐启用。无有效选择保留 NEEDS_DECISION 和 open_questions，允许无关建档，禁止把沉默或“继续”记作关闭。已确认则逐集引用同一决定。旧 false 只免分镜生产板。用户明确关闭两板时沿用同一 value 对象记 storyboard_artifact:false 和 final_previs:false。局部改选限获准单元和段，回分镜核逐段例外。立项第三节按已知时长除以模型上限向上取整，仅给段数下界，未知写原因。另算字符批次。登记段缝策略、适用范围及已有约束。第五节列两板、逐场剧情格与逐格消费的到期点，第六节列检查，第七节留续跑位置。
+启用分镜先定两板。取同项目、工作线和版本的 storyboard_artifact 决定，说明每段生产板供编写、每段终稿预演供人工反查，推荐启用。无有效选择保留 NEEDS_DECISION 和 open_questions，允许无关建档，禁止把沉默或“继续”记作关闭。已确认则逐集引用同一决定。旧 false 只免分镜生产板。用户明确关闭两板时沿用同一 value 对象记 storyboard_artifact:false 和 final_previs:false。局部改选限获准单元和段，编排生成段时核逐段例外。立项第三节按已知时长除以模型上限向上取整，仅给段数下界，未知写原因。另算字符批次。登记段缝策略、适用范围及已有约束。第五节列两板、逐场剧情格与逐格消费的到期点，第六节列检查，第七节留续跑位置。
 
 确认启用阶段、工作线及授权。分别确认成片画幅（9:16、16:9 或自定）和视觉表现形式（默认展示真人写实，另有二维、三维、混合）。两项均须用户明确选择；已有有效决定直接继承。只答画幅、沉默、题材或授权全流程都不能代选。未答留待决，不写默认值。建项不问发布平台、时长或模型。继承既定执行路径。不把风格设为建项必答项；已有确认风格登记来源，否则交 P10-T02 推荐并由用户确认。
 
@@ -97,7 +97,7 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 1. 先判定任务是新建、完整阶段执行、局部修订、诊断审查、专业事实回退或既有成果恢复。
 2. 只读取本制作项目配置、制作状态、用户授权剧本输入和本轮必要的上游资产/分镜成果。
-3. 按事实源路由：`visual-asset-prompt-design`资产身份归`visual-asset-prompt-design`；导演节拍、空间、表演、摄影、动作及分镜状态归 `storyboard-development` 或对应横向技能；实际段界归 storyboard-development，模型时轴与视频提示词归`shot-prompt-design`；独立后期声音归`audio-editing-design`；`ai-production-prompt-development`只做覆盖、连续性、展开、冲突和交付审查。
+3. 按事实源路由：`visual-asset-prompt-design`资产身份归`visual-asset-prompt-design`；导演节拍、空间、表演、摄影、动作及分镜状态归 `storyboard-development` 或对应横向技能；续接许可归 storyboard-development，实际段界、模型时轴与视频提示词归`shot-prompt-design`；独立后期声音归`audio-editing-design`；`ai-production-prompt-development`只做覆盖、连续性、展开、冲突和交付审查。
 4. 调用规范技能名并进入指定阶段入口；专业任务调用对应专业技能入口。锚点只定位，不替代技能调用。
 5. 局部修订先修专业事实源，再依据真实引用关系复核受影响下游；不机械重跑整个制作阶段。
 6. `ai-production-prompt-development`发现上游事实错误时，返回产生该事实的专业技能修正；`ai-production-prompt-development`不覆盖或重写上游专业决策。

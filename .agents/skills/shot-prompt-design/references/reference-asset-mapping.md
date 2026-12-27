@@ -73,16 +73,16 @@
 
 ## 逐格承接与生产板图片
 
-1. 必须对读同版 production.md 段标题下纯图块、配对 panel_coverage、panel 与正式场稿。沿每格 occurrences 取镜号、区间和相位，依次接入 reference_plan.panel_map。每出现一次写一项，panel_ref 是本格完整 Ref，span_id 指本段 ordered_spans，local_shot_number 指 shot_map 的实际镜号，duty 只写可见画面职责。合并格重复本格引用，分别对准两次出现。由 UNIT-video.md 时间轴倒查源镜、站位、视线、光源、占手和出口，缺格、孤格、错序或过版均退回原处。不得复制镜行到 JSON。
-2. UNIT-wiring.md 每段八列表后空一行，按出现顺序各写一行，如 `逐格承接｜SEG000001｜桥头｜第2格｜镜头3｜乙接住箱子，甲松手｜无图`。源板标题原样写全。引用图片时末项换成图号、空格和状态，如 `图6 planned`。默认无图，仍须写全镜行。只有构图、交接遮挡或节拍难靠已有素材稳定表达，才另考虑整板纯图。
-3. 确需引用时必读 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-FIGURE-REGISTER`。沿同线 inventory.image_figures 增量登记，image_target_ref 指同版本段生产板第一格完整 Ref，以其共同标题和块定位整板。不得另立图库、重编号、列为静态出图任务或使源板依赖自己的派生图。只接当前段 CLEAN_GRID，拒绝标注版、剧情格、诊断图和终稿预演。人物图定身份，场景图定拓扑。错板先撤线重出，禁止反改分镜。
-4. 接线表填「本段生产故事板」、图、源板原题。只控制「构图、人物关系、动作节拍、镜序」，排除「线稿风格、分格线、拼贴、身份、首尾帧」。reference_plan 项用同一 ref、figure_number、representation=CLEAN_GRID、media_type=image、necessity=optional，roles 单项 target 用该中文名，controls 与 excludes 逐项同表，excluded_roles 同排除项。正文可写“本段生产故事板 @图片6 只参考二人相向、交接、分开的先后与构图，全程单一连续视野，保持实拍光色。”仍逐镜交代动作，不自动用作首尾帧。
+1. 必须对读同版 production.md 场标题下纯图块、配对 panel_coverage、panel 与正式场稿。沿每格 occurrences 取镜号、key_ms 和相位，只选位于本次源区间且相位相符的瞬间，依次接入 reference_plan.panel_map。每出现一次写一项，panel_ref 是本格完整 Ref，span_id 指本段 ordered_spans，local_shot_number 指 shot_map 的实际镜号，duty 只写可见画面职责。合并格重复本格引用，分别对准两次出现。由 UNIT-video.md 时间轴倒查源镜、站位、视线、光源、占手和出口，缺格、孤格、错序或过版均退回原处。不得复制镜行到 JSON。
+2. UNIT-wiring.md 每段八列表后空一行，按出现顺序各写一行，如 `逐格承接｜SEG000001｜生产故事板｜第2格｜镜头3｜乙接住箱子，甲松手｜无图`。标题用段号加“｜生产故事板”，格号指本段组板格，panel_ref 追溯源格。另写唯一 text 块，沿用源板纯图规格，按实际顺序把源格画面原文重新从第1格编号，相邻合格只写一次，版式按实际格数核对。引用图片时末项换成图号、空格和状态，如 `图6 planned`。默认无图，仍须写全镜行。只有构图、交接遮挡或节拍难靠已有素材稳定表达，才另考虑整板纯图。
+3. 确需引用时必读 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-FIGURE-REGISTER`。沿同线 inventory.image_figures 增量登记，image_target_ref 指同版本段生产板第一格完整 Ref，以图号登记与接线项的 plan_revision 和 panels（本次源格 ID 顺序）核实组合，旧图不得改号复用。不得另立图库、重编号、列为静态出图任务或使源板依赖自己的派生图。只接当前段 CLEAN_GRID，拒绝标注版、剧情格、诊断图和终稿预演。人物图定身份，场景图定拓扑。错板先撤线重出，禁止反改分镜。
+4. 接线表填「本段生产故事板」、图、组板标题。只控制「构图、人物关系、动作节拍、镜序」，排除「线稿风格、分格线、拼贴、身份、首尾帧」。reference_plan 项用同一 ref、figure_number、representation=CLEAN_GRID、media_type=image、necessity=optional，roles 单项 target 用该中文名，controls 与 excludes 逐项同表，excluded_roles 同排除项。正文可写“本段生产故事板 @图片6 只参考二人相向、交接、分开的先后与构图，全程单一连续视野，保持实拍光色。”仍逐镜交代动作，不自动用作首尾帧。
 5. planned 只列计划和别名，不填媒体。provided_unverified 登记 media_evidence 的授权项目内 path、sha256、media_type=image、segment_id、panel_ref，未核图面。verified 须实际看图，逐格核方向、动作先后、占手、身份与干净画面，写入 media_evidence.review 的 reviewer、format=CLEAN_GRID 和 finding。检查文件特征及摘要仅能排除部分错件，不能代替读图。
 6. 前三态平台绑定写“未挂载”。mounted 才以 reference_bindings 绑定 segment_id、logical_id、local_token（固定别名）和 order。actual_slot 按实际平台图片位序记为 @图片加正整数，接线表照录，不据此改正文。mount_evidence 指授权项目内可读 JSON 回执，核 receipt_id、segment_id、panel_ref、sha256、media_type、logical_id、local_token 和 actual_slot，再对平台原凭证复查。槽号冲突、证据不符或超限撤销错误绑定，按模型容量合并或撤去非必要参考，不能删源镜。无凭证不得声称实挂。
 
 ## 三种场景接线
 
-从同版库存的场景决定、场稿段计划和实际进入时的状态选图。逐次查 scene_id、entry_span_id、图号、修订和适用单元。旧文件没有方案时只沿用能核实的原职责，出现新选择须回总控核授权。用户明确要求独立白模时不以融合图代交。
+从同版库存的场景决定、本版生成段计划和实际进入时的状态选图。逐次查 scene_id、entry_span_id、图号、修订和适用单元。旧文件没有方案时只沿用能核实的原职责，出现新选择须回总控核授权。用户明确要求独立白模时不以融合图代交。
 
 1. 普通实景只接获准场景母版。直接用门窗、桌沿等固定地标写人物开场位置和朝向，不造人偶。
 2. 分离方案用实景图还原表面和光线，独立白模定几何和入口。已给完整几何时撤去同用途空场白模。
@@ -90,7 +90,7 @@
 
 ## 核对实际素材槽
 
-先按已选模型登记核必要素材需求和分类型、合计上限。另按实挂清点，计划生产板不占槽。按每段每个实物查摘要、唯一槽及回执，同图多处引用只计一次。图6 换到平台 @图片2 仍在正文写 @图片6。超限先消除同职责冗余，再退分镜复核段界或请用户裁定取舍，禁止省掉必要依据或自行启用模型入口。
+先按已选模型登记核必要素材需求和分类型、合计上限。另按实挂清点，计划生产板不占槽。按每段每个实物查摘要、唯一槽及回执，同图多处引用只计一次。图6 换到平台 @图片2 仍在正文写 @图片6。超限先消除同职责冗余，再重排本段或请用户裁定取舍，禁止省掉必要依据或自行启用模型入口。
 
 生产板按上面的纯图规则核验。其他素材的 media_evidence 同样登记项目内 path、sha256、media_type 和 segment_id，使用 ref 指同版目标，截图使用 source.ref 的值。提供未核验时不填 review，已核验和实挂须写 review.reviewer 与 finding，核实文件、版本和可见内容。前三态无 actual_slot、mount_evidence。实挂时按类型用 @图片、@视频、@音频加正整数记实际槽，接线表照录。回执按生产板相同字段比对，panel_ref 换成 ref。文字不占槽。无实物仍可交计划，依赖实物的执行须等核验及真实挂载。
 

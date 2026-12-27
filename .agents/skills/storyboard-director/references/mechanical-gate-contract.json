@@ -401,7 +401,7 @@
       ],
       "requirement_source": "shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02",
       "responsible_owner": "shot-prompt-design",
-      "required_method": "复查实际段映射，确需改段回分镜重算后重读",
+      "required_method": "先按许可重排生成段并复查接线和邻缝，须改导演事实才回分镜",
       "judgement": "hard"
     },
     {
@@ -423,7 +423,7 @@
       ],
       "requirement_source": "storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08",
       "responsible_owner": "storyboard-development",
-      "required_method": "按段计划核对逐格画面、相位与入口，按场复验剧情格。回原段补齐正文和映射，复查邻缝再交接。",
+      "required_method": "按场稿核对源格画面、相位与入口，按场复验剧情格。回源镜补齐正文和映射，复查邻缝再交接。",
       "judgement": "hard"
     },
     {
@@ -444,7 +444,7 @@
       ],
       "requirement_source": "storyboard-development/SKILL.md#N2D-P11-T04",
       "responsible_owner": "storyboard-director",
-      "required_method": "按 N2D-P11-T04 核有效用户决定、授权依据和专项范围，生产板镜序从同版段计划展开",
+      "required_method": "按 N2D-P11-T04 核有效用户决定、授权依据和专项范围，源格从同版场稿全量展开",
       "judgement": "hard"
     },
     {

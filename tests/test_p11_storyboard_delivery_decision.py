@@ -60,7 +60,8 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
         self.assertIn("段内不足交 `shot-prompt-design`", budget)
         delivery = resource("n2d-p11-t04")["content"]
         self.assertIn("未知留末次事实与待核区间", delivery)
-        self.assertIn("段内不足回生成段规划", delivery)
+        self.assertIn("生成容量不足交 shot-prompt-design 重排", delivery)
+        self.assertNotIn("由本任务重算段界", delivery)
         self.assertIn("scene_unit_map", delivery)
 
     def test_storyboard_artifact_requires_valid_explicit_boolean(self):

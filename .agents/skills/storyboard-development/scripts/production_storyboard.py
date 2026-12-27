@@ -457,7 +457,60 @@ def _plan_error(where, field, actual, expected):
         responsible_owner="storyboard-development", required_method="按 N2D-P11-M07 重核源镜与相邻段，恢复原段复验"))
 
 
-def segment_plan(boards, limit_ms, *, decisions=(), unit=None):
+def director_sources(boards):
+    """Scene and shot obligations only. No model, SEG or downstream records."""
+    sources = {}
+    total = 0
+    seen = set()
+    for row in boards:
+        data = row["payload"]
+        scene = data["scene_id"]
+        shots = data.get("ordered_shots")
+        if not shots or "segment_plan" in data or scene in sources:
+            _plan_error(scene, "ordered_shots", None, "同版完整源镜，旧稿单独核验")
+        spans = []
+        for shot in shots:
+            key = shot["shot_id"]
+            duration = shot.get("duration_budget_ms")
+            phases = shot.get("phase_ids")
+            if (key in seen or not key.startswith(scene+"-SH") or type(duration) is not int
+                    or duration <= 0 or not isinstance(phases, list) or not phases):
+                _plan_error(scene, "source", key, "唯一镜号、正时长和相位")
+            seen.add(key)
+            total += duration
+            speech = shot.get("speech")
+            if (not isinstance(speech, list) or (speech and not shot.get("present"))
+                    or not isinstance(shot.get("present", []), list) or not all(map(_present, shot.get("present", [])))):
+                _plan_error(key, "speech", speech, "发声窗和在场者")
+            if any(type(shot.get(flag, False)) is not bool for flag in ("keep_next","cut_after")):
+                _plan_error(key, "keep_next/cut_after", None, "布尔值")
+            for kind in ("speech", "protected"):
+                windows = shot.get(kind, [])
+                if not isinstance(windows, list) or any(not isinstance(w, dict)
+                        or any(type(w.get(k)) is not int for k in ("start_ms","end_ms"))
+                        or not 0 <= w["start_ms"] < w["end_ms"] <= duration for w in windows):
+                    _plan_error(key, kind, windows, "镜内保护区间")
+            points = shot.get("resume_ms", [])
+            if not isinstance(points, list) or any(type(x) is not int or not 0 < x < duration for x in points):
+                _plan_error(key, "resume_ms", points, "镜内许可位置")
+            spans.append(dict(shot_ref=key, start_ms=0, end_ms=duration, phase_refs=phases))
+        intents = data.get("source_intents")
+        check_intents(scene, intents, spans)
+        sources[scene] = dict(id=scene, revision=row["version"]["revision"], spans=spans, intents=intents)
+    return dict(source_only=True, segments=sources, entries=[], notices=[], narrative_ms=total)
+
+
+def check_intents(where, intents, spans):
+    if not isinstance(intents, dict) or intents.keys() != INTENT_FIELDS.keys():
+        _plan_error(where, "intents", intents, list(INTENT_FIELDS))
+    for name, link in intents.items():
+        if (not isinstance(link, dict) or link.get("shot_ref") not in [s["shot_ref"] for s in spans]
+                or link.get("field") not in INTENT_FIELDS[name]
+                or not all(_present(link.get(k)) for k in ("reason","excerpt"))):
+            _plan_error(where, name, link, "镜号、决定、对应栏位及实际摘句")
+
+
+def segment_plan(boards, limit_ms, *, decisions=(), unit=None, execution=None):
     """Expand the ordered source scenes independently of video and panel availability."""
     from production_decisions import decision_for
     from production_state import Error
@@ -470,14 +523,21 @@ def segment_plan(boards, limit_ms, *, decisions=(), unit=None):
     for row in boards:
         data = row["payload"]
         scene = data["scene_id"]
-        if row["scope"] != scope or not isinstance(data.get("segment_plan"), list):
+        if row["scope"] != scope or (execution is None and not isinstance(data.get("segment_plan"), list)):
             _plan_error(scene, "segment_plan", None, "同工作线首镜场的段计划，续场可为空列表")
         for shot in data["ordered_shots"]:
             key = shot["shot_id"]
             if key in shots or not key.startswith(scene + "-SH"):
                 _plan_error(scene, "shot_id", key, "本场唯一源镜")
             shots[key], owners[key] = shot, row
-        segments.extend((row, seg) for seg in data["segment_plan"])
+        if execution is None:
+            segments.extend((row, seg) for seg in data["segment_plan"])
+    if execution is not None:
+        for segment in execution:
+            owner = owners.get(segment["spans"][0]["shot_ref"])
+            if not owner:
+                _plan_error(unit, "shot_ref", segment["id"], "同版源镜")
+            segments.append((owner, segment))
     order = list(shots)
     cursor = end = narrative_ms = 0
     phases, result, notices = [], {}, []
@@ -493,7 +553,7 @@ def segment_plan(boards, limit_ms, *, decisions=(), unit=None):
         for name in ("strategy", "cut", "entry", "exit", "revision"):
             if not _present(seg.get(name)):
                 _plan_error(where, name, seg.get(name), "可定位的段界依据")
-        if seg["revision"] != owner["version"]["revision"]:
+        if execution is None and seg["revision"] != owner["version"]["revision"]:
             _plan_error(where, "revision", seg["revision"], owner["version"]["revision"])
         if previous and (seg["entry"] != previous["exit"] or not _present(seg.get("handoff"))):
             _plan_error(where, "handoff", seg["entry"], previous["exit"])
@@ -523,8 +583,15 @@ def segment_plan(boards, limit_ms, *, decisions=(), unit=None):
             if (any(type(n) is not int for n in (a,b,duration)) or not 0 <= a < b <= duration
                     or a > end or b <= end):
                 _plan_error(pos, key, [a,b], [end,duration])
+            if execution is not None:
+                for point in (a, b):
+                    if point not in (0, duration) and (point not in shot.get("resume_ms", [])
+                            or any(w["start_ms"] < point < w["end_ms"] for w in shot.get("protected", []))):
+                        _plan_error(pos, "resume_ms", point, "仅用未受保护的许可位置")
+                if number == 1 and previous and not a and shots[order[cursor-1]].get("keep_next"):
+                    _plan_error(pos, "keep_next", key, "保护相邻源镜")
             if a < end:
-                target = dict(scope, phase="P11", unit=unit, segment=sid, revision=seg["revision"])
+                target = dict(scope, phase="P12" if execution is not None else "P11", unit=unit, segment=sid, revision=seg["revision"])
                 grant = decision_for(list(decisions), "segment_overlap", target)
                 expected = dict(shot_ref=key, start_ms=a, end_ms=end, purpose=span.get("purpose"))
                 if (number != 1 or not grant or grant["scope"] != target or not _present(span.get("purpose"))
@@ -575,14 +642,7 @@ def segment_plan(boards, limit_ms, *, decisions=(), unit=None):
             if not exception and len(people) >= 2:
                 notices.append(dict(code="BOARD_RELATION_MISSING",status="WARN", field="relation", evidence=where,
                                     actual=len(dialogue), limit=6, reason="复核过肩反打或同框，核听者视线与反应"))
-        intents = seg.get("intents")
-        if not isinstance(intents, dict) or intents.keys() != INTENT_FIELDS.keys():
-            _plan_error(where, "intents", intents, list(INTENT_FIELDS))
-        for name, link in intents.items():
-            if (not isinstance(link, dict) or link.get("shot_ref") not in [s["shot_ref"] for s in spans]
-                    or link.get("field") not in INTENT_FIELDS[name]
-                    or not all(_present(link.get(k)) for k in ("reason","excerpt"))):
-                _plan_error(where, name, link, "段内镜号、决定、对应栏位及实际摘句")
+        check_intents(where, seg.get("intents"), spans)
         result[sid] = seg
         previous = seg
     if cursor != len(order) or not result:
@@ -621,7 +681,8 @@ def verify_plan_text(boards, plan, bodies):
         head = "段意图 " + sid + "".join(f"｜{k}：{links[k]['reason']}" for k in INTENT_FIELDS)
         tail = "段落镜 " + sid + "".join(
             f"｜{k}：{links[k]['shot_ref']}·{links[k]['field']}" for k in INTENT_FIELDS)
-        for tag, index, expected in (("段头", 0, head), ("段末", -1, tail)):
+        labels = () if plan.get("source_only") or plan.get("execution") else (("段头", 0, head), ("段末", -1, tail))
+        for tag, index, expected in labels:
             lines = bodies[segment["spans"][index]["shot_ref"]][tag]
             if [line for line in lines if line.startswith(expected[:13])] != [expected]:
                 _plan_error(sid, tag, lines, expected)

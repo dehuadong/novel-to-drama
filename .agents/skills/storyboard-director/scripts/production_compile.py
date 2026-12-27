@@ -240,7 +240,7 @@ def consume_plan(segment, sid, scope, data, state, rows):
                    and r["payload"].get("scene_id") == spans[0]["shot_ref"].split("-")[0]), None)
     if not origin:
         raise ConfigError("BOARD_PLAN_INVALID", f"{sid} 缺首镜场")
-    sources, authorized = board_plan(data, state or {}, rows, origin)
+    sources, authorized = board_plan(data, state or {}, rows, origin, execution=True)
     for key, span in (("entry_state_ref", spans[0]), ("exit_state_ref", spans[-1])):
         ref = segment[key]
         if not any(r["id"] == ref["record_id"] and r["source_locator"]["artifact_id"] == ref["artifact_id"]
@@ -658,6 +658,18 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
                             "revision":ref["revision"],"record_id":ref.get("record_id"),
                             "sha256":target["version"]["sha256"],"kind":target["kind"],
                             "payload":target["payload"],"access":target.get("access",{})})
+        # The manifest target order is not an independent source of scene order.
+        source = next((r for r in rows if r["kind"] == "storyboard" and r["scope"] == row["scope"]
+                       and any(e["kind"] == "storyboard" and e["record_id"] == r["id"] for e in catalog)), None)
+        if source and any(e["kind"] == "generation_segment" and
+                          str(e["payload"].get("plan_revision")).startswith("exec-") for e in catalog):
+            from production_validation import board_plan
+            sources, actual = board_plan(data, state, rows, source, execution=True)
+            order = {s["id"]: i for i,s in enumerate(sources)}
+            if ({e["record_id"] for e in catalog if e["kind"] == "storyboard"} != set(order)
+                    or {e["record_id"] for e in catalog if e["kind"] == "generation_segment"} != set(actual["segments"])):
+                raise ConfigError("BOUNDARY_PLAN_MISMATCH", "交付缺少同版场稿或执行段")
+            catalog.sort(key=lambda e: order.get(e["record_id"], len(order)))
         package_input={"schema_version":1,"scope":row["scope"],"source_catalog":catalog,
                        "expected_targets":[{"id":target_id,"status":"planned"} for target_id in expected],
                        "ordered_batches":[{"id":"registered-delivery","target_ids":expected,

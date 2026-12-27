@@ -314,6 +314,45 @@ def registered_coverage(manifest, rows, enabled, closure):
 
 def plan_order_checks(catalog, segments, review):
     """Check even a mutually consistent reversal against the independent plan."""
+    sources = [e["payload"] for e in catalog if _entry_kind(e) == "storyboard"
+               and isinstance(e.get("payload"), dict)]
+    if any("source_intents" in s for s in sources) or any(
+            isinstance(e.get("payload"),dict) and str(e["payload"].get("plan_revision")).startswith("exec-")
+            for e in segments):
+        failure = [_diagnostic("BOUNDARY_PLAN_MISMATCH", "continuity_review.ordered_nodes",
+                               "按导演源镜重核实际段序及逐次区间")]
+        shots = [shot for source in sources for shot in source.get("ordered_shots", [])]
+        if not shots or not segments or any(not isinstance(e.get("payload"),dict)
+                or type(e["payload"].get("order")) is not int or not e.get("record_id") for e in segments):
+            return failure
+        ordered = sorted(segments, key=lambda r: r["payload"].get("order", 0))
+        nodes = review.get("ordered_nodes") if isinstance(review, dict) else None
+        if nodes and (not isinstance(nodes, list) or [n.get("record_id") for n in nodes if isinstance(n, dict)]
+                      != [x["record_id"] for x in ordered]):
+            return failure
+        cursor = end = 0
+        revision = ordered[0]["payload"].get("plan_revision")
+        if not str(revision).startswith("exec-"):
+            return failure
+        for index, entry in enumerate(ordered, 1):
+            p = entry["payload"]
+            if p.get("order") != index or p.get("plan_revision") != revision or not p.get("ordered_spans"):
+                return failure
+            for number, span in enumerate(p["ordered_spans"]):
+                if not isinstance(span,dict) or not isinstance(span.get("source_interval"),dict):
+                    return failure
+                interval = span["source_interval"]
+                a, b = interval.get("start_ms"), interval.get("end_ms")
+                if type(a) is not int or type(b) is not int or not span.get("shot_ref"):
+                    return failure
+                if (cursor >= len(shots) or span["shot_ref"] != shots[cursor]["shot_id"]
+                        or not 0 <= a <= end < b <= shots[cursor]["duration_budget_ms"]
+                        or a < end and (number or not span.get("decision_id") or not span.get("purpose"))):
+                    return failure
+                end = b
+                if end == shots[cursor]["duration_budget_ms"]:
+                    cursor, end = cursor+1, 0
+        return [] if cursor == len(shots) else failure
     boards = [e["payload"] for e in catalog if _entry_kind(e) == "storyboard"
               and isinstance(e.get("payload"), dict) and "segment_plan" in e["payload"]]
     if not boards or not segments:
@@ -844,6 +883,11 @@ def quality_view(task, rows, checks, context):
         view["plans"] = [dict(board=r["id"], version=r["version"],
                               segments=r["payload"].get("segment_plan", []))
                          for r in rows if r["kind"] == "storyboard"]
+        execution = [r for r in rows if r["kind"] == "generation_segment"
+                     and str(r["payload"].get("plan_revision")).startswith("exec-")]
+        if execution:
+            view["plans"] = [dict(segment=r["id"], revision=r["payload"]["plan_revision"],
+                                  spans=r["payload"]["ordered_spans"]) for r in execution]
         view["boundaries"] = [r["payload"].get("continuity_review") for r in rows
                               if r["kind"] == "delivery_manifest"]
     if task.endswith(("T03", "T04")):

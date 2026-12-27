@@ -210,3 +210,23 @@ class Quality(unittest.TestCase):
         self.assertEqual(plan_order_checks(boards, [segment], None)[0]["code"], "BOUNDARY_PLAN_MISMATCH")
         boards[0]["payload"]["segment_plan"].append(plan)
         self.assertEqual(plan_order_checks(boards, [segment], None), [])
+
+    def test_source_order_catches_coordinated_reversal_and_missing_tail(self):
+        from production_package import plan_order_checks
+        shots = [dict(shot_id=k,duration_budget_ms=5000) for k in ("A","B")]
+        board = dict(kind="storyboard",payload=dict(ordered_shots=shots,source_intents={}))
+        def ordered(keys):
+            return [dict(kind="generation_segment",record_id=k,payload=dict(order=i,plan_revision="exec-current",
+                         ordered_spans=[dict(shot_ref=k,source_interval=dict(start_ms=0,end_ms=5000))]))
+                    for i,k in enumerate(keys,1)]
+        def check(rows):
+            review = dict(ordered_nodes=[dict(record_id=x["record_id"]) for x in rows])
+            return plan_order_checks([board],rows,review)
+        for bad in (ordered("BA"),ordered("A"),[]):
+            self.assertEqual(check(bad)[0]["code"],"BOUNDARY_PLAN_MISMATCH")
+        good = ordered("AB")
+        tail = good[-1]["payload"]["ordered_spans"][0]["source_interval"]
+        tail["end_ms"] = 4900
+        self.assertTrue(check(good))
+        tail["end_ms"] = 5000
+        self.assertEqual(check(good),[])

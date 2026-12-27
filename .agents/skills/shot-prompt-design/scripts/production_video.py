@@ -2273,6 +2273,52 @@ def _media(root, sid, ref, item, bindings, model, *, panel=False):
                      sid, "mount_evidence", item["mount_evidence"], expected)
 
 
+def _execution_sheet(root, sid, segment, wiring, cells, text):
+    """Validate the actual assembly against selected source instants and visible lines."""
+    from production_records import locator_text
+    from production_state import inside
+    mapping = wiring.get("panel_map", [])
+    spans = segment["ordered_spans"]
+    _panel_check(len(mapping) == len(spans), sid, "panel_map", len(mapping), len(spans))
+    selected, expected, occurrence_rows = [], [], []
+    for link, span in zip(mapping, spans):
+        pid = link["panel_ref"]["record_id"]
+        row = cells.get(pid)
+        _panel_check(row and row["payload"].get("selection_kind") == "production"
+                     and _ref_points_to(link["panel_ref"], row), sid, "源格", pid, span["shot_ref"])
+        p = row["payload"]
+        a, b = (span["source_interval"][k] for k in ("start_ms","end_ms"))
+        matches = [x for x in p["occurrences"] if x["shot_ref"] == span["shot_ref"]
+                   and (a <= x["key_ms"] < b if type(x.get("key_ms")) is int else
+                        "segment_id" in p and (a,b) == (x.get("start_ms"),x.get("end_ms")))
+                   and set(x["phase_refs"]) <= set(span["phase_refs"])]
+        _panel_check(len(matches) == 1, sid, "key_ms", pid, [a,b])
+        occurrence_rows.append((pid, matches[0]))
+        if selected and selected[-1] == pid:
+            if occurrence_rows[-2][1] == matches[0]:
+                _panel_check(False, sid, "重复格", pid, "同一格只能合并两个不同的源镜出现项")
+            continue
+        loc = row["source_locator"]
+        block = locator_text(inside(root, loc["path"]).read_text(encoding="utf-8"), loc["locator"])[0]
+        image = re.search(rf"(?m)^第{p['cell']}格[：:][ \t]*(.*)$", block)
+        _panel_check(image, sid, "源格正文", pid, p["cell"])
+        selected.append(pid)
+        expected.append((str(len(selected)), image[1].strip()))
+    blocks = _code_blocks(text)
+    _panel_check(len(blocks) == 1, sid, "组板提示词", len(blocks), 1)
+    prompt = blocks[0]
+    actual = re.findall(r"(?m)^第([0-9]+)格[：:][ \t]*(.*)$", prompt)
+    layout = re.findall(r"([0-9]+)行([0-9]+)列", prompt)
+    _panel_check(actual == expected and len(layout) == 1 and all(k in prompt for k in (
+        "16:9", "#FFFFFF", "纯黑极细线", "从左到右", "从上到下", "无灰洗", "无色彩", "无排线阴影",
+        "无渐变", "无泛黄纹理", "无对话框", "无文字", "无数字", "无箭头", "无标签", "无水印")),
+        sid, "组板顺序或画面", actual, expected)
+    height, width = map(int, layout[0])
+    _panel_check((height-1)*width < len(selected) <= height*width, sid, "组板格数", layout, len(selected))
+    return dict(heading=sid+"｜生产故事板", panels=selected, revision=segment["plan_revision"],
+                rows=height, columns=width, count=len(selected), segment_id=sid), occurrence_rows
+
+
 def validate_panel_feed(root, config, state, rows, boards, plan, video, wiring, text, timeline, table):
     """Trace registered P11 cells to the already parsed P12 shot lines in source order."""
     from production_decisions import board_duties
@@ -2286,26 +2332,49 @@ def validate_panel_feed(root, config, state, rows, boards, plan, video, wiring, 
     duties = {key: board_duties(config, state,
                                scope["workline"], unit, seg, boards)
               for key, seg in plan["segments"].items()}
-    manifest = panel_delivery(root, boards, plan, duties, rows, state["decisions"])
-    sheet = next((s for s in manifest["production"] if s.get("segment_id") == sid), None)
-    exemption = next((s for s in manifest["exemptions"] if s.get("segment_id") == sid), None)
     cells = {r["id"]: r for r in rows if r["kind"] == "panel" and r["scope"] == scope}
+    if plan.get("execution"):
+        from production_validation import board_plan
+        _, source = board_plan(config, state, rows, boards[0])
+        choices = {k: board_duties(config, state, scope["workline"], unit, s, boards)
+                   for k, s in source["segments"].items()}
+        manifest = panel_delivery(root, boards, source, choices, rows, state["decisions"])
+        authorized = {pid for grid in manifest["production"] for pid in grid["panels"]}
+        cells = {k: r for k,r in cells.items() if k in authorized}
+        sheet, occurrences, exemption = None, [], None
+        if duties[sid]["production"]:
+            sheet, occurrences = _execution_sheet(root, sid, segment, wiring, cells, text)
+        else:
+            exemption = duties[sid]
+    else:
+        manifest = panel_delivery(root, boards, plan, duties, rows, state["decisions"])
+        sheet = next((s for s in manifest["production"] if s.get("segment_id") == sid), None)
+        exemption = next((s for s in manifest["exemptions"] if s.get("segment_id") == sid), None)
+        occurrences = [(pid, item) for pid in (sheet["panels"] if sheet else [])
+                       for item in cells[pid]["payload"]["occurrences"]]
     items = [i for i in wiring["reference_plan"] if i.get("representation") == "CLEAN_GRID"]
     _panel_check(len(items) <= int(bool(sheet)), sid, "CLEAN_GRID", len(items), "至多一张本段生产板")
     status = "无图"
-    if sheet:
+    if sheet or plan.get("execution"):
         from production_validation import read_storyboard_body
         from production_state import inside
         origin = boards[0]
         source = inside(root, origin["source_locator"]["path"]).read_bytes().decode("utf-8")
-        read_storyboard_body(root, config, state, rows, origin, source)
+        read_storyboard_body(root, config, state, rows, origin, source,
+                             execution_plan=plan if plan.get("execution") else None)
     if items:
         item = items[0]
+        if plan.get("execution"):
+            _panel_check(item.get("plan_revision") == sheet["revision"]
+                         and item.get("panels") == sheet["panels"], sid, "旧板绑定", item, sheet)
         first = cells[sheet["panels"][0]]
         ref = item["ref"]
         number = item["figure_number"]
         figure = next((f for r in rows if r["kind"] == "inventory" and r["scope"] == scope
                        for f in r["payload"]["image_figures"] if f["figure_number"] == number), None)
+        if plan.get("execution"):
+            _panel_check(figure and figure.get("plan_revision") == sheet["revision"]
+                         and figure.get("panels") == sheet["panels"], sid, "图号组板版本", number, sheet["revision"])
         _panel_check(_ref_points_to(ref, first) and figure and figure["state"] == "active"
                      and figure["image_target_ref"] == ref, sid, "image_figures", ref, first["id"])
         human = next(r for r in table if r["稳定参考号"] == f"图{number}")
@@ -2334,21 +2403,19 @@ def validate_panel_feed(root, config, state, rows, boards, plan, video, wiring, 
                  len(spans) if sheet else 0)
     rendered = [line.strip() for line in text.splitlines() if line.strip().startswith("逐格承接｜")]
     expected, trace = [], []
-    cursor = 0
-    for pid in sheet["panels"] if sheet else []:
+    for cursor, (pid, occurrence) in enumerate(occurrences):
         row = cells[pid]
-        for occurrence in row["payload"]["occurrences"]:
-            link, span = mapping[cursor], spans[cursor]
-            local = link["local_shot_number"]
-            _panel_check(_ref_points_to(link["panel_ref"], row) and link["panel_ref"]["scope"] == scope
-                         and link["span_id"] == span.get("span_id") and local <= len(timeline)
-                         and segment["shot_map"][local-1]["shot_ref"] == occurrence["shot_ref"]
-                         and timeline[local-1]["number"] == local, sid, f"panel_map[{cursor}]", link,
-                         [pid, span.get("span_id"), occurrence["shot_ref"]])
-            expected.append(f"逐格承接｜{sheet['heading']}｜第{row['payload']['cell']}格｜镜头{local}｜{link['duty']}｜{status}")
-            trace.append(dict(**link, occurrence=occurrence, local_interval=span["local_interval"],
-                              shot_size=timeline[local-1]["size"]))
-            cursor += 1
+        link, span = mapping[cursor], spans[cursor]
+        local = link["local_shot_number"]
+        _panel_check(_ref_points_to(link["panel_ref"], row) and link["panel_ref"]["scope"] == scope
+                     and link["span_id"] == span.get("span_id") and local <= len(timeline)
+                     and segment["shot_map"][local-1]["shot_ref"] == occurrence["shot_ref"]
+                     and timeline[local-1]["number"] == local, sid, f"panel_map[{cursor}]", link,
+                     [pid, span.get("span_id"), occurrence["shot_ref"]])
+        cell = sheet["panels"].index(pid)+1 if plan.get("execution") else row["payload"]["cell"]
+        expected.append(f"逐格承接｜{sheet['heading']}｜第{cell}格｜镜头{local}｜{link['duty']}｜{status}")
+        trace.append(dict(**link, occurrence=occurrence, local_interval=span["local_interval"],
+                          shot_size=timeline[local-1]["size"]))
     _panel_check(rendered == expected, sid, "逐格承接", rendered, expected)
     intentions = plan["segments"][sid]["intents"]
     landing = {key: [shot["local_shot_number"] for shot in segment["shot_map"]
@@ -2401,6 +2468,9 @@ def check_final_previs(root, rows, path, previs_path, duties, segment_id, prompt
             continue
         item = by_segment[sid]
         payload = item["payload"]
+        revision = video["payload"].get("plan_revision", "")
+        if str(revision).startswith("exec-") and payload.get("plan_revision") != revision:
+            _p12("P12_PREVIS_STALE", sid)
         if not _same_ref_target(payload.get("style_ref"), video["payload"].get("style_ref")):
             _p12("P12_PREVIS_STYLE_MISMATCH", sid)
         if (not _ref_points_to(payload["segment_ref"], video)
@@ -2480,6 +2550,8 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
     if plan_row["source_locator"]["path"] != wiring_path:
         _p12("P12_WIRING_PATH_MISMATCH", wiring_path)
     plan_payload = plan_row["payload"]
+    if plan.get("execution") and plan_payload.get("plan_revision") != segment["plan_revision"]:
+        _p12("P12_WIRING_SEGMENT_MISMATCH", "接线计划版本已失效")
     if not _ref_points_to(plan_payload.get("segment_ref"), video_row):
         _p12("P12_WIRING_SEGMENT_MISMATCH", plan_payload.get("segment_ref"))
     from production_provenance import artifact_provenance_issues, artifact_contexts
@@ -2935,12 +3007,12 @@ def _validate_sound_events(segment, rows, timeline, shot_map, script_text=None,
             "post_dialogue": len(post)}
 
 def compare_plan(segment, sid, plan):
-    """Consume each P11 occurrence once, preserving its source clock and phase order."""
+    """Compare the compiled mapping to the verified occurrence view."""
     from production_state import Error
     expected = plan["segments"].get(sid)
     spans = segment.get("ordered_spans", [])
     def mismatch(field, actual, limit):
-        raise Error("BOARD_PLAN_MISMATCH", f"{sid} {field} 与 P11 段计划不符",
+        raise Error("BOARD_PLAN_MISMATCH", f"{sid} {field} 与当前计划不符",
                     diagnostic=dict(field=field, evidence=sid, actual=actual, limit=limit))
     if not expected:
         mismatch("segment", sid, list(plan["segments"]))
@@ -2954,3 +3026,134 @@ def compare_plan(segment, sid, plan):
             mismatch(f"ordered_spans[{i}]", actual, wanted)
     if segment.get("plan_revision") != expected["revision"]:
         mismatch("plan_revision", segment.get("plan_revision"), expected["revision"])
+
+
+def plan_revision(boards, model, groups):
+    """Bind execution order and source revisions without hashing derived prompts."""
+    import json
+    sources = [(b["scope"], b["id"], b["version"]) for b in boards]
+    windows = [[(s["shot_ref"], s["source_interval"]["start_ms"], s["source_interval"]["end_ms"],
+                 s["phase_refs"]) for s in group] for group in groups]
+    raw = json.dumps([sources, model, windows], sort_keys=True, separators=(",", ":"))
+    return "exec-" + hashlib.sha256(raw.encode()).hexdigest()
+
+
+def plan_generation(boards, model, limit_ms):
+    """T01 suggestion. Minimize in-shot seams first, then calls, then short tails."""
+    from production_storyboard import director_sources
+    director_sources(boards)
+    if not boards or not model or not limit_ms:
+        raise ConfigError("BOARD_PLAN_UNKNOWN", "未核模型或容量")
+    shots = [s for b in boards for s in b["payload"]["ordered_shots"]]
+    points, starts, cost, parent = [(0, 0, False)], [], {0: (0, 0, 0)}, {}
+    clock = 0
+    for i, shot in enumerate(shots):
+        starts.append(clock)
+        duration = shot["duration_budget_ms"]
+        for t in sorted(set(shot.get("resume_ms", []))):
+            if not any(w["start_ms"] < t < w["end_ms"] for w in shot["speech"] + shot.get("protected", [])):
+                points.append((clock+t, i, True))
+        clock += duration
+        if i == len(shots)-1 or not shot.get("keep_next"):
+            points.append((clock, i+1, False))
+    for j, (end, index, internal) in enumerate(points[1:], 1):
+        for i in range(j-1, -1, -1):
+            length = end - points[i][0]
+            if length > limit_ms:
+                break
+            if i not in cost:
+                continue
+            cuts, calls, waste = cost[i]
+            boundary = not internal and index < len(shots) and (
+                shots[index-1]["shot_id"].split("-")[0] != shots[index]["shot_id"].split("-")[0]
+                or shots[index-1].get("cut_after"))
+            score = (cuts + int(internal), calls+1, waste+(limit_ms-length)**2 - (limit_ms**2 if boundary else 0))
+            if j not in cost or score < cost[j]:
+                parent[j], cost[j] = i, score
+    j = len(points)-1
+    if j not in cost:
+        t, i, _ = points[max(cost)]
+        raise ConfigError("BOARD_PLAN_INVALID", f"{shots[i]['shot_id']} {t}ms 起 {limit_ms}ms 无合法续接，回导演核许可")
+    groups = []
+    while j:
+        a, i, _ = points[parent[j]]
+        b = points[j][0]
+        group = []
+        while i < len(shots) and starts[i] < b:
+            shot = shots[i]
+            start = max(0, a-starts[i])
+            end = min(shot["duration_budget_ms"], b-starts[i])
+            # A split is a time suggestion. Do not duplicate a multi-phase sequence
+            # across both sides when the source has no phase timing evidence.
+            phases = shot["phase_ids"]
+            if len(phases) > 1 and (start or end < shot["duration_budget_ms"]):
+                phases = []
+            domain = "shot:"+shot["shot_id"]
+            local = starts[i]+start-a
+            group.append(dict(span_id=f"SP{len(group)+1}", shot_ref=shot["shot_id"], source_domain=domain,
+                              source_interval=dict(domain=domain, start_ms=start, end_ms=end),
+                              local_interval=dict(domain="segment", start_ms=local, end_ms=local+end-start),
+                              phase_refs=phases))
+            i += 1
+        groups.append(group)
+        j = parent[j]
+    groups.reverse()
+    complete = all(s["phase_refs"] for g in groups for s in g)
+    return dict(plan_revision=plan_revision(boards, model, groups) if complete else None,
+                model_key=model, groups=groups)
+
+
+def execution_plan(boards, videos, model, limit_ms, decisions, unit):
+    """Project P12 once, then prove source coverage against P11, not the wiring."""
+    from production_storyboard import segment_plan
+    if not limit_ms or not model:
+        raise ConfigError("BOARD_PLAN_UNKNOWN", f"{unit} 未核模型时长")
+    execution = []
+    groups = []
+    for n, row in enumerate(videos, 1):
+        p = row["payload"]
+        sid = row["id"]
+        spans = []
+        group = p.get("ordered_spans")
+        if (not isinstance(group, list) or not group or p.get("model_key") != model or p.get("order") != n
+                or type(p.get("order")) is not int or "spans" in p or "segment_plan" in p):
+            raise ConfigError("BOARD_PLAN_MISMATCH", f"{unit}/{sid} 模型、段序或出现项")
+        occurrences = set()
+        local = 0
+        for s in group:
+            if (not isinstance(s, dict) or not isinstance(s.get("span_id"), str) or not s["span_id"].strip()
+                    or s["span_id"] in occurrences or not isinstance(s.get("shot_ref"), str)
+                    or not isinstance(s.get("phase_refs"), list) or not s["phase_refs"]
+                    or not isinstance(s.get("source_interval"), dict)
+                    or not {"start_ms", "end_ms"} <= s["source_interval"].keys()):
+                raise ConfigError("BOARD_PLAN_MISMATCH", f"{sid} 出现项 ID、时窗或相位无效")
+            occurrences.add(s["span_id"])
+            interval = s["source_interval"]
+            if not all(type(interval[k]) is int for k in ("start_ms","end_ms")):
+                raise ConfigError("BOARD_PLAN_MISMATCH", f"{sid} 镜内时窗须为毫秒整数")
+            end = local + interval["end_ms"] - interval["start_ms"]
+            if (s.get("source_domain") != "shot:"+s["shot_ref"] or interval.get("domain") != s["source_domain"]
+                    or s.get("local_interval") != dict(domain="segment", start_ms=local, end_ms=end)):
+                raise ConfigError("BOARD_PLAN_MISMATCH", f"{sid} {s['span_id']} 源时窗与本地时钟不符")
+            local = end
+            span = {k: s[k] for k in ("shot_ref","phase_refs","entry_ref","board_ref","purpose",
+                                       "decision_id","handoff") if k in s}
+            span.update(start_ms=interval["start_ms"], end_ms=interval["end_ms"])
+            spans.append(span)
+        if local != p.get("planned_generation_duration_ms"):
+            raise ConfigError("BOARD_PLAN_MISMATCH", f"{sid} 生成时长与源镜区间和不符")
+        groups.append(group)
+        execution.append(dict(p, id=sid, revision=p.get("plan_revision"), spans=spans))
+    revision = plan_revision(boards, model, groups)
+    if not execution or any(s["revision"] != revision for s in execution):
+        raise ConfigError("BOARD_PLAN_MISMATCH", f"{unit} 计划缺失或已过期，重核源镜与单元段序")
+    try:
+        result = segment_plan(boards, limit_ms, decisions=decisions, unit=unit, execution=execution)
+    except ConfigError as exc:
+        if exc.code != "BOARD_PLAN_INVALID":
+            raise
+        raise ConfigError("BOARD_PLAN_MISMATCH", str(exc), diagnostic={
+            k: val for k, val in exc.diagnostic.items() if k not in ("responsible_owner","required_method")
+        }) from exc
+    result["execution"] = True
+    return result
