@@ -43,12 +43,12 @@
 
 |已知不足|必须读取的责任方法|调整方向|
 |---|---|---|
-|单次生成时长超限|N2D-P12-M02|回 `storyboard-development/SKILL.md#N2D-P11-T04` 按实际动作结果、语义、叙事节拍与剪辑意图重组生成段及时间分配；先确认内容预算，不能只把计划毫秒数改小。|
+|单次生成时长超限|`generation-segment-planning.md#N2D-P12-M02`|由 `shot-prompt-design` 先重排分组或许可区间，复算内容预算与段界。无合法方案时列明限制，确需改变导演事实才申请回源。|
 |参考类型不支持|N2D-P12-M03|按必要参考职责核对现有支持的媒介能否确实承担相同控制；无等效依据时保留不足，不假装文字能替代必需媒体。|
-|分类型数量或综合数量超限|`shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03`|去除可证明冗余的槽位、合并职责兼容的参考；保留身份、空间、动作、声音等必要约束；需要重组生成段时再完整读取 `shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`。|
-|实际或预计正文字符数超限|`shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`|删去管理话术和无意义重复，保持九标题完整及获准对白/导演信息；仍超限且能按事实分段时再读取 `shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`。|
+|分类型数量或综合数量超限|`reference-asset-mapping.md#N2D-P12-M03`|去除可证明冗余的槽位、合并职责兼容的参考；保留身份、空间、动作、声音等必要约束；需要重组生成段时再完整读取 `generation-segment-planning.md#N2D-P12-M02`。|
+|实际或预计正文字符数超限|`video-prompt-template.md#N2D-P12-M05`|删去管理话术和无意义重复，保持九标题完整及获准对白/导演信息；仍超限且能按事实分段时再读取 `generation-segment-planning.md#N2D-P12-M02`。|
 
-所有已知不足必须同时读取 `shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08`；`shot-prompt-design` task 按实际匹配行补装配上表资源及 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01`、`shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08`，包括初次任务判断未识别、但匹配后已出现的不足。仅装配资源，不自动执行其他任务，不改变显式上下文、模型或源输入。若 compile video 或 video-check 首次揭示实际生成段/正文不足，亦须依据该次报告在修改前完整读取对应方法（通过 task 或已注册 resource），保留实际报告中的需求来源，不能用先前估算掩盖超限。unknown 只说明现有证据不足，必读本模块、记录设计假设及待核项，但不得编译或交付可投喂正文；not_evaluated 表示需求或前置检查缺失，须补齐已知事实并复核，不能当作满足。
+所有已知不足必须同时读取 `prompt-quality-review.md#N2D-P12-M08`；`shot-prompt-design` task 按实际匹配行补装配上表资源及 `model-adapters.md#N2D-P12-M01`、`prompt-quality-review.md#N2D-P12-M08`，包括初次任务判断未识别、但匹配后已出现的不足。仅装配资源，不自动执行其他任务，不改变显式上下文、模型或源输入。若 compile video 或 video-check 首次揭示实际生成段/正文不足，亦须依据该次报告在修改前完整读取对应方法（通过 task 或已注册 resource），保留实际报告中的需求来源，不能用先前估算掩盖超限。unknown 只说明现有证据不足，必读本模块、记录设计假设及待核项，但不得编译或交付可投喂正文；not_evaluated 表示需求或前置检查缺失，须补齐已知事实并复核，不能当作满足。
 
 调整只在`shot-prompt-design`职责内完成；若不能保留必要参考职责、导演设计、动作/对白时间或其他获准事实，明确尚不能解决的字段、原需求、限制、尝试过的处理及仍不足的原因。按本技能上游专业回退与原任务恢复规则处理事实源问题；缺少模型确认或模型引用冲突时先核对有效授权，不得从注册表自行代选。未获授权不改上游，不假设存在其他可用模型。
 
@@ -56,7 +56,7 @@
 
 ## 九标题正文字符与模型表达
 
-`shot-prompt-design` 的最终投喂正文是 N2D-P12-M05 的唯一九标题结构（画幅风格 + STYLE + 场景资产 + 核心人物 + PERFORMANCE + 站位声明 + 时间轴分镜 + 音效 + 强制禁止项）。容量核验按整段实际展开的九标题正文字符数进行，不按 JSON 大小、字段值数量或摘要长度。达到上限时按本模块“既定模型内的调整与复核”先收敛重复并保留九标题、原对白与导演决定；仍需删必要内容时按 N2D-P12-M02 评估生成段重组。不得机械截断、伪造未确认能力或擅自换模型。画幅风格栏对 Seedance 2.5 写 model=seedance-2.5。
+按 N2D-P12-M05 实际展开的完整九标题正文核字符数，不按 JSON 大小、字段数量或摘要长度。等于上限不算超限，超过时按上表处理。画幅风格栏对 Seedance 2.5 写 model=seedance-2.5。
 
 图像参考的稳定图号来自 `visual-asset-prompt-design` inventory 的既有固定图号；投喂正文用同号别名 `@图片N` 引用，中文名和用途在同一句写清，不按分段或上传顺序重编号。别名不是已上传证明；平台实际槽位只在有真实媒体并核实后按接线单记录 actual_slot，不得把工作线图号当上传槽位或虚构挂载证据。只使用已确认或已登记的参考类型与数量；未确认能力保持 unknown。
 

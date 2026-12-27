@@ -442,6 +442,29 @@ class ResourceTests(unittest.TestCase):
                 self.assertEqual(json.dumps(context, sort_keys=True), before)
                 self.assertEqual(result["adapter_selection"]["key"], "seedance25")
 
+    def test_p12_duration_repair_uses_generation_plan_without_dispatching_director(self):
+        for tid in ("N2D-P12-T01", "N2D-P12-T04", "N2D-P12-T05"):
+            with self.subTest(task=tid):
+                ctx = task_context(tid, {"video_requirements": {"planned_generation_duration_ms": 30001}})
+                before = json.dumps(ctx, sort_keys=True)
+                result = task(tid, context=ctx)
+                self.assertEqual(result["capacity_match"]["status"], "unmet")
+                self.assertEqual(json.dumps(ctx, sort_keys=True), before)
+                loaded = {r["id"]: r["content"] for r in result["resources"]}
+                self.assertNotIn("n2d-p11-t04", loaded)
+                row, = (line for line in loaded["n2d-p12-m01"].splitlines()
+                        if line.startswith("|单次生成时长超限|"))
+                self.assertIn("generation-segment-planning.md#N2D-P12-M02", row)
+                self.assertIn("shot-prompt-design", row)
+                self.assertNotIn("N2D-P11-T04", row)
+                planning = loaded["n2d-p12-m02"]
+                self.assertRegex(planning, r"shot-prompt-design[^。]*重排分组")
+                self.assertNotRegex(planning, r"交分镜[^。]*拆段")
+                for guard in ("resume_ms", "speech", "protected", "keep_next", "4.5 字/秒", "6 字/秒"):
+                    self.assertIn(guard, planning)
+                if tid == "N2D-P12-T05":
+                    self.assertIn("独审不写稿", loaded["n2d-p12-t05"])
+
     def test_p12_capacity_resources_respect_unknown_missing_and_nonvideo(self):
         task_id = "N2D-P12-T04"
         for model, demand, status, expected in (
