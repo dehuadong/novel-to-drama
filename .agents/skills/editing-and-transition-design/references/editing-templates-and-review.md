@@ -2,15 +2,15 @@
 
 ## 一、确定任务和交付边界
 
-所有剪辑交付、问题诊断、专业审查、授权修订及复验均须完整读取本模块、`editing-and-transition-design/references/core.md#N2D-P11-EDIT-M01`、`storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01` 和实际镜头源稿。直接提出局部剪辑问题时从所指对象进入，不要求重做全场。整场设计由导演协调。
+所有剪辑交付、问题诊断、专业审查、授权修订及复验均须完整读取本模块、`core.md#N2D-P11-EDIT-M01`、`storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01`。初建无稿时以获准剧本定位，交付策略、组接建议和切点候选，不填虚构镜号、时码或许可。已有镜对、诊改、独审及复验须查实际同版镜稿。直接提出局部剪辑问题时从所指对象进入，不要求重做全场。整场设计由导演协调。
 
 | 触发对象 | 必须同时读取 | 从中取得的依据 |
 |---|---|---|
 | 策略、剪辑许可、强制点与禁切范围 | N2D-P11-EDIT-M01 | 哪些可直接实施，哪些只能提案 |
 | 镜序、动作与反应、节奏、省略和蒙太奇 | N2D-P11-EDIT-M02 | 两镜提供的信息、空间与动作因果，保留或省略的代价 |
 | 转场选择、替换或风格问题 | N2D-P11-EDIT-M03 | 可见依据、叙事目的和简化方案 |
-| 连续镜头、隐藏缝、跨场或跨段交接 | N2D-P11-EDIT-M04、N2D-P11-M07、N2D-P12-M02、N2D-P12-M06 | 状态生效顺序、镜头与段界对应、时间域 |
-| 对白、反应声、静默、声桥和音乐 | `editing-and-transition-design/references/audiovisual-editing.md#N2D-P11-EDIT-M05` | 声画相对位置、听者范围、原句和声音依赖。涉及段内同步读 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`，独立音乐及后期剪辑读 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03`、`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04` |
+| 连续镜头、隐藏缝、跨场或跨段交接 | N2D-P11-EDIT-M04、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`、`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06` | 状态生效顺序、镜头与段界对应、时间域 |
+| 对白、反应声、静默、声桥和音乐 | `audiovisual-editing.md#N2D-P11-EDIT-M05` | 声画相对位置、听者范围、原句和声音依赖。涉及段内同步读 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`，独立音乐及后期剪辑读 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03`、`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04` |
 
 设计时交付当前范围的剪辑计划。只问“为什么不顺”时交付诊断与备选，纯审查只交付问题和证据。用户明确授权修订后才写回对应责任源。复验从原问题及上次受影响范围进入，不能把复验请求自行扩大成重新设计。
 
@@ -28,7 +28,7 @@
 > [已批准切点、许可窗口、禁切对象及解除条件]。尚待批准的是[具体变动及影响]。  
 > 节奏沿[等待、加速、转折、停留等实际变化]推进。备选[做法]会损失[信息或观感]。
 
-对应 N2D-P11-TPL-BEAT 和 N2D-P11-TPL-SHOT。策略可以分区间说明，不强迫每场四选一。没有明确禁切区时不虚构。导演许可、叙事需要和生成可行性分开判断。
+对应 `storyboard-development/references/director-decision-and-beats.md#N2D-P11-TPL-BEAT` 和 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT`。策略可以分区间说明，不强迫每场四选一。没有明确禁切区时不虚构。导演许可、叙事需要和生成可行性分开判断。
 
 ### 2. 镜序与切点
 
@@ -44,11 +44,11 @@
 
 | 涉及内容 | 填写提示 | 复用位置 |
 |---|---|---|
-| 世界状态 | [入口]经[事件及生效相位]得到[出口]。何者仍持续，何者已解除 | N2D-P11-TPL-STATE。只引用有效变化，不复制资产档案 |
+| 世界状态 | [入口]经[事件及生效相位]得到[出口]。何者仍持续，何者已解除 | `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`。只引用有效变化，不复制资产档案 |
 | 面板与相位 | [源镜]的[时刻或相位]对应[实际面板]，说明需要看清的过程 | 有面板时读 `storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08`。无图也可按文字分镜判断 |
-| 生成范围 | [前段末镜或相位]到[后段首镜或相位]，指出是续段、已批切换、隐藏缝还是时空转换 | N2D-P12-TPL-SEGMENT、N2D-P12-TPL-BOUNDARY。沿实际映射引用，缺失时只提候选 |
-| 对白切片 | [剧本源位置、说话者、原句范围]在哪个气口跨镜或跨段，哪部分已采用，下一部分从何处开始 | N2D-P12-TPL-SOUND。对读原文、字序、语气和画内外归属 |
-| 声音与音乐 | [已有声音事件或 Cue ID、版本及范围]相对[画面事件]提前、延续、退出或静默 | 段内同步回 N2D-P12-M07，后期 Cue 回 N2D-P13-M03，声桥及剪辑回 N2D-P13-M04 |
+| 生成范围 | [前段末镜或相位]到[后段首镜或相位]，指出是续段、已批切换、隐藏缝还是时空转换 | `shot-prompt-design/references/generation-segment-planning.md#N2D-P12-TPL-SEGMENT`、`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-TPL-BOUNDARY`。沿实际映射引用，缺失时只提候选 |
+| 对白切片 | [剧本源位置、说话者、原句范围]在哪个气口跨镜或跨段，哪部分已采用，下一部分从何处开始 | `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-TPL-SOUND`。对读原文、字序、语气和画内外归属 |
+| 声音与音乐 | [已有声音事件或 Cue ID、版本及范围]相对[画面事件]提前、延续、退出或静默 | 段内同步回 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`，后期 Cue 回 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03`，声桥及剪辑回 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04` |
 | 风险与替代 | [对白、动作、反应、摄影路径或素材缺口]影响[哪一侧]，可在[许可范围]改为[替代方案] | 写在对应镜对或边界说明中。无可行方案时指出需要裁定的问题 |
 
 源镜时间、故事时间、生成段本地时间、全片计划时间、剪辑采用区间和真实媒体时间分别标识。不同段的本地零点不能直接比较。重叠素材按采用区间核算一次，动作与对白可以并行。只有真实素材、版本和时间线均可核对时才填写相应实际剪辑时码。未创建 Cue 时可保留预配乐意图，不伪造编号。
@@ -89,14 +89,14 @@
 
 ## 五、授权修订、变更传播与原任务恢复
 
-跨阶段回退或恢复原任务时，必须读取总控 storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT 的“回退与变更传播”章节，并按相应阶段入口定位实际任务和产物。
+跨阶段回退或恢复原任务时，必须读取总控 storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT 的“当前横向执行实例与恢复”及 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 第 7–8 节，并按相应阶段入口定位实际任务和产物。
 
 1. **保留返回点。** 记录完整任务 ID、实际配置与工作线、集场范围、原产物路径、精确记录及镜或生成段位置、已完成边界、问题事实源、目标任务和返回条件。需要暂存未决事项时利用项目已有状态位置，不另建恢复台账。原任务保持未完成。
 2. **确认权限。** 判断用户授权的是诊断、改某处转译、调整剪辑计划还是改变导演决定。只有明确授权才修改责任源。涉及未授权剧情或冻结决定时保留原值并指出需裁定项。直接输入的剧本有疑点时回到实际提供的版本核对，不自动启动上游剧本开发。
-3. **改最早错误。** 读实际源稿、角色和资产版本及显式引用。只改能够解释缺陷的部分。若源稿正确，仅修错误的派生映射或后期采用范围。写回所属阶段既有位置，更新实际变更的产物登记，保留未修改内容。
-4. **核对影响。** 上游登记产物修订后，按现有项目接口以变更对象的实际 artifact_id、版本和范围调用 project affected。若获准变更剧本输入，先以 project context 取得当前 revision 与 SHA-256，按 script-input 及实际版本构造变更输入。核对返回依赖和覆盖未验证诊断，再与镜头、段界、声音事件、Cue 的显式引用对照。空结果不能覆盖缺失依赖。
+3. **改最早错误。** 修改前保存实际消费的旧引用（工作线、artifact_id、记录范围、revision 和 SHA-256），核对源稿、角色和资产版本。只改能够解释缺陷的部分。若源稿正确，仅修错误的派生映射或后期采用范围。写回所属阶段既有位置，更新实际变更的产物登记，保留未修改内容。
+4. **核对影响。** 普通登记产物修订后，以保存的旧引用及对应范围运行 project affected，追踪仍使用旧版的对象。若获准变更剧本输入，先以 project context 取得当前 revision 与 SHA-256，以 script-input 及当前版本和摘要构造变更输入。核对返回依赖和覆盖未验证诊断，再与镜头、段界、声音事件、Cue 的显式引用对照。覆盖未知时列明缺证，空结果不能证明无影响。
 5. **按真实范围复验。** 由修改前最近可信入口推算至状态重新一致。检查前后镜、回切、面板与相位、两侧段界、对白切片、声音关系及 Cue 范围。仅在确实复核或修订后更新对应消费引用，不把其他已验收产物批量刷新到新版本。
-6. **恢复任务。** 返回原文件与原记录位置，继续原先尚未完成的检查。用用户最初的问题再看一次，报告已改、未变、仍未验证及待裁定部分。若关键依赖仍未解决，说明具体影响，不能宣称原任务已通过。
+6. **恢复任务。** 恢复原任务实例，返回原文件与原记录位置，继续原先尚未完成的检查。用用户最初的问题再看一次，报告已改、未变、仍未验证及待裁定部分。若关键依赖仍未解决，说明具体影响，不能宣称原任务已通过。
 
 ### 同一问题的三条处理路径
 

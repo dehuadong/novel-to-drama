@@ -489,7 +489,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 )
             }
             self.assertTrue(condition_keys <= set(re.findall(r"[a-z][a-z0-9_]+", skill)))
-            if slug in ("director-narrative-design", "cinematography-design", "scene-blocking-design"):
+            if slug in ("director-narrative-design", "cinematography-design", "scene-blocking-design",
+                        "editing-and-transition-design"):
                 evidence = index(ROOT, "resource-registry.json", "resources")["n2d-p11-professional-review-evidence"]
                 self.assertIn(f"{evidence['path']}#{evidence['anchor']}", skill)
             else:
