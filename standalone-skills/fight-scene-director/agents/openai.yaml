@@ -1,0 +1,7 @@
+interface:
+  display_name: "动作分镜导演"
+  short_description: "独立设计写实、武侠、玄幻动作分镜，支持按轨迹编排、审查与按拍修订"
+  default_prompt: "使用 $fight-scene-director 根据已有角色、场景与交锋目标设计完整中文动作分镜提示词。"
+
+policy:
+  allow_implicit_invocation: false
