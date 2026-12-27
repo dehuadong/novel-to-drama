@@ -1,5 +1,7 @@
 # P11 生产故事板与 P12 视频投喂、终稿预演整改设计
 
+> **职责修订索引**　[专项设计 #1075](p11-p12-direction-and-generation-plan-design.md) 调整 §1.2、§2 至 §4、§6 中实际段计划的归属与按段组板时机。下文保留第六批实施依据。运行时切换前按原契约核验，后续设计以专项修订范围为准。
+
 [专项工单 #969](https://github.com/dehuadong/novel-to-drama/issues/969) · [对标证据及规则冲突](../research/p11-p12-production-storyboard-benchmark.md) · [全流程交付契约](production-source-coverage-and-artifact-audit-design.md) · [既有面板布局](p11-panel-delivery-files-and-coverage-design.md)
 
 ## 1. 适用边界与裁决
