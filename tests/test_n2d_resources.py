@@ -2336,17 +2336,33 @@ class ResourceTests(unittest.TestCase):
                 self.assertEqual([(r["id"], r["anchor"]) for r in selected], [(tid.lower(), tid)])
                 content = selected[0]["content"]
                 if owner == "FIGHT":
-                    self.assertTrue(content.startswith("## 请求路由\n"))
+                    package = Path(__file__).resolve().parents[1] / ".agents/skills/fight-scene-director"
+                    direct = (package / "SKILL.md").read_text(encoding="utf-8")
+                    self.assertIn(content, direct)
                     self.assertIn(("设计时", "获准修订", "审查时保留原稿")[mode-1], content)
-                    self.assertNotIn("## 仅加载相关知识", content)
-                    inputs = next(r["content"] for r in rows if r["id"] == "n2d-p11-fight-m01")
-                    self.assertTrue(inputs.startswith("## 仅加载相关知识\n"))
-                    self.assertIn("阶段分镜", inputs)
-                    self.assertNotIn("## 不可协商的输出规则", inputs)
-                    output = next(r["content"] for r in rows if r["id"] == "n2d-p11-fight-m03")
-                    self.assertTrue(output.startswith("## 阶段分镜\n"))
-                    self.assertNotIn("【参考资产】", output)
-                    self.assertIn("## SC000001-SH0002", output)
+                    modules = {r["id"]: r["content"] for r in rows if r["id"].startswith("n2d-p11-fight-m")}
+                    inputs = modules["n2d-p11-fight-m01"]
+                    self.assertIn(inputs, direct)
+                    self.assertNotIn(inputs, content)
+                    for fact in ("视觉风格", "光源", "时窗", "切点"):
+                        self.assertIn(fact, inputs)
+                    # Both callers must receive the full professional method and review, not just an example.
+                    for suffix, filename in (("m02", "choreography-and-camera.md"), ("m03", "output-format.md")):
+                        self.assertIn(f"references/{filename}", inputs)
+                        source = (package / "references" / filename).read_text(encoding="utf-8")
+                        self.assertEqual(modules[f"n2d-p11-fight-{suffix}"].strip(), source.strip())
+                    output = modules["n2d-p11-fight-m03"]
+                    for check in ("继承状态", "反馈", "接触", "时间轴", "邻镜"):
+                        self.assertIn(check, output)
+                    for review, recovery in itertools.product((False, True), repeat=2):
+                        context = {"cross_professional_review": review, "upstream_recovery": recovery}
+                        loaded = task(tid, context=context)["resources"]
+                        self.assertEqual({r["id"]: r["content"] for r in loaded
+                                          if r["id"].startswith("n2d-p11-fight-")},
+                                         {tid.lower(): content, **modules})
+                    for source in (direct, *(p.read_text(encoding="utf-8")
+                                             for p in (package / "references").glob("*.md"))):
+                        self.assertNotRegex(source, r"【参考资产】|【详细打斗分镜提示词】|打斗视频提示词|## SC\d+-SH\d+")
                 else:
                     self.assertEqual(re.findall(r"N2D-P11-[A-Z]+-T\d+", content), [tid])
                 for key in ("action_camera", "body_motion", "spell_energy", "vfx_handoff"):
