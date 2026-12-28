@@ -21,6 +21,11 @@ description: 为 AI 视频设计可执行的打斗场景提示词，支持从文
 4. 如果意图仍不明确，介绍直接设计和轨迹引导设计，然后让用户选择时长。
 5. 如果用户请求修订，简要确认并在同一轮次中输出完整的修订版本，除非所请求的更改确实存在歧义。
 
+只有在 P11 阶段明确委托时，按委托目的选择以下处理方式。直接提供剧本、图片或轨迹仍按独立请求处理。
+
+- 设计时，依据同版场稿、素材和邻镜，独立完成动作、调度、表演、摄影、特效与剪辑。沿用已定能力、造型、台词、结果、时间和切点，保留开放结局与无光效果。遇到冲突指出受影响的镜头和待确认的依据，不用默认值覆盖。
+- 仅诊断或审查时保留原稿，按镜号指出最先失真的一拍、依据、后果及修法，标明待核事项。获准修订后只改指定内容，复核总时长和前后镜衔接，交回受影响的完整分镜。
+
 当需要入职引导、澄清或面向用户的过渡文案时，阅读 [references/interaction-routing.md](references/interaction-routing.md)。
 
 ## 仅加载相关知识
@@ -28,6 +33,8 @@ description: 为 AI 视频设计可执行的打斗场景提示词，支持从文
 - 对于直接打斗设计或修订，阅读 [references/choreography-and-camera.md](references/choreography-and-camera.md) 和 [references/output-format.md](references/output-format.md)。
 - 对于准备、读取或使用轨迹图，还需阅读 [references/trajectory-workflow.md](references/trajectory-workflow.md)。
 - 仅在需要具体输出模式来解决格式、节奏、轨迹压缩、跟踪或一镜到底行为时才阅读 [references/examples.md](references/examples.md)。切勿将示例中的角色、动作、颜色或地点复制到不相关的请求中。
+
+阶段委托的设计与获准修订只交付输出格式文件中的“阶段分镜”。将轨迹和节奏落实到镜头中，替代下文的独立视频排版、参考资产栏及节奏面板。
 
 ## 不可协商的输出规则
 

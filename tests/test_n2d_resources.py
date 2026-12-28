@@ -2332,8 +2332,23 @@ class ResourceTests(unittest.TestCase):
             for mode in (1, 2, 3):
                 tid = f"N2D-P11-{owner}-T0{mode}"
                 rows = task(tid)["resources"]
-                content = next(x["content"] for x in rows if x["id"] == tid.lower())
-                self.assertEqual(re.findall(r"N2D-P11-[A-Z]+-T\d+", content), [tid])
+                selected = [r for r in rows if re.fullmatch(r"N2D-P11-[A-Z]+-T\d+", r.get("anchor", ""))]
+                self.assertEqual([(r["id"], r["anchor"]) for r in selected], [(tid.lower(), tid)])
+                content = selected[0]["content"]
+                if owner == "FIGHT":
+                    self.assertTrue(content.startswith("## 请求路由\n"))
+                    self.assertIn(("设计时", "获准修订", "审查时保留原稿")[mode-1], content)
+                    self.assertNotIn("## 仅加载相关知识", content)
+                    inputs = next(r["content"] for r in rows if r["id"] == "n2d-p11-fight-m01")
+                    self.assertTrue(inputs.startswith("## 仅加载相关知识\n"))
+                    self.assertIn("阶段分镜", inputs)
+                    self.assertNotIn("## 不可协商的输出规则", inputs)
+                    output = next(r["content"] for r in rows if r["id"] == "n2d-p11-fight-m03")
+                    self.assertTrue(output.startswith("## 阶段分镜\n"))
+                    self.assertNotIn("【参考资产】", output)
+                    self.assertIn("## SC000001-SH0002", output)
+                else:
+                    self.assertEqual(re.findall(r"N2D-P11-[A-Z]+-T\d+", content), [tid])
                 for key in ("action_camera", "body_motion", "spell_energy", "vfx_handoff"):
                     with self.assertRaises(ConfigError):
                         task(tid, context={key: True})

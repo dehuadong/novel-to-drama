@@ -1513,71 +1513,73 @@
       "id": "n2d-entry-p11-fight",
       "path": "fight-scene-director/SKILL.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-ENTRY-P11-FIGHT"
+      "version": "2",
+      "anchor": "N2D-ENTRY-P11-FIGHT",
+      "heading": "打斗场景导演"
     },
     {
       "id": "n2d-p11-fight-m01",
       "path": "fight-scene-director/SKILL.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-FIGHT-M01"
+      "version": "2",
+      "anchor": "N2D-P11-FIGHT-M01",
+      "heading": "仅加载相关知识"
     },
     {
       "id": "n2d-p11-fight-m02",
       "path": "fight-scene-director/references/choreography-and-camera.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-FIGHT-M02"
+      "version": "2"
     },
     {
       "id": "n2d-p11-fight-m03",
       "path": "fight-scene-director/references/output-format.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-FIGHT-M03"
+      "version": "2",
+      "anchor": "N2D-P11-FIGHT-M03",
+      "heading": "阶段分镜"
     },
     {
       "id": "n2d-p11-fight-m04",
       "path": "fight-scene-director/references/trajectory-workflow.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-FIGHT-M04"
+      "version": "2"
     },
     {
       "id": "n2d-p11-fight-m05",
       "path": "fight-scene-director/references/interaction-routing.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-FIGHT-M05"
+      "version": "2"
     },
     {
       "id": "n2d-p11-fight-m06",
       "path": "fight-scene-director/references/examples.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-FIGHT-M06"
+      "version": "2"
     },
     {
       "id": "n2d-p11-fight-t01",
       "path": "fight-scene-director/SKILL.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-FIGHT-T01"
+      "version": "2",
+      "anchor": "N2D-P11-FIGHT-T01",
+      "heading": "请求路由"
     },
     {
       "id": "n2d-p11-fight-t02",
       "path": "fight-scene-director/SKILL.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-FIGHT-T02"
+      "version": "2",
+      "anchor": "N2D-P11-FIGHT-T02",
+      "heading": "请求路由"
     },
     {
       "id": "n2d-p11-fight-t03",
       "path": "fight-scene-director/SKILL.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-FIGHT-T03"
+      "version": "2",
+      "anchor": "N2D-P11-FIGHT-T03",
+      "heading": "请求路由"
     },
     {
       "id": "n2d-entry-p11-vfx",

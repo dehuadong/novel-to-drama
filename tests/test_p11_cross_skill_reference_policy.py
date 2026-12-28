@@ -1,4 +1,5 @@
 import json
+from anchor_utils import location_count
 import re
 import unittest
 from pathlib import Path
@@ -396,8 +397,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                         key = (target_path, anchor)
                         if key not in cache:
                             exists = target_path.is_file()
-                            target_text = target_path.read_text(encoding="utf-8") if exists else ""
-                            cache[key] = (exists, anchor_count(target_text, anchor) if anchor else 0)
+                            cache[key] = (exists, location_count(target_path, anchor) if exists and anchor else 0)
                         exists, count = cache[key]
                         errors = validate_reference(source_skill, target, target_path, anchor, exists, count)
                         for error in errors:
@@ -513,7 +513,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                 self.assertTrue(target.is_file(), entry["path"])
                 anchor = entry.get("anchor")
                 if anchor:
-                    self.assertEqual(anchor_count(target.read_text(encoding="utf-8"), anchor), 1)
+                    self.assertEqual(location_count(target, anchor), 1)
 
     def test_review_calls_and_criteria_belong_to_the_same_specialist(self):
         from anchor_utils import section_by_anchor
@@ -538,7 +538,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                         self.assertTrue(any(m["file"] and "review" in m["file"] for m in refs))
                     for ref in refs:
                         target = SKILL_ROOT / skill / ("references/" + ref["file"] if ref["file"] else "SKILL.md")
-                        self.assertEqual(anchor_count(target.read_text(encoding="utf-8"), ref["anchor"][1:]), 1)
+                        self.assertEqual(location_count(target, ref["anchor"][1:]), 1)
 
     def test_shared_p11_contracts_are_registered_with_exact_anchors(self):
         import json

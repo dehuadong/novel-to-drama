@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
 from production_resources import extract
+from anchor_utils import mapped_headings
 from production_state import Error as ConfigError
 
 
@@ -27,6 +28,20 @@ class HeadingAnchorExtractionTests(unittest.TestCase):
         text = "```md\n## N2D-X-Y｜example\n```\n## N2D-X-Y｜real\nbody\n## next\n"
         self.assertEqual(extract(text, "N2D-X-Y"), "## N2D-X-Y｜real\nbody\n")
 
+    def test_registered_title_is_exact_unique_and_ignores_code_examples(self):
+        sample = "## 请求路由\n实际方法\n### 约束\n保留\n"
+        fenced = "```md\n## 请求路由\n```\n"
+        other = "## 请求路由示例\n另节\n"
+        self.assertEqual(extract(fenced + sample + other, "task", heading="请求路由"), sample)
+        for text, code in [(fenced + other, "ANCHOR_MISSING"), (sample * 2, "ANCHOR_AMBIGUOUS")]:
+            with self.assertRaises(ConfigError) as error:
+                extract(text, "task", heading="请求路由")
+            self.assertEqual(error.exception.code, code)
+
+    def test_fight_methods_keep_machine_ids_out_of_markdown(self):
+        for path in (ROOT / ".agents/skills/fight-scene-director").rglob("*.md"):
+            self.assertNotIn("N2D-", path.read_text(encoding="utf-8"), path)
+
     def test_legacy_comment_remains_readable_in_parser(self):
         text = "<!-- N2D-X-Y -->\n## real\nbody\n## next\n"
         self.assertEqual(extract(text, "N2D-X-Y"), "<!-- N2D-X-Y -->\n## real\nbody\n")
@@ -42,12 +57,12 @@ NON_ANCHOR_N2D_TOKENS = {"N2D-P11", "N2D-RECORD", "N2D-SKILL-REF", "N2D-P10-Txx"
 
 
 class P10To14AnchorReviewTests(unittest.TestCase):
-    def test_every_stable_id_mentioned_in_p10_p14_has_a_heading_anchor(self):
+    def test_every_stable_id_mentioned_in_p10_p14_resolves(self):
         files = []
         for skill in P10_P14_SKILLS:
             files.extend((ROOT / ".agents/skills" / skill).rglob("*.md"))
         texts = {path: path.read_text(encoding="utf-8") for path in files}
-        anchors = set()
+        anchors = {a for path in files for a in mapped_headings().get(path, [])}
         for text in texts.values():
             fence = False
             for line in text.splitlines():

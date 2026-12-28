@@ -72,6 +72,16 @@ def validate_skills(root, skills_dir=None):
     r.add("SKILLS.ROOT", "passed", "技能集合目录存在", subject=str(base))
     files = sorted(base.glob("*/SKILL.md"))
     if not files: r.add("SKILLS.FILES", "failed", "没有找到 SKILL.md")
+    registry = base / "storyboard-director/references/resource-registry.json"
+    entries = []
+    if registry.is_file():
+        try:
+            entries = json.loads(registry.read_text(encoding="utf-8"))["resources"]
+            if not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
+                raise ValueError("invalid resources")
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            r.add("SKILLS.SPECIALIST_ENTRY", "failed", f"无法解析专业入口登记：{exc}")
+            return r
     for f in files:
         rel = f.relative_to(root).as_posix() if f.is_relative_to(root) else f.as_posix()
         text = f.read_text(encoding="utf-8")
@@ -118,6 +128,15 @@ def validate_skills(root, skills_dir=None):
                 anchor_definition_count(candidate.read_text(encoding="utf-8"), specialist_entry)
                 for candidate in base.rglob("*.md")
             )
+            for entry in entries:
+                if entry.get("anchor") == specialist_entry and "heading" in entry:
+                    if __package__:
+                        from .validate_skill_references import natural_heading_count
+                    else:
+                        from validate_skill_references import natural_heading_count
+                    global_count += 1
+                    if entry.get("path") == f.relative_to(base).as_posix():
+                        local_count += natural_heading_count(text, entry["heading"])
             ok = local_count == 1 and global_count == 1
             if local_count == 0:
                 message = f"缺少横向专业入口锚点：{specialist_entry}"
