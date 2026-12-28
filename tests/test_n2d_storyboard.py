@@ -89,7 +89,14 @@ class StoryboardResourceTests(unittest.TestCase):
 
     def test_blocking_uses_p10_white_block_without_copying_template(self):
         spatial = resource("n2d-p11-block-m02")["content"]
-        self.assertIn("N2D-P10-TPL-WHITE-BLOCK", spatial)
+        template = resource("n2d-p10-tpl-white-block")
+        self.assertEqual(template["anchor"], "N2D-P10-TPL-WHITE-BLOCK")
+        self.assertTrue(template["path"].startswith("visual-asset-prompt-design/"))
+        for enabled in (False, True):
+            rows = task("N2D-P11-BLOCK-T01", context={"spatial_layout": True, "white_block": enabled})["resources"]
+            self.assertEqual(sum(r["content"].count(template["content"]) for r in rows), int(enabled))
+            self.assertIn("n2d-p10-white-check", {r["id"] for r in rows})
+        self.assertNotIn(template["content"], spatial)
         self.assertNotIn("空场景白模：", spatial)
         self.assertNotIn("人物站位白模：", spatial)
 

@@ -3066,13 +3066,12 @@
       "id": "N2D-P11-BLOCK-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-BLOCK",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p10-white-check",
         "n2d-p11-block-t01",
         "n2d-p11-block-m01",
         "n2d-p11-block-m07",
-        "n2d-p11-block-m06",
         "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
@@ -3282,6 +3281,33 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "space_template",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -3351,6 +3377,14 @@
           false
         ],
         "upstream_recovery": [
+          true,
+          false
+        ],
+        "world_state": [
+          true,
+          false
+        ],
+        "space_template": [
           true,
           false
         ]
@@ -3361,13 +3395,12 @@
       "id": "N2D-P11-BLOCK-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-BLOCK",
-      "definition_version": "3",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p10-white-check",
         "n2d-p11-block-t02",
         "n2d-p11-block-m01",
         "n2d-p11-block-m07",
-        "n2d-p11-m09",
         "n2d-p11-professional-review-evidence",
         "p11-horizontal-call-contract"
       ],
@@ -3578,6 +3611,33 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "space_template",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -3647,6 +3707,14 @@
           false
         ],
         "upstream_recovery": [
+          true,
+          false
+        ],
+        "world_state": [
+          true,
+          false
+        ],
+        "space_template": [
           true,
           false
         ]
@@ -3657,14 +3725,12 @@
       "id": "N2D-P11-BLOCK-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-BLOCK",
-      "definition_version": "3",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p10-white-check",
         "n2d-p11-block-t03",
         "n2d-p11-block-m01",
         "n2d-p11-block-m07",
-        "n2d-p11-block-m06",
-        "n2d-p11-m09",
         "n2d-p11-professional-review-evidence",
         "p11-horizontal-call-contract"
       ],
@@ -3875,6 +3941,33 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "space_template",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -3946,6 +4039,14 @@
         "upstream_recovery": [
           true,
           false
+        ],
+        "world_state": [
+          true,
+          false
+        ],
+        "space_template": [
+          true,
+          false
         ]
       },
       "context_choices": {}
@@ -3954,7 +4055,7 @@
       "id": "N2D-P11-EDIT-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-EDIT",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p11-edit-t01",
         "n2d-p11-edit-m01",
@@ -4276,6 +4377,33 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_reconstruction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "prop_interaction",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -4363,7 +4491,7 @@
       "id": "N2D-P11-EDIT-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-EDIT",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p11-edit-t02",
         "n2d-p11-edit-m01",
@@ -4687,6 +4815,33 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_reconstruction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "prop_interaction",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -4774,7 +4929,7 @@
       "id": "N2D-P11-EDIT-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-EDIT",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p11-edit-t03",
         "n2d-p11-edit-m01",
@@ -5095,6 +5250,33 @@
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_reconstruction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "prop_interaction",
             "value": true,
             "optional": true
           }

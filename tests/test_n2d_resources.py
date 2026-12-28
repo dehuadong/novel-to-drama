@@ -1885,30 +1885,27 @@ class ResourceTests(unittest.TestCase):
             result = task(task_id)
             ids = {x["id"] for x in result["resources"]}
             self.assertEqual(result["dependencies"], [])
-            self.assertTrue({task_id.lower(), "n2d-p11-block-m01",
-                             "n2d-p11-block-m07", "n2d-p11-world-state-contract",
-                             "n2d-p11-m07"} <= ids)
-            self.assertEqual("n2d-p11-block-m06" in ids, n in (1, 3))
-            self.assertEqual("n2d-p11-m09" in ids, n in (2, 3))
-            self.assertTrue(has_anchor(resource(task_id.lower())["content"], task_id))
-            if n < 3:
-                self.assertFalse(has_anchor(resource(task_id.lower())["content"], f"N2D-P11-BLOCK-T{n+1:02d}"))
-        for n in range(1, 8):
-            rid = f"n2d-p11-block-m{n:02d}"
-            body = resource(rid)["content"]
-            self.assertTrue(has_anchor(body, rid.upper()))
-            self.assertGreater(len(body), 500)
+            expected = {task_id.lower(), "n2d-p11-block-m01", "n2d-p11-block-m07",
+                        "n2d-p10-white-check", "p11-horizontal-call-contract"}
+            if n > 1:
+                expected.add("n2d-p11-professional-review-evidence")
+            self.assertEqual(ids, expected)
+            self.assertEqual({w["key"] for w in result["warnings"]},
+                             set(result["optional_context_choices"]))
+            self.assertEqual(len(result["optional_context_choices"]), 19)
 
     def test_block_conditional_assembly_and_inherited_dependencies(self):
         cases = {
             "spatial_layout": {"n2d-p11-block-m02"},
-            "relationship_geometry": {"n2d-p11-block-m03", "n2d-p11-block-m02"},
-            "crowd_behavior": {"n2d-p11-block-m04", "n2d-p11-block-m03"},
+            "relationship_geometry": {"n2d-p11-block-m03"},
+            "crowd_behavior": {"n2d-p11-block-m04"},
             "prop_interaction": {"n2d-p11-block-m05"},
             "spatial_continuity": {"n2d-p11-block-m06"},
-            "white_block": {"n2d-p10-m08", "n2d-p10-tpl-white-block"},
-            "camera_geometry": {"n2d-p11-cam-m02"},
-            "camera_composition": {"n2d-p11-cam-m05"},
+            "world_state": {"n2d-p11-world-state-contract", "n2d-p11-tpl-state"},
+            "space_template": {"n2d-p11-tpl-space"},
+            "white_block": {"n2d-p10-white-fixed", "n2d-p10-m08", "n2d-p10-tpl-white-block"},
+            "camera_geometry": {"n2d-p11-cam-m01", "n2d-p11-cam-m02"},
+            "camera_composition": {"n2d-p11-cam-m01", "n2d-p11-cam-m05"},
             "acting_dialogue": {"n2d-p11-act-m01", "n2d-p11-act-m03"},
             "acting_emotion": {"n2d-p11-act-m01", "n2d-p11-act-m04"},
             "cross_professional_review": {"n2d-p11-professional-review-contract"},
@@ -1946,21 +1943,20 @@ class ResourceTests(unittest.TestCase):
                     on = checked_ids(task(task_id, context={key: True}))
                     self.assertEqual(off, baseline)
                     expected = {delivered_id(k, on) for k in expected}
-                    self.assertTrue(expected <= on)
-                    self.assertFalse((expected - baseline) & off)
-            with self.assertRaises(ConfigError) as err:
-                task(task_id, context={"white_block": "yes"})
-            self.assertEqual(err.exception.code, "INVALID_CONTEXT")
+                    self.assertEqual(on - baseline, expected)
+                    if "n2d-p11-professional-review-contract" in expected:
+                        off.discard("n2d-p11-professional-review-evidence")
+                    self.assertEqual(on, expected | off)
+                    with self.assertRaises(ConfigError) as err:
+                        task(task_id, context={key: "yes"})
+                    self.assertEqual(err.exception.code, "INVALID_CONTEXT")
 
-    def test_block_relationship_and_crowd_are_directional_dependencies(self):
+    def test_block_relationship_and_crowd_are_independent(self):
         relation, crowd = "n2d-p11-block-m03", "n2d-p11-block-m04"
         layout = "n2d-p11-block-m02"
         for rid in (relation, crowd):
             deps = [row["id"] for row in resource(rid)["resolved_dependencies"]]
-            self.assertIn(layout, deps)
-            self.assertNotIn(crowd, deps)
-            self.assertEqual(deps.count(relation), int(rid == crowd))
-            self.assertNotIn("n2d-p11-block-m07", deps)
+            self.assertEqual(deps, ["n2d-p11-block-m01"])
         keys = ("relationship_geometry", "crowd_behavior", "acting_dialogue")
         for n in range(1, 4):
             tid = f"N2D-P11-BLOCK-T0{n}"
@@ -1969,8 +1965,9 @@ class ResourceTests(unittest.TestCase):
                 with self.subTest(task=tid, context=ctx):
                     result = task(tid, context=ctx)
                     ids = [row["id"] for row in result["resources"]]
-                    expected = [layout]
-                    if ctx.get("relationship_geometry") or ctx.get("crowd_behavior"):
+                    self.assertFalse(any(k.startswith("n2d-p11-cam-") for k in ids))
+                    expected = []
+                    if ctx.get("relationship_geometry"):
                         expected.append(relation)
                     if ctx.get("crowd_behavior"):
                         expected.append(crowd)
@@ -2020,7 +2017,7 @@ class ResourceTests(unittest.TestCase):
                     self.assertEqual(sum(r["content"].count(evidence) for r in result["resources"]), 1)
                     self.assertEqual(collaboration_id in ids, context.get("cross_professional_review") is True)
                     self.assertEqual(ids.count(collaboration_id), int(context.get("cross_professional_review") is True))
-                    self.assertEqual(result["definition_version"], "3")
+                    self.assertEqual(result["definition_version"], "4")
 
         design_off = {item["id"] for item in task("N2D-P11-BLOCK-T01")["resources"]}
         design_on = {item["id"] for item in task(
@@ -2034,29 +2031,23 @@ class ResourceTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         entry = (root / ".agents/skills/scene-blocking-design/SKILL.md").read_text(encoding="utf-8")
         self.assertNotIn("\\n", entry)
-        # Keyed rows, independent of table captions, column labels and following prose.
-        rows = re.findall(r"^\|\s*`([a-z_]+)`\s*\|(.+)$", entry, re.M)
-        matrix = dict(rows)
-        self.assertEqual(len(rows), len(matrix))
+        route = entry[entry.index("## 请求路由"):]
+        self.assertEqual(resource("p11-block-entry")["content"], entry[entry.index("# 场面调度"):])
         tasks = index(root, "task-definitions.json", "tasks")
-        resources = index(root, "resource-registry.json", "resources")
+        registry = index(root, "resource-registry.json", "resources")
         for number in range(1, 4):
             tid = f"N2D-P11-BLOCK-T{number:02d}"
+            rows = {r["id"]: r["content"] for r in task(tid)["resources"]}
+            self.assertEqual(rows[tid.lower()], route)
             definition = tasks[tid]
-            self.assertEqual(set(matrix), set(definition["optional_context_choices"]))
+            self.assertEqual(set(re.findall(r"[a-z]+(?:_[a-z]+)+", route)),
+                             set(definition["optional_context_choices"]))
             for item in definition["conditional_resources"]:
                 key = item["condition"]["key"]
-                target = resources[item["resource_id"]]
-                path = target["path"].removeprefix("scene-blocking-design/")
-                with self.subTest(task=tid, key=key, path=path):
-                    self.assertIn(f"`{path}#{target['anchor']}`", matrix[key])
-            for rid, required in (("n2d-p11-block-m06", number != 2),
-                                  ("n2d-p11-m09", number != 1),
-                                  ("n2d-p11-professional-review-evidence", number != 1)):
-                self.assertEqual(rid in definition["required_resources"], required)
-                self.assertIn(resources[rid]["anchor"], entry)
-        self.assertRegex(matrix["spatial_continuity"], r"设计与独审(?:常读|必读)")
-        self.assertRegex(matrix["director_review"], r"诊改及独审(?:常读|必读)")
+                target = registry[item["resource_id"]]
+                if target["path"].startswith("scene-blocking-design/") and key != "segment_boundary":
+                    line = next(line for line in route.splitlines() if key in line)
+                    self.assertIn(target["path"].split("/", 1)[1], line)
 
     def test_block_collaboration_and_recovery_are_independent(self):
         contract = "n2d-p11-professional-review-contract"
@@ -2115,10 +2106,10 @@ class ResourceTests(unittest.TestCase):
             "audiovisual_editing": {"n2d-p11-edit-m05"},
             "camera_geometry": {"n2d-p11-cam-m02"},
             "camera_movement": {"n2d-p11-cam-m03", "n2d-p11-cam-m04"},
-            "spatial_layout": {"n2d-p11-block-m02", "n2d-p11-block-m06"},
+            "spatial_layout": {"n2d-p11-block-m02", "n2d-p11-block-m06", "n2d-p11-tpl-space"},
             "spatial_reconstruction": {"n2d-p11-cam-m02", "n2d-p11-cam-m03", "n2d-p11-cam-m04",
-                                       "n2d-p11-block-m02", "n2d-p11-block-m06"},
-            "prop_interaction": {"n2d-p11-block-m05"},
+                                       "n2d-p11-block-m02", "n2d-p11-block-m06", "n2d-p11-tpl-space"},
+            "prop_interaction": {"n2d-p11-block-m05", "n2d-p11-tpl-space"},
             "acting_dialogue": {"n2d-p11-act-m01", "n2d-p11-act-m03"},
             "acting_emotion": {"n2d-p11-act-m01", "n2d-p11-act-m04"},
             "segment_audio": {"n2d-p11-edit-m05", "n2d-p12-m07", "n2d-p12-tpl-sound"},
@@ -2230,10 +2221,14 @@ class ResourceTests(unittest.TestCase):
                 # EDIT retains the optics method previously supplied through movement.
                 # Its two public routing choices and all their explicit links remain unchanged.
                 support = {"n2d-p11-cam-m03"} if condition in ("camera_movement", "spatial_reconstruction") else set()
+                if condition in ("spatial_layout", "spatial_reconstruction", "prop_interaction"):
+                    support.add("n2d-p11-tpl-space")
                 self.assertEqual(resource_ids, matrix[condition] | support, condition)
                 for rid in support:
                     entry = registry[rid]
-                    self.assertEqual(entry["path"], "cinematography-design/references/optics-and-focus.md")
+                    path = ("storyboard-development/references/storyboard-and-state-templates.md"
+                            if rid == "n2d-p11-tpl-space" else "cinematography-design/references/optics-and-focus.md")
+                    self.assertEqual(entry["path"], path)
                     self.assertEqual(location_count(root / ".agents/skills" / entry["path"], rid.upper()), 1)
 
             for condition, resource_ids in matrix.items():
@@ -2317,9 +2312,11 @@ class ResourceTests(unittest.TestCase):
                 self.assertEqual(len(re.findall(r"(?m)^# .+$", source)), 1)
                 markers = [x for x in heading_anchors(source)
                            if re.fullmatch(r"N2D-P11-(?:ACT|CAM|BLOCK|EDIT)-M\d{2}", x)]
-                if package in ("act", "cam"):
+                if package in ("act", "cam", "block"):
                     self.assertEqual(markers, [])
-                    mapped = ("m01", "m03", "m04") if package == "act" else ("m01", "m02", "m03", "m04", "m05")
+                    mapped = {"act": ("m01", "m03", "m04"),
+                              "cam": ("m01", "m02", "m03", "m04", "m05"),
+                              "block": ("m01", "m02", "m05", "m06")}[package]
                     if item["id"].endswith(mapped):
                         self.assertEqual(location_count(path, item["id"].upper()), 1)
                     else:
