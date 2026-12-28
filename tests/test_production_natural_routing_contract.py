@@ -22,7 +22,10 @@ class ProductionNaturalLanguageRoutingContractTests(unittest.TestCase):
                 if name == "director-narrative-design":
                     for phrase in ("无需建项", "同版获准原文", "只问会改变结果的缺项", "版本与授权"):
                         self.assertIn(phrase, text)
-                if name in ("director-narrative-design", "fight-scene-director", "visual-effects-design"):
+                if name == "acting-performance-design":
+                    for fact in ("无需建项", "同版获准原文", "既定风格", "只问会改变结果", "诊断只读", "版本与授权"):
+                        self.assertIn(fact, text)
+                if name in ("acting-performance-design", "director-narrative-design", "fight-scene-director", "visual-effects-design"):
                     self.assertNotIn("storyboard-director/", text)
                     self.assertRegex(text, "authorized revision|获准修订")
                     self.assertRegex(text, "Leave the draft intact|保留原稿")

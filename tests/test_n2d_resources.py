@@ -1302,14 +1302,16 @@ class ResourceTests(unittest.TestCase):
             self.assertTrue({resource_id, "n2d-p11-act-m01", "n2d-p11-act-m06"} <= ids)
             self.assertEqual("n2d-p11-professional-review-evidence" in ids, number >= 2)
             task_body = next(item["content"] for item in assembled["resources"] if item["id"] == resource_id)
-            self.assertTrue(has_anchor(task_body, task_id))
+            self.assertEqual(resource_registry[resource_id]["anchor"], task_id)
+            self.assertIn("请求路由", task_body)
             self.assertNotIn(f"N2D-P11-ACT-T{number + 1:02d}", task_body) if number < 3 else None
         for number in range(1, 7):
             resource_id = f"n2d-p11-act-m{number:02d}"
             self.assertIn(resource_id, resource_registry)
             body = resource(resource_id)["content"]
-            self.assertTrue(has_anchor(body, f"N2D-P11-ACT-M{number:02d}"))
-            self.assertGreater(len(body), 500)
+            source = root / ".agents/skills" / resource_registry[resource_id]["path"]
+            self.assertEqual(body, source.read_text())
+            self.assertTrue(body.strip())
 
     def test_act_entry_slices_and_delivery_match_actual_consumers(self):
         root = Path(__file__).resolve().parents[1] / ".agents/skills/acting-performance-design"
@@ -1317,15 +1319,15 @@ class ResourceTests(unittest.TestCase):
         delivery = (root / "references/templates-and-review.md").read_text(encoding="utf-8")
         self.assertEqual(resource("n2d-p11-act-m06")["content"], delivery)
         self.assertEqual(resource("p11-act-entry")["content"],
-                         skill[skill.index("# N2D-ENTRY-P11-ACT"):].split("\n## ", 1)[0] + "\n")
+                         skill[skill.index("# 人物表演"):])
         for number, criteria in enumerate((
-            ("剧本定位", "场稿", "可见"),
-            ("诊断只读", "明确授权", "复验"),
-            ("只读", "独立登记", "未验"),
+            ("无镜号用原句", "场稿", "可见"),
+            ("诊断只读", "版本与授权", "复验"),
+            ("保留原稿", "独立核证", "未验"),
         ), 1):
             tid = f"N2D-P11-ACT-T{number:02d}"
             rid = tid.lower()
-            expected = skill[skill.index("## " + tid):].split("\n## ", 1)[0] + "\n"
+            expected = skill[skill.index("## 请求路由"):]
             self.assertEqual(resource(rid)["content"], expected)
             for criterion in criteria:
                 self.assertIn(criterion, "".join(expected.split()))
@@ -1348,7 +1350,7 @@ class ResourceTests(unittest.TestCase):
                 "抢话.*原文.*关键词.*不添.*吞字", "并行动作不重复计时", "不删词",
             )),
             ("m04", "emotion-and-choreography.md", (
-                "高压对峙.*通读", "触发.*初反.*掩饰.*泄露.*控制变化.*余韵",
+                "高压对峙.*已经理解", "触发.*初反.*掩饰.*泄露.*控制变化.*余韵.*",
                 "突发冲击.*延迟消化.*克制到底.*反复控制.*喜悦.*反差",
                 "重叠区间只计一次.*转身另留时间.*急答不强插留白",
                 "非对抗演武.*实际交锋", "支撑脚.*眼神.*头颈.*躯干.*四肢",
@@ -1360,9 +1362,7 @@ class ResourceTests(unittest.TestCase):
             body = resource("n2d-p11-act-" + suffix)["content"]
             self.assertEqual(body, (path / filename).read_text(encoding="utf-8"))
             text = "".join(body.split())
-            for pattern in (*criteria, "未测只报预算", "镜内不足交.*storyboard-development",
-                            "诊断与独审只读原稿.*另登记证据.*明确授权修订必读",
-                            "更新版本.*projectaffected.*邻镜.*复验后返回原任务"):
+            for pattern in (*criteria, "未测只报预算", "正式估时.*N2D-P11-TPL-SHOT"):
                 with self.subTest(method=suffix, criterion=pattern):
                     self.assertRegex(text, pattern)
 
@@ -1375,13 +1375,10 @@ class ResourceTests(unittest.TestCase):
             "facs_detail": "n2d-p11-act-m05",
             "world_state": "n2d-p11-world-state-contract",
             "cross_professional_review": "n2d-p11-professional-review-contract",
-            "crowd_behavior": "n2d-p11-block-m04",
             "beat_template": "n2d-p11-tpl-beat",
             "shot_template": "n2d-p11-tpl-shot",
             "state_template": "n2d-p11-tpl-state",
             "space_template": "n2d-p11-tpl-space",
-            "camera_focus": "n2d-p11-cam-m03",
-            "camera_movement": "n2d-p11-cam-m04",
         }
         for number in range(1, 4):
             task_id = f"N2D-P11-ACT-T{number:02d}"
@@ -1408,8 +1405,8 @@ class ResourceTests(unittest.TestCase):
             self.assertIn("n2d-p11-act-m05", on_ids)
 
         facs = resource("n2d-p11-act-m05")["content"]
-        for target in ("facs-au-dictionary.md#N2D-P11-ACT-AU-DICTIONARY",
-                       "facs-emotion-recipes.md#N2D-P11-ACT-EMOTION-RECIPES"):
+        for target in ("facs-au-dictionary.md",
+                       "facs-emotion-recipes.md"):
             self.assertIn(target, facs)
         compact = "".join(facs.split())
         self.assertRegex(compact, r"逐(?:码|项)核对.{0,20}兼容")
@@ -1450,17 +1447,13 @@ class ResourceTests(unittest.TestCase):
         self.assertIn(rid, registry)
         entry = registry[rid]
         self.assertEqual(entry["path"], path)
-        self.assertEqual(entry["anchor"], "N2D-P11-ACT-AU-DICTIONARY")
+        self.assertNotIn("anchor", entry)
         self.assertEqual(entry["kind"], "markdown")
         self.assertFalse(entry.get("dependencies"))
         self.assertEqual(sum(item["path"] == path for item in registry.values()), 1)
-        self.assertEqual(sum(item.get("anchor") == "N2D-P11-ACT-AU-DICTIONARY"
-                             for item in registry.values()), 1)
-
         source = (root / ".agents" / "skills" / path).read_text(encoding="utf-8")
-        extracted = extract(source, "N2D-P11-ACT-AU-DICTIONARY")
         loaded = resource(rid, root=root)
-        self.assertEqual(loaded["content"], extracted)
+        self.assertEqual(loaded["content"], source)
         self.assertIn("## 一、上半脸", loaded["content"])
         self.assertIn("## 五、易混 AU 对照", loaded["content"])
         self.assertNotIn("来源与许可记录", loaded["content"])
@@ -1505,14 +1498,19 @@ class ResourceTests(unittest.TestCase):
                 task(task_id, context={"au_dictionary_lookup": "true"})
             self.assertEqual(error.exception.code, "INVALID_CONTEXT")
 
-    def test_act_crowd_resource_loads_its_declared_shared_dependencies(self):
-        ids = {item["id"] for item in task(
-            "N2D-P11-ACT-T01", context={"crowd_behavior": True})["resources"]}
-        self.assertTrue({
-            "n2d-p11-block-m04", "n2d-p11-block-m01", "n2d-p11-block-m03",
-            "n2d-p11-cam-m01", "n2d-p11-cam-m02", "n2d-p11-cam-m05",
-            "n2d-p11-world-state-contract", "n2d-p11-m07",
-        } <= ids)
+    def test_act_optional_inputs_are_typed_and_unknown_is_not_false(self):
+        for n in range(1, 4):
+            tid = f"N2D-P11-ACT-T0{n}"
+            base = task(tid)
+            keys = set(base["optional_context_choices"])
+            self.assertEqual(len(keys), 17)
+            self.assertEqual({w["key"] for w in base["warnings"]}, keys)
+            for key in keys:
+                off = task(tid, context={key: False})
+                self.assertEqual({w["key"] for w in off["warnings"]}, keys - {key})
+                with self.assertRaises(ConfigError) as error:
+                    task(tid, context={key: 1})
+                self.assertEqual(error.exception.code, "INVALID_CONTEXT")
 
     def test_act_tasks_do_not_change_vertical_p11_task_chain(self):
         root = Path(__file__).resolve().parents[1]
@@ -2308,22 +2306,23 @@ class ResourceTests(unittest.TestCase):
             package = re.fullmatch(r"n2d-p11-(act|cam|block|edit)-m\d{2}", item["id"]).group(1)
             actual_counts[package] += 1
             with self.subTest(resource=item["id"]):
-                self.assertIs(item.get("include_nested_anchors"), True)
-                anchor = item.get("anchor")
-                self.assertTrue(anchor)
-                source = (root / ".agents" / "skills" / item["path"]).read_text(encoding="utf-8")
-                self.assertEqual(anchor_count(source, anchor), 1)
+                path = root / ".agents/skills" / item["path"]
+                source = path.read_text(encoding="utf-8")
                 self.assertEqual(len(re.findall(r"(?m)^# .+$", source)), 1)
-                module_markers = [x for x in heading_anchors(source)
-                                  if re.fullmatch(r"N2D-P11-(?:ACT|CAM|BLOCK|EDIT)-M\d{2}", x)]
-                self.assertEqual(module_markers, [anchor])
-                # These 26 registered module files each contain exactly one module
-                # anchor and no following registered module/task boundary. The
-                # independently read source file is therefore the full expected
-                # payload; do not derive expected content through extract/resource.
-                expected = source
-                actual = resource(item["id"])["content"]
-                self.assertEqual(actual, expected)
+                markers = [x for x in heading_anchors(source)
+                           if re.fullmatch(r"N2D-P11-(?:ACT|CAM|BLOCK|EDIT)-M\d{2}", x)]
+                if package == "act":
+                    self.assertEqual(markers, [])
+                    if item["id"].endswith(("m01", "m03", "m04")):
+                        self.assertEqual(location_count(path, item["id"].upper()), 1)
+                    else:
+                        self.assertNotIn("anchor", item)
+                        self.assertNotIn("heading", item)
+                else:
+                    self.assertIs(item.get("include_nested_anchors"), True)
+                    self.assertEqual(anchor_count(source, item["anchor"]), 1)
+                    self.assertEqual(markers, [item["anchor"]])
+                self.assertEqual(resource(item["id"])["content"], source)
 
         self.assertEqual(actual_counts, expected_counts)
 
@@ -2467,11 +2466,9 @@ class ActM01ObjectiveActionContractTests(unittest.TestCase):
             "acting-performance-design/references/core.md",
         )
         self.assertEqual(entry["anchor"], "N2D-P11-ACT-M01")
-        self.assertTrue(entry["include_nested_anchors"])
-
         source = (root / ".agents" / "skills" / entry["path"]).read_text(encoding="utf-8")
         loaded = resource(rid, root=root)
-        self.assertEqual(loaded["content"], extract(source, entry["anchor"]))
+        self.assertEqual(loaded["content"], extract(source, entry["anchor"], heading=entry["heading"]))
         self.assertEqual(loaded["content"], source)
 
     def test_act_m01_five_pillars_ground_choices_in_script_and_visible_results(self):
@@ -2495,7 +2492,7 @@ class ActM01ObjectiveActionContractTests(unittest.TestCase):
         text = "".join(resource("n2d-p11-act-m01")["content"].split())
         for pattern in (r"独处抄[书写].{0,16}不补对手", r"延期.{0,18}遭拒.{0,16}仍可坚持",
                         r"静候.{0,12}不添小动作.{0,10}不.{0,10}恐惧",
-                        r"未辨清不能先认人.{0,10}听清.{0,6}停笔",
+                        r"听到声响可先转头.*未辨清不能先认人",
                         r"已有知情依据可提前准备.{0,6}不能预演未知结局",
                         r"评估.*继续手中事.*消化.*延后反应.*保持不动.*保持节奏"):
             self.assertRegex(text, pattern)
@@ -2517,26 +2514,17 @@ class ActEmotionRecipeTests(unittest.TestCase):
         self.assertIn(rid, registry)
         entry = registry[rid]
         self.assertEqual(entry["path"], path)
-        self.assertEqual(entry["anchor"], "N2D-P11-ACT-EMOTION-RECIPES")
+        self.assertNotIn("anchor", entry)
         self.assertEqual(entry["kind"], "markdown")
         self.assertFalse(entry.get("dependencies"))
         self.assertEqual(sum(item["path"] == path for item in registry.values()), 1)
-        self.assertEqual(sum(item.get("anchor") == entry["anchor"] for item in registry.values()), 1)
-
         source = (root / ".agents" / "skills" / path).read_text(encoding="utf-8")
         loaded = resource(rid, root=root)
-        self.assertEqual(loaded["content"], extract(source, entry["anchor"]))
-        text = loaded["content"]
-        self.assertIn("## 按条件查找", text)
-        sections = re.split(r"(?m)^## ", text)[1:]
-        self.assertEqual(len(sections), 6)
-        for group, count, section in zip("ABCDE", (7, 4, 5, 5, 5), sections):
-            with self.subTest(group=group):
-                self.assertTrue(section.startswith(group + "."))
-                rows = re.findall(r"^\|\s*([A-E]\d+)\s+[^|]+\|([^|]+)\|([^|]+)\|", section, re.M)
-                self.assertEqual([key for key, _, _ in rows], [f"{group}{i+1}" for i in range(count)])
-                for key, action, alternative in rows:
-                    self.assertTrue(action.strip() and alternative.strip(), key)
+        self.assertEqual(loaded["content"], source)
+        rows = re.findall(r"^\| ([^|]+) \|([^|]+)\|([^|]+)\|", source, re.M)
+        self.assertEqual(len({name for name, _, _ in rows}), 26)
+        for name, action, alternative in rows:
+            self.assertTrue(action.strip() and alternative.strip(), name)
         self.assertNotIn("来源与许可记录", loaded["content"])
         self.assertNotIn("MIT License", loaded["content"])
         self.assertNotIn("Copyright (c)", loaded["content"])
@@ -2580,9 +2568,9 @@ class ActEmotionRecipeTests(unittest.TestCase):
     def test_act_skill_explains_independent_recipe_lookup(self):
         root = Path(__file__).resolve().parents[1]
         skill = (root / ".agents/skills/acting-performance-design/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("emotion_recipe_lookup=true", skill)
-        self.assertIn("配方仅为候选", skill)
-        self.assertIn("au_dictionary_lookup=true", skill)
+        self.assertRegex(skill, "比较组合.*emotion_recipe_lookup.*候选")
+        self.assertRegex(skill, "用码.*au_dictionary_lookup.*动作单元")
+        self.assertIn("三项独立选择，采用前逐码核实", skill)
 
 class HorizontalDispatchTests(unittest.TestCase):
     def test_controller_examples_resolve_without_vertical_task_execution(self):

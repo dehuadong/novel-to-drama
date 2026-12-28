@@ -1703,7 +1703,7 @@
       "id": "N2D-P11-ACT-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-ACT",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-act-t01",
         "n2d-p11-act-m01",
@@ -1757,15 +1757,6 @@
           }
         },
         {
-          "resource_id": "n2d-p11-m07",
-          "condition": {
-            "op": "eq",
-            "key": "world_state",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
           "resource_id": "n2d-p11-tpl-state",
           "condition": {
             "op": "eq",
@@ -1779,15 +1770,6 @@
           "condition": {
             "op": "eq",
             "key": "cross_professional_review",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p11-block-m04",
-          "condition": {
-            "op": "eq",
-            "key": "crowd_behavior",
             "value": true,
             "optional": true
           }
@@ -1833,24 +1815,6 @@
           "condition": {
             "op": "eq",
             "key": "space_template",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p11-cam-m03",
-          "condition": {
-            "op": "eq",
-            "key": "camera_focus",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p11-cam-m04",
-          "condition": {
-            "op": "eq",
-            "key": "camera_movement",
             "value": true,
             "optional": true
           }
@@ -1960,7 +1924,7 @@
       "id": "N2D-P11-ACT-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-ACT",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-act-t02",
         "n2d-p11-act-m01",
@@ -2015,15 +1979,6 @@
           }
         },
         {
-          "resource_id": "n2d-p11-m07",
-          "condition": {
-            "op": "eq",
-            "key": "world_state",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
           "resource_id": "n2d-p11-tpl-state",
           "condition": {
             "op": "eq",
@@ -2037,15 +1992,6 @@
           "condition": {
             "op": "eq",
             "key": "cross_professional_review",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p11-block-m04",
-          "condition": {
-            "op": "eq",
-            "key": "crowd_behavior",
             "value": true,
             "optional": true
           }
@@ -2091,24 +2037,6 @@
           "condition": {
             "op": "eq",
             "key": "space_template",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p11-cam-m03",
-          "condition": {
-            "op": "eq",
-            "key": "camera_focus",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p11-cam-m04",
-          "condition": {
-            "op": "eq",
-            "key": "camera_movement",
             "value": true,
             "optional": true
           }
@@ -2218,7 +2146,7 @@
       "id": "N2D-P11-ACT-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-ACT",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-act-t03",
         "n2d-p11-act-m01",
@@ -2273,15 +2201,6 @@
           }
         },
         {
-          "resource_id": "n2d-p11-m07",
-          "condition": {
-            "op": "eq",
-            "key": "world_state",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
           "resource_id": "n2d-p11-tpl-state",
           "condition": {
             "op": "eq",
@@ -2295,15 +2214,6 @@
           "condition": {
             "op": "eq",
             "key": "cross_professional_review",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p11-block-m04",
-          "condition": {
-            "op": "eq",
-            "key": "crowd_behavior",
             "value": true,
             "optional": true
           }
@@ -2349,24 +2259,6 @@
           "condition": {
             "op": "eq",
             "key": "space_template",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p11-cam-m03",
-          "condition": {
-            "op": "eq",
-            "key": "camera_focus",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p11-cam-m04",
-          "condition": {
-            "op": "eq",
-            "key": "camera_movement",
             "value": true,
             "optional": true
           }

@@ -821,58 +821,47 @@
       "id": "p11-act-entry",
       "path": "acting-performance-design/SKILL.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-ENTRY-P11-ACT",
-      "include_nested_anchors": true
+      "heading": "人物表演"
     },
     {
       "id": "n2d-p11-act-t01",
       "path": "acting-performance-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-ACT-T01",
-      "include_nested_anchors": true,
-      "dependencies": [
-        "production-delivery-contract"
-      ]
+      "heading": "请求路由"
     },
     {
       "id": "n2d-p11-act-t02",
       "path": "acting-performance-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-ACT-T02",
-      "include_nested_anchors": true,
-      "dependencies": [
-        "production-delivery-contract"
-      ]
+      "heading": "请求路由"
     },
     {
       "id": "n2d-p11-act-t03",
       "path": "acting-performance-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-ACT-T03",
-      "include_nested_anchors": true,
-      "dependencies": [
-        "production-delivery-contract"
-      ]
+      "heading": "请求路由"
     },
     {
       "id": "n2d-p11-act-m01",
       "path": "acting-performance-design/references/core.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P11-ACT-M01",
-      "include_nested_anchors": true
+      "heading": "人物表演核心方法"
     },
     {
       "id": "n2d-p11-act-m02",
       "path": "acting-performance-design/references/character-performance.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-ACT-M02",
-      "include_nested_anchors": true,
+      "version": "2",
       "dependencies": [
         "n2d-p11-act-m01"
       ]
@@ -881,31 +870,29 @@
       "id": "n2d-p11-act-m03",
       "path": "acting-performance-design/references/dialogue-and-reaction.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-ACT-M03",
-      "include_nested_anchors": true,
       "dependencies": [
         "n2d-p11-act-m01"
-      ]
+      ],
+      "heading": "对白、听戏与反应"
     },
     {
       "id": "n2d-p11-act-m04",
       "path": "acting-performance-design/references/emotion-and-choreography.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P11-ACT-M04",
-      "include_nested_anchors": true,
       "dependencies": [
         "n2d-p11-act-m01"
-      ]
+      ],
+      "heading": "情绪递进与程式化表演"
     },
     {
       "id": "n2d-p11-act-m05",
       "path": "acting-performance-design/references/facs-and-micro-expression.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-ACT-M05",
-      "include_nested_anchors": true,
+      "version": "2",
       "dependencies": [
         "n2d-p11-act-m01"
       ]
@@ -914,9 +901,7 @@
       "id": "n2d-p11-act-m06",
       "path": "acting-performance-design/references/templates-and-review.md",
       "kind": "markdown",
-      "version": "2",
-      "anchor": "N2D-P11-ACT-M06",
-      "include_nested_anchors": true,
+      "version": "3",
       "dependencies": [
         "n2d-p11-act-m01"
       ]
@@ -1358,17 +1343,13 @@
       "id": "n2d-p11-act-au-dictionary",
       "path": "acting-performance-design/references/facs-au-dictionary.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-ACT-AU-DICTIONARY",
-      "include_nested_anchors": false
+      "version": "2"
     },
     {
       "id": "n2d-p11-act-emotion-recipes",
       "path": "acting-performance-design/references/facs-emotion-recipes.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-ACT-EMOTION-RECIPES",
-      "include_nested_anchors": false
+      "version": "2"
     },
     {
       "id": "workflow-anchors",

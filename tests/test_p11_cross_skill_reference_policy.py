@@ -266,83 +266,51 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
         refs = SKILL_ROOT / "storyboard-director/references"
         registry = json.loads((refs / "resource-registry.json").read_text(encoding="utf-8"))
         targets = {r["id"]: r["path"] + "#" + r["anchor"] for r in registry["resources"] if r.get("anchor")}
-        prefix = "acting-performance-design/references/"
         for number in (3, 4):
             path = targets[f"n2d-p11-act-m{number:02d}"].split("#")[0]
-            text = (SKILL_ROOT / path).read_text(encoding="utf-8")
-            for other in set(range(1, 7)) - {number}:
-                self.assertIn(targets[f"n2d-p11-act-m{other:02d}"].removeprefix(prefix), text)
-            extra = "block-m04" if number == 3 else "tpl-action"
-            for key in ("tpl-beat", "tpl-state", "world-state-contract", "m07",
-                        "professional-review-contract", extra):
-                self.assertIn(targets["n2d-p11-" + key], text)
-            budget = [part for part in text.split("\n\n") if "shot_template" in part]
-            self.assertEqual(len(budget), 1)
-            self.assertIn(targets["n2d-p11-tpl-shot"], budget[0])
-            self.assertIn("外部单取", budget[0])
+            text = (SKILL_ROOT / path).read_text()
+            self.assertEqual(text.count(targets["n2d-p11-tpl-shot"]), 1)
+            self.assertNotIn(targets["n2d-p11-m07"], text)
             self.assertNotRegex(text, r"(?<!#)N2D-P11-(?:M\d+|TPL-[A-Z]+)\b")
 
-
-    def test_act_core_and_profile_link_to_the_registered_methods(self):
-        root = SKILL_ROOT / "acting-performance-design/references"
-        refs = SKILL_ROOT / "storyboard-director/references"
-        registry = json.loads((refs / "resource-registry.json").read_text(encoding="utf-8"))
-        targets = {r["id"]: r["path"] + "#" + r["anchor"] for r in registry["resources"] if r.get("anchor")}
-        for number in (1, 2):
-            path = targets[f"n2d-p11-act-m{number:02d}"].split("#")[0]
-            text = (SKILL_ROOT / path).read_text(encoding="utf-8")
-            for other in set(range(1, 7)) - {number}:
-                target = targets[f"n2d-p11-act-m{other:02d}"].removeprefix("acting-performance-design/references/")
-                self.assertIn(target, text)
-                filename, anchor = target.split("#")
-                self.assertEqual(anchor_count((root / filename).read_text(encoding="utf-8"), anchor), 1)
-            extra = ("tpl-beat", "tpl-action", "tpl-shot") if number == 1 else ("block-m04",)
-            for suffix in ("world-state-contract", "m07", "tpl-state", "professional-review-contract", *extra):
-                self.assertIn(targets["n2d-p11-" + suffix], text)
-            self.assertNotRegex(text, r"(?<![\w-])(?:DIR|ACT|CAM|BLOCK|EDIT|FIGHT|VFX)\b")
-
-
-    def test_act_condition_targets_match_their_registered_owners(self):
+    def test_act_entry_links_to_its_own_registered_methods(self):
         root = SKILL_ROOT / "acting-performance-design"
         refs = SKILL_ROOT / "storyboard-director/references"
-        registry = json.loads((refs / "resource-registry.json").read_text(encoding="utf-8"))
-        targets = {r["id"]: r["path"] + "#" + r["anchor"] for r in registry["resources"] if r.get("anchor")}
-        skill = (root / "SKILL.md").read_text(encoding="utf-8")
-        contract = (root / "references/templates-and-review.md").read_text(encoding="utf-8")
-        for source in (skill, contract):
-            for suffix in ("world-state-contract", "m07", "professional-review-contract",
-                           "professional-review-evidence"):
-                self.assertIn(targets["n2d-p11-" + suffix], source)
-            self.assertNotRegex(source, r"(?<![\w-])(?:DIR|ACT|CAM|BLOCK|EDIT|FIGHT|VFX|[TM]\d{2})\b")
-            self.assertNotRegex(source, r"(?<!#)N2D-P11-(?:M\d+|TPL-[A-Z]+)\b")
-        rows = dict(re.findall(r"(?m)^\|\s*`([a-z_]+)(?:=true)?`\s*\|([^|]+)\|", skill))
-        for key in ("beat", "action", "shot", "state", "space"):
-            self.assertIn(targets["n2d-p11-tpl-" + key], rows.get(key + "_template", ""))
-        for key, suffix in {"crowd_behavior": "block-m04", "camera_focus": "cam-m03",
-                            "camera_movement": "cam-m04"}.items():
-            self.assertIn(targets["n2d-p11-" + suffix], rows.get(key, ""))
-        for key, suffix in {"character_profile": "m02", "dialogue_or_listening": "m03",
-                            "emotional_arc_or_choreography": "m04", "facs_detail": "m05",
-                            "au_dictionary_lookup": "au-dictionary",
-                            "emotion_recipe_lookup": "emotion-recipes"}.items():
-            self.assertIn(targets["n2d-p11-act-" + suffix].removeprefix(root.name + "/"), rows.get(key, ""))
+        registry = json.loads((refs / "resource-registry.json").read_text())["resources"]
+        files = {p.relative_to(root).as_posix() for p in (root / "references").glob("*.md")}
+        paths = [r["path"].removeprefix(root.name + "/") for r in registry
+                 if r["path"].startswith(root.name + "/references/")]
+        self.assertCountEqual(files, paths)
+        skill = (root / "SKILL.md").read_text()
+        self.assertCountEqual(files, re.findall(r"\((references/[^)]+\.md)\)", skill))
+        for file in files:
+            self.assertNotRegex((root / file).read_text(), r"(?:scene-blocking|cinematography)-design/|#N2D-P11-ACT-")
 
-    def test_act_facial_methods_resolve_each_other_and_scene_review(self):
+    def test_act_condition_targets_match_their_registered_owners(self):
+        refs = SKILL_ROOT / "storyboard-director/references"
+        registry = {r["id"]: r for r in json.loads((refs / "resource-registry.json").read_text())["resources"]}
+        tasks = json.loads((refs / "task-definitions.json").read_text())["tasks"]
+        for t in tasks:
+            if not t["id"].startswith("N2D-P11-ACT-"):
+                continue
+            for item in t["conditional_resources"]:
+                key = item["condition"]["key"]
+                row = registry[item["resource_id"]]
+                if key.endswith("_template"):
+                    self.assertEqual(row["anchor"], "N2D-P11-TPL-" + key.split("_")[0].upper())
+                if not row["path"].startswith("acting-performance-design/"):
+                    self.assertTrue(row["path"].startswith("storyboard-development/"))
+                    self.assertEqual(location_count(SKILL_ROOT / row["path"], row["anchor"]), 1)
+
+    def test_act_facial_methods_resolve_local_files(self):
         root = SKILL_ROOT / "acting-performance-design/references"
-        targets = {
-            "facs-and-micro-expression.md": "N2D-P11-ACT-M05",
-            "facs-au-dictionary.md": "N2D-P11-ACT-AU-DICTIONARY",
-            "facs-emotion-recipes.md": "N2D-P11-ACT-EMOTION-RECIPES",
-        }
-        for name, anchor in targets.items():
-            source = (root / name).read_text(encoding="utf-8")
-            self.assertEqual(anchor_count(source, anchor), 1)
-            links = re.findall(r"(facs-[a-z-]+\.md)(?:#([A-Z0-9-]+))?", source)
-            self.assertEqual(set(links), {(path, key) for path, key in targets.items() if path != name})
+        files = {p.name for p in root.glob("facs-*.md")}
+        self.assertEqual(len(files), 3)
+        for name in files:
+            source = (root / name).read_text()
+            self.assertEqual(set(re.findall(r"\((facs-[a-z-]+\.md)\)", source)), files - {name})
         scene = SKILL_ROOT / "storyboard-development/references/storyboard-and-state-templates.md"
-        method = "references/facs-and-micro-expression.md#N2D-P11-ACT-M05"
-        self.assertIn(method, (root.parent / "SKILL.md").read_text(encoding="utf-8"))
-        self.assertNotIn(method, scene.read_text(encoding="utf-8"))
+        self.assertNotIn("references/facs-and-micro-expression.md", scene.read_text())
 
     def test_director_condition_methods_link_to_their_actual_sources(self):
         root = SKILL_ROOT / "director-narrative-design" / "references"

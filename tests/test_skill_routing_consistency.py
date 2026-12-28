@@ -159,7 +159,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 )
                 self.assertEqual(occurrences, 1, f"{anchor} must be unique across the skill tree")
                 self.assertEqual(anchor_count(content, "N2D-ENTRY-P11"), 0)
-                self.assertIn("独立" if slug in ("director-narrative-design", "fight-scene-director", "visual-effects-design") else "横向独立专业入口", content)
+                self.assertIn("独立" if slug in ("acting-performance-design", "director-narrative-design", "fight-scene-director", "visual-effects-design") else "横向独立专业入口", content)
                 self.assertRegex(content, r"(?m)^description: [^\n]+$")
 
     def test_p11_horizontal_task_ids_are_full_unique_and_match_their_skill(self):
@@ -199,10 +199,10 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                         f"{anchor} must be owned by {expected_slug}",
                     )
         for pack, slug in P11_HORIZONTAL_SKILLS.items():
-            if pack == "DIR":
+            if pack in ("ACT", "DIR"):
                 registry = json.loads((SKILL_ROOT / "storyboard-director/references/resource-registry.json").read_text())
-                for number in range(2, 11):
-                    key = f"n2d-p11-dir-m{number:02d}"
+                for number in ((2, 5, 6) if pack == "ACT" else range(2, 11)):
+                    key = f"n2d-p11-{pack.lower()}-m{number:02d}"
                     rows = [r for r in registry["resources"] if r["id"] == key]
                     self.assertEqual(len(rows), 1)
                     self.assertNotIn(key.upper(), seen)
