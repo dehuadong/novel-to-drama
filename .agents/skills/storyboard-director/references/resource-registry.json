@@ -352,7 +352,7 @@
       "id": "n2d-p11-t01",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P11-T01",
       "dependencies": [
         "production-delivery-contract"
@@ -374,7 +374,7 @@
       "id": "n2d-p11-t03",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "6",
+      "version": "7",
       "anchor": "N2D-P11-T03",
       "dependencies": [
         "production-delivery-contract"
@@ -396,7 +396,7 @@
       "id": "n2d-p11-t05",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "8",
+      "version": "9",
       "anchor": "N2D-P11-T05",
       "dependencies": [
         "production-delivery-contract"
@@ -407,9 +407,9 @@
       "id": "n2d-p11-m01",
       "path": "storyboard-development/references/director-decision-and-beats.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P11-M01",
-      "include_nested_anchors": true
+      "heading": "整场导演取舍与节拍整合"
     },
     {
       "id": "n2d-p11-trajectory",
@@ -453,8 +453,9 @@
       "id": "n2d-p11-tpl-beat",
       "path": "storyboard-development/references/director-decision-and-beats.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-TPL-BEAT"
+      "version": "2",
+      "anchor": "N2D-P11-TPL-BEAT",
+      "heading": "节拍交接记录"
     },
     {
       "id": "n2d-p11-tpl-space",
@@ -481,8 +482,9 @@
       "id": "n2d-p11-tpl-action",
       "path": "storyboard-development/references/combat-construction-and-load.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-TPL-ACTION"
+      "version": "2",
+      "anchor": "N2D-P11-TPL-ACTION",
+      "heading": "动作记录"
     },
     {
       "id": "n2d-p11-tpl-panel",
@@ -924,16 +926,17 @@
       "id": "n2d-p11-professional-review-contract",
       "path": "storyboard-development/references/professional-review-contract.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P11-PROFESSIONAL-REVIEW-CONTRACT",
-      "include_nested_anchors": true
+      "heading": "专业审查与修订协作"
     },
     {
       "id": "n2d-p11-professional-review-evidence",
       "path": "storyboard-development/references/professional-review-contract.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE"
+      "version": "2",
+      "anchor": "N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE",
+      "heading": "独立专业审查证据登记"
     },
     {
       "id": "n2d-p11-block-m01",
@@ -1337,12 +1340,12 @@
       "id": "n2d-p11-combat-construction-and-load",
       "path": "storyboard-development/references/combat-construction-and-load.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD",
-      "include_nested_anchors": false,
       "dependencies": [
         "n2d-p11-tpl-action"
-      ]
+      ],
+      "heading": "动作分镜接入场稿"
     },
     {
       "id": "n2d-p11-act-au-dictionary",

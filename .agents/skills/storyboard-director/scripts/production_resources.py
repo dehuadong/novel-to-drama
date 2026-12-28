@@ -707,6 +707,17 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
         if entry["phase"] != "P14":
             raise
         raise ConfigError(exc.code, f"{task_id} / {exc}") from exc
+    # A formal review still owns its evidence source. Only omit the duplicate
+    # payload when the same installation returned the complete enclosing section.
+    contract = "n2d-p11-professional-review-contract"
+    evidence = "n2d-p11-professional-review-evidence"
+    if contract in resources and evidence in resources:
+        parent = loaded[resources.index(contract)]
+        child = loaded[resources.index(evidence)]
+        if (parent.get("heading") and child.get("heading") and parent["path"] == child["path"]
+                and child["content"].partition("\n")[2].strip()
+                and parent["content"].endswith(child["content"])):
+            loaded.remove(child)
     return {**entry, **model_result,
             "dependency_order": order[:-1],
             "context_evaluations": context_evaluations,

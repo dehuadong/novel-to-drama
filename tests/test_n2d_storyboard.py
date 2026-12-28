@@ -75,7 +75,8 @@ class StoryboardResourceTests(unittest.TestCase):
     def test_retained_p11_modules_and_seven_templates_are_extractable(self):
         for number in (1, 7, 8, 9):
             result = resource(f"n2d-p11-m{number:02d}")
-            self.assertIn(f"N2D-P11-M{number:02d}", result["content"])
+            self.assertEqual(result["anchor"], f"N2D-P11-M{number:02d}")
+            self.assertIn(result.get("heading", result["anchor"]), result["content"])
         for key in ("beat", "space", "shot", "state", "action", "vfx", "panel"):
             result = resource("n2d-p11-tpl-" + key)
             if key == "vfx":
@@ -83,7 +84,8 @@ class StoryboardResourceTests(unittest.TestCase):
                 self.assertTrue(result["content"].startswith("## 把变化写进镜头\n"))
                 self.assertIn("持续、消散与后态", result["content"])
             else:
-                self.assertIn("N2D-P11-TPL-" + key.upper(), result["content"])
+                self.assertEqual(result["anchor"], "N2D-P11-TPL-" + key.upper())
+                self.assertIn(result.get("heading", result["anchor"]), result["content"])
 
     def test_blocking_uses_p10_white_block_without_copying_template(self):
         spatial = resource("n2d-p11-block-m02")["content"]

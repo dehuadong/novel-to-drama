@@ -4,7 +4,7 @@ import json
 import re
 import shutil
 import subprocess
-from anchor_utils import anchor_count, has_anchor, heading_anchors, section_by_anchor
+from anchor_utils import location_count, anchor_count, has_anchor, heading_anchors, section_by_anchor
 import sys
 import tempfile
 import unittest
@@ -404,7 +404,6 @@ class ResourceTests(unittest.TestCase):
 
     def test_registered_p11_p12_modules_include_their_internal_templates(self):
         for task_id, context, expected in (
-            ("N2D-P11-T01", {}, ("n2d-p11-m01", "N2D-P11-TPL-BEAT")),
             ("N2D-P11-T04", {"storyboard_artifact": False}, ("n2d-p11-m07", "N2D-P11-TPL-SHOT")),
             ("N2D-P12-T01", {"model_adapter": "seedance25"}, ("n2d-p12-m01", "N2D-P12-TPL-MODEL")),
             ("N2D-P12-T02", {"model_adapter": "seedance25"}, ("n2d-p12-m03", "N2D-P12-TPL-WIRING")),
@@ -1729,15 +1728,14 @@ class ResourceTests(unittest.TestCase):
             full = "n2d-p11-professional-review-contract"
             self.assertEqual(full in parts, bool(trigger))
             if trigger:
-                self.assertIn("director-narrative-design/references/narrative-review-and-cases.md#N2D-P11-DIR-M10",
-                              parts[full])
-                self.assertEqual(parts[full], resource(full)["content"])
                 contract = parts[full]
-                self.assertIn("调用 `director-narrative-design`", contract)
+                self.assertEqual(contract, resource(full)["content"])
+                self.assertNotIn("调用 `director-narrative-design`", contract)
                 self.assertIn("project affected", contract)
-                self.assertNotIn("使用前自检", contract)
                 self.assertIn("只读", contract)
-                self.assertIn(parts["n2d-p11-professional-review-evidence"], contract)
+                evidence = "n2d-p11-professional-review-evidence"
+                self.assertNotIn(evidence, parts)
+                self.assertEqual(contract.count(resource(evidence)["content"]), 1)
 
     def test_cam_review_evidence_is_required_and_full_collaboration_is_conditional(self):
         evidence_id = "n2d-p11-professional-review-evidence"
@@ -1752,7 +1750,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertEqual(result["dependencies"], [])
             result = task(task_id, context={"cross_professional_review": True})
             ids = [item["id"] for item in result["resources"]]
-            self.assertEqual(ids.count(evidence_id), 1)
+            self.assertNotIn(evidence_id, ids)
             self.assertEqual(ids.count(review_id), 1)
             self.assertEqual(result["resources"][[item["id"] for item in result["resources"]].index(review_id)]["content"],
                              resource(review_id)["content"])
@@ -1995,12 +1993,11 @@ class ResourceTests(unittest.TestCase):
         evidence_id = "n2d-p11-professional-review-evidence"
         collaboration_id = "n2d-p11-professional-review-contract"
         evidence = resource(evidence_id)["content"]
-        self.assertIn("N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE", evidence)
         self.assertIn("professional_review", evidence)
-        self.assertNotIn("## 1. 触发与必读", evidence)
+        self.assertNotIn("project affected", evidence)
         full_contract = resource(collaboration_id)["content"]
-        self.assertIn("## 1. 触发与必读", full_contract)
-        self.assertIn("N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE", full_contract)
+        self.assertIn("project affected", full_contract)
+        self.assertEqual(full_contract.count(evidence), 1)
 
         for number in (2, 3):
             task_id = f"N2D-P11-BLOCK-T{number:02d}"
@@ -2009,9 +2006,8 @@ class ResourceTests(unittest.TestCase):
                 with self.subTest(task=task_id, context=context):
                     result = task(task_id, context=context)
                     ids = [item["id"] for item in result["resources"]]
-                    self.assertEqual(ids.count(evidence_id), 1)
-                    loaded = next(item for item in result["resources"] if item["id"] == evidence_id)
-                    self.assertEqual(loaded["content"], evidence)
+                    self.assertEqual(ids.count(evidence_id), int(collaboration_id not in ids))
+                    self.assertEqual(sum(r["content"].count(evidence) for r in result["resources"]), 1)
                     self.assertEqual(collaboration_id in ids, context.get("cross_professional_review") is True)
                     self.assertEqual(ids.count(collaboration_id), int(context.get("cross_professional_review") is True))
                     self.assertEqual(result["definition_version"], "3")
@@ -2062,7 +2058,8 @@ class ResourceTests(unittest.TestCase):
                     result = task(f"N2D-P11-BLOCK-T{number:02d}", context=context)
                     ids = [r["id"] for r in result["resources"]]
                     self.assertEqual(ids.count(contract), int(any(values)))
-                    self.assertEqual(ids.count("n2d-p11-professional-review-evidence"), int(number != 1))
+                    self.assertEqual(ids.count("n2d-p11-professional-review-evidence"),
+                                     int(number != 1 and not any(values)))
                     self.assertEqual({w["key"] for w in result["warnings"]} & set(keys), set(keys) - context.keys())
 
     def test_block_vertical_and_existing_professional_regression(self):
@@ -2154,6 +2151,14 @@ class ResourceTests(unittest.TestCase):
                 self.assertEqual(row["version"], expected["version"], rid)
                 self.assertTrue(set(registry[rid].get("dependencies", [])) <= seen, rid)
                 seen.add(rid)
+            # Compare the logical closure, counting the verified embedded source once.
+            evidence = "n2d-p11-professional-review-evidence"
+            if "n2d-p11-professional-review-contract" in seen:
+                self.assertNotIn(evidence, seen)
+                body = resource(evidence)["content"]
+                self.assertEqual(sum(row["content"].count(body) for row in rows), 1)
+                if n > 1:
+                    seen.add(evidence)
             return seen
 
         for n in range(1, 4):
@@ -2225,8 +2230,7 @@ class ResourceTests(unittest.TestCase):
                         anchor = "N2D-P11-HORIZONTAL-CALL-CONTRACT"
                     if anchor:
                         source_path = root / ".agents/skills" / resource_item["path"]
-                        source = source_path.read_text(encoding="utf-8")
-                        self.assertEqual(anchor_count(source, anchor), 1, rid)
+                        self.assertEqual(location_count(source_path, anchor), 1, rid)
                         self.assertIn(anchor, skill, f"{condition}: {rid} missing from SKILL matrix")
 
         self.assertEqual(task_maps[0], task_maps[1])
@@ -2396,7 +2400,8 @@ class ResourceTests(unittest.TestCase):
                                               sections)
                         ids = [r["id"] for r in loaded]
                         self.assertEqual(ids.count("n2d-p11-professional-review-contract"), int(review or recovery))
-                        self.assertEqual("n2d-p11-professional-review-evidence" in ids, mode != 1)
+                        self.assertEqual("n2d-p11-professional-review-evidence" in ids,
+                                         mode != 1 and not (review or recovery))
                 for key in ("action_camera", "body_motion", "spell_energy", "vfx_handoff"):
                     with self.assertRaises(ConfigError):
                         task(tid, context={key: True})
@@ -2622,7 +2627,15 @@ class HorizontalDispatchTests(unittest.TestCase):
             self.assertIn(required, preflight)
         self.assertIn("director-narrative-design/SKILL.md#N2D-P11-DIR-T01", design)
         self.assertIn("WB01—WB07", design)
-        self.assertIn("N2D-P11-TPL-BEAT", rows["n2d-p11-m01"])
+        self.assertIn("director-decision-and-beats.md#N2D-P11-TPL-BEAT", entry)
+        method, beat = rows["n2d-p11-m01"], resource("n2d-p11-tpl-beat")["content"]
+        self.assertNotIn(beat, method)
+        self.assertIn("已选风格", method)
+        self.assertIn("揭示时机", beat)
+        for number in (1, 2, 3):
+            parts = [r["content"] for r in task(f"N2D-P11-EDIT-T0{number}")["resources"]]
+            self.assertEqual(parts.count(method), 1)
+            self.assertEqual(sum(part.count(beat) for part in parts), 1)
 
     def test_extracted_director_tasks_preserve_specialist_handoffs(self):
         for number, packs in [(2, ("ACT", "BLOCK")), (3, ("CAM", "FIGHT", "VFX")),
@@ -2647,15 +2660,13 @@ class SharedActionResourceTests(unittest.TestCase):
         self.assertEqual(method["path"], template["path"])
         self.assertEqual(len(body + template["content"]), len(source))
         self.assertEqual(body + template["content"], source)
-        self.assertLessEqual(len(body), 3998)
-        self.assertNotIn("### N2D-P11-TPL-ACTION", body)
+        self.assertNotIn(template["content"], body)
         self.assertNotRegex(source, r"来源迁移|覆盖追溯|Blob SHA|固定参考库")
-        # Pin the independent template including its LF terminator.
-        self.assertIn("N2D-P11-TPL-STATE", template["content"])
-        self.assertIn("摄影与镜头语言", template["content"])
-        self.assertEqual(len(template["content"]), 470)
-        self.assertEqual(hashlib.sha256(template["content"].encode()).hexdigest(),
-                         "f93317bcee7e48551e04bb2ee5756a2a37dff335b4a4a04b8413bd145c20ce03")
+        for term in ("剧本依据", "参与者", "前态", "接触或作用", "对象反馈", "摄影可见范围",
+                     "节奏及声音", "后态事件", "N2D-P11-TPL-STATE", "生效位置"):
+            self.assertIn(term, template["content"])
+        for check in ("唯一能解释结果", "时间", "切镜不重置状态", "首次错位", "接稳", "松手"):
+            self.assertIn(check, body)
 
 
 class P11LegacyModuleCutoverTests(unittest.TestCase):

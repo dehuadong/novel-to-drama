@@ -1,7 +1,7 @@
 import re
 import unittest
 from pathlib import Path
-from anchor_utils import anchor_count, has_anchor, heading_anchors
+from anchor_utils import location_count
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / ".agents" / "skills"
@@ -10,15 +10,16 @@ SKILLS = ROOT / ".agents" / "skills"
 class P11M01DirBoundaryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.m01 = (SKILLS / "storyboard-development/references/director-decision-and-beats.md").read_text(encoding="utf-8")
+        cls.method = SKILLS / "storyboard-development/references/director-decision-and-beats.md"
+        cls.m01 = cls.method.read_text(encoding="utf-8")
         cls.m07 = (SKILLS / "storyboard-development/references/storyboard-and-state-templates.md").read_text(encoding="utf-8")
         cls.m08 = (SKILLS / "storyboard-development/references/storyboard-and-previs.md").read_text(encoding="utf-8")
         cls.coordinator = (SKILLS / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
         cls.dir_skill = (SKILLS / "director-narrative-design/SKILL.md").read_text(encoding="utf-8")
 
     def test_existing_m01_and_beat_template_anchors_are_preserved_once(self):
-        self.assertEqual(anchor_count(self.m01, "N2D-P11-M01"), 1)
-        self.assertEqual(anchor_count(self.m01, "N2D-P11-TPL-BEAT"), 1)
+        self.assertEqual(location_count(self.method, "N2D-P11-M01"), 1)
+        self.assertEqual(location_count(self.method, "N2D-P11-TPL-BEAT"), 1)
 
     def test_m01_is_a_vertical_integration_module_not_a_parallel_narrative_method(self):
         for legacy_heading in (
@@ -33,11 +34,9 @@ class P11M01DirBoundaryTests(unittest.TestCase):
             with self.subTest(heading=legacy_heading):
                 self.assertNotIn(legacy_heading, self.m01)
         for required in (
-            "纵向导演协调模块",
-            "专业方案冲突与导演取舍", "N2D-P11-M07",
-            "事实冲突", "专业可行性冲突", "表达取舍冲突", "权限冲突",
-            "导演叙事专业判断归 `director-narrative-design`",
-            "fight-scene-director", "visual-effects-design",
+            "观察任务", "N2D-P11-M07", "行动怎样改变局面", "同句重复",
+            "事实不合", "可行替代", "制作代价", "未授权切点", "交用户裁定",
+            "保留这段时间", "连续观察", "画外行动", "未决项", "下一拍任务",
         ):
             with self.subTest(required=required):
                 self.assertIn(required, self.m01)
@@ -52,23 +51,14 @@ class P11M01DirBoundaryTests(unittest.TestCase):
         ):
             with self.subTest(forbidden=forbidden):
                 self.assertNotIn(forbidden, self.m01)
-        for skill, evidence in (
-            ("cinematography-design", "机位、光学"),
-            ("editing-and-transition-design", "组接、切点"),
-            ("acting-performance-design", "对白、听戏"),
-            ("scene-blocking-design", "路径、遮挡"),
-        ):
-            with self.subTest(skill=skill):
-                rows = [line for line in self.m01.splitlines() if f"调用 `{skill}`" in line]
-                self.assertTrue(any(evidence in line for line in rows))
-        self.assertIn("不替专业包裁定技术可行性", self.m01)
-        self.assertIn("未授权切点须交用户裁定", self.m01)
+        self.assertNotRegex(self.m01, r"调用 `[a-z-]+`|/SKILL.md#N2D-P11-")
         self.assertIn("内文不得提前可见", self.m01)
+        self.assertIn("首个变化节拍", self.m01)
 
     def test_dir_owns_analysis_and_vertical_t01_t05_consume_distinct_results(self):
         for mode in ("T01", "T02", "T03"):
             target = f"director-narrative-design/SKILL.md#N2D-P11-DIR-{mode}"
-            self.assertIn(f"调用 `director-narrative-design`（`{target}`）", self.m01)
+            self.assertIn(target, self.coordinator)
         self.assertIn("导演叙事专业判断由 `director-narrative-design` 提供", self.coordinator)
         self.assertIn("N2D-P11-DIR-T01", self.coordinator)
         self.assertIn("N2D-P11-DIR-T03", self.coordinator)
@@ -89,13 +79,12 @@ class P11M01DirBoundaryTests(unittest.TestCase):
         self.assertIn("整场导演目标、节拍组织及获准切点", self.m08)
 
     def test_direct_specialist_request_does_not_force_vertical_m01_or_full_p11(self):
-        rule = next(line for line in self.m01.splitlines() if "单镜表演" in line)
-        self.assertIn("直达相应专业", rule)
-        self.assertIn("不重跑整场", rule)
-        self.assertIn("不得凭", rule)
-        self.assertIn("孤立词", rule)
-        self.assertIn("纯诊断和独立审查只读", self.m01)
-        self.assertIn("按原判据复验并恢复原任务", self.m01)
+        self.assertIn("单项专业问题可直接交该专业", self.coordinator)
+        self.assertIn("不要求建项", self.coordinator)
+        self.assertIn("只处理缺口", self.coordinator)
+        self.assertIn("诊断或审查保留原稿", self.coordinator)
+        self.assertIn("复验并恢复原任务", self.coordinator)
+        self.assertNotIn("八项专业条件", self.m01)
 
 
 if __name__ == "__main__":

@@ -50,7 +50,8 @@ class FlatReferenceLayoutTests(unittest.TestCase):
                 self.assertEqual(result["path"], row["path"])
                 self.assertTrue(result["content"].strip())
                 if row.get("anchor"):
-                    self.assertIn(row["anchor"], result["content"])
+                    self.assertEqual(result["anchor"], row["anchor"])
+                    self.assertIn(row.get("heading", row["anchor"]), result["content"])
 
     def test_style_catalog_references_match_flat_card_files(self):
         refs = SKILLS / "visual-asset-prompt-design/references"

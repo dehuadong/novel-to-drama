@@ -65,7 +65,7 @@ def natural_heading_count(text, title):
     return count
 
 
-def inspect_reference_text(source_skill, source_path, text, known_skills, read_target):
+def inspect_reference_text(source_skill, source_path, text, known_skills, read_target, registered_headings=()):
     errors = []
     for number, line in enumerate(text.splitlines(), 1):
         if LEGACY_ORCHESTRATOR_PATH.search(line):
@@ -91,7 +91,7 @@ def inspect_reference_text(source_skill, source_path, text, known_skills, read_t
             if target_text is None:
                 errors.append(f"{source_path}:{number}: MISSING_REFERENCE_TARGET: {target_rel}")
             elif anchor:
-                count = anchor_count(target_text, anchor)
+                count = anchor_count(target_text, anchor) + ((target_rel, anchor) in registered_headings)
                 if count != 1:
                     errors.append(f"{source_path}:{number}: REFERENCE_ANCHOR_COUNT_{count}: {target_rel}#{anchor}")
     return errors
@@ -130,10 +130,12 @@ def inspect_orchestrator_script(owner, source_path, text):
                 errors.append(f"{source_path}:{node.lineno}: GLOBAL_SYS_PATH_MUTATION")
     return errors
 
-def validate_resource_registry_paths(root: Path, skill_root: Path | None = None):
+def validate_resource_registry_paths(root: Path, skill_root: Path | None = None, *, registered_headings=None):
     root = root.resolve()
     errors = []
     skill_root = (skill_root or (root / ".agents" / "skills")).resolve()
+    if registered_headings is None:
+        registered_headings = set()
     for registry in sorted(skill_root.glob("*/references/resource-registry.json")):
         try:
             payload = json.loads(registry.read_text(encoding="utf-8"))
@@ -194,9 +196,12 @@ def validate_resource_registry_paths(root: Path, skill_root: Path | None = None)
                 text = resolved.read_text(encoding="utf-8")
                 anchor = item.get("anchor")
                 if (not isinstance(anchor, str) or not anchor or anchor_count(text, anchor)
+                        or (raw_path, anchor) in registered_headings
                         or natural_heading_count(text, item["heading"]) != 1):
                     errors.append(f"{display_path(registry, root)}:resource[{index}]: "
                                   f"RESOURCE_ANCHOR_INVALID: {raw_path}#{anchor}")
+                else:
+                    registered_headings.add((raw_path, anchor))
             elif "anchor" in item and (not isinstance(item["anchor"], str) or not item["anchor"]
                                        or anchor_count(resolved.read_text(encoding="utf-8"), item["anchor"]) != 1):
                 errors.append(f"{display_path(registry, root)}:resource[{index}]: "
@@ -208,7 +213,8 @@ def validate_repository(root: Path, skills_dir: Path | None = None):
     root = root.resolve()
     skill_root = (skills_dir or (root / ".agents" / "skills")).resolve()
     known, errors, cache = skill_ids(skill_root), [], {}
-    errors.extend(validate_resource_registry_paths(root, skill_root))
+    registered_headings = set()
+    errors.extend(validate_resource_registry_paths(root, skill_root, registered_headings=registered_headings))
 
     def read_target(skill, filename):
         key = (skill, filename)
@@ -243,7 +249,7 @@ def validate_repository(root: Path, skills_dir: Path | None = None):
                 errors.append(f"{display_path(source, root)}:1: LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE")
             errors.extend(inspect_reference_text(
                 skill_dir.name, display_path(source, root),
-                source_text, known, read_target
+                source_text, known, read_target, registered_headings
             ))
 
         # Runtime manifests and code are not Markdown references, but must not

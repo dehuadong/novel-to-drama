@@ -6,7 +6,7 @@ from anchor_utils import anchor_count, has_anchor, heading_anchors
 import sys as _sys
 from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
-from production_resources import ConfigError, index, resource, task
+from production_resources import ConfigError, authority_method, index, resource, task
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -646,6 +646,35 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     self.assertIn("n2d-p11-professional-review-contract", recovery_ids)
                     self.assertNotIn("workflow-anchors", recovery_ids)
 
+    def test_review_evidence_is_returned_once_without_extending_design_authority(self):
+        definitions = index(ROOT, "task-definitions.json", "tasks")
+        registry = index(ROOT, "resource-registry.json", "resources")
+        evidence = resource("n2d-p11-professional-review-evidence")
+        contract = resource("n2d-p11-professional-review-contract")
+        for pack in ("ACT", "BLOCK", "CAM", "DIR", "EDIT", "FIGHT", "VFX"):
+            for number in (1, 2, 3):
+                tid = f"N2D-P11-{pack}-T0{number}"
+                context = {k: k == "perspective" for k in definitions[tid].get("context_choices", {})}
+                for cross, recovery in ((False, False), (True, False), (False, True), (True, True)):
+                    with self.subTest(task=tid, cross=cross, recovery=recovery):
+                        ctx = dict(context, cross_professional_review=cross, upstream_recovery=recovery)
+                        rows = task(tid, context=ctx)["resources"]
+                        texts = [r["content"] for r in rows if r["path"] == evidence["path"]]
+                        expected = [contract["content"]] if cross or recovery else (
+                            [evidence["content"]] if number != 1 else [])
+                        self.assertEqual(texts, expected)
+                        self.assertEqual(sum(t.count(evidence["content"]) for t in texts), int(bool(expected)))
+                owner = registry[tid.lower()]["path"].split("/")[0]
+                args = definitions, registry, owner, tid, evidence["path"], evidence["anchor"]
+                if number == 1:
+                    with self.assertRaises(ConfigError) as err:
+                        authority_method(*args, root=ROOT, contexts=[ctx])
+                    self.assertEqual(err.exception.code, "TASK_RESOURCE_MISMATCH")
+                else:
+                    resolved = authority_method(*args, root=ROOT, contexts=[ctx])
+                    self.assertEqual(resolved["resource"], evidence["id"])
+                    self.assertEqual(resolved["size"], len(evidence["content"]))
+
     def test_dir_registered_method_payloads_match_i01_files(self):
         names = ("script-interpretation.md", "narrative-perspective.md",
                  "audience-information-and-suspense.md", "dramatic-action-and-beats.md",
@@ -767,24 +796,14 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         body = resource(method)["content"]
         fields = resource(template)["content"]
 
-        def check(task_id, context, needs_method, needs_template):
-            with self.subTest(task=task_id, context=context):
-                rows = task(task_id, context=context)["resources"]
-                selected = [(r["id"], r["content"]) for r in rows if r["id"] in (method, template)]
-                expected = [(template, fields)] if needs_template else []
-                if needs_method:
-                    expected.append((method, body))
-                self.assertEqual(selected, expected)
-                if needs_method:
-                    self.assertEqual(body.count("- [ ] "), 7)
-                    for rule in ("不能省略唯一能解释结果的原因", "面板不授权切镜", "切镜不重置状态",
-                                 "不依赖该事实的工作继续", "按原判据复验", "恢复原任务"):
-                        self.assertIn(rule, body)
-
+        self.assertNotIn(fields, body)
+        self.assertEqual([r["id"] for r in resource(method)["resolved_dependencies"]], [template])
         for number in (1, 2, 3):
             for package in ("FIGHT", "VFX"):
-                check(f"N2D-P11-{package}-T{number:02}", {}, False, False)
-            check(f"N2D-P11-ACT-T{number:02}", {"action_template": True}, False, True)
+                self.assertFalse({method, template} & ids(task(f"N2D-P11-{package}-T{number:02}")))
+            rows = task(f"N2D-P11-ACT-T{number:02}", context={"action_template": True})["resources"]
+            self.assertEqual([(r["id"], r["content"]) for r in rows if r["id"] in (method, template)],
+                             [(template, fields)])
 
     def test_action_and_vfx_templates_have_single_extractable_sources_and_real_consumers(self):
         registry = index(ROOT, "resource-registry.json", "resources")
@@ -796,11 +815,11 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertEqual(registry["n2d-p11-tpl-vfx"]["path"],
                          "visual-effects-design/SKILL.md")
         self.assertEqual(registry["n2d-p11-tpl-vfx"]["anchor"], "N2D-P11-TPL-VFX")
-        self.assertIn("N2D-P11-TPL-ACTION", action["content"])
+        self.assertTrue(action["content"].startswith("# 动作记录\n"))
         source = (ROOT / ".agents/skills" / vfx["path"]).read_text(encoding="utf-8")
         start = source.index("## 把变化写进镜头")
         self.assertEqual(vfx["content"], source[start:].split("\n## ", 1)[0] + "\n")
-        self.assertIn("模板", action["content"])
+        self.assertIn("后态事件", action["content"])
         for term in ("媒介", "遮挡", "光", "持续", "后态"):
             self.assertIn(term, vfx["content"])
         for n in (1, 2, 3):
@@ -850,7 +869,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         skill = (ROOT / ".agents/skills/director-narrative-design/SKILL.md").read_text(encoding="utf-8")
         coordinator = (ROOT / ".agents/skills/storyboard-development/references/director-decision-and-beats.md").read_text(encoding="utf-8")
         self.assertIn("output-templates-and-artifact-mapping.md#N2D-P11-DIR-OUTPUT-TEMPLATES", skill)
-        self.assertIn("output-templates-and-artifact-mapping.md#N2D-P11-DIR-OUTPUT-TEMPLATES", coordinator)
+        self.assertIn("导演叙事结论引用与版本", coordinator)
 
     def test_dir_method_modules_have_positive_negative_cases_and_decision_oracles(self):
         # These are authored-method coverage contracts, not model execution.
@@ -1022,13 +1041,14 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertIn("N2D-P11-DIR-T03", t05)
         self.assertIn("局部叙事问题直接交 `director-narrative-design`", routing)
         self.assertIn("不要求先运行整场链", routing)
-        self.assertIn("整场导演将适用结论转化为节拍组织和观察任务", mapping)
+        self.assertIn("从变化确定观察任务", mapping)
+        self.assertIn("揭示时机", mapping)
         review = "director-narrative-design/SKILL.md#N2D-P11-DIR-T03"
         self.assertIn(f"调用 `director-narrative-design`（`{review}`）", t05)
-        summary = next(line for line in mapping.splitlines() if "N2D-P11-T05 汇总" in line)
-        self.assertIn(review, summary)
-        self.assertIn("N2D-P11-M09", summary)
-        self.assertIn("不覆盖专业结论", summary)
+        self.assertNotIn(review, mapping)
+        self.assertIn("N2D-P11-M09", t05)
+        self.assertIn("汇总九域证据", t05)
+        self.assertIn("不得借复验修改独审", t05)
 
     def test_dir_cross_package_boundary_matrix_routes_by_object_not_keyword(self):
         routing = resource("n2d-p11-dir-m01")["content"]
@@ -1074,11 +1094,11 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertRegex(mapping, r"editing-and-transition-design.*切点.*storyboard-development.*授权")
         self.assertIn("storyboard-development/references/director-decision-and-beats.md#N2D-P11-TPL-BEAT", mapping)
         self.assertIn("N2D-P11-M07", review_contract)
-        self.assertIn("`visual-asset-prompt-design`资产ID", review_contract)
-        self.assertIn("不以`storyboard-development`推断覆盖`visual-asset-prompt-design`", review_contract)
-        self.assertIn("导演叙事专业判断归 `director-narrative-design`", coordinator)
-        self.assertIn("只引用专业结论", coordinator)
-        self.assertIn("不建立第二套导演分析事实源", coordinator)
+        self.assertIn("已批准的资产 ID、版本和字段", review_contract)
+        self.assertIn("投影变化不能覆盖真实位置", review_contract)
+        self.assertIn("叙事结论及范围", coordinator)
+        self.assertIn("不能把提案写成既定事实", coordinator)
+        self.assertNotIn("调用 `director-narrative-design`", coordinator)
         self.assertNotIn("generation_segment_id", mapping)
 
     def test_dir_i05_manual_harness_matrix_covers_methods_boundaries_and_lifecycle(self):
