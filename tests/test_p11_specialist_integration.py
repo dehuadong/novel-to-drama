@@ -50,6 +50,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         registry = index(ROOT, "resource-registry.json", "resources")
         tasks = index(ROOT, "task-definitions.json", "tasks")
         for pack, flag, template in (("ACT", "world_state", "state"),
+                                     ("ACT", "state_template", "state"),
                                      ("ACT", "shot_template", "shot"),
                                      ("CAM", "space_template", "space"),
                                      ("CAM", "storyboard_previsualization", "panel"),
@@ -70,12 +71,12 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     authority_method(*args, root=ROOT, contexts=[{flag: False}])
                 self.assertEqual(error.exception.code, "CONDITION_NOT_MET")
 
-        # A visible shot template in M07 does not grant ACT permission to claim it.
+        # State verification needs neither main-shot methods nor permission to claim them.
         tid = "N2D-P11-ACT-T01"
         context = {"world_state": True, "shot_template": False}
         shot = resource("n2d-p11-tpl-shot")
         rows = task(tid, context=context)["resources"]
-        self.assertEqual(sum(r["content"].count(shot["content"]) for r in rows), 1)
+        self.assertEqual(sum(r["content"].count(shot["content"]) for r in rows), 0)
         with self.assertRaises(ConfigError) as error:
             authority_method(tasks, registry, "acting-performance-design", tid, shot["path"],
                              shot["anchor"], root=ROOT, contexts=[context])
@@ -333,7 +334,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
     def test_framing_through_crowd_and_action_tasks(self):
         folder = ROOT / ".agents/skills/cinematography-design/references"
         framing = (folder / "composition-and-framing.md").read_text(encoding="utf-8")
-        cases = {"CAM": ("crowd_behavior",), "ACT": ("crowd_behavior",),
+        cases = {"CAM": ("crowd_behavior",),
                  "BLOCK": ("relationship_geometry", "crowd_behavior", "camera_composition"),
                  }
         for owner, keys in cases.items():
@@ -371,8 +372,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         folder = ROOT / ".agents/skills/cinematography-design/references"
         optics = (folder / "optics-and-focus.md").read_text(encoding="utf-8")
         movement = (folder / "camera-movement.md").read_text(encoding="utf-8")
-        cases = [("ACT", "camera_focus"), ("EDIT", "spatial_reconstruction")]
-        cases.extend((owner, "camera_movement") for owner in ("ACT", "EDIT"))
+        cases = [("EDIT", "spatial_reconstruction"), ("EDIT", "camera_movement")]
         for owner, key in cases:
             for number in range(1, 4):
                 with self.subTest(owner=owner, number=number, key=key):
@@ -408,8 +408,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         folder = ROOT / ".agents/skills/cinematography-design/references"
         core = (folder / "camera-core.md").read_text(encoding="utf-8")
         geometry = (folder / "camera-geometry-and-axis.md").read_text(encoding="utf-8")
-        cases = [("BLOCK", {}), ("EDIT", {"spatial_reconstruction": True}),
-                 ("ACT", {"camera_focus": True})]
+        cases = [("BLOCK", {}), ("EDIT", {"spatial_reconstruction": True})]
         for owner, context in cases:
             for number in range(1, 4):
                 with self.subTest(owner=owner, number=number, context=context):
@@ -486,7 +485,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 body = resource("n2d-p11-tpl-" + template)["content"]
                 self.assertEqual(sum(r["content"].count(body) for r in item["resolved_dependencies"]), 1)
         for owner, key, needs_layout in (
-            ("ACT", "crowd_behavior", True), ("CAM", "spatial_layout", True),
+            ("CAM", "spatial_layout", True),
             ("EDIT", "spatial_reconstruction", True), ("EDIT", "prop_interaction", False),
         ):
             for n in range(1, 4):
@@ -560,8 +559,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     for i, name in enumerate(("power-geometry-and-relationships.md",
                                              "crowd-behavior-direction.md"), 3)]
         selected = {k for k, _ in expected}
-        for owner, key in (("ACT", "crowd_behavior"), ("CAM", "crowd_behavior"),
-                           ):
+        for owner, key in (("CAM", "crowd_behavior"),):
             for n in range(1, 4):
                 tid = f"N2D-P11-{owner}-T0{n}"
                 for ctx in ({}, {key: False}, {key: True}):
@@ -672,7 +670,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     + list(definition.get("optional_context_choices", {}))
                 )
             }
-            if package == "DIR":
+            if package in ("DIR", "ACT"):
                 skill += resource("p11-horizontal-call-contract")["content"]
             if package in ("FIGHT", "VFX"):
                 skill = resource("p11-horizontal-call-contract")["content"]
@@ -695,7 +693,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 with self.subTest(task=task_id, mode="base"):
                     base_ids = ids(task(task_id, context=context))
                     self.assertIn("p11-horizontal-call-contract", base_ids)
-                    self.assertEqual("production-delivery-contract" in base_ids, package not in ("FIGHT", "VFX", "DIR"))
+                    self.assertEqual("production-delivery-contract" in base_ids, package not in ("FIGHT", "VFX", "DIR", "ACT"))
                     self.assertEqual("n2d-p11-professional-review-evidence" in base_ids, number >= 2)
                     self.assertNotIn("n2d-p11-professional-review-contract", base_ids)
                     self.assertNotIn("workflow-anchors", base_ids)
@@ -797,10 +795,48 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             "world_state": True, "cross_professional_review": True,
         })
         self.assertTrue({
-            "n2d-p11-act-m01", "n2d-p11-act-m03", "n2d-p11-block-m04",
-            "n2d-p11-world-state-contract", "n2d-p11-m07",
+            "n2d-p11-act-m01", "n2d-p11-act-m03", "n2d-p11-world-state-contract",
             "n2d-p11-professional-review-contract",
         } <= ids(acting))
+
+        self.assertIn("n2d-p11-tpl-state", ids(acting))
+        self.assertFalse({"n2d-p11-block-m04", "n2d-p11-m07"} & ids(acting))
+
+    def test_act_whole_files_and_legacy_sources_are_scoped_to_selected_task(self):
+        registry = index(ROOT, "resource-registry.json", "resources")
+        tasks = index(ROOT, "task-definitions.json", "tasks")
+        methods = {"m01": None, "m02": "character_profile", "m03": "dialogue_or_listening",
+                   "m04": "emotional_arc_or_choreography", "m05": "facs_detail", "m06": None,
+                   "au-dictionary": "au_dictionary_lookup", "emotion-recipes": "emotion_recipe_lookup"}
+        for n in range(1, 4):
+            tid = f"N2D-P11-ACT-T0{n}"
+            for suffix, flag in methods.items():
+                key = "n2d-p11-act-" + suffix
+                path = registry[key]["path"]
+                args = tasks, registry, "acting-performance-design", tid, path, key.upper()
+                with self.subTest(task=tid, method=key):
+                    claim = authority_method(*args, root=ROOT, contexts=[{flag: True}] if flag else [])
+                    self.assertEqual(claim["resource"], key)
+                    self.assertEqual(claim["size"], len((ROOT / ".agents/skills" / path).read_text()))
+                    self.assertEqual(claim["definition_version"], tasks[tid]["definition_version"])
+                    if flag:
+                        with self.assertRaises(ConfigError) as error:
+                            authority_method(*args, root=ROOT, contexts=[{flag: False}])
+                        self.assertEqual(error.exception.code, "CONDITION_NOT_MET")
+
+    def test_act_uses_observation_facts_without_external_method_chains(self):
+        for n in range(1, 4):
+            tid = f"N2D-P11-ACT-T0{n}"
+            base = ids(task(tid))
+            self.assertNotIn("production-delivery-contract", base)
+            self.assertFalse(any(k.startswith(("n2d-p11-cam-", "n2d-p11-block-")) for k in base))
+            for key, evidence in (("crowd_behavior", "先后听见不能无因齐动"),
+                                  ("camera_focus", "焦点移来前"), ("camera_movement", "不在重现时重演")):
+                for value in (True, False):
+                    result = task(tid, context={key: value})
+                    self.assertEqual(ids(result), base)
+                    self.assertIn({"key": key, "status": "provided", "value": value}, result["context_evaluations"])
+                    self.assertIn(evidence, next(r["content"] for r in result["resources"] if r["id"] == "n2d-p11-act-m01"))
 
     def test_request_driven_action_selection(self):
         for key in ("real_action", "martial_action", "fantasy_action"):
