@@ -662,7 +662,24 @@ class TrajectoryTests(unittest.TestCase):
                     f"{label} | {item.get('actual_slot', '未挂载')} |\n")
             t.rewrite("p12-wiring", mutate=wire, md_text=clean + line)
             return compile_registered("video", t.config, WL, "p12-video", sid)[0]
-        self.assertIn("@图片7", apply("planned")["prompt"])
+        def permit(enabled):
+            def update(o):
+                o["records"][-1]["data"]["video_reference"] = enabled
+            t.rewrite("p11-board", mutate=update)
+
+        permit(False)
+        with self.assertRaises(Error) as caught:
+            apply("planned")
+        self.assertEqual(caught.exception.code, "INVALID_TRAJECTORY_REFERENCE")
+        permit(True)
+        item["figure_number"] = 6
+        with self.assertRaises(Error) as caught:
+            apply("planned")
+        self.assertEqual(caught.exception.code, "IMAGE_FIGURE_MISMATCH")
+        item["figure_number"] = 7
+        planned = apply("planned")
+        self.assertIn("@图片7", planned["prompt"])
+        self.assertEqual(planned["p12_contract"]["reference_usage"]["mounted"]["image"], 0)
         raw = b"\x89PNG\r\n\x1a\n0000IHDRfixtureIDATIEND0000"
         (t.root/"stub").write_bytes(raw)
         media = item["media_evidence"] = dict(path="stub", media_type="image", segment_id=sid,
@@ -683,6 +700,9 @@ class TrajectoryTests(unittest.TestCase):
         result = apply("mounted")
         self.assertIn("@图片7", result["prompt"])
         self.assertIn("禁止路线", result["prompt"])
+        usage = result["p12_contract"]["reference_usage"]
+        self.assertEqual(usage["mounted"]["image"], 1)
+        self.assertEqual(usage["slots"], {"@图片1": media["sha256"]})
 
 
 class P12DeliverableContractTests(unittest.TestCase):
