@@ -736,8 +736,15 @@ def authority_method(tasks, registry, owner, tid, path, anchor, *, root, context
         _read_resource(owners[0], root, registry)
     else:
         _read_resource("entry", root, {"entry": dict(origin, anchor=entry["entry"])})
+    # A whole P11 method keeps its registered identity without a heading ID.
+    # Count both forms together so a conflicting explicit location fails closed.
+    from production_state import HORIZONTAL_ID
+    whole_method = (HORIZONTAL_ID.fullmatch(tid) and path.startswith(owner + "/references/")
+                    and path.endswith(".md") and anchor.startswith(tid.rsplit("-", 1)[0] + "-"))
     keys = [key for key, item in registry.items()
-            if item["path"] == path and item.get("anchor") == anchor and item["kind"] == "markdown"]
+            if item["path"] == path and item["kind"] == "markdown"
+            and (item.get("anchor") == anchor or
+                 (whole_method and "anchor" not in item and "heading" not in item and key.upper() == anchor))]
     if len(keys) != 1:
         raise ConfigError("METHOD_LOCATION_MISMATCH", path + "#" + anchor)
     key = keys[0]

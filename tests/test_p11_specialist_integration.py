@@ -57,6 +57,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
 
         for owner, tid, method in (
             ("visual-effects-design", "N2D-P11-VFX-T01", "SKILL.md#N2D-P11-TPL-VFX"),
+            ("fight-scene-director", "N2D-P11-FIGHT-T01", "references/choreography-and-camera.md#N2D-P11-FIGHT-M02"),
             ("fight-scene-director", "N2D-P11-FIGHT-T01", "references/output-format.md#N2D-P11-FIGHT-M03"),
         ):
             claim = f"{owner} / {tid} → {owner}/{method}"
@@ -66,6 +67,38 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             self.assertTrue(check(claim.replace(owner, "storyboard-development", 1), calls))
             self.assertTrue(check(claim + "-MISSING", calls))
             self.assertTrue(check(claim.replace(method, "SKILL.md#" + tid), calls))
+
+    def test_whole_method_requires_unique_identity_and_actual_task_use(self):
+        from production_resources import authority_method
+        from production_state import _snapshot
+        tasks = index(ROOT, "task-definitions.json", "tasks")
+        registry = index(ROOT, "resource-registry.json", "resources")
+        key = "n2d-p11-fight-m02"
+        row = registry[key]
+
+        def resolve(entries, path=row["path"], anchor=key.upper()):
+            return authority_method(tasks, entries, "fight-scene-director", "N2D-P11-FIGHT-T01",
+                                    path, anchor, root=ROOT)
+
+        self.assertNotIn("anchor", row)
+        unused = "n2d-p11-fight-m06"
+        with self.assertRaises(ConfigError) as error:
+            resolve(registry, registry[unused]["path"], unused.upper())
+        self.assertEqual(error.exception.code, "TASK_RESOURCE_MISMATCH")
+        for entries, path in (
+            (registry, registry[unused]["path"]),
+            ({**registry, key: dict(row, heading="missing")}, row["path"]),
+            ({**registry, key: dict(row, anchor="N2D-P11-OTHER")}, row["path"]),
+            ({**registry, "other": dict(row, id="other", anchor=key.upper())}, row["path"]),
+        ):
+            with self.assertRaises(ConfigError) as error:
+                resolve(entries, path)
+            self.assertEqual(error.exception.code, "METHOD_LOCATION_MISMATCH")
+        result = resolve(registry)
+        self.assertEqual(result["resource"], key)
+        content = (ROOT / ".agents/skills" / row["path"]).read_text(encoding="utf-8")
+        self.assertEqual(result["revision"], _snapshot(content))
+        self.assertEqual(result["size"], len(content))
 
     def test_only_local_files_are_needed_for_action_and_effect_methods(self):
         import tempfile
