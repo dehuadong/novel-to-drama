@@ -1,7 +1,7 @@
 # N2D-P11-HORIZONTAL-ROUTING｜P11 横向专业调用与事实源路由
 
 
-本资源归属 `storyboard-director`，是 八个横向专业技能的路由索引。它不建立新阶段，不改变现有专业包职责、任务 ID 或专业判据；`storyboard-development` 仍是唯一整场导演协调主体。
+本资源归属 `storyboard-director`，是 七个横向专业技能的路由索引。它不建立新阶段，不改变现有专业包职责、任务 ID 或专业判据；`storyboard-development` 仍是唯一整场导演协调主体。
 
 ### P11横向专业调用
 
@@ -21,9 +21,8 @@
 | 摄影机观察位置、焦点、构图、光学及运动（只改跟拍方向或焦点） | `cinematography-design` | `N2D-ENTRY-P11-CAM` | `N2D-P11-CAM-T01` | `N2D-P11-CAM-T02` | `N2D-P11-CAM-T03` |
 | 真实空间、人物站位、路径、遮挡及群像（安排人群让出通道） | `scene-blocking-design` | `N2D-ENTRY-P11-BLOCK` | `N2D-P11-BLOCK-T01` | `N2D-P11-BLOCK-T02` | `N2D-P11-BLOCK-T03` |
 | 镜间关系、实际切点、组接及转场（检查反应镜是否切早了） | `editing-and-transition-design` | `N2D-ENTRY-P11-EDIT` | `N2D-P11-EDIT-T01` | `N2D-P11-EDIT-T02` | `N2D-P11-EDIT-T03` |
-| 写实身体运动、接触与反馈（检查失衡后跨镜姿态） | `realistic-combat-design` | `N2D-ENTRY-P11-REAL` | `N2D-P11-REAL-T01` | `N2D-P11-REAL-T02` | `N2D-P11-REAL-T03` |
-| 武侠身法、武器招式及动作机制（设计轻功的银幕节奏） | `martial-combat-design` | `N2D-ENTRY-P11-MARTIAL` | `N2D-P11-MARTIAL-T01` | `N2D-P11-MARTIAL-T02` | `N2D-P11-MARTIAL-T03` |
-| 依赖超自然规则的异象及动态机制（复核护符为何跨镜消失） | `fantasy-combat-design` | `N2D-ENTRY-P11-FANTASY` | `N2D-P11-FANTASY-T01` | `N2D-P11-FANTASY-T02` | `N2D-P11-FANTASY-T03` |
+| 追逐、失衡、轻功、写实、武侠、玄幻或混合交锋 | `fight-scene-director` | `N2D-ENTRY-P11-FIGHT` | `N2D-P11-FIGHT-T01` | `N2D-P11-FIGHT-T02` | `N2D-P11-FIGHT-T03` |
+| 独立特效、护符异象、特效转场 | `visual-effects-design` | `N2D-ENTRY-P11-VFX` | `N2D-P11-VFX-T01` | `N2D-P11-VFX-T02` | `N2D-P11-VFX-T03` |
 | 导演叙事意图、聚焦、观众信息/悬念、节拍、观众张力、叙事时空、视觉母题含义、类型媒介策略、VO/OS叙事功能 | `director-narrative-design` | `N2D-ENTRY-P11-DIR` | `N2D-P11-DIR-T01` | `N2D-P11-DIR-T02` | `N2D-P11-DIR-T03` |
 
 ### DIR 请求的语义判别
@@ -59,13 +58,13 @@
 | 正式剧本台词事实 | 用户明确指定的正式剧本及版本 |
 | 具体声音与后期执行 | `audio-editing-design` |
 | 视频生成段及提示词编译 | `shot-prompt-design` |
-| 写实、武侠及玄幻动作机制 | REAL / MARTIAL / FANTASY |
+| 完整动作分镜 / 单独效果 | fight-scene-director / visual-effects-design |
 
 多专业请求按实际问题拆分，例如“这个人物先看到信封，观众却不应知道信件内容；摄影还要保留他的反应”应分别由 DIR 决定观众信息边界、ACT 提供可见反应、CAM 验证可读机位；不把所有事项交给其中一个专业。共享同一正式剧本版本、场/节拍定位和未改变事实。只读取共享方法不等于执行其他包任务。
 
 - “只查原因”走诊断，“按判据验收”走审查，两者不写回。“把这段改好”核实明确授权范围后走诊改。设计、诊改、审查分别使用该行三项正式任务。
 - 局部叙事问题直接进入 DIR-T02 或 DIR-T03，不要求先运行整场链，也不强制重跑 `storyboard-development` 五项纵向任务；明确要求新建导演叙事设计时进入 DIR-T01。
-- 混合动作场面仍分别调用 REAL、MARTIAL、FANTASY；例如“诊断落地失衡、轻功转身和法阵持续三处问题”分别调用 `N2D-P11-REAL-T02`、`N2D-P11-MARTIAL-T02`、`N2D-P11-FANTASY-T02`。普通听戏归 ACT，纯焦点调整归 CAM，镜间切点归 EDIT，真实站位归 BLOCK。
+- 追逐、轻功、写实交锋、阵战和战斗变形由 `fight-scene-director` 一次完成，包含摄影、调度、表演、节奏、切点和动作特效。独立异象、非战斗变形、特效转场或仅改护盾光纹调用 `visual-effects-design`。仅当另有可独立委托的任务才分开处理。普通表演、纯焦点和仅改切点分别由表演、摄影和剪辑处理。
 - 调整导演源镜与续接许可归`storyboard-development`（`storyboard-development/SKILL.md#N2D-P11-T04`），调整实际生成段边界与模型时间映射归`shot-prompt-design`（`shot-prompt-design/SKILL.md#N2D-P12-T01`）；配音归`audio-editing-design`，音效、混音等声音执行同样由`audio-editing-design`负责。
 
 ## 资源装配与授权

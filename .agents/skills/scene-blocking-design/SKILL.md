@@ -53,4 +53,4 @@ description: 从获准剧本场次或已有分镜设计人物站位、路径、�
 
 协作与回退分别判定，任一成立即读完整协作契约，两者同真只取一次。诊改和独审必读 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`，仅登记证据不触发完整契约。
 
-复杂影视动作必读`storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`，机制与结果按对象交 `realistic-combat-design`、`martial-combat-design` 或 `fantasy-combat-design`。只核空间条件及后态，不提供现实伤害操作。镜组取舍交 `storyboard-development`，实际切点交 `editing-and-transition-design`。
+复杂影视动作必读`storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`，机制与结果按对象交 `fight-scene-director`，独立效果交 `visual-effects-design`。只核空间条件及后态，不提供现实伤害操作。镜组取舍交 `storyboard-development`，实际切点交 `editing-and-transition-design`。

@@ -37,7 +37,7 @@
 | P9 | `drama-director` | `ai-screenplay-development` | 正式剧本 |
 | P0-B | `storyboard-director` | 总控自身初始化 | 制作范围、规格、剧本输入与独立状态 |
 | P10 | `storyboard-director` | `visual-asset-prompt-design` | 视觉风格及资产提示词库 |
-| P11 | `storyboard-director` | `storyboard-development` 及八个横向专业技能（ACT/CAM/BLOCK/EDIT/REAL/MARTIAL/FANTASY/DIR） | 导演分镜与专业镜头设计 |
+| P11 | `storyboard-director` | `storyboard-development` 及七个横向专业技能（ACT/CAM/BLOCK/EDIT/FIGHT/VFX/DIR） | 导演分镜与专业镜头设计 |
 | P12 | `storyboard-director` | `shot-prompt-design` | 逐镜图像及视频提示词 |
 | P13 | `storyboard-director` | `audio-editing-design` | 声音提示词及剪辑方案 |
 | P14 | `storyboard-director` | `ai-production-prompt-development` | 完整制作提示词包的覆盖审查与交付验收 |
@@ -63,3 +63,9 @@ CI 仅用于技能包、开发脚本、测试和工作流的开发维护；P0—
 - 原著事实、研究推断、改编创意分开；正文以实际正确、完整、可读为目标，不要求独立来源登记。
 - 故事不按章节机械拆分；不预设影视规格，不擅自改变已验收剧本。
 - P10—P14 采用公共资产引用及逐镜提示词，最终展开为可复制文本；当前项目视频生成目标为 Seedance 2.5，指定采用全能参考（R2V）模式，以文字提示词结合图片、视频、音频等参考素材；首帧/首尾帧、文生视频、视频编辑或延长是独立模式，仅在用户明确要求时切换。参考素材可包括人物/场景/道具图片、动作/运镜/白模视频、音色/对白/音乐音频及故事板等，不要求在本技能阶段实际生成媒体。故事板既用于导演审查，也可在用户提供实际图像素材时规划为全能参考。技能包不实际生成图像、视频或音频，不以成片或实测时长作为验收条件。
+
+### 动作和视觉特效的独立使用
+
+单独安装 `fight-scene-director` 或 `visual-effects-design` 时，从当前技能集合复制相应的完整目录，保留随附许可。完整交锋含动作特效由动作导演设计，仅修改效果或设计独立异象时使用视觉特效技能。两者均可直接接收场面描述。
+
+原写实、武侠、玄幻专业包保留在 `standalone-skills/`，按需单独安装并明确点名。查阅旧稿保留原任务、版本与定位。复算使用与原记录匹配的历史提交和完整安装集，在隔离副本操作。缺少版本时标记未核。在制稿经授权后按同版事实重新判型、执行并核对邻镜，不能替换旧编号或沿用签收。

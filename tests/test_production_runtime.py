@@ -232,8 +232,8 @@ class ProductionRuntimeTests(unittest.TestCase):
         for name in ("storyboard-director", "visual-asset-prompt-design", "storyboard-development",
                      "shot-prompt-design", "audio-editing-design", "ai-production-prompt-development",
                      "acting-performance-design", "cinematography-design", "scene-blocking-design",
-                     "editing-and-transition-design", "realistic-combat-design",
-                     "martial-combat-design", "fantasy-combat-design", "director-narrative-design"):
+                     "editing-and-transition-design", "fight-scene-director",
+                     "visual-effects-design", "director-narrative-design"):
             shutil.copytree(original / name, skills / name)
         cli = skills / "storyboard-director/scripts/production.py"
         def invoke(*args, code=0):
@@ -564,12 +564,25 @@ class ProductionRuntimeTests(unittest.TestCase):
                                             "evidence": [ref]})
         self.assertEqual(self.board_path().read_bytes(), before)
 
+    def test_new_action_reviews_reject_retired_ids_and_preserve_source(self):
+        self.horizontal_setup()
+        original = self.board_path().read_bytes()
+        for owner in ("FIGHT", "VFX"):
+            instance = "review-" + owner
+            request = self.horizontal_request(f"N2D-P11-{owner}-T03", "review", instance)
+            self.horizontal_action("start", request)
+            self.register_review_evidence(instance, success=False, task_id="N2D-P11-REAL-T03")
+            ref = self.register_review_evidence(instance)
+            self.horizontal_action("complete", {"instance_id": instance, "reviewed": True,
+                                                "evidence": [ref]})
+            self.assertEqual(original, self.board_path().read_bytes())
+
     def test_horizontal_registered_tasks_and_dry_run(self):
         self.horizontal_setup()
         definitions = json.loads((ROOT / ".agents/skills/storyboard-director/references/task-definitions.json").read_text())
         tasks = [t for t in definitions["tasks"] if t["phase"] == "P11" and not t["dependencies"]]
-        self.assertEqual(len(tasks), 24)
-        self.assertEqual(len([t for t in tasks if not t["id"].startswith("N2D-P11-DIR-")]), 21)
+        self.assertEqual(len(tasks), 21)
+        self.assertEqual(len([t for t in tasks if not t["id"].startswith("N2D-P11-DIR-")]), 18)
         modes = {"T01": "design", "T02": "diagnosis", "T03": "review"}
         for task in tasks:
             with self.subTest(task=task["id"]):

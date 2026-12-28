@@ -26,8 +26,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
             self.assertIn(anchor, controller + routing + workflow + registry)
         self.assertIn("director-narrative-design", controller.split("| P11 |", 1)[1].splitlines()[0])
         for skill in ("acting-performance-design", "cinematography-design", "scene-blocking-design",
-                      "editing-and-transition-design", "realistic-combat-design", "martial-combat-design",
-                      "fantasy-combat-design", "director-narrative-design"):
+                      "editing-and-transition-design", "fight-scene-director", "visual-effects-design", "director-narrative-design"):
             self.assertIn(skill, routing)
 
     def test_p10_visual_asset_references_are_wired(self):
@@ -43,9 +42,8 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
             "ACT": (".agents/skills/acting-performance-design/SKILL.md", "N2D-ENTRY-P11-ACT"),
             "CAM": (".agents/skills/cinematography-design/SKILL.md", "N2D-ENTRY-P11-CAM"),
             "EDIT": (".agents/skills/editing-and-transition-design/SKILL.md", "N2D-ENTRY-P11-EDIT"),
-            "REAL": (".agents/skills/realistic-combat-design/SKILL.md", "N2D-ENTRY-P11-REAL"),
-            "MARTIAL": (".agents/skills/martial-combat-design/SKILL.md", "N2D-ENTRY-P11-MARTIAL"),
-            "FANTASY": (".agents/skills/fantasy-combat-design/SKILL.md", "N2D-ENTRY-P11-FANTASY"),
+            "FIGHT": (".agents/skills/fight-scene-director/SKILL.md", "N2D-ENTRY-P11-FIGHT"),
+            "VFX": (".agents/skills/visual-effects-design/SKILL.md", "N2D-ENTRY-P11-VFX"),
         }
         for name, (path, anchor) in specialists.items():
             with self.subTest(specialist=name):
@@ -57,14 +55,14 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
             ".agents/skills/storyboard-development/references/combat-construction-and-load.md"
         )
         vfx_template = self.read(
-            ".agents/skills/fantasy-combat-design/references/templates-and-review.md"
+            ".agents/skills/visual-effects-design/SKILL.md"
         )
         self.assertTrue(has_anchor(action_template, "N2D-P11-TPL-ACTION"))
         self.assertTrue(has_anchor(vfx_template, "N2D-P11-TPL-VFX"))
         self.assertIn("references/combat-construction-and-load.md", skill)
         self.assertIn("storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING", skill)
         self.assertIn("storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT", skill)
-        self.assertIn("fantasy-combat-design/references/templates-and-review.md#N2D-P11-TPL-VFX", skill)
+        self.assertIn("visual-effects-design/SKILL.md#N2D-P11-TPL-VFX", skill)
 
     def test_p12_shared_reference_method_and_asset_roles(self):
         skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")

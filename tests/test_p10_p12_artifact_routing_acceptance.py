@@ -778,8 +778,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                 "return_condition": "P11 camera correction is complete, its registered revision changed, "
                                     "and project affected confirms SEG000001 for review.",
                 "p11_task_context": {
-                    "real_action": False, "martial_action": False,
-                    "fantasy_action": False, "style_fit": False,
+                    "style_fit": False,
                 },
                 "specialist_task": "N2D-P11-CAM-T02",
                 "specialist_task_context": {
@@ -1050,8 +1049,8 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                 ("N2D-P11-T01", {}, {"n2d-p11-m01", "n2d-p10-m01", "n2d-p10-m09"}),
                 ("N2D-P11-T02", {"complex_space": False},
                  {"n2d-p11-block-t01", "n2d-p11-act-t01", "n2d-p11-m07", "n2d-p10-m04", "n2d-p10-m06"}),
-                ("N2D-P11-T03", {"real_action": False, "martial_action": False, "fantasy_action": False, "style_fit": False},
-                 {"n2d-p11-cam-t01", "style-translation"}),
+                ("N2D-P11-T03", {"style_fit": False},
+                 {"n2d-p11-t03", "style-translation"}),
                 ("N2D-P11-T04", {"storyboard_artifact": False},
                  {"n2d-p11-m07", "style-translation"}),
                 ("N2D-P11-T05", {}, {"n2d-p11-m09", "style-translation"}),

@@ -28,7 +28,7 @@
 |落点与后态|核支承、姿态、朝向、持有和通行权。受阻按实际停点续推，不预记成功。|
 |接收者反应|从信息发出追到视听通道、实际接收与反应时点。能听见不等于已经知情，提前反应须有先知依据。涉及对白与听戏必读 `acting-performance-design/references/dialogue-and-reaction.md#N2D-P11-ACT-M03`，具体表现交该专业。|
 
-五环不拆成固定镜数。静态节拍不补路径或接触。普通行动不得穿实体、瞬移或悬空。复杂影视动作必读 `storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`，按机制必读 `realistic-combat-design`、`martial-combat-design` 或 `fantasy-combat-design` 的相应方法。特殊位移只按获准机制核起终条件及结果，不新增能力。
+五环不拆成固定镜数。静态节拍不补路径或接触。普通行动不得穿实体、瞬移或悬空。复杂影视动作必读 `storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`，完整交锋由 `fight-scene-director` 设计，独立效果交 `visual-effects-design`。特殊位移只按获准机制核起终条件及结果，不新增能力。
 
 - 涉及权力、亲疏或对峙必读 `power-geometry-and-relationships.md#N2D-P11-BLOCK-M03`。比较场初、转折与场末谁能接近、阻止或放行。低座者获委托后可原地取得控制权，高位或仰拍本身不证明强势。
 - 涉及多人、旁听或背景事务必读 `crowd-behavior-direction.md#N2D-P11-BLOCK-M04`。区分在场与入画，手部近景未见队列仍继承其占位。无第三人不增旁观者，无独立反应镜可同框、画外或保持沉默。

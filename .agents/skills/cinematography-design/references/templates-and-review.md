@@ -20,7 +20,7 @@
 ## 授权修订与恢复
 
 - 未落稿候选可在获准目标内自调。前肩盖住交接点，先在可达侧换机位，复查两手同时可辨且未提前露字。若人物路径穿墙，带原位置、版本与阻挡证据交 `scene-blocking-design`，状态事件交 `storyboard-development`，不能靠裁切掩盖。
-- 表演交 `acting-performance-design`，动作机制按对象交 `realistic-combat-design`、`martial-combat-design` 或 `fantasy-combat-design`。固定资产交 `visual-asset-prompt-design`，组接建议交 `editing-and-transition-design`，整场取舍交 `storyboard-development`，声音交 `audio-editing-design`，生成段和模型表达交 `shot-prompt-design`。涉及冻结方案变更，列候选、代价及待定范围，请用户决定。
+- 表演交 `acting-performance-design`，动作机制按对象交 `fight-scene-director`，独立效果交 `visual-effects-design`。固定资产交 `visual-asset-prompt-design`，组接建议交 `editing-and-transition-design`，整场取舍交 `storyboard-development`，声音交 `audio-editing-design`，生成段和模型表达交 `shot-prompt-design`。涉及冻结方案变更，列候选、代价及待定范围，请用户决定。
 - 按入口分别判定协作和回退，命中先完整读 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。保存原任务、位置、完成边界、授权与版本。只在明确授权后以 `revision` 修改指定摄影源，保留原版、差异与依据，提交新版本，不作独立诊断登记。
 - 用旧源引用运行 `project affected`，核实际消费版本。接回新源后重跑原失败检查，按原判据复查症状、前后镜方向、交接状态、光源、面板和受影响派生。缺依赖、摘要不符或覆盖未知时列缺口和解除条件，暂停相关交付，补证后重查，不推定无影响。
 - 将新引用、影响和复验证据带回父实例。原问题已消除且必要检查通过后，恢复原任务及受影响下游，从保存位置续接。未通过则保留失败证据，退对应责任源。

@@ -45,14 +45,13 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 ### N2D-P11-T03｜摄影、动作与术法镜头
 
-逐镜或相位明确四项布尔值。
+按实际委托选择专业，明确 style_fit。
 
-- 摄影观察已定空间、表演与动作，整场新建调用 `cinematography-design`（设计 `cinematography-design/SKILL.md#N2D-P11-CAM-T01`，诊改 `cinematography-design/SKILL.md#N2D-P11-CAM-T02`）。
-- 写实身体机制 real_action 为真调用 `realistic-combat-design`（设计 `realistic-combat-design/SKILL.md#N2D-P11-REAL-T01`，诊改 `realistic-combat-design/SKILL.md#N2D-P11-REAL-T02`）。
-- 武侠身法或兵器 martial_action 为真调用 `martial-combat-design`（设计 `martial-combat-design/SKILL.md#N2D-P11-MARTIAL-T01`，诊改 `martial-combat-design/SKILL.md#N2D-P11-MARTIAL-T02`）。
-- 术法或非战斗超自然作用 fantasy_action 为真调用 `fantasy-combat-design`（设计 `fantasy-combat-design/SKILL.md#N2D-P11-FANTASY-T01`，诊改 `fantasy-combat-design/SKILL.md#N2D-P11-FANTASY-T02`）。
+- 整场未定的普通镜头观察调用 `cinematography-design`（`cinematography-design/SKILL.md#N2D-P11-CAM-T01`，诊改 `cinematography-design/SKILL.md#N2D-P11-CAM-T02`）设计。直接采用动作镜头的既定机位与调度，不要求另交摄影方案。
+- 完整追逐、写实、武侠、阵战或混合交锋调用 `fight-scene-director`（`fight-scene-director/SKILL.md#N2D-P11-FIGHT-T01`），诊改调用 `fight-scene-director`（`fight-scene-director/SKILL.md#N2D-P11-FIGHT-T02`）。直接采用十栏分镜，核同版场头、预算、入口出口与邻镜，保留动作特效。
+- 独立异象、变形、转场或仅改附属效果调用 `visual-effects-design`（`visual-effects-design/SKILL.md#N2D-P11-VFX-T01`），诊改调用 `visual-effects-design`（`visual-effects-design/SKILL.md#N2D-P11-VFX-T02`）。按镜合入描述，保持动作结果与已定切点。
 
-混合机制可同时命中，不按题材、服饰或画风互斥。普通走动、递物调用 `acting-performance-design`，静态特效、普通烟火不自动触发。纯摄影不重做机制。读 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE` 继承已选风格，style_fit 只控制适配。纯诊断不写回，获准修订复验并恢复原任务。
+混合交锋一次完成，另有独立委托才分开处理，不按题材、服饰或画风互斥。普通走动、递物调用 `acting-performance-design`，静态特效、普通烟火不自动触发。纯摄影不重做机制。读 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE` 继承已选风格，style_fit 只控制适配。纯诊断不写回，获准修订复验并恢复原任务。
 
 ### N2D-P11-T04｜分镜与故事板、预演
 
@@ -94,9 +93,9 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 - 明确 director_narrative_review。涉及意图、聚焦、观众信息与悬念、节拍、张力、时空、修辞、类型媒介或 VO/OS 时填 true，调用 `director-narrative-design`（`director-narrative-design/SKILL.md#N2D-P11-DIR-T03`）。明确不涉及填 false，省略仍未知。
 - 人物表演调用 `acting-performance-design`（`acting-performance-design/SKILL.md#N2D-P11-ACT-T03`），摄影调用 `cinematography-design`（`cinematography-design/SKILL.md#N2D-P11-CAM-T03`），调度调用 `scene-blocking-design`（`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T03`），剪辑调用 `editing-and-transition-design`（`editing-and-transition-design/SKILL.md#N2D-P11-EDIT-T03`）。
-- 按相位判断机制。写实调用 `realistic-combat-design`（`realistic-combat-design/SKILL.md#N2D-P11-REAL-T03`），武侠调用 `martial-combat-design`（`martial-combat-design/SKILL.md#N2D-P11-MARTIAL-T03`），玄幻与超自然调用 `fantasy-combat-design`（`fantasy-combat-design/SKILL.md#N2D-P11-FANTASY-T03`）。
+- 按实际对象复核。完整交锋、追逐、战斗变形和混合动作调用 `fight-scene-director`（`fight-scene-director/SKILL.md#N2D-P11-FIGHT-T03`） 核因果、受力、身法、持有、轨迹、机位、节奏与后态。独立效果调用 `visual-effects-design`（`visual-effects-design/SKILL.md#N2D-P11-VFX-T03`） 核媒介、尺度、传播、遮挡、光影、持续与解除。不为动作附属效果重复派单。
 
-按 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE` 核风格继承，读 N2D-P11-M09 及专业审查契约。汇总九域证据，核对剧情、节拍、空间、摄影、表演、动作、连续性、声音与预算。空间任务必须明确填写 complex_space，摄影任务必须明确填写 real_action、martial_action、fantasy_action、style_fit，复核各项触发依据及必读资源。按 N2D-P11-T04 查用户决定和当前 revision，逐类核文件、selection_kind 与 panel_coverage.scope_refs，逐格核 source_refs 的源镜、节拍、相位，以文件内并集核整类覆盖。旧结论、越界、缺件或未决不能放行。
+按 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE` 核风格继承，读 N2D-P11-M09 及专业审查契约。汇总九域证据，核对剧情、节拍、空间、摄影、表演、动作、连续性、声音与预算。空间任务必须明确填写 complex_space，摄影任务必须明确填写 style_fit，复核各项触发依据及必读资源。按 N2D-P11-T04 查用户决定和当前 revision，逐类核文件、selection_kind 与 panel_coverage.scope_refs，逐格核 source_refs 的源镜、节拍、相位，以文件内并集核整类覆盖。旧结论、越界、缺件或未决不能放行。
 
 独立结论不替代整场取舍。审查只读，获准返修后才按横向调用契约转责任包诊改，导演叙事修订调用 `director-narrative-design`（`director-narrative-design/SKILL.md#N2D-P11-DIR-T02`）。复验跨镜冲突并恢复原任务。通过验收后交 `shot-prompt-design`，由其按源镜许可编排实际生成段，复核受影响镜头，不改已批准剧情。
 
@@ -118,7 +117,7 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 - `storyboard-and-state-templates.md` 的 N2D-P11-M07 维护逐镜及状态，N2D-P11-TPL-SHOT、N2D-P11-TPL-SPACE、N2D-P11-TPL-STATE 分别用于逐镜、空间、事件。涉及动态状态必读 `world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、主稿与事件模板。画外不等于离场，出口由入口和生效事件推导。
 - 整场审查读`storyboard-and-state-templates.md#N2D-P11-M09`。跨专业、授权、影响或恢复读 `professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`，独立证据按 N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE 登记。
 - 已选附件读 `storyboard-and-previs.md` 的 N2D-P11-M08 与适用模板，生产面板用 N2D-P11-TPL-PANEL。
-- 复杂动作读 `references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD` 与同文件 N2D-P11-TPL-ACTION。动态术法特效用 `fantasy-combat-design/references/templates-and-review.md#N2D-P11-TPL-VFX`，静态身份回资产源。
+- 复杂动作读 `references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD` 与同文件 N2D-P11-TPL-ACTION。独立视觉效果用 `visual-effects-design/SKILL.md#N2D-P11-TPL-VFX`，静态身份回资产源。
 
 ## 场分镜交付规范
 

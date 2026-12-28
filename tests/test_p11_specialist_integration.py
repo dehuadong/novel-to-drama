@@ -19,13 +19,88 @@ def ids(result):
 class P11SpecialistIntegrationTests(unittest.TestCase):
     """End-to-end contracts through the production task/resource assembler."""
 
+    def test_retired_review_read_is_not_permission_to_execute(self):
+        from production_records import RETIRED_ACTION_TASKS, validate_data
+        from audit_contract import replay_requests
+        from production_state import _horizontal_definition
+        for tid in sorted(RETIRED_ACTION_TASKS):
+            with self.subTest(task=tid):
+                text = f'# 登记\n### {tid} · 复验 · 记录\n复算输入 · {{"context":{{}}}}'
+                frozen = replay_requests(text, {}, history_only=True)
+                self.assertEqual([key[0] for key in frozen], [tid])
+                with self.assertRaises(ConfigError) as error:
+                    replay_requests(text, {})
+                self.assertEqual(error.exception.code, "HISTORICAL_TASK_UNVERIFIED")
+                with self.assertRaises(ConfigError):
+                    _horizontal_definition(tid, {})
+                if tid.endswith("T01"):
+                    continue
+                payload = dict(instance_id="original", task_id=tid, definition_version="1",
+                               mode="review" if tid.endswith("T03") else "diagnosis",
+                               range="EP0001", target_locator="SC000001", script_revision="v1",
+                               script_sha256="a"*64, findings=[], conclusion="未修改",
+                               source_refs=[dict(artifact_id="scene", revision="v1", sha256="b"*64)])
+                validate_data("professional_review", payload)
+                for change in (dict(definition_version="2"), dict(task_id="N2D-P11-UNKNOWN-T03"),
+                               dict(instance_id=""), dict(script_sha256="")):
+                    with self.assertRaises(ConfigError):
+                        validate_data("professional_review", dict(payload, **change))
+
+    def test_scene_method_requires_actual_call_owner_and_anchor(self):
+        from production_provenance import _authority
+        header = ("权威源：storyboard-development / N2D-P11-T01 → "
+                  "storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01；")
+
+        def check(claim, calls):
+            return _authority(header + claim, "storyboard", "", contexts=calls, installation=None,
+                              project=None, state=None, workline=None, rows=[], evidence=[])
+
+        for owner, tid, method in (
+            ("visual-effects-design", "N2D-P11-VFX-T01", "SKILL.md#N2D-P11-TPL-VFX"),
+            ("fight-scene-director", "N2D-P11-FIGHT-T01", "references/output-format.md#N2D-P11-FIGHT-M03"),
+        ):
+            claim = f"{owner} / {tid} → {owner}/{method}"
+            calls = {tid: [{}]}
+            self.assertEqual(check(claim, calls), [])
+            self.assertTrue(check(claim, {}))
+            self.assertTrue(check(claim.replace(owner, "storyboard-development", 1), calls))
+            self.assertTrue(check(claim + "-MISSING", calls))
+            self.assertTrue(check(claim.replace(method, "SKILL.md#" + tid), calls))
+
+    def test_only_local_files_are_needed_for_action_and_effect_methods(self):
+        import tempfile
+        import shutil
+        for slug, owner, required in (
+            ("fight-scene-director", "FIGHT", ["references/choreography-and-camera.md",
+                                               "references/output-format.md"]),
+            ("visual-effects-design", "VFX", []),
+        ):
+            with tempfile.TemporaryDirectory() as tmp:
+                package = Path(tmp) / slug
+                shutil.copytree(ROOT / ".agents" / "skills" / slug, package)
+                entry = (package / "SKILL.md").read_text(encoding="utf-8")
+                links = re.findall(r"\]\(([^)]+)\)", entry)
+                for path in links:
+                    self.assertTrue((package / path).resolve().is_relative_to(package))
+                    self.assertTrue((package / path).read_text(encoding="utf-8").strip())
+                self.assertFalse(set(required) - set(links))
+                if not required:
+                    self.assertEqual(list(package.rglob("*")), [package / "SKILL.md"])
+                for mode in (1, 2, 3):
+                    rows = task(f"N2D-P11-{owner}-T0{mode}")["resources"]
+                    self.assertEqual({r["path"] for r in rows if r["path"].startswith(slug + "/")},
+                                     {slug + "/" + f for f in ["SKILL.md", *required]})
+                    for row in rows:
+                        if row["path"].startswith(slug + "/"):
+                            self.assertIn(row["content"], (Path(tmp) / row["path"]).read_text(encoding="utf-8"))
+
     def test_act_dialogue_and_emotion_content_across_consumers(self):
         dialogue, emotion = "n2d-p11-act-m03", "n2d-p11-act-m04"
         shot = "n2d-p11-tpl-shot"
         sources = {key: resource(key)["content"] for key in (dialogue, emotion, shot)}
         self.assertIn("发音字数", sources[shot])
         self.assertIn("重叠动作不重复计时", sources[shot])
-        for owner in ("ACT", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY"):
+        for owner in ("ACT", "BLOCK", "EDIT"):
             if owner == "ACT":
                 keys = ("dialogue_or_listening", "emotional_arc_or_choreography")
             else:
@@ -35,7 +110,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 for flags in ((False, False), (True, False), (False, True), (True, True)):
                     context = dict(zip(keys, flags))
                     expected = dict(zip((dialogue, emotion), flags))
-                    expected[shot] = owner in ("BLOCK", "EDIT", "REAL", "MARTIAL")
+                    expected[shot] = owner in ("BLOCK", "EDIT")
                     for budget in ((False, True) if owner == "ACT" else (False,)):
                         if budget:
                             context["shot_template"] = True
@@ -66,7 +141,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             tid = f"N2D-P11-ACT-T{number:02d}"
             check(tid, {}, [core])
             check(tid, {"character_profile": True}, [core, profile])
-            for owner in ("BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY"):
+            for owner in ("BLOCK", "EDIT"):
                 external = f"N2D-P11-{owner}-T{number:02d}"
                 check(external, {"acting_dialogue": True}, [core])
                 if owner in ("BLOCK", "EDIT"):
@@ -139,8 +214,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         framing = (folder / "composition-and-framing.md").read_text(encoding="utf-8")
         cases = {"CAM": ("crowd_behavior",), "ACT": ("crowd_behavior",),
                  "BLOCK": ("relationship_geometry", "crowd_behavior", "camera_composition"),
-                 "REAL": ("crowd_layout", "camera_framing"), "MARTIAL": ("multi_person", "camera_framing"),
-                 "FANTASY": ("battlefield", "long_take_battle", "camera_framing")}
+                 }
         for owner, keys in cases.items():
             for key in keys:
                 for number in range(1, 4):
@@ -176,9 +250,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         folder = ROOT / ".agents/skills/cinematography-design/references"
         optics = (folder / "optics-and-focus.md").read_text(encoding="utf-8")
         movement = (folder / "camera-movement.md").read_text(encoding="utf-8")
-        cases = [("ACT", "camera_focus"), ("EDIT", "spatial_reconstruction"), ("FANTASY", "long_take_battle")]
-        cases.extend((owner, "camera_optics") for owner in ("REAL", "MARTIAL", "FANTASY"))
-        cases.extend((owner, "camera_movement") for owner in ("ACT", "EDIT", "REAL", "MARTIAL", "FANTASY"))
+        cases = [("ACT", "camera_focus"), ("EDIT", "spatial_reconstruction")]
+        cases.extend((owner, "camera_movement") for owner in ("ACT", "EDIT"))
         for owner, key in cases:
             for number in range(1, 4):
                 with self.subTest(owner=owner, number=number, key=key):
@@ -216,8 +289,6 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         geometry = (folder / "camera-geometry-and-axis.md").read_text(encoding="utf-8")
         cases = [("BLOCK", {}), ("EDIT", {"spatial_reconstruction": True}),
                  ("ACT", {"camera_focus": True})]
-        for owner in ("REAL", "MARTIAL", "FANTASY"):
-            cases.extend([(owner, {"action_camera": True}), (owner, {"camera_geometry": True})])
         for owner, context in cases:
             for number in range(1, 4):
                 with self.subTest(owner=owner, number=number, context=context):
@@ -261,13 +332,10 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         for i, expected in enumerate(slices, 1):
             rows = task(f"N2D-P11-CAM-T{i:02d}")["resources"]
             self.assertEqual([r["content"] for r in rows if r["id"] == f"n2d-p11-cam-t{i:02d}"], [expected])
-        vertical = task("N2D-P11-T03", context=dict(real_action=False, martial_action=False,
-                                                    fantasy_action=False, style_fit=False))
-        self.assertEqual([r["content"] for r in vertical["resources"] if r["id"] == "n2d-p11-cam-t01"],
-                         [slices[0]])
-        for owner in ("REAL", "MARTIAL", "FANTASY"):
-            rows = task(f"N2D-P11-{owner}-T01", context={"action_camera": True})["resources"]
-            self.assertEqual([r["content"] for r in rows if r["id"] == "p11-cam-entry"], [entry])
+        vertical = task("N2D-P11-T03", context={"style_fit": False})
+        self.assertNotIn("n2d-p11-cam-t01", ids(vertical))
+        for owner in ("FIGHT", "VFX"):
+            self.assertNotIn("p11-cam-entry", ids(task(f"N2D-P11-{owner}-T01")))
 
     def test_camera_review_permissions_and_recovery_in_assembled_delivery(self):
         for i in (2, 3):
@@ -297,8 +365,6 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         for owner, key, needs_layout in (
             ("ACT", "crowd_behavior", True), ("CAM", "spatial_layout", True),
             ("EDIT", "spatial_reconstruction", True), ("EDIT", "prop_interaction", False),
-            ("REAL", "spatial_layout", True), ("MARTIAL", "dynamic_state", False),
-            ("FANTASY", "battlefield", True),
         ):
             for n in range(1, 4):
                 tid = f"N2D-P11-{owner}-T0{n}"
@@ -321,7 +387,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertTrue({"n2d-p11-block-m01", "n2d-p11-world-state-contract",
                          "n2d-p11-tpl-state", "n2d-p11-tpl-shot"} <= dependencies)
         self.assertNotIn("n2d-p11-block-m07", dependencies)
-        for owner in ("EDIT", "REAL", "MARTIAL"):
+        for owner in ("EDIT",):
             for n in range(1, 4):
                 tid = f"N2D-P11-{owner}-T0{n}"
                 for ctx in ({}, {"prop_interaction": False}, {"prop_interaction": True}):
@@ -345,9 +411,6 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         consumers = {
             "BLOCK": ("spatial_continuity", "segment_boundary"),
             "EDIT": ("spatial_layout", "spatial_reconstruction"),
-            "REAL": ("spatial_layout",),
-            "MARTIAL": ("spatial_layout",),
-            "FANTASY": ("spatial_layout",),
         }
         for owner, keys in consumers.items():
             for n in range(1, 4):
@@ -375,8 +438,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                                              "crowd-behavior-direction.md"), 3)]
         selected = {k for k, _ in expected}
         for owner, key in (("ACT", "crowd_behavior"), ("CAM", "crowd_behavior"),
-                           ("REAL", "crowd_layout"), ("MARTIAL", "multi_person"),
-                           ("FANTASY", "battlefield"), ("FANTASY", "long_take_battle")):
+                           ):
             for n in range(1, 4):
                 tid = f"N2D-P11-{owner}-T0{n}"
                 for ctx in ({}, {key: False}, {key: True}):
@@ -465,16 +527,15 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 with self.subTest(task=number, rule=rule):
                     self.assertRegex(body, rule)
 
-    def test_all_eight_horizontal_tasks_share_review_evidence_and_recovery_contract(self):
+    def test_all_seven_horizontal_tasks_share_review_evidence_and_recovery_contract(self):
         definitions = index(ROOT, "task-definitions.json", "tasks")
         packages = {
             "ACT": "acting-performance-design",
             "CAM": "cinematography-design",
             "BLOCK": "scene-blocking-design",
             "EDIT": "editing-and-transition-design",
-            "REAL": "realistic-combat-design",
-            "MARTIAL": "martial-combat-design",
-            "FANTASY": "fantasy-combat-design",
+            "FIGHT": "fight-scene-director",
+            "VFX": "visual-effects-design",
             "DIR": "director-narrative-design",
         }
         for package, slug in packages.items():
@@ -488,6 +549,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     + list(definition.get("optional_context_choices", {}))
                 )
             }
+            if package in ("FIGHT", "VFX"):
+                skill = resource("p11-horizontal-call-contract")["content"]
             self.assertTrue(condition_keys <= set(re.findall(r"[a-z][a-z0-9_]+", skill)))
             if slug in ("director-narrative-design", "cinematography-design", "scene-blocking-design",
                         "editing-and-transition-design"):
@@ -507,7 +570,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 with self.subTest(task=task_id, mode="base"):
                     base_ids = ids(task(task_id, context=context))
                     self.assertIn("p11-horizontal-call-contract", base_ids)
-                    self.assertIn("production-delivery-contract", base_ids)
+                    self.assertEqual("production-delivery-contract" in base_ids, package not in ("FIGHT", "VFX"))
                     self.assertEqual("n2d-p11-professional-review-evidence" in base_ids, number >= 2)
                     self.assertNotIn("n2d-p11-professional-review-contract", base_ids)
                     self.assertNotIn("workflow-anchors", base_ids)
@@ -576,44 +639,20 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             "n2d-p11-professional-review-contract",
         } <= ids(acting))
 
-    def test_vertical_t03_all_mechanisms_compose_without_mutual_exclusion(self):
-        all_three = task("N2D-P11-T03", context={
-            "real_action": True, "martial_action": True,
-            "fantasy_action": True, "style_fit": False,
-        })
-        self.assertTrue({
-            "n2d-p11-t03", "n2d-p11-cam-t01",
-            "n2d-p11-real-t01", "n2d-p11-martial-t01",
-            "n2d-p11-fantasy-t01", "style-translation",
-        } <= ids(all_three))
-
-        for enabled, expected in (
-            ("real_action", "n2d-p11-real-t01"),
-            ("martial_action", "n2d-p11-martial-t01"),
-            ("fantasy_action", "n2d-p11-fantasy-t01"),
-        ):
-            context = {
-                "real_action": False, "martial_action": False,
-                "fantasy_action": False, "style_fit": False,
-            }
-            context[enabled] = True
-            actual = ids(task("N2D-P11-T03", context=context))
-            self.assertIn(expected, actual)
-            for other in {
-                "n2d-p11-real-t01", "n2d-p11-martial-t01",
-                "n2d-p11-fantasy-t01",
-            } - {expected}:
-                self.assertNotIn(other, actual)
-
-        photography_only = task("N2D-P11-T03", context={
-            "real_action": False, "martial_action": False,
-            "fantasy_action": False, "style_fit": False,
-        })
-        self.assertTrue({"n2d-p11-t03", "n2d-p11-cam-t01"} <= ids(photography_only))
-        self.assertFalse({
-            "n2d-p11-real-t01", "n2d-p11-martial-t01",
-            "n2d-p11-fantasy-t01",
-        } & ids(photography_only))
+    def test_request_driven_action_selection(self):
+        for key in ("real_action", "martial_action", "fantasy_action"):
+            for value in (True, False):
+                with self.assertRaises(ConfigError):
+                    task("N2D-P11-T03", context={key: value, "style_fit": False})
+        for owner in ("FIGHT", "VFX"):
+            for mode in (1, 2, 3):
+                items = task(f"N2D-P11-{owner}-T0{mode}")["resources"]
+                self.assertEqual(len(items), len({i["id"] for i in items}))
+                self.assertFalse(any(i["path"].split("/")[0] in {
+                    "acting-performance-design", "editing-and-transition-design",
+                    "cinematography-design", "scene-blocking-design",
+                    "visual-effects-design" if owner == "FIGHT" else "fight-scene-director"
+                } for i in items))
 
     def test_specialist_tasks_load_their_actual_core_and_conditional_methods(self):
         camera = task("N2D-P11-CAM-T01", context={
@@ -628,40 +667,9 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             "n2d-p11-m07", "n2d-p11-tpl-state",
         } <= ids(camera))
 
-        realistic = task("N2D-P11-REAL-T01", context={
-            "body_motion": True, "dynamic_state": True,
-            "action_camera": True, "complex_action": True,
-            "camera_geometry": True,
-        })
-        self.assertTrue({
-            "n2d-p11-real-m01", "n2d-p11-real-m02",
-            "n2d-p11-real-m03", "n2d-p11-cam-m02",
-            "n2d-p11-combat-construction-and-load",
-            "n2d-p11-tpl-action",
-        } <= ids(realistic))
-
-        martial = task("N2D-P11-MARTIAL-T01", context={
-            "body_motion": True, "dynamic_state": True,
-            "action_camera": True, "multi_person": True,
-            "complex_action": True, "camera_geometry": True,
-        })
-        self.assertTrue({
-            "n2d-p11-martial-m01", "n2d-p11-martial-m02",
-            "n2d-p11-martial-m03", "n2d-p11-martial-m05",
-            "n2d-p11-cam-m02", "n2d-p11-tpl-action",
-        } <= ids(martial))
-
-        fantasy = task("N2D-P11-FANTASY-T01", context={
-            "spell_energy": True, "persistent_effect": True,
-            "dynamic_state": True, "action_camera": True,
-            "camera_geometry": True,
-        })
-        self.assertTrue({
-            "n2d-p11-fantasy-m01", "n2d-p11-fantasy-m02",
-            "n2d-p11-tpl-vfx", "n2d-p11-world-state-contract",
-            "n2d-p11-m07", "n2d-p11-fantasy-m03",
-            "n2d-p11-cam-m02",
-        } <= ids(fantasy))
+        self.assertTrue({"n2d-p11-fight-m01", "n2d-p11-fight-m02", "n2d-p11-fight-m03"}
+                        <= ids(task("N2D-P11-FIGHT-T01")))
+        self.assertTrue({"n2d-p11-vfx-m01", "n2d-p11-tpl-vfx"} <= ids(task("N2D-P11-VFX-T01")))
 
     def test_static_vfx_asset_and_ordinary_action_do_not_trigger_fantasy_or_combat(self):
         # Static visual-asset work stays in P10. It is not evidence of a
@@ -678,8 +686,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertFalse(any(x.startswith("n2d-p11-fantasy-") for x in p10_ids))
 
         ordinary = task("N2D-P11-T03", context={
-            "real_action": False, "martial_action": False,
-            "fantasy_action": False, "style_fit": False,
+            "style_fit": False,
         })
         self.assertFalse({
             "n2d-p11-real-t01", "n2d-p11-martial-t01",
@@ -707,21 +714,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                         self.assertIn(rule, body)
 
         for number in (1, 2, 3):
-            for package in ("REAL", "MARTIAL", "FANTASY"):
-                task_id = f"N2D-P11-{package}-T{number:02}"
-                required = task_id == "N2D-P11-MARTIAL-T01"
-                for ctx in ({}, {"complex_action": False}):
-                    check(task_id, ctx, required, package != "FANTASY")
-                check(task_id, {"complex_action": True}, True, True)
-                if package == "MARTIAL":
-                    check(task_id, {"mixed_mechanism": True}, required, True)
-                    check(task_id, {"multi_person": True}, True, True)
-                elif package == "FANTASY":
-                    check(task_id, {"dynamic_cast": True}, False, True)
-                    check(task_id, {"long_take_battle": True}, True, True)
-                    check(task_id, {"protective_feedback": True}, False, False)
-                else:
-                    check(task_id, {"multi_person": True}, False, True)
+            for package in ("FIGHT", "VFX"):
+                check(f"N2D-P11-{package}-T{number:02}", {}, False, False)
             check(f"N2D-P11-ACT-T{number:02}", {"action_template": True}, False, True)
 
     def test_action_and_vfx_templates_have_single_extractable_sources_and_real_consumers(self):
@@ -732,29 +726,17 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                          "storyboard-development/references/combat-construction-and-load.md")
         self.assertEqual(registry["n2d-p11-tpl-action"]["anchor"], "N2D-P11-TPL-ACTION")
         self.assertEqual(registry["n2d-p11-tpl-vfx"]["path"],
-                         "fantasy-combat-design/references/templates-and-review.md")
+                         "visual-effects-design/SKILL.md")
         self.assertEqual(registry["n2d-p11-tpl-vfx"]["anchor"], "N2D-P11-TPL-VFX")
         self.assertIn("N2D-P11-TPL-ACTION", action["content"])
         self.assertIn("N2D-P11-TPL-VFX", vfx["content"])
         self.assertIn("模板", action["content"])
-        self.assertIn("施术者/媒介/触发", vfx["content"])
-        self.assertIn("持续/消散及后态", vfx["content"])
-
-        action_consumers = (
-            task("N2D-P11-REAL-T01", context={"complex_action": True}),
-            task("N2D-P11-MARTIAL-T01", context={"complex_action": True}),
-            task("N2D-P11-FANTASY-T01", context={"complex_action": True}),
-        )
-        for assembled in action_consumers:
-            self.assertIn("n2d-p11-tpl-action", ids(assembled))
-        self.assertIn("n2d-p11-tpl-vfx", ids(task(
-            "N2D-P11-FANTASY-T01", context={"spell_energy": True})))
-
-        # The template is a separately extracted section, not a duplicate of
-        # the surrounding review module.
-        fantasy_review = resource("n2d-p11-fantasy-m07")["content"]
-        self.assertEqual(anchor_count(fantasy_review, "N2D-P11-TPL-VFX"), 0)
-        self.assertNotEqual(vfx["content"], fantasy_review)
+        for term in ("媒介", "遮挡", "光", "持续", "后态"):
+            self.assertIn(term, vfx["content"])
+        for n in (1, 2, 3):
+            self.assertIn(action["id"], ids(task(f"N2D-P11-ACT-T0{n}", context={"action_template": True})))
+            self.assertIn(vfx["id"], ids(task(f"N2D-P11-VFX-T0{n}")))
+            self.assertNotIn(vfx["id"], ids(task(f"N2D-P11-FIGHT-T0{n}")))
 
     def test_dir_output_templates_are_canonical_and_assembled_for_all_tasks(self):
         template = resource("n2d-p11-dir-output-templates")
@@ -990,7 +972,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             ("静态资产身份及实体事实", "`visual-asset-prompt-design`"),
             ("具体声音与后期执行", "`audio-editing-design`"),
             ("视频生成段及提示词编译", "`shot-prompt-design`"),
-            ("写实、武侠及玄幻动作机制", "REAL / MARTIAL / FANTASY"),
+            ("完整动作分镜 / 单独效果", "fight-scene-director / visual-effects-design"),
         )
         for object_name, owner in cases:
             with self.subTest(object=object_name):
@@ -1035,7 +1017,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         for task_id in ("DIR-T01", "DIR-T02", "DIR-T03"):
             self.assertIn(task_id, matrix)
         for owner in ("CAM", "ACT", "BLOCK", "EDIT", "P10", "P12", "P13",
-                      "REAL / MARTIAL / FANTASY", "DIR information boundary"):
+                      "fight-scene-director / visual-effects-design", "DIR information boundary"):
             self.assertIn(owner, matrix)
         self.assertIn("not evidence that a Harness run occurred", matrix)
         self.assertIn("does not execute or validate a model's judgment", matrix)
@@ -1054,8 +1036,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         scenarios = (
             task("N2D-P11-T02", context={"complex_space": True}),
             task("N2D-P11-T03", context={
-                "real_action": True, "martial_action": True,
-                "fantasy_action": True, "style_fit": True,
+                "style_fit": True,
             }),
             task("N2D-P11-BLOCK-T01", context={
                 "spatial_layout": True, "crowd_behavior": True,
@@ -1078,14 +1059,13 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
 
     def test_specialist_task_outputs_do_not_dispatch_sibling_task_execution(self):
         scenarios = (
-            task("N2D-P11-REAL-T01", context={"body_motion": True}),
-            task("N2D-P11-MARTIAL-T01", context={"body_motion": True}),
-            task("N2D-P11-FANTASY-T01", context={"spell_energy": True}),
+            task("N2D-P11-FIGHT-T01"),
+            task("N2D-P11-VFX-T01"),
         )
         for assembled in scenarios:
             assembled_ids = ids(assembled)
             self.assertFalse(any(re.fullmatch(
-                r"n2d-p11-(?:act|block|cam|edit|real|martial|fantasy)-t0[123]",
+                r"n2d-p11-(?:act|block|cam|edit|fight|vfx)-t0[123]",
                 item_id,
             ) for item_id in assembled_ids - {assembled["id"].lower()}))
 

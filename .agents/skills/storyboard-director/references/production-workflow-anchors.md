@@ -10,35 +10,34 @@
 | P13 | audio-editing-design | N2D-ENTRY-P13 | N2D-P13-T01—T04 | 配音、音效、音乐、剪辑声桥与声画预算覆盖 |
 | P14 | ai-production-prompt-development | N2D-ENTRY-P14 | N2D-P14-T01—T05 | 覆盖、连续性、引用展开、冲突审查和最终交付验收 |
 
-## P11 八个横向专业技能
+## P11 七个横向专业技能
 - acting-performance-design：人物可见表演及动作反应。
 - cinematography-design：机位、构图、光学和运镜。
 - scene-blocking-design：空间拓扑、站位、路径、轴线及群像。
 - editing-and-transition-design：镜间关系、切点、转场及节奏。
-- realistic-combat-design：写实动作因果、接触与反馈。
-- martial-combat-design：武侠动作、武器招式与节奏。
-- fantasy-combat-design：术法机制、特效反馈和规则连续性。
+- fight-scene-director：完整动作分镜及动作特效。
+- visual-effects-design：独立视觉效果设计。
 - director-narrative-design：导演剧本解读、叙事视角、观众信息与悬念、戏剧行动/节拍、观众情绪/张力、叙事时空、视觉修辞、类型媒介策略及 VO/OS 叙事功能。
 
-八个专业包均属于 横向专业能力，不构成额外阶段。`visual-asset-prompt-design`输入为用户明确授权的可读剧本文件、修订/版本及范围。`ai-production-prompt-development`负责制作域总审，不覆盖上游专业事实源；发现源设计错误时回到对应阶段技能修正，再复核实际受影响的下游。
+七个专业包均属于 横向专业能力，不构成额外阶段。`visual-asset-prompt-design`输入为用户明确授权的可读剧本文件、修订/版本及范围。`ai-production-prompt-development`负责制作域总审，不覆盖上游专业事实源；发现源设计错误时回到对应阶段技能修正，再复核实际受影响的下游。
 
 
 ## N2D-P11-HORIZONTAL-CALL-CONTRACT｜P11横向调用契约
 
-八个专业入口归属同一阶段 N2D-P11。完整技能名、入口和任务对照见 `references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING`。直接请求从选定专业入口执行；纵向五任务的前置关系只约束整场任务，不追加到专业任务。DIR 是导演叙事专业责任方，不取代 `storyboard-development` 的整场协调与最终取舍；局部请求直接进入 DIR 对应任务，不重跑五项纵向任务。不得把专业调用登记为新的阶段或冒充整场验收。
+七个专业入口归属同一阶段 N2D-P11。完整技能名、入口和任务对照见 `references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING`。直接请求从选定专业入口执行；纵向五任务的前置关系只约束整场任务，不追加到专业任务。DIR 是导演叙事专业责任方，不取代 `storyboard-development` 的整场协调与最终取舍；局部请求直接进入 DIR 对应任务，不重跑五项纵向任务。不得把专业调用登记为新的阶段或冒充整场验收。
 
 1. 核对工作线、正式剧本与授权、场镜范围、当前产物版本和相关资产。记录发起任务、未完成位置、原验收判据及引用关系。新设计无既有镜号时以剧本定位，禁止虚构版本。
 2. 读取目标技能入口、完整任务及装配说明。按 `task-definitions.json` 的完整任务ID核对实际条件键和取值，依据正文逐项判定。仅对确认不适用的可选条件省略或传假；未知不得当作假。条件同时成立时合并，出现新事实立即补读。通过 `resource-registry.json` 和既有提取器解析依赖、完整章节及模板。不得把一个包的条件名原样套给另一个包。
-3. 例如“听者反应”在表演任务核对 `dialogue_or_listening`；“只看焦点”在摄影任务核对 `optics_and_focus`；“远程护罩反馈”在玄幻任务核对 `protective_feedback`，不因反馈自动开启 `close_action`。共享资源只提供依据。确需另一专业作出决定时，另选该包任务及本次权限，禁止借读取依赖扩大授权。
+3. 例如“听者反应”在表演任务核对 `dialogue_or_listening`；“只看焦点”在摄影任务核对 `optics_and_focus`；“只改护盾光纹”调用 `visual-effects-design`，完整攻防则由 `fight-scene-director` 一次设计。共享资源只提供依据。确需另一专业作出决定时，另选该包任务及本次权限，禁止借读取依赖扩大授权。
 4. 纯诊断与审查（T02 `diagnosis` 模式、T03 `review` 模式）只交证据、影响及建议，并登记独立 `professional_review` artifact；T02以 `revision` 模式执行授权修订时不登记为独立诊断证据。涉及动态状态同时读取`storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`及实际状态源。只改获准的责任源，状态由其责任方确认。剧情或冻结设定冲突先交用户裁定。
 5. 例如`shot-prompt-design`发现人物跨镜无因换位，先区分原站位、镜头投影或编译引用错误。原站位问题调用 `N2D-P11-BLOCK-T02`，投影问题调用 `N2D-P11-CAM-T02`，仅编译错误留在`shot-prompt-design`。获准修复后按版本与 `project affected` 核对影响，只更新受影响引用，按原判据复验后恢复原任务及原位置。未修复时保留阻塞原因，不宣称已恢复。
 
 ### 横向条件资源的统一触发
 
-八个专业包的 T01/T02/T03 均必读本文件的 ``storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`` 锚点，使用同一实例、授权、暂停/恢复及完成契约。以下条件分别表达不同的资源需求，不得互相代替：
+项目侧为七个专业的实际调用读取本文件的 ``storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`` 锚点，使用同一实例、授权、暂停/恢复及完成契约。以下条件分别表达不同的资源需求，不得互相代替：
 
 - `cross_professional_review=true`：实际发生跨专业转交，或任何授权修订、影响分析、复验需要共享协作契约时，设为true并装配完整 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`（资源ID `n2d-p11-professional-review-contract`）；单专业只读诊断/审查本身不自动触发。
-- `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务时，装配完整 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`；本文件的横向调用契约已是所有八包任务的基础必读资源，不再重复装配整份 `workflow-anchors`。
+- `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务时，装配完整 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`；本文件的横向调用契约已是所有项目横向任务的基础必读资源，不再重复装配整份 `workflow-anchors`。
 - T02 `diagnosis` / T03 `review`：装配 `n2d-p11-professional-review-evidence` 并登记独立证据；T02 `revision` 模式不登记为只读诊断证据。
 
 ### DIR 跨阶段回退与原任务恢复

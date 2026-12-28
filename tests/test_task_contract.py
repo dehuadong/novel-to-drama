@@ -64,7 +64,7 @@ class TaskContract(unittest.TestCase):
         config, state = st.read(self.args[0]), st.read(self.path)
         parents = pc.definitions(config["scope"]["enabled_phases"])
         entries = pc.index(pc.ROOT, "task-definitions.json", "tasks")
-        self.assertEqual(len(parents), 53)
+        self.assertEqual(len(parents), 50)
         self.assertEqual(set(parents), set(entries))
         for tid, entry in entries.items():
             with self.subTest(task=tid):

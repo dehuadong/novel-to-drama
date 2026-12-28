@@ -40,7 +40,7 @@
 
 ## 落稿与复验
 
-从入口状态顺推刺激、注意或重心变化、行动与发声、反馈和余态。短动作服从物理或已确认世界机制，不为填时拉长。镜外行为只接连续性，焦外只写可辨轮廓和动作。群像和路径交 `scene-blocking-design`，焦点和运动交 `cinematography-design`，反应窗口交 `editing-and-transition-design`。对抗机制按写实、武侠、玄幻分别交 `realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design`。
+从入口状态顺推刺激、注意或重心变化、行动与发声、反馈和余态。短动作服从物理或已确认世界机制，不为填时拉长。镜外行为只接连续性，焦外只写可辨轮廓和动作。群像和路径交 `scene-blocking-design`，焦点和运动交 `cinematography-design`，反应窗口交 `editing-and-transition-design`。对抗机制交 `fight-scene-director`，独立效果交 `visual-effects-design`。
 
 在原场稿标剧本位置与角色资产 ID。写节拍必读 `storyboard-development/references/director-decision-and-beats.md#N2D-P11-TPL-BEAT`，展开动作必读 `storyboard-development/references/combat-construction-and-load.md#N2D-P11-TPL-ACTION`，逐镜必读 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT`。内部分析不投喂。`shot-prompt-design` 按核实的模型契约转译可见过程和同步要求，不删因果或调换顺序。
 

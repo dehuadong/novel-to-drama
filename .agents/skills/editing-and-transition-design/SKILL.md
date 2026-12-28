@@ -54,7 +54,7 @@ description: 依据获准剧本与导演节拍初建剪辑方案，结合已有�
 | cross_professional_review | 跨专业转交、任何授权修订/影响分析或复验，`storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
 | upstream_recovery | 跨阶段回退或恢复，`storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`；横向实例/恢复规则沿用基础必读契约 |
 
-普通硬切按基础转场选型，无声音关系时不新增声画方案。涉及专项动作时，按已确定的表现机制选用 `realistic-combat-design/SKILL.md#N2D-ENTRY-P11-REAL`、`martial-combat-design/SKILL.md#N2D-ENTRY-P11-MARTIAL` 或 `fantasy-combat-design/SKILL.md#N2D-ENTRY-P11-FANTASY`，完整读取适用方法。剪辑不能代替动作判据。
+普通硬切按基础转场选型，无声音关系时不新增声画方案。涉及专项动作时，按已确定的表现机制选用 `fight-scene-director`，独立效果交 `visual-effects-design`。剪辑不能代替动作判据。
 
 ## 输入、输出与职责边界
 

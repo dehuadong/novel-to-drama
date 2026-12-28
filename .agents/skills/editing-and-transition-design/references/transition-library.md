@@ -92,7 +92,7 @@
 
 ## 五、动作专项与生成交接
 
-动作专项转场按已确定的表现机制分别进入 `realistic-combat-design/SKILL.md#N2D-ENTRY-P11-REAL`、`martial-combat-design/SKILL.md#N2D-ENTRY-P11-MARTIAL` 或 `fantasy-combat-design/SKILL.md#N2D-ENTRY-P11-FANTASY`。动作专业判断专项甩镜、遮挡、爆闪、视线盲区或升降揭示是否成立。剪辑只在获准范围内选取动作前后可读节点，核对方向、结果、反应与下镜入口。若依赖的机制未获确认，保留明确的动作结果与基础切换，不能借转场创造新能力、位移或事件。
+动作中的转场由 `fight-scene-director` 设计，独立效果交 `visual-effects-design`。动作专业判断专项甩镜、遮挡、爆闪、视线盲区或升降揭示是否成立。剪辑只在获准范围内选取动作前后可读节点，核对方向、结果、反应与下镜入口。若依赖的机制未获确认，保留明确的动作结果与基础切换，不能借转场创造新能力、位移或事件。
 
 跨生成段或隐藏缝必须读取 `continuity-and-boundaries.md#N2D-P11-EDIT-M04` 和 `shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`。核对实际镜头、相位和 `shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-TPL-BOUNDARY`。段内可以换镜，同镜可以跨段，面板数不能决定切点。禁止用技巧绕过禁切区或把模拟连续写成真实连续。
 

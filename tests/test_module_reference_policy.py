@@ -6,28 +6,27 @@ from anchor_utils import heading_anchors
 ROOT = Path(__file__).resolve().parents[1]
 BARE_MODULE = re.compile(r"(?<![A-Za-z0-9_-])M[0-9]{2}(?![A-Za-z0-9_-])")
 VERTICAL_TASK_ID = re.compile(r"^N2D-P(?:0[A-B]|[0-9]|1[0-4])-T[0-9]{2}$")
-P11_HORIZONTAL_PACKS = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY", "DIR")
+P11_HORIZONTAL_PACKS = ("ACT", "CAM", "BLOCK", "EDIT", "FIGHT", "VFX", "DIR")
 P11_HORIZONTAL_TASK_ID = re.compile(
-    r"^N2D-P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-T[0-9]{2}$"
+    r"^N2D-P11-(?:ACT|CAM|BLOCK|EDIT|FIGHT|VFX|DIR)-T[0-9]{2}$"
 )
 VERTICAL_MODULE_ANCHOR = re.compile(r"^N2D-P(?:[0-9]|1[0-4])-M[0-9]{2}$")
 P11_HORIZONTAL_MODULE_ANCHOR = re.compile(
-    r"^N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-M[0-9]{2}$"
+    r"^N2D-P11-(ACT|CAM|BLOCK|EDIT|FIGHT|VFX|DIR)-M[0-9]{2}$"
 )
 MODULE_DECLARATION = re.compile(
     r"(?m)^(?:<!-- (?P<comment>N2D-P(?:[0-9]|1[0-4])-M[0-9]{2}|"
-    r"N2D-P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-M[0-9]{2}) -->"
+    r"N2D-P11-(?:ACT|CAM|BLOCK|EDIT|FIGHT|VFX|DIR)-M[0-9]{2}) -->"
     r"|锚点：\x60(?P<label>N2D-P(?:[0-9]|1[0-4])-M[0-9]{2}|"
-    r"N2D-P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-M[0-9]{2})\x60)$"
+    r"N2D-P11-(?:ACT|CAM|BLOCK|EDIT|FIGHT|VFX|DIR)-M[0-9]{2})\x60)$"
 )
 P11_HORIZONTAL_SKILLS = {
     "ACT": "acting-performance-design",
     "CAM": "cinematography-design",
     "BLOCK": "scene-blocking-design",
     "EDIT": "editing-and-transition-design",
-    "REAL": "realistic-combat-design",
-    "MARTIAL": "martial-combat-design",
-    "FANTASY": "fantasy-combat-design",
+    "FIGHT": "fight-scene-director",
+    "VFX": "visual-effects-design",
     "DIR": "director-narrative-design",
 }
 
@@ -118,9 +117,9 @@ class ModuleReferencePolicyTests(unittest.TestCase):
             "N2D-P11-CAM-M07",
             "N2D-P11-BLOCK-M04",
             "N2D-P11-EDIT-M06",
-            "N2D-P11-REAL-M03",
-            "N2D-P11-MARTIAL-M05",
-            "N2D-P11-FANTASY-M07",
+            "N2D-P11-FIGHT-M03",
+            "N2D-P11-FIGHT-M05",
+            "N2D-P11-VFX-M01",
             "N2D-P14-M05",
         )
         invalid = (

@@ -40,7 +40,7 @@ class DirOutputTemplateContractTests(unittest.TestCase):
         self.assertNotIn(r"\n", self.template)
         self.assertNotRegex(
             self.template,
-            r"(?<![A-Za-z0-9_-])(?:DIR|ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|T0[123])(?![A-Za-z0-9_-])",
+            r"(?<![A-Za-z0-9_-])(?:DIR|ACT|CAM|BLOCK|EDIT|FIGHT|VFX|T0[123])(?![A-Za-z0-9_-])",
         )
         expected = {
             "3": ("剧本消费", "关键解释", "未覆盖范围"),

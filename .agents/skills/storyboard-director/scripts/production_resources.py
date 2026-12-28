@@ -107,15 +107,15 @@ def extract(text, anchor, include_nested_anchors=False):
         # Keep package-local templates/subanchors, but stop at the next
         # vertical task/module or horizontal P11 package task/module.
         ids = (r"N2D-(?:"
-               r"ENTRY-P\d+(?:-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR))?"
+               r"ENTRY-P\d+(?:-(?:ACT|CAM|BLOCK|EDIT|FIGHT|VFX|DIR))?"
                r"|P\d+-(?:T|M)\d+"
-               r"|P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-(?:T|M)\d+"
+               r"|P11-(?:ACT|CAM|BLOCK|EDIT|FIGHT|VFX|DIR)-(?:T|M)\d+"
                r")\b")
         next_anchor = re.compile(r"^\s*(?:<!--\s*" + ids + r"|#{1,6}\s+" + ids + r")")
     else:
         # Non-nested extraction stops at the next visible anchor, including
         # package-local subanchors, preserving the legacy false-mode behavior.
-        ids = r"N2D-(?:ENTRY-P\d+(?:-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR))?|P\d+)\b"
+        ids = r"N2D-(?:ENTRY-P\d+(?:-(?:ACT|CAM|BLOCK|EDIT|FIGHT|VFX|DIR))?|P\d+)\b"
         next_anchor = re.compile(r"^\s*(?:<!--\s*" + ids + r"|#{1,6}\s+" + ids + r")")
     later_anchors = [i for i in visible if i > (heading_hits[0][0] if heading_hits else comment_hits[0]) and next_anchor.search(lines[i])]
     if later_anchors:

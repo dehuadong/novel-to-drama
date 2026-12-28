@@ -35,8 +35,7 @@ class HeadingAnchorExtractionTests(unittest.TestCase):
 P10_P14_SKILLS = {
     "visual-asset-prompt-design", "storyboard-director", "storyboard-development",
     "acting-performance-design", "cinematography-design", "scene-blocking-design",
-    "editing-and-transition-design", "realistic-combat-design", "martial-combat-design",
-    "fantasy-combat-design", "director-narrative-design", "shot-prompt-design",
+    "editing-and-transition-design", "fight-scene-director", "visual-effects-design", "director-narrative-design", "shot-prompt-design",
     "audio-editing-design", "ai-production-prompt-development",
 }
 NON_ANCHOR_N2D_TOKENS = {"N2D-P11", "N2D-RECORD", "N2D-SKILL-REF", "N2D-P10-Txx", "N2D-P10-TPL-"}

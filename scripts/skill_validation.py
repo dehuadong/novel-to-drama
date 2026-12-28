@@ -104,6 +104,8 @@ def validate_skills(root, skills_dir=None):
             "cinematography-design": "N2D-ENTRY-P11-CAM",
             "scene-blocking-design": "N2D-ENTRY-P11-BLOCK",
             "editing-and-transition-design": "N2D-ENTRY-P11-EDIT",
+            "fight-scene-director": "N2D-ENTRY-P11-FIGHT",
+            "visual-effects-design": "N2D-ENTRY-P11-VFX",
             "realistic-combat-design": "N2D-ENTRY-P11-REAL",
             "martial-combat-design": "N2D-ENTRY-P11-MARTIAL",
             "fantasy-combat-design": "N2D-ENTRY-P11-FANTASY",

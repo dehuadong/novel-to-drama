@@ -46,7 +46,7 @@
 |空间与群像|`scene-blocking-design` 核站位和信息可达性。|
 |画面可见性|`cinematography-design` 核遮挡、焦点和运动。|
 |切点与组接|`editing-and-transition-design` 核反应窗口。|
-|对抗机制|按写实、武侠、玄幻分别交 `realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design`，只提供可见反应。|
+|对抗机制|交 `fight-scene-director`，独立效果交 `visual-effects-design`，只提供可见反应。|
 |声音|`visual-asset-prompt-design` 核身份，`audio-editing-design` 核配音制作，表演只给发声意图。|
 |生成段转译|`shot-prompt-design` 核批准的可见行为是否漏写。|
 

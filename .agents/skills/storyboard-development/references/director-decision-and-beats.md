@@ -32,7 +32,7 @@
 |真实空间能否成立|调用 `scene-blocking-design` 核路径、遮挡、群像与承托|位置与交接是否支持节拍|
 |能否看清关键证据|调用 `cinematography-design`，摄影与镜头语言专业判断机位、光学、光影与投影|比较可见性和叙事代价，不指定技术配方|
 |观察何时转移|调用 `editing-and-transition-design`，剪辑专业判断组接、切点和转场|核对持续区间、禁切条件及授权|
-|因果与结果能否实现|按相位分别调用 `realistic-combat-design` 判断身体受力、`martial-combat-design` 判断武侠交锋、`fantasy-combat-design` 判断超自然作用|可同时命中。普通走动和递物由表演与调度处理，不按题材强选机制|
+|因果与结果能否实现|完整动作交 `fight-scene-director`，独立效果交 `visual-effects-design`|普通走动和递物由表演与调度处理，不按题材强选机制|
 
 生成段与时间域交 `shot-prompt-design`，后期声音交 `audio-editing-design`。协调者不替专业包裁定技术可行性。
 

@@ -8,7 +8,7 @@ import re
 from production_state import (Error, atomic, checked_state, config, lock, read, read_script,
                               _preview, _snapshot)
 from production_decisions import decision_for, project_readiness, spec_evidence
-from production_records import UNIT, workline
+from production_records import RETIRED_ACTION_TASKS, UNIT, workline
 from production_resources import resolve_execution_model
 
 BRIEF = "00_立项包.md"
@@ -454,7 +454,7 @@ def image_finding(report, detail, diagnostic):
         issue[key] = diagnostic[key]
 
 
-def replay_requests(text, tasks, current=None):
+def replay_requests(text, tasks, current=None, *, history_only=False):
     """Read only recheck inputs, never an estimate or a prior verdict."""
     from production_state import HORIZONTAL_ID
     requests = {}
@@ -481,12 +481,19 @@ def replay_requests(text, tasks, current=None):
 
     for block in text.split("\n### ")[1:]:
         tid, _, kind = block.splitlines()[0].partition(" · ")
-        if tid not in tasks or not kind.startswith("复验 · "):
+        if not kind.startswith("复验 · "):
+            continue
+        if history_only:
+            if tid not in RETIRED_ACTION_TASKS:
+                continue
+        elif tid in RETIRED_ACTION_TASKS:
+            raise Error("HISTORICAL_TASK_UNVERIFIED", f"{tid} 需使用原版本安装集隔离复验")
+        elif tid not in tasks:
             continue
         line = next((s for s in block.splitlines() if s.startswith("复算输入 · ")), None)
         if line:
             remember(tid, json.loads(line.split(" · ", 1)[1]))
-    if current and current[0] in tasks:
+    if not history_only and current and current[0] in tasks:
         remember(*current)
     return requests
 

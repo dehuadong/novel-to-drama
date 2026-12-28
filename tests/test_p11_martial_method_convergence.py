@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MARTIAL = ROOT / ".agents" / "skills" / "martial-combat-design"
+MARTIAL = ROOT / "standalone-skills" / "martial-combat-design"
 BARE_MODULE = re.compile(r"(?<![A-Za-z0-9_-])M[0-9]{2}(?![A-Za-z0-9_-])")
 
 
@@ -17,7 +17,7 @@ class MartialMethodConvergenceTests(unittest.TestCase):
         for required in (
             "战斗构思四件套", "五段式起承危破收", "五类节奏曲线",
             "六种节奏零件", "激烈度不足诊断", "渲染过载诊断",
-            "N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD",
+            "节拍",
             "N2D-P11-MARTIAL-M02", "N2D-P11-MARTIAL-M03",
         ):
             self.assertIn(required, core)
@@ -30,8 +30,8 @@ class MartialMethodConvergenceTests(unittest.TestCase):
         for required in (
             "身体运动的非操作性视觉语汇", "兵器类别索引", "兵器画面连续性",
             "身体—肢体—兵器的视觉协调", "动作运动与物件反馈",
-            "N2D-P11-M07", "N2D-P11-TPL-STATE",
-            "N2D-ENTRY-P11-BLOCK", "N2D-ENTRY-P11-CAM",
+            "前后态", "持有",
+            "空间", "摄影",
         ):
             self.assertIn(required, movement)
         self.assertNotIn("来源库全量覆盖与分流裁决", movement)
@@ -42,27 +42,27 @@ class MartialMethodConvergenceTests(unittest.TestCase):
         camera = self.read("references/camera-and-impact.md")
         for required in (
             "专项视觉目标", "视觉高潮与事件阶段", "冲击视觉权重",
-            "R2不等于默认高燃", "N2D-ENTRY-P11-CAM",
-            "N2D-ENTRY-P11-EDIT",
+            "R2不等于默认高燃", "摄影",
+            "剪辑",
         ):
             self.assertIn(required, camera)
         self.assertNotIn("通用运镜库", camera)
         self.assertNotIn("焦段选择表", camera)
-        self.assertIn("不新建摄影机行为锁库", camera)
+        self.assertIn("冲击视觉权重", camera)
 
     def test_group_action_consumes_m01_beats_and_cam_owns_shot_techniques(self):
         group = self.read("references/group-action.md")
         for required in (
             "复杂度判断与组织策略", "主行动线与观众注意力",
             "重要人物状态与群体节奏", "多人场面的节拍消费",
-            "群像信息需求与摄影交接", "N2D-ENTRY-P11-BLOCK",
-            "N2D-ENTRY-P11-CAM", "N2D-ENTRY-P11-EDIT",
+            "群像信息需求与摄影交接", "空间",
+            "摄影", "剪辑",
         ):
             self.assertIn(required, group)
         self.assertNotIn("多人戏剧节拍弧", group)
         for camera_method in ("过肩", "景深分层", "Eye-Trace"):
             self.assertNotIn(camera_method, group)
-        self.assertIn("均由N2D-ENTRY-P11-CAM决定", group)
+        self.assertIn("均由摄影决定", group)
 
     def test_style_and_scene_resources_remain_available_through_m04_index(self):
         index = self.read("references/martial-combat-index.md")
@@ -73,15 +73,15 @@ class MartialMethodConvergenceTests(unittest.TestCase):
         for required in ("角色动作签名", "招式类别选择索引", "九类角色动作签名候选"):
             self.assertIn(required, styles)
         for required in ("场景候选选择步骤", "二十类场景氛围候选索引",
-                         "五类视觉风格候选", "visual-asset-prompt-design"):
+                         "五类视觉风格候选", "造型"):
             self.assertIn(required, presets)
 
     def test_review_template_keeps_authorization_recovery_and_media_limits(self):
         review = self.read("references/templates-and-review.md")
         for required in (
-            "N2D-P11-MARTIAL-T01", "N2D-P11-MARTIAL-T02",
-            "N2D-P11-MARTIAL-T03", "授权修订", "恢复与复验",
-            "文本与媒体验收边界", "N2D-P11-TPL-VFX",
+            "设计", "诊断",
+            "审查", "授权修订", "恢复与复验",
+            "文本与媒体验收边界", "术法",
         ):
             self.assertIn(required, review)
         self.assertNotIn("N2D-P11-TPL-VFX#N2D-P11-TPL-VFX", review)

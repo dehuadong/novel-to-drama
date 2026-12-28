@@ -37,7 +37,7 @@ class P11M01DirBoundaryTests(unittest.TestCase):
             "专业方案冲突与导演取舍", "N2D-P11-M07",
             "事实冲突", "专业可行性冲突", "表达取舍冲突", "权限冲突",
             "导演叙事专业判断归 `director-narrative-design`",
-            "realistic-combat-design", "martial-combat-design", "fantasy-combat-design",
+            "fight-scene-director", "visual-effects-design",
         ):
             with self.subTest(required=required):
                 self.assertIn(required, self.m01)

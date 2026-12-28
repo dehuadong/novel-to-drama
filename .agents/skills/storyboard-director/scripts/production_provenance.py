@@ -24,7 +24,7 @@ _TYPE_REQUIREMENTS = {
     "style": (("选型", "转译"), ("已选", "卡"), ("版本",), ("媒介",), ("确认",), ("例外",)),
     "asset_prompt": (("模板", "方法"), ("剧本",), ("设计",), ("继承", "母版", "变体"), ("参考",), ("状态",)),
     "white_block": (("触发", "WB"), ("入口", "来源"), ("继承", "不继承")),
-    "storyboard": (("DIR", "CAM", "BLOCK", "ACT", "EDIT", "REAL", "MARTIAL", "FANTASY", "导演", "摄影", "调度", "表演", "剪辑", "动作"), ("剧本",), ("版本",)),
+    "storyboard": (("DIR", "CAM", "BLOCK", "ACT", "EDIT", "FIGHT", "VFX", "视觉特效", "导演", "摄影", "调度", "表演", "剪辑", "动作"), ("剧本",), ("版本",)),
     "panels": (("类型",), ("用途",), ("验证", "核验"), ("不能验证", "不验证", "盲区"), ("投喂",)),
     "review": (("被审",), ("版本",), ("判据", "方法"), ("证据",), ("结论",), ("责任", "复验")),
     "video": (("生成段",), ("场", "镜", "相位"), ("版本",), ("模型",), ("画幅",), ("模式",)),
@@ -67,7 +67,7 @@ def artifact_type_category(artifact_kind, path_hint=""):
 
 _CLAIM = re.compile(
     r"(?P<skill>[a-z][a-z0-9-]*)\s*/\s*(?P<task>N2D-P\d{2}(?:-[A-Z]+)?-T\d{2})"
-    r"\s*(?:→|->)\s*(?P<path>[a-z][a-z0-9-]*/references/[\w.-]+\.md)"
+    r"\s*(?:→|->)\s*(?P<path>[a-z][a-z0-9-]*/references/[\w.-]+\.md|visual-effects-design/SKILL\.md)"
     r"\s*(?:#|§|的)\s*(?P<anchor>N2D-[A-Z0-9]+(?:-[A-Z0-9]+)*)")
 _LOCAL = re.compile(r"^\s*(?:>\s*)?(?:[-*]\s*)?(?:\*\*)?(?:本节|本对象)权威源(?:\*\*)?\s*[:：]\s*(.*)$")
 
@@ -131,6 +131,7 @@ def _producer(tid, category, kind, path, rows):
 
 def _authority(text, kind, path, *, contexts, installation, project, state, workline, rows, evidence):
     from production_resources import ROOT, index, authority_method, dependency_order
+    from production_records import RETIRED_ACTION_TASKS
     from production_state import HORIZONTAL_ID
     root = ROOT if installation is None else installation
     if installation is not None:
@@ -157,6 +158,10 @@ def _authority(text, kind, path, *, contexts, installation, project, state, work
         try:
             if not tid:
                 raise ValueError("expected skill / full task → skill/references/file.md#anchor")
+            if tid in RETIRED_ACTION_TASKS and tid not in tasks:
+                raise ValueError(f"{tid} 历史来源未核，需匹配的原版本安装集")
+            if claim["path"] == "visual-effects-design/SKILL.md" and claim["anchor"] != "N2D-P11-TPL-VFX":
+                raise ValueError("expected the registered VFX method")
             method = authority_method(tasks, registry, claim["skill"], tid, claim["path"], claim["anchor"],
                                       root=root, contexts=contexts.get(tid, ()), project=project,
                                       state=state, workline=workline)

@@ -6,8 +6,7 @@ SKILLS = ROOT / ".agents" / "skills"
 
 PROFESSIONAL = (
     "acting-performance-design", "cinematography-design", "scene-blocking-design",
-    "editing-and-transition-design", "realistic-combat-design", "martial-combat-design",
-    "fantasy-combat-design", "director-narrative-design",
+    "editing-and-transition-design", "fight-scene-director", "visual-effects-design", "director-narrative-design",
 )
 STAGES = (
     "visual-asset-prompt-design", "storyboard-development", "shot-prompt-design",
@@ -20,6 +19,11 @@ class ProductionNaturalLanguageRoutingContractTests(unittest.TestCase):
         for name in PROFESSIONAL:
             text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
             with self.subTest(skill=name):
+                if name in ("fight-scene-director", "visual-effects-design"):
+                    self.assertNotIn("storyboard-director/", text)
+                    self.assertRegex(text, "authorized revision|获准修订")
+                    self.assertRegex(text, "Leave the draft intact|保留原稿")
+                    continue
                 self.assertIn("**自然语言局部修订入口。**", text)
                 self.assertIn("p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING", text)
                 self.assertIn("对象、版本及修改层", text)

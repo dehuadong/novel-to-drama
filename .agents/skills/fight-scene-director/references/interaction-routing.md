@@ -1,4 +1,4 @@
-# Clarify only what changes the scene
+# N2D-P11-FIGHT-M05｜Clarify only what changes the scene
 
 If the user is exploring, offer a concrete choice in their language.
 

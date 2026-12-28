@@ -172,8 +172,8 @@ else:
                 "storyboard-director", "visual-asset-prompt-design", "storyboard-development",
                 "shot-prompt-design", "audio-editing-design", "ai-production-prompt-development",
                 "acting-performance-design", "cinematography-design", "scene-blocking-design",
-                "editing-and-transition-design", "realistic-combat-design",
-                "martial-combat-design", "fantasy-combat-design", "director-narrative-design",
+                "editing-and-transition-design", "fight-scene-director",
+                "visual-effects-design", "director-narrative-design",
             )
             for skill_id in required:
                 shutil.copytree(ROOT / ".agents" / "skills" / skill_id, skills / skill_id)

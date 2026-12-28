@@ -556,7 +556,7 @@ class P10Resources(unittest.TestCase):
                       {"character_board": "char-4", "group_board": True, "scene_design": True}]:
             check(review, p10_context(review, flags), [style, identity])
         check("N2D-P11-T01", {}, [style])
-        actions = dict(real_action=False, martial_action=False, fantasy_action=False)
+        actions = {}
         for enabled in (False, True):
             check("N2D-P11-T03", dict(actions, style_fit=enabled), [style] if enabled else [])
         with self.assertRaises(ConfigError):
