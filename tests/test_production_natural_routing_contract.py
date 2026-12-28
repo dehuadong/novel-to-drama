@@ -19,7 +19,10 @@ class ProductionNaturalLanguageRoutingContractTests(unittest.TestCase):
         for name in PROFESSIONAL:
             text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
             with self.subTest(skill=name):
-                if name in ("fight-scene-director", "visual-effects-design"):
+                if name == "director-narrative-design":
+                    for phrase in ("无需建项", "同版获准原文", "只问会改变结果的缺项", "版本与授权"):
+                        self.assertIn(phrase, text)
+                if name in ("director-narrative-design", "fight-scene-director", "visual-effects-design"):
                     self.assertNotIn("storyboard-director/", text)
                     self.assertRegex(text, "authorized revision|获准修订")
                     self.assertRegex(text, "Leave the draft intact|保留原稿")
