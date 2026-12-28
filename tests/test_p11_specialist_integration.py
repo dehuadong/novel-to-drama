@@ -70,6 +70,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
 
     def test_whole_method_requires_unique_identity_and_actual_task_use(self):
         from production_resources import authority_method
+        from production_state import _snapshot
         tasks = index(ROOT, "task-definitions.json", "tasks")
         registry = index(ROOT, "resource-registry.json", "resources")
         key = "n2d-p11-fight-m02"
@@ -95,7 +96,9 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             self.assertEqual(error.exception.code, "METHOD_LOCATION_MISMATCH")
         result = resolve(registry)
         self.assertEqual(result["resource"], key)
-        self.assertEqual(result["size"], len(resource(key)["content"]))
+        content = (ROOT / ".agents/skills" / row["path"]).read_text(encoding="utf-8")
+        self.assertEqual(result["revision"], _snapshot(content))
+        self.assertEqual(result["size"], len(content))
 
     def test_only_local_files_are_needed_for_action_and_effect_methods(self):
         import tempfile
