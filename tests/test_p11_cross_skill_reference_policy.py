@@ -155,7 +155,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                     else:
                         target = SKILL_ROOT / name
                     self.assertTrue(target.is_file(), link.group())
-                    self.assertEqual(anchor_count(target.read_text(encoding="utf-8"), anchor),
+                    self.assertEqual(location_count(target, anchor),
                                      1, link.group())
 
     def test_block_delivery_binds_the_actual_templates_and_evidence(self):
@@ -197,8 +197,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
             self.assertEqual(reviewed_reference_errors(path, body, targets), [])
             for rid in required:
                 target = targets[rid]
-                source = (SKILL_ROOT / target["path"]).read_text(encoding="utf-8")
-                self.assertEqual(anchor_count(source, target["anchor"]), 1)
+                self.assertEqual(location_count(SKILL_ROOT / target["path"], target["anchor"]), 1)
                 self.assertIn(f"`{target['path']}#{target['anchor']}`", body)
             self.assertNotRegex(body, r"(?<![A-Za-z0-9_-])(?:DIR|CAM|BLOCK|EDIT|ACT|FIGHT|VFX|[TM]\d\d)\b")
             self.assertNotRegex(body, r"(?<!#)N2D-P(?:10|12)-|(?<!#)N2D-P11-(?!BLOCK-)")
@@ -328,7 +327,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                             "emotion_recipe_lookup": "emotion-recipes"}.items():
             self.assertIn(targets["n2d-p11-act-" + suffix].removeprefix(root.name + "/"), rows.get(key, ""))
 
-    def test_act_facial_methods_resolve_each_other_and_both_review_callers(self):
+    def test_act_facial_methods_resolve_each_other_and_scene_review(self):
         root = SKILL_ROOT / "acting-performance-design/references"
         targets = {
             "facs-and-micro-expression.md": "N2D-P11-ACT-M05",
@@ -340,10 +339,9 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
             self.assertEqual(anchor_count(source, anchor), 1)
             links = re.findall(r"(facs-[a-z-]+\.md)(?:#([A-Z0-9-]+))?", source)
             self.assertEqual(set(links), {(path, key) for path, key in targets.items() if path != name})
-        for caller in ("professional-review-contract.md", "storyboard-and-state-templates.md"):
-            body = (SKILL_ROOT / "storyboard-development/references" / caller).read_text(encoding="utf-8")
-            self.assertIn("acting-performance-design/references/facs-and-micro-expression.md#N2D-P11-ACT-M05",
-                          body)
+        scene = SKILL_ROOT / "storyboard-development/references/storyboard-and-state-templates.md"
+        self.assertIn("acting-performance-design/references/facs-and-micro-expression.md#N2D-P11-ACT-M05",
+                      scene.read_text(encoding="utf-8"))
 
     def test_director_condition_methods_link_to_their_actual_sources(self):
         root = SKILL_ROOT / "director-narrative-design" / "references"
@@ -457,7 +455,6 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
 
         package = SKILL_ROOT / "storyboard-development"
         entry = (package / "SKILL.md").read_text(encoding="utf-8")
-        director = (package / "references/director-decision-and-beats.md").read_text(encoding="utf-8")
         targets = (
             (1, "director-narrative-design", "DIR"),
             (2, "scene-blocking-design", "BLOCK"),
@@ -480,7 +477,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                 block = resource(f"n2d-p11-t0{5 if mode == 3 else number}")["content"]
                 self.assertIn(block, entry)
                 if number == 1 and mode == 2:
-                    block = director
+                    block = resource("n2d-p11-t05")["content"]
                 with self.subTest(target=target):
                     self.assertTrue(bound(block, skill, target))
                     self.assertFalse(bound(block.replace(f"调用 `{skill}`", ""), skill, target))
@@ -525,23 +522,26 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
         source = (root / "storyboard-and-state-templates.md").read_text(encoding="utf-8")
         scene = section_by_anchor(source, "N2D-P11-M09")
         contract = (root / "professional-review-contract.md").read_text(encoding="utf-8")
+        for skill in P11_SKILLS - {"storyboard-development"}:
+            self.assertNotIn(f"调用 `{skill}`", contract)
+            self.assertNotIn(f"{skill}/references/", contract)
         for text in (scene, contract):
             self.assertNotRegex(text, r"(?<![A-Za-z0-9_-])(?:DIR|ACT|BLOCK|CAM|EDIT|FIGHT|VFX|[TM]\d\d)(?![A-Za-z0-9_-])")
-            for skill in sorted(P11_SKILLS - {"storyboard-development"}):
-                with self.subTest(skill=skill):
-                    calls = [line for line in text.splitlines() if f"调用 `{skill}`" in line]
-                    self.assertEqual(len(calls), 1)
-                    refs = [m for m in LOGICAL_REFERENCE.finditer(calls[0]) if m["target"] == skill]
-                    entries = [m["anchor"] for m in refs if m["skill_file"]]
-                    self.assertEqual(len(entries), 1)
-                    self.assertRegex(entries[0] or "", r"^#N2D-P11-[A-Z]+-T03$")
-                    if skill in ("fight-scene-director", "visual-effects-design"):
-                        self.assertIn("核", calls[0])
-                    else:
-                        self.assertTrue(any(m["file"] and "review" in m["file"] for m in refs))
-                    for ref in refs:
-                        target = SKILL_ROOT / skill / ("references/" + ref["file"] if ref["file"] else "SKILL.md")
-                        self.assertEqual(location_count(target, ref["anchor"][1:]), 1)
+        for skill in sorted(P11_SKILLS - {"storyboard-development"}):
+            with self.subTest(skill=skill):
+                calls = [line for line in scene.splitlines() if f"调用 `{skill}`" in line]
+                self.assertEqual(len(calls), 1)
+                refs = [m for m in LOGICAL_REFERENCE.finditer(calls[0]) if m["target"] == skill]
+                entries = [m["anchor"] for m in refs if m["skill_file"]]
+                self.assertEqual(len(entries), 1)
+                self.assertRegex(entries[0] or "", r"^#N2D-P11-[A-Z]+-T03$")
+                if skill in ("fight-scene-director", "visual-effects-design"):
+                    self.assertIn("核", calls[0])
+                else:
+                    self.assertTrue(any(m["file"] and "review" in m["file"] for m in refs))
+                for ref in refs:
+                    target = SKILL_ROOT / skill / ("references/" + ref["file"] if ref["file"] else "SKILL.md")
+                    self.assertEqual(location_count(target, ref["anchor"][1:]), 1)
 
     def test_shared_p11_contracts_are_registered_with_exact_anchors(self):
         import json
@@ -559,9 +559,9 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                 self.assertEqual(registry[resource_id]["anchor"], anchor)
                 self.assertEqual(registry[resource_id]["path"], path)
                 target = SKILL_ROOT / path
-                self.assertEqual(anchor_count(target.read_text(encoding="utf-8"), anchor), 1)
+                self.assertEqual(location_count(target, anchor), 1)
                 assembled = resource(resource_id)["content"]
-                self.assertIn(anchor, assembled)
+                self.assertIn(registry[resource_id].get("heading", anchor), assembled)
 
 
 if __name__ == "__main__":
