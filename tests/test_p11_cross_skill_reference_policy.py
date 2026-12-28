@@ -451,7 +451,9 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                 self.assertIn(skill_id, routing)
 
     def test_vertical_calls_bind_skill_to_its_actual_task(self):
-        from anchor_utils import section_by_anchor
+        import sys
+        sys.path.insert(0, str(SKILL_ROOT / "storyboard-director/scripts"))
+        from production_resources import resource
 
         package = SKILL_ROOT / "storyboard-development"
         entry = (package / "SKILL.md").read_text(encoding="utf-8")
@@ -475,7 +477,8 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
         for number, skill, code in targets:
             for mode in (1, 2, 3):
                 target = f"N2D-P11-{code}-T0{mode}"
-                block = section_by_anchor(entry, f"N2D-P11-T0{5 if mode == 3 else number}")
+                block = resource(f"n2d-p11-t0{5 if mode == 3 else number}")["content"]
+                self.assertIn(block, entry)
                 if number == 1 and mode == 2:
                     block = director
                 with self.subTest(target=target):

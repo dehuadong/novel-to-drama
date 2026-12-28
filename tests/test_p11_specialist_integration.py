@@ -671,7 +671,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         base = task("N2D-P11-T02", context={"complex_space": False})
         base_ids = ids(base)
         self.assertTrue({
-            "n2d-p11-t02", "n2d-p11-block-t01", "n2d-p11-act-t01",
+            "n2d-p11-t02",
             "n2d-p10-m04", "n2d-p10-m06", "n2d-p11-m07",
         } <= base_ids)
         self.assertFalse({"n2d-p10-m08", "n2d-p10-tpl-white-block"} & base_ids)
@@ -680,6 +680,11 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         complex_ids = ids(complex_space)
         self.assertTrue({"n2d-p10-m08", "n2d-p10-tpl-white-block"} <= complex_ids)
         self.assertEqual(base["dependencies"], ["N2D-P11-T01"])
+        for loaded in (base_ids, complex_ids):
+            self.assertFalse({"n2d-p11-block-t01", "n2d-p11-act-t01"} & loaded)
+        listening = ids(task("N2D-P11-ACT-T01", context={"dialogue_or_listening": True}))
+        self.assertIn("n2d-p11-act-m03", listening)
+        self.assertNotIn("n2d-p11-block-t01", listening)
 
         # Coordinator anchors are routing handoffs; the independently selected
         # specialist tasks perform the complete professional resource assembly.
@@ -1015,7 +1020,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         routing = resource("p11-horizontal-routing")["content"]
         self.assertIn("N2D-P11-DIR-T01", t01)
         self.assertIn("N2D-P11-DIR-T03", t05)
-        self.assertIn("局部叙事问题直接进入 DIR-T02 或 DIR-T03", routing)
+        self.assertIn("局部叙事问题直接交 `director-narrative-design`", routing)
         self.assertIn("不要求先运行整场链", routing)
         self.assertIn("整场导演将适用结论转化为节拍组织和观察任务", mapping)
         review = "director-narrative-design/SKILL.md#N2D-P11-DIR-T03"
@@ -1029,28 +1034,29 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         routing = resource("n2d-p11-dir-m01")["content"]
         horizontal = resource("p11-horizontal-routing")["content"]
         cases = (
-            ("观众跟谁知道/感知", "DIR"),
-            ("摄影机从哪里拍", "CAM"),
-            ("人物情绪与实际可见表演", "ACT"),
-            ("真实空间、站位及行动路径", "BLOCK"),
-            ("镜头组接与实际切点", "EDIT"),
-            ("静态资产身份及实体事实", "`visual-asset-prompt-design`"),
-            ("具体声音与后期执行", "`audio-editing-design`"),
-            ("视频生成段及提示词编译", "`shot-prompt-design`"),
-            ("完整动作分镜 / 单独效果", "fight-scene-director / visual-effects-design"),
+            ("观众信息", "director-narrative-design"),
+            ("摄影机观察位置", "cinematography-design"),
+            ("可见表演", "acting-performance-design"),
+            ("真实空间", "scene-blocking-design"),
+            ("实际切点", "editing-and-transition-design"),
+            ("混合交锋", "fight-scene-director"),
+            ("独立特效", "visual-effects-design"),
         )
-        for object_name, owner in cases:
-            with self.subTest(object=object_name):
-                self.assertIn(object_name, horizontal)
-                self.assertIn(owner, horizontal)
-        self.assertIn("不得按关键词机械触发 DIR", horizontal)
-        self.assertIn("观众跟谁知道/感知，归 DIR", horizontal)
-        self.assertIn("摄影机从哪里拍，归 CAM", horizontal)
+        rows = [line.split("|") for line in horizontal.splitlines() if "N2D-ENTRY-P11-" in line]
+        for subject, owner in cases:
+            with self.subTest(subject=subject):
+                self.assertEqual([row[2].strip() for row in rows if subject in row[1]], [f"`{owner}`"])
+        for subject, owner in (("静态资产", "visual-asset-prompt-design"),
+                               ("配音及混音", "audio-editing-design"),
+                               ("模型时间映射", "shot-prompt-design")):
+            self.assertRegex(horizontal, rf"{subject}归\s*`{owner}`")
+        self.assertRegex(horizontal, r"shot-prompt-design[^。]*视频提示词编译")
+        self.assertIn("不能按孤立词判专业", horizontal)
+        self.assertRegex(horizontal, r"观众跟谁.*叙事.*摄影机从哪里拍.*摄影")
         for name, purpose in (("acting-performance-design", "表演"), ("cinematography-design", "观察"),
                               ("scene-blocking-design", "交接"), ("editing-and-transition-design", "镜间")):
             self.assertRegex(routing, rf"调用\s*`{name}`[^。]*?{purpose}")
-        self.assertIn("ACT 提供可见反应", horizontal)
-        self.assertIn("DIR 决定观众信息边界", horizontal)
+        self.assertRegex(horizontal, r"成立就沿用.*信息边界未定.*反应缺失.*观察位置不可行")
 
     def test_dir_fact_source_and_narrative_unit_boundaries_remain_canonical(self):
         beat = resource("n2d-p11-dir-m04")["content"]

@@ -1,6 +1,6 @@
 import json
 import re
-from anchor_utils import anchor_count, has_anchor, heading_anchors, section_by_anchor
+from anchor_utils import location_count, anchor_count, has_anchor, heading_anchors, section_by_anchor
 import unittest
 from pathlib import Path
 
@@ -72,7 +72,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 with self.subTest(case=case["id"], skill=route["skill"]):
                     self.assertIn(route["skill"], SKILLS)
                     skill_text = (ROOT / SKILLS[route["skill"]]).read_text(encoding="utf-8")
-                    self.assertTrue(has_anchor(skill_text, route["entry"]))
+                    self.assertEqual(location_count(ROOT / SKILLS[route["skill"]], route["entry"]), 1)
                     if route["skill"] == "drama-director":
                         active_controller = self.screenplay_controller
                     elif route["skill"] == "storyboard-director":
@@ -89,7 +89,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                     else:
                         self.assertIn(f"`{route['entry']}`", active_controller)
                     for task in route["tasks"]:
-                        self.assertTrue(has_anchor(skill_text, task))
+                        self.assertEqual(location_count(ROOT / SKILLS[route["skill"]], task), 1)
                     markers = reference_markers(route["skill"])
                     for module in route["modules"]:
                         self.assertIn(module, skill_text)
@@ -114,7 +114,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 resources = {r["id"]: r["content"] for r in result["resources"]}
                 self.assertTrue(resources[expected].strip())
                 if task_id == "N2D-P11-T02":
-                    self.assertTrue({"n2d-p11-block-t01", "n2d-p11-act-t01"} <= resources.keys())
+                    self.assertFalse({"n2d-p11-block-t01", "n2d-p11-act-t01"} & resources.keys())
                 if task_id == "N2D-P11-CAM-T02":
                     self.assertTrue(resources["n2d-p11-professional-review-contract"].strip())
                 if case_id == "RT-25":

@@ -994,13 +994,11 @@
       "id": "N2D-P11-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "4",
+      "definition_version": "5",
       "required_resources": [
         "n2d-p11-world-state-contract",
         "n2d-p10-white-check",
         "n2d-p11-t02",
-        "n2d-p11-block-t01",
-        "n2d-p11-act-t01",
         "n2d-p10-m04",
         "n2d-p10-m06",
         "n2d-p11-m07"

@@ -2,7 +2,7 @@ import json
 import re
 import unittest
 from pathlib import Path
-from anchor_utils import anchor_count
+from anchor_utils import anchor_count, location_count
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,8 +71,8 @@ class DirOutputTemplateContractTests(unittest.TestCase):
                 target = f"storyboard-development/{path}#{anchor}"
                 self.assertIn(target, self.template)
                 self.assertNotIn(anchor, self.template.replace(target, ""))
-                source = (SKILL_ROOT.parent / "storyboard-development" / path).read_text(encoding="utf-8")
-                self.assertEqual(anchor_count(source, anchor), 1)
+                source = SKILL_ROOT.parent / "storyboard-development" / path
+                self.assertEqual(location_count(source, anchor), 1)
 
     def test_modes_paths_and_evidence_locations(self):
         permissions, rest = self.template.split("## 2.", 1)

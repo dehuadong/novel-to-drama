@@ -1,4 +1,5 @@
 """Current skill-package validation tests; no legacy project layout dependency."""
+import json
 import re
 import sys
 import tempfile
@@ -44,6 +45,31 @@ def write_horizontal_skill_fixture(root: Path, missing=None):
 
 
 class SkillValidationTests(unittest.TestCase):
+    def test_phase_entry_resolves_once_in_the_registered_skill(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_horizontal_skill_fixture(root)
+            base = root / ".agents/skills"
+            registry = base / "storyboard-director/references/resource-registry.json"
+            registry.parent.mkdir(parents=True)
+            row = dict(anchor="N2D-ENTRY-P11", heading="分镜", path="storyboard-development/SKILL.md")
+
+            def check(rows, body):
+                registry.write_text(json.dumps({"resources": rows}), encoding="utf-8")
+                (base / row["path"]).write_text(
+                    "---\nname: storyboard-development\ndescription: test\n---\n" + body,
+                    encoding="utf-8")
+                phase, = [c for c in validate_skills(root).checks if c.check_id == "SKILLS.PHASE_ENTRY"]
+                return phase.status
+
+            text = "# 分镜\n整场委托\n"
+            self.assertEqual(check([], "# N2D-ENTRY-P11｜分镜\n整场委托\n"), "passed")
+            self.assertEqual(check([row], text + "```md\n# 分镜\n```\n"), "passed")
+            for rows, body in (([], text), ([row, row], text), ([row], text * 2),
+                               ([dict(row, path="visual-effects-design/SKILL.md")], text),
+                               ([row], text + "<!-- N2D-ENTRY-P11 -->\n")):
+                self.assertEqual(check(rows, body), "failed")
+
     def test_skills_validator_detects_wrong_skill_name_and_missing_entry(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
