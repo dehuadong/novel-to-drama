@@ -48,7 +48,7 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 按实际委托选择专业，明确 style_fit。
 
 - 整场未定的普通镜头观察调用 `cinematography-design`（`cinematography-design/SKILL.md#N2D-P11-CAM-T01`，诊改 `cinematography-design/SKILL.md#N2D-P11-CAM-T02`）设计。直接采用动作镜头的既定机位与调度，不要求另交摄影方案。
-- 完整追逐、写实、武侠、阵战或混合交锋调用 `fight-scene-director`（`fight-scene-director/SKILL.md#N2D-P11-FIGHT-T01`），诊改调用 `fight-scene-director`（`fight-scene-director/SKILL.md#N2D-P11-FIGHT-T02`）。直接采用十栏分镜，核同版场头、预算、入口出口与邻镜，保留动作特效。
+- 完整追逐、写实、武侠、阵战或混合交锋调用 `fight-scene-director`（`fight-scene-director/SKILL.md#N2D-P11-FIGHT-T01`），诊改调用 `fight-scene-director`（`fight-scene-director/SKILL.md#N2D-P11-FIGHT-T02`）。提供同版剧情原句、导演意图、目标与结果、权限、造型和能力、场地与起始状态、已有时窗和切点。取回已定视觉风格版本及具体画幅、影像气质、光色、材质与效果限制。已有直接设计的动作分镜先核同版依据，合用即采用。由本阶段编排正式镜号与十栏，保留动作因果、调度、摄影、切换、声响和动作特效，核整场预算、邻镜衔接及出口状态，只登记真实调用。
 - 独立异象、变形、转场或仅改附属效果调用 `visual-effects-design`（`visual-effects-design/SKILL.md#N2D-P11-VFX-T01`），诊改调用 `visual-effects-design`（`visual-effects-design/SKILL.md#N2D-P11-VFX-T02`）。按镜合入描述，保持动作结果与已定切点。
 
 混合交锋一次完成，另有独立委托才分开处理，不按题材、服饰或画风互斥。普通走动、递物调用 `acting-performance-design`，静态特效、普通烟火不自动触发。纯摄影不重做机制。读 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE` 继承已选风格，style_fit 只控制适配。纯诊断不写回，获准修订复验并恢复原任务。
