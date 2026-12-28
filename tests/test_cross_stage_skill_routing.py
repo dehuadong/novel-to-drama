@@ -1,6 +1,6 @@
 import json
 import re
-from anchor_utils import location_count, anchor_count, has_anchor, heading_anchors, section_by_anchor
+from anchor_utils import location_count, anchor_count, has_anchor, heading_anchors, mapped_headings, section_by_anchor
 import unittest
 from pathlib import Path
 
@@ -39,6 +39,7 @@ def reference_markers(skill_slug):
     for path in root.rglob("*.md"):
         text = path.read_text(encoding="utf-8")
         markers.update(heading_anchors(text))
+        markers.update(mapped_headings().get(path, ()))
         markers.update(
             line.strip()[5:-4].strip()
             for line in text.splitlines()

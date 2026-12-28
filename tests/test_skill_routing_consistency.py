@@ -217,7 +217,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
             source = SKILL_ROOT / item["path"]
             with self.subTest(anchor=item["anchor"]):
                 self.assertTrue(source.is_file(), item["path"])
-                self.assertIn(item["anchor"], source.read_text(encoding="utf-8"))
+                self.assertEqual(location_count(source, item["anchor"]), 1)
 
     def test_agents_keeps_generic_source_guard_without_fixed_length_limit(self):
         self.assertIn("技能执行和修订必须从对应技能入口定位任务、模块和专业资源", self.agents)
