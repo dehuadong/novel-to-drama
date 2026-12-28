@@ -1,40 +1,206 @@
-# N2D-P11-FIGHT-M02｜Choreography and camera
+# 编舞与摄影机
 
-## Read the scene
+在生成或修订任何正式战斗提示之前，请阅读此文件。
 
-Use character references for appearance and anatomy, props for shape, ownership and usable mechanisms, the set for surfaces, depth, exits and obstacles, the starting view for facing, distance, height, pose and occupied hands. A route controls subsequent travel. Apply new instructions only to named changes. Extend partially visible surfaces conservatively. Do not invent structures, limbs, weapons or powers.
+## 资产权威性
 
-Separate rendering from intensity. Live action defaults to balanced motion with readable speed, inertia and proportionate displacement. Tighten travel and damage for documentary realism. Cartoon and anime default to exaggerated acceleration, attack lines, perspective and environmental response. Honor an explicit choice of either intensity in any style. Wuxia and fantasy describe the action world, not the rendering medium.
+通过资产角色提取约束条件，而不是让一张图像覆盖所有内容：
 
-## Stage the exchange
+- 角色图像：外观、服装、体型、解剖结构、可见武器和可见能力。
+- 武器或道具图像：形状、所有权、开启状态和可用机制。
+- 场景图像：布局、材质、天气、光照、深度、海拔、障碍物、入口和可用结构。
+- 初始位置图像：第零帧位置、距离、朝向、海拔、姿势、武器状态和自由移动空间。
+- 轨迹图：后续移动、交叉点、攻击方向、终点和可选的摄影机路径。
+- 最新的明确用户指令：对其更改的项目具有最终优先权。
 
-Give each fighter a goal, preferred distance, way in and way out. Someone guarding a threshold can win time by occupying a lane while a pursuer needs to clear it. Choose stride, reach, attack direction, guard, recovery and re-entry accordingly. For an unspecified ordinary encounter rely on available close movement. If no outcome is given, let initiative shift without deciding victory. Design fictional screen action only.
+不要在正式提示中放置聊天标签（如“图1”）、文件名、URL 或提及内容。当资产仅显示环境的一部分时，保守地扩展可见的材质和几何形状；不要凭空创造新的大型结构或机制。
 
-Trace a route through real anchors from entry to crossing, separation or exchange of places, renewed approach and exit. At each beat show direction and target, response, contact or miss, weight transfer, residual motion and who can act next. Carry forward grip, facing, range, injuries and damage. A blocked attempt must change something. Separate silhouettes promptly unless sustained grappling matters. For a throw show entry, pivot, turn, landing and separation once.
+## 将渲染风格与动作强度分开
 
-- Grounded action needs support, momentum and braking. For wuxia, follow footwork, weapon hand, push-off, arc and landing. Account for surfaces, clearance and the ability to stay aloft. Carry one continuous physical state through mixed styles.
-- For pursuit start moving. Let an obstruction force a counter, a detour or a change of speed. Reveal distance through passing foreground, footfalls, displaced water or dust. Follow a specific subject to a specific landmark.
-- In a crowd establish formation and depth, then isolate the one or two opponents changing the balance. Keep the others exerting pressure. Follow the displaced fighter briefly and pan or match back as the gap closes. For copies or formations preserve origin, number or range, active area, regrouping and release.
+将渲染分类为真人实拍、3D 卡通、3D 写实动漫、2D 动漫或其他明确风格。武侠、科幻、奇幻或超级英雄等主题标签会影响服装、武器、环境和动作语言，但不会取代渲染类别。
 
-## Frame the cause and the result
+在最终提示中仅使用两个动作强度级别：
 
-Give each shot one priority: relation, character, detail or result. Use distance for geography, displacement, formation, scale or a changed endpoint. Move closer when a gesture, grip or reaction carries the turn. Avoid three consecutive broad views unless tracking, regrouping or sustained observation warrants them.
+- **均衡 (Balanced)**：快速、清晰、具有惯性的加权动作，有限的击退效果，实用的穿越方式，以及成比例的破坏。真人实拍的默认设置。纪录片式的现实主义、有限的击退效果或逼真的受伤情况仍属于此级别；缩短距离并增加伤害，但不要使表演变得缓慢或呆滞。
+- **夸张 (Exaggerated)**：更强的加速度、位移、攻击线、残影、透视感、击退效果、环境响应和特效。3D 卡通、3D 写实动漫和 2D 动漫的默认设置。
 
-- Close exchanges can share a frame. Use a lateral track to read feet, retreat to preserve approach, or look over a shoulder to expose a gap. Show the exact crossing or impact and the response. Follow a separated subject into recovery.
-- Against a ranged fighter establish the open lane and cover. Alternate release, travel and the approach or evasion. Share the frame as distance collapses. Separate again if driven apart. For two ranged fighters preserve eyelines and source-to-target direction across aim, release, flight, cover change and arrival.
-- Cut in motion, carrying speed, screen direction and remaining force. Establish a changed axis visibly. Tracking allows cuts. For a requested uninterrupted take design one traversable camera path. Use depth, brief occlusion and reframing to change emphasis without hidden cuts, impossible jumps or lost contact points.
+## 构建每个战士的战斗逻辑
 
-## Shape time to the event
+为每个战士定义：
 
-For high intensity, estimate 6–9 unequal shots in 15 seconds or 10–16 in 30 seconds internally. Enter promptly, contrast tactics and use a middle reversal to open another route. In longer exchanges advance through two spaces and let a fighter adapt range, elevation or tactics. Fit custom duration to the actual chain. Never stretch a repeat or impose counts, hits or a winner on pursuit, defense, demonstration, documentary action, one take or an open ending.
+- 首选范围；
+- 接近和逃脱方法；
+- 主要攻击方向和移动幅度；
+- 防御、闪避和反击模式；
+- 被击退后的制动和重新进入；
+- 稳定效果和能力的规则。
 
-When a heavy hit occurs, show the opening and a short preparation through stance, weapon reset, energy buildup or a momentary slowdown. Reveal the contact point, pull back or follow displacement to actual surface feedback, then show braking and re-entry. Give a decisive finish a distinct line and clearer preparation. Isolate the trigger, reveal scale and target, follow release through the settled result. Only for a compatible decisive 2D anime finish may the scene briefly resolve to saturated single-color silhouettes along the action line. Drop this default if continuity or user intent requires it.
+动作必须源于当前范围、身体朝向、武器位置、先前结果、对手反应和可用的地形。不要让无关的战士执行相同的通用序列。不要添加用户未提供或授权的武器、肢体或能力。
 
-## Direct the effect within the action
+### 战斗载体
 
-Show the established trigger on first use. For a major spell, move attention from the gesture or medium to the caster, formation, travel, target response and release. Split competing events into causal shots or redirect attention within a continuous take. Keep shape, texture, color and timing stable. Never add an incantation.
+**近战：** 武器或身体产生接触；步法、姿态、旋转、格挡、闪避和地形传递力量并改变范围。围绕真实的攻击范围和人体解剖学进行设计。
 
-- For an emitting force track light on nearby skin, ground, particles and structures as it builds, travels, collides and fades. For a non-emitting illusion use displaced contours, occlusion or reflection without spill. Keep paths and anatomy readable. Show where the effect stops and what persists into the next shot.
-- For summons establish the source and distinguish a projection from a load-bearing body. Only established physical forms can carry, collide or leave weight marks. Track their relationship to the summoner through joint movement and dismissal.
-- For transformation start at the affected detail, follow the spread, then reveal the whole form. Preserve new anatomy, grip feasibility and ability limits. A change of form alone implies no attack.
-- Use ripples, cloth drag, disturbed dust or fractures at actual points of interaction. Scale the response to force and material. Keep lasting traces after light, smoke or debris clears.
+**远程：** 展示释放动作、投射物飞行或轨迹，以及命中或闪避的结果。围绕射程、掩护、接近和撤退构建移动；切勿将场景简化为静止射击。
+
+**魔法：** 定义真正的触发媒介——手势、印记、符咒、法杖、武器、眼睛、声音、装置或其他既定媒介——然后展示形成、移动或扩张，以及冲击。保持颜色、形状、触发器和能量光效的一致性。首次使用时通过特写镜头确立触发器；重大法术重复触发细节，以中近景展示施法者，然后揭示规模、方向、目标、释放和结果。
+
+**召唤：** 决定它是非碰撞的发光投影还是具有独立身体的物理实体。展示实际的触发细节、出现来源和交互方式：骑乘、在施法者身旁战斗、携带或同步攻击。固定的标志性形态（如灵体化身或武魂）受益于参考资产；一次性使用的生物可以通过文本定义。
+
+**变身：** 将其视为状态变化，而非攻击类别。从真实的起源点开始，详细描述眼睛、皮肤、手臂、盔甲、骨骼、皮毛、能量脉络或其他受影响部位。跟随扩散方向或向上倾斜，逐渐扩大到中景，最后展示完整的全身形态。此后保留新的解剖结构、武器和能力限制。
+
+仅在用户要求或既定能力需要时，才添加吟唱或口语台词。
+
+## 首先设计空间进程
+
+将战斗写作为通过真实锚点的连续路线：
+
+- 开场区域；
+- 第一次交叉；
+- 第一次分离或位置交换；
+- 中点冲击或路线变更；
+- 从新位置重新进入；
+- 最后一次交叉和终点。
+
+直接设计的战斗可以使用稳定的局部编舞或大型跟踪编舞。跟踪意味着人物和摄影机沿路线推进；这并不意味着一个不间断的长镜头。
+
+对于跟踪战斗：
+
+1. 以运动开始，而不是静态姿势。
+2. 在剪辑之间保持方向、速度和地标连续性。
+3. 建立追逐因果关系：逃跑或重新定位，阻碍或反击，克服，然后再次追逐。
+4. 提高动作密度和行进距离。
+5. 将每次摄影机移动与特定动作和目的地联系起来。
+6. 利用视差、前景物体、脚步声、水、雪、灰尘、树叶、碎片或地形变化来证明移动。
+
+仅在用户明确要求一个不间断镜头时才使用真正的一镜到底。此时，摄影机路线、遮挡、重新构图和可达位置必须保持物理上的连续性。
+
+## 构建攻防因果关系
+
+每次有意义的接触必须至少改变以下其中一项：
+
+- 身体状态；
+- 武器状态；
+- 位置或朝向；
+- 速度；
+- 距离；
+- 主动权；
+- 环境。
+
+将链条写为：攻击方向和目标 → 防御、闪避或反击 → 接触或未命中 → 即时身体和武器结果 → 新位置和主动权。避免让两名战士回到相同状态的重复尝试。
+
+接触应迅速解决并使身体分离。格挡后立即反击。击中后，让两个身体沿着力方向滑动、转动、反冲、分离或飞出，然后从新位置继续。除非用户明确要求地面格斗，否则避免长时间的缠斗、搂抱、反复的抓握争夺或身体重叠。投掷应说明一次进入、支点、旋转、落地和分离。
+
+## 时长与节奏
+
+使用具体的持续时间，绝不要使用范围。不要通过放慢相同动作来延长短促的战斗。
+
+### 15秒高强度默认值
+
+仅在用户未要求纪录片式现实主义、真正的一镜到底、纯追逐、纯防御、教学演示或公开对峙时使用。
+
+- 使用 6–9 个长度不等的镜头。
+- 在第一秒内以接近、攻击、闪避或持续运动开始。
+- 使用快速交锋来确立双方风格。
+- 在中间放置一次较早的重击以改变路线。
+- 随后立即制动、重新进入并交换主动权。
+- 创建一个具有更清晰铺垫和可见结果的独特最终攻击。
+- 默认为可见的胜者，除非用户要求开放式结局。
+
+### 30秒高能量默认值
+
+- 使用 10–16 个长度不等的镜头。
+- 添加真实的攻防发展和两次空间推进；不要拉伸 15 秒的结构。
+- 快速确立风格，然后给一方带来暂时优势。
+- 使用中点重击将战斗转移到另一个锚点。
+- 让另一方通过新的范围、海拔、地形利用或允许的战斗载体进行适应。
+- 通过失衡、缴械、位置锁定或明显失误建立最终开局。
+- 给予最后一击或重大能力更强的铺垫、目标锁定、释放和结果。
+
+计数是内部密度检查，不是向用户展示的内容。自定义持续时间会根据动作链的完整性改变镜头数量、接触点和锚点。
+
+## 重击
+
+### 早期重击
+
+在冲击之前，展示至少一个可读的铺垫线索：重量下落或旋转、武器重置、能量汇聚、摄影机靠近或短暂减速。在 15 秒内保持简短；30 秒可以使用单独的特写镜头或短暂的慢动作。
+
+连接的镜头链必须清楚表明：
+
+1. 之前的交锋创造了什么开口；
+2. 铺垫过程；
+3. 攻击方向和确切接触点；
+4. 沿着力方向的全身位移；
+5. 摄影机拉远或追逐以揭示距离；
+6. 真实接触点的环境响应；
+7. 制动和立即的反击进入。
+
+### 最终重击或重大能力
+
+使用比中点打击更明显的铺垫或慢动作节拍。
+
+- 近战：开口 → 身体和武器重置 → 手、脚、眼或武器细节 → 全力 → 高速接触 → 结果。
+- 法术、远程攻击或召唤：触发细节 → 施法者中近景 → 能量和环境响应 → 规模和目标方向 → 释放 → 目标结果。
+
+不要重复中点的攻击线。跟随目标经历飞行、坠落、 containment、吞噬、缴械或决定性状态变化，直到最终结果可见。在空的冷却时间或重置姿势之前结束。
+
+对于决定性的 2D 动漫终结，默认为高饱和度的单色最终帧：移除真实背景，选择一种与攻击和调色板兼容的主色调，保留角色剪影和基本设计细节，沿攻击方向扩散结果，短暂停留，然后结束。不要将此强加于开放式结局或非决定性的分离。
+
+## 为每个镜头分配观看任务
+
+在构图前选择一个主要任务：
+
+- **关系镜头：** 距离、朝向、攻击轴线、包围或规模。
+- **角色镜头：** 一名战士的接近、施法、射击、闪避、反应、铺垫、变身或受伤。
+- **细节镜头：** 触发器、手势、眼睛、脚、武器、装置、身体变化或接触点。
+- **结果镜头：** 击退、投射物命中、法术结果、坠落、召唤落地或破坏。
+
+仅在广角和极广角镜头能实质性地展示首次空间设置、大位移、击退或坠落、重新定位、阵型变化、重大能力规模和方向，或最终整体结果时才使用。仅凭战士之间的距离并不是在整个过程中将两者都保留在广角镜头中的理由。
+
+如果一个广角镜头包含多个独立的复杂动作——例如施法者触发、法术形成、对手冲刺和闪避——将其拆分为因果镜头。除了有正当理由的跟踪、队伍重组或明确要求的长镜头外，不要连续使用三个中广角、广角或极广角镜头。
+
+在运动中剪辑，并在下一个镜头中继续方向、速度和残余力。单个动作可以跨越剪辑。不要因为摄影机改变而让角色重新开始。
+
+## 按战斗类型分配镜头
+
+### 普通近战
+
+在近身交锋期间，两名战士可以共享更多画面；不要为了凑数而制造单人镜头。通过侧面跟踪、正面后退、低角度、过肩、环绕、近距离手持运动和动作中的剪辑来创造多样性。使用特写镜头展示关键启动、武器交叉、准确接触、表情变化和冲击反应。当一名战士离开交锋区域时，使用单人结果或重新进入镜头。
+
+### 远程对近战
+
+确立一次距离和障碍物，然后交叉剪辑：
+
+1. 远程战士的单人触发、瞄准或施法；
+2. 攻击在空间中形成和移动；
+3. 近战战士的单人冲刺、滑行、蹬墙、跳跃、破坏或阻碍结果。
+
+远程战士试图保持距离；近战战士不断缩小距离。进入后增加共享的近战画面。当远程战士推开近战战士时，返回交叉剪辑。
+
+### 远程对远程
+
+不要让两名战士出现在每一帧中。确立位置和攻击轴线，然后在瞄准或施法、释放、投射物或法术飞行、掩护变化、闪避和命中反应之间交叉剪辑。保持左右方向、视线、地标和源到目标的朝向。
+
+### 群战
+
+使用广角镜头确立包围、深度和阵型变化。将主要动作集中在主角和当前的一两名攻击者身上；将其他敌人留在前景、背景或屏幕外的压力中。简要跟随被击中敌人的结果，然后使用甩镜、遮挡剪辑或动作匹配来捕捉下一次攻击。让主角在人数重组并造成劣势之前打破局部的部分阵型。
+
+### 法术、召唤和变身
+
+使用首次出现来确立真实的触发器。对于重大能力：触发细节 → 角色中近景动作 → 广角规模和攻击方向 → 对手反应或结果。对于变身，从身体细节开始，跟随扩散，最后展示完整形态。
+
+## 超自然光效与环境特效
+
+魔法、超自然现象、召唤、灵体形式和其他非自然力量需要与能力、用户请求或参考资产匹配的可见能量光效。不要只展示普通的冰、火焰、天气、阴影或碎片。
+
+在相关阶段展示光效：触发、形成、移动或扩张、冲击和消散。它不必占据每一帧，但能量源和连续性必须清晰可辨。
+
+- 冰：冰蓝色能量、发光裂纹、晶体线形成、内部晶体光芒和蓝白色飞行碎片。
+- 火：红色、橙色、黄色或用户指定的核心和光晕。
+- 闪电、风、阴影、符咒、召唤或宇宙现象：根据提供的设计或最自然的调色板，确立一种稳定的颜色、纹理和发射行为。
+- 召唤：解释出现的源介质、轮廓光、能量核心、传送门、阴影或空间响应。
+- 大型现象：用相关的照明连接天空、云层、地面、雾气、水、碎片或远处结构。
+
+光线必须以可信的方式落在施法者、目标、地面、雾气、粒子和附近结构上。从普通能力到升级再到最终招式，增加亮度、覆盖范围和环境响应。不要让光线、烟雾、粒子、残影或冲击波掩盖解剖结构、武器路径、接触点或结果。
+
+使用环境材料来证明运动和力量：水幕、雪雾、树叶、灰尘、火花、石头、玻璃或碎片。将破坏程度从普通动作扩展到中点打击再到最终结果。在后续镜头中持续呈现受伤、撕裂的衣服、武器变化、脚印、裂缝和破坏。

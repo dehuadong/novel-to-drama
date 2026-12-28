@@ -1,38 +1,122 @@
-# N2D-P11-FIGHT-M03｜Chinese action storyboard
+# 正式输出格式
 
-Deliver shots directly in the following order and format. For standalone shots use local headings as below. In a supplied scene keep the actual full headings (e.g. SC000001-SH0001｜镜头 01), phase labels, stable names and existing asset numbers. Never assign project identifiers independently.
+在生成或修订正式视频提示词时，请阅读此文件。
 
-## Example · 雨后栈桥，守桥人拖延追兵，不分胜负
+## 提供两个部分
 
-```text
-## 镜头 01
-时间预算：2秒（估算）
-叙事任务：让观众先看见桥面只剩临水一侧可走。
-摄影：中全景｜32mm｜岸边腰高平视｜从左向右跟追兵，守桥人横移时减速。
-构图：追兵从左入画，守桥人在右侧桥板中央，近侧湿滑的板边留在画底。
-调度：追兵沿桥向右冲，守桥人面左往远侧挪半步，空手张臂，视线压向近侧缺口。
-表演与动作：追兵肩头朝缺口一送，右脚刚踩到湿边，鞋底开始外滑。
-光影：阴天漫射光，近侧木板的水膜映出一道亮边。
-声音：桥板连响，最后一步带出短促擦声。
-台词：无
-剪辑：在鞋底初滑时切低，保留向右的冲势。
+上部为可复制的生成提示词。下部为用户的节奏调整面板，必须明确标记为不属于提示词的部分。
 
-## 镜头 02
-时间预算：2秒（估算）
-叙事任务：追兵被迫收步，守桥人借机重新堵住缺口。
-摄影：近景｜50mm｜同岸贴桥面斜看｜跟右脚滑出，随撑地动作后退抬至中景。
-构图：鞋尖逼近画底，起幅保留左脚，抬起后两人隔一步相对。
-调度：追兵右脚滑向近侧，左脚蹬住板缝，重心退回桥中。守桥人横移回近侧。
-表演与动作：追兵收肩压低，右脚带起一线水珠才停住。守桥人展臂稳住，双方都未接触。
-光影：鞋跟擦断水膜上的亮边，散落的水珠仍在板上。
-声音：擦声接续，左脚踏板一响，脚步暂歇。
-台词：无
-剪辑：承接滑动，不重复落脚。停在双方重新对峙的瞬间。
+在上部之前，允许来自 `interaction-routing.md` 的简短确认。不要添加角色分析、轨迹分析、战术报告、内部推理、计数或审计内容。
+
+## 紧凑格式
+
+- 在轨迹模式下，先写入所需的控制源开场句，然后在 `【视觉风格】` 前留一个空行。在直接设计模式中省略它。
+- 主要功能部分之间留一个空行。
+- `【视觉风格】` 可以包含几个用于渲染、战斗逻辑和效果规则的自然段落。合并服务于相同功能的句子。
+- `【禁止项】` 可以使用编号行。将每个约束及其后果放在一起。
+- 将 `【初始空间关系】` 紧凑地写为一帧零状态。
+- 将每个镜头格式化为两行块：第一行为元数据；第二行为一个连续的自然段落。镜头之间留一个空行。
+- 不要使用反斜杠换行、HTML 空格、无意义的空行、每句一段的碎片化格式，或一大段未区分的文本墙。
+- 完整修订必须保留此格式。
+
+## 上部模板
+
+无论对话语言如何，都用中文编写可复制的生成提示词。使用此约定：
+
+```markdown
+[轨迹图模式专用：使用 trajectory-workflow.md 中与主要控制图对应的固定起手句；直接设计模式删除本行。]
+
+[可选声音要求：只在用户明确提出时写成一行；用户未提出时删除本行。]
+
+【视觉风格】
+[写清渲染大类、题材融合、材质、光影和镜头气质；另写动作表现等级为均衡或夸张。真人写实默认均衡，3D卡通、3D写实动漫和2D动漫默认夸张。涉及法术、魔法、天地异象、召唤或法相时，同时写清稳定的颜色、纹理、发光规律和环境受光。]
+
+【参考资产】
+
+
+【预计时长】
+[一个具体秒数。]
+
+【禁止项】
+1. [当前人物、身体结构、服装、武器和能力稳定性。]
+2. [当前场景、光线、天气、材质和空间连续性。]
+3. [双方身体独立、动作可见性和穿模风险。]
+4. [已有伤势、破坏、轨迹标记清除、字幕水印或本次特殊要求。]
+
+【初始空间关系】
+[只写第0秒已经存在的场景结构、双方位置、距离、朝向、高低关系、姿态、武器状态和关键环境锚点，不写后续动作。]
+
+【详细打斗分镜提示词】
+镜头 1：0秒-X秒，开场镜头，[景别]，[运镜]。
+[一个连续自然段：主要观看任务、动作方向、准确落点、攻防结果、状态变化和实际发生的环境反馈。]
+
+镜头 2：X秒-X秒，切镜，[景别]，[运镜]。
+[承接上一镜位置、方向、速度、武器状态和结果，继续完整动作链。]
 ```
 
-## Fit and verify
+保持 `【参考资产】` 后跟一个完全空白的行。永远不要写“由用户填写”或插入图片编号、文件名、URL 或提及。
 
-- Keep every field. Start with estimated seconds or milliseconds. Append known phases in order. Use the narrative change to choose shot size, equivalent focal length, height, angle, movement and purpose. Put first positions, depth, occlusion and screen direction in the frame. Track gaze, free hands, travel, light, audible sources and exit through the cut. Express constraints as visible facts.
-- Preserve authorized lines verbatim with speaker, listener, delivery, speech window and concurrent action outside the quotes. Distinguish offscreen speech and narration. Estimate ordinary Mandarin at 4.5 spoken characters per second, excluding punctuation. Up to 6 only for brief ordinary secondary lines without specified delivery. Allow pauses, breath and reaction. Count simultaneous action once. Rebalance available time before flagging a fixed conflict. Never accelerate or rewrite a locked line to fit.
-- Use 无 only for confirmed absence. Before delivery compare each exit with the next entry, including grip, momentum, effects and damage. Check elapsed time, fixed cuts, camera reach and the requested ending. Resolve missing decisive evidence before delivering affected shots.
-- When discussing rhythm, identify beats and corresponding shots outside the copyable text. A beat may cross a cut. On revision reallocate time, reconnect neighboring motion, recheck the entire affected passage and return its complete shots. Omit separate model instructions and checklists.
+不要盲目使用所有四行禁止项。仅保留当前任务中真正存在的约束。在轨迹模式下，要求最终帧排除轨迹线、箭头、节点编号、文本标签、相机图标和界面。现有场景标志、服装文字或参考资产中的数字不是新生成的字幕。
+
+## 镜头构建检查
+
+仅用于内部构图，根据四个层次检查每个镜头。不要打印这些标签：
+
+1. **镜头头部：** 景别和摄像机运动。
+2. **动作主体：** 演员、身体部位、方向、目标、接触、防御或闪避，以及即时结果。
+3. **继承状态：** 新位置、朝向、武器状态、伤害和持续破坏。
+4. **反馈：** 仅在此镜头中实际触发的介质、光线、效果、材料响应或破坏。
+
+短镜头可以捕捉一个突然的变化；长镜头可以包含完整的交换。不要机械地强制将所有四个层次放入每个镜头中。
+
+之前的重击链可能跨越相邻镜头，但必须涵盖开场、可读的 buildup、接触、位移、摄像机揭示距离、环境响应、制动和立即重新进入。最终攻击或主要能力必须涵盖触发或 buildup 细节、力量汇聚、目标锁定、释放或接触、持续结果和决定性终点。
+
+## 下部节奏面板
+
+将此放在完整的上部提示词之后：
+
+```markdown
+┈┈┈ 下面不是提示词，是帮你调整节奏的面板，复制提示词时不要带上 ┈┈┈
+
+【打斗节奏梳理】
+① [两到四字模块名]（[对应时间]）：[角色行动] → [对手反应] → [位置、主动权或结果变化]
+② [两到四字模块名]（[对应时间]）：[角色行动] → [对手反应] → [位置、主动权或结果变化]
+③ [继续覆盖完整时间轴，不增加正文中不存在的动作。]
+
+调整方法：你可以按编号调整节奏，例如“把②提前”“在③之后先分开再追击”“⑤改成不击飞”；也可以提出全局调整，例如动作更夸张或更真实收敛、慢镜位置或长短、取消2D动漫默认单色终结帧。我会重新设计具体招式、镜头和衔接，保证人物能力、攻防因果与空间连续成立。
+```
+
+节奏面板的时间范围和顺序必须与分镜完全匹配。它可以总结接近、攻击、格挡、闪避、分离、追击、位置交换、重击和终结，但不得教授战斗理论。其带圈数字是唯一的用户面向编辑句柄；不要对正式分镜的动作内容进行编号。
+
+## 最终审计
+
+在交付前静默运行此检查：
+
+- 请求是否正确路由，而没有询问已提供的信息？
+- 五个基本要素是否用作轻量级提示，关键跟进是否仅限于真正的歧义？
+- 资产是否按角色应用，冲突是否解决而没有悄悄改变用户的核心设计？
+- 视觉渲染和动作强度是否分开，仅使用均衡或夸张？
+- 每个动作是否源于范围、武器、先前结果和对手反应？
+- 每次有意义的接触是否改变身体、武器、位置、速度、距离、主动权或环境？
+- 位置、朝向、武器状态、伤害和破坏在剪辑间是否连续？
+- 每个镜头是否有一个主要关系、角色、细节或结果任务？
+- 远景镜头是否仅在它们实质性地解释空间、位移、队形、规模或最终结果时使用？
+- 普通近战是否通过景别和摄像机获得多样性，而不是强制的单镜头配额？
+- 远程对近战和远程对远程的战斗是否使用因果交叉剪辑和一致的屏幕方向？
+- 群体战斗是否聚焦于主角和当前的一到两名攻击者，同时保持队形压力？
+- 法术、召唤和变形是否显示其真实触发和适当的近距离细节？
+- 每个超自然能力是否有稳定的相应能量光、相关阶段覆盖和环境照明，而不仅仅是普通材料或天气？
+- 中点打击是否有可读的 buildup、位移、环境响应、制动和重新进入？
+- 最终打击或主要能力是否有更强的 buildup 或慢动作、目标锁定、释放和持续结果？
+- 决定性的 2D 动漫结尾是否默认为高饱和度单色帧并标记为可移除？
+- 在轨迹模式下，`【视觉风格】` 之前是否存在正确的固定开场白，且角色占位符已移除？
+- 轨迹散文是否压缩路线信息，同时保留交叉、攻击、响应、身体结果、状态继承和节奏？
+- 最终帧是否移除轨迹图形和界面？
+- 帧零空间是否仅包含已存在的事实？
+- `【参考资产】` 是否为空白？
+- 时间轴是否连续覆盖确切持续时间，没有重叠或间隙？
+- 每个镜头是否使用两行紧凑块格式？
+- 节奏面板是否与分镜匹配并保持在提示词之外？
+- 是否删除了未请求的对话、咒语、音乐、内部分析、计数、通用填充物和无关的微表情？
+
+如果审计项目失败，请重新设计相关的动作、空间、轨迹转换或镜头。不要在最终提示词后附加补丁说明。

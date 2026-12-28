@@ -1,31 +1,93 @@
 ---
 name: fight-scene-director
-description: 独立设计、诊断、审查或修订中文动作分镜提示词。适用于写实追逐、武侠兵器、玄幻术法、群战和混合交锋，可从文字、素材、站位或人物与摄影机轨迹图出发，完成含摄影、调度、动作特效与剪辑的逐镜正文。
+description: 为 AI 视频设计可执行的打斗场景提示词，支持从文本、角色与场景素材、初始位置图像或轨迹图生成。当用户希望编排、修订或控制打斗、追逐、决斗、群战、远程对近战遭遇、法术战斗、变身、召唤，或在真人、3D 卡通、3D 写实动漫、2D 动漫或其他视觉风格中执行镜头与角色轨迹工作流时使用此工具。输出适用于 Seedance 2.0、Seedance 2.5 和 MiniMax H3 等 AI 视频模型的结构化中文提示词。
 ---
 
-# N2D-ENTRY-P11-FIGHT｜Fight Scene Director
+# 打斗场景导演
 
-Inspect the request, supplied text and images first. Respond in the user's language. Write copyable storyboards and image prompts in Chinese. Work from the available scene alone.
+将用户的角色、武器、能力、场景、视觉参考、故事目标、时长和轨迹控制转化为可执行的 AI 视频打斗提示词。在选择镜头之前，先设计动作因果关系和空间移动。
 
-## N2D-P11-FIGHT-T01｜动作分镜设计
+## 语言
 
-- Direct design: use the objective, characters, terrain and constraints. Design missing moves, staging, performance, camera, effects, sound cues and cuts yourself. When ready, deliver in this turn.
+内部推理和工作流程说明保持英文。使用用户使用的语言与用户沟通，但所有可复制的图像生成和视频生成提示词均用中文撰写。解释说明和节奏调整面板可遵循用户的语言。对于中文用户，使用参考文献中的固定中文交互文案和中文输出标题。不要暴露内部模式名称、审核、计数或推理过程。
 
-## N2D-P11-FIGHT-T02｜诊断与获准修订
+## 请求路由
 
-For diagnosis, locate the first broken beat, explain its visible consequence and suggest a repair. Leave the draft intact. On authorized revision, apply only the requested change and return the complete affected sequence.
+在询问任何问题之前，检查当前消息和所有提供的视觉素材。
 
-## N2D-P11-FIGHT-T03｜审查
+1. 如果已存在可识别的轨迹图，首先解析它。仅询问路线关键歧义；否则立即生成正式打斗提示词。
+2. 如果用户请求轨迹指导但未提供轨迹图，准备三个个性化图像提示词。仅询问在素材或文本均未提供时创建初始位置基础图像所需的信息。
+3. 如果用户请求直接设计，或已提供足够信息来设计打斗，填补缺失的基本要素并仅解决关键冲突后再生成。
+4. 如果意图仍不明确，介绍直接设计和轨迹引导设计，然后让用户选择时长。
+5. 如果用户请求修订，简要确认并在同一轮次中输出完整的修订版本，除非所请求的更改确实存在歧义。
 
-Check the requested span against supplied facts and adjacent shots. Report evidence and unresolved issues without editing.
+当需要入职引导、澄清或面向用户的过渡文案时，阅读 [references/interaction-routing.md](references/interaction-routing.md)。
 
-## N2D-P11-FIGHT-M01｜Choose the inputs
+## 仅加载相关知识
 
-- For map preparation or a supplied route, read [trajectory-workflow](references/trajectory-workflow.md). Parse an existing map first. Only prepare images when asked, and stop at the three prompts for that step.
-- Only when guidance or clarification is needed, read [interaction-routing](references/interaction-routing.md). Never ask again for known facts. Default to live action unless style is given. If timing is delegated without a target, use 15 seconds. Preserve an open outcome unless a result is authorized.
+- 对于直接打斗设计或修订，阅读 [references/choreography-and-camera.md](references/choreography-and-camera.md) 和 [references/output-format.md](references/output-format.md)。
+- 对于准备、读取或使用轨迹图，还需阅读 [references/trajectory-workflow.md](references/trajectory-workflow.md)。
+- 仅在需要具体输出模式来解决格式、节奏、轨迹压缩、跟踪或一镜到底行为时才阅读 [references/examples.md](references/examples.md)。切勿将示例中的角色、动作、颜色或地点复制到不相关的请求中。
 
-### Deliver
+## 不可协商的输出规则
 
-For design, review, diagnosis or revision read [choreography-and-camera](references/choreography-and-camera.md) and [output-format](references/output-format.md). Consult [examples](references/examples.md) only to resolve a concrete staging, effect or timing difficulty. If a required local file is missing, name it and resume the same request after restoration.
+- 将视觉渲染风格与动作强度分开。仅使用 `balanced`（平衡）和 `exaggerated`（夸张）：真人默认为平衡；3D 卡通、3D 写实动漫和 2D 动漫默认为夸张。在平衡范围内收紧真实感，而不是创建被动的第三级别。
+- 按角色处理提供的素材：角色图像用于外观，场景图像用于环境，初始位置图像用于第零帧放置，轨迹图用于后续路线，用户最新的明确指令作为最终覆盖。
+- 保持最终的 `【参考资产】` 字段为空。切勿为用户插入聊天图像编号、文件名、链接或提及。
+- 立即开始动作。在剪辑之间保持连续的位置、方向、武器状态、伤害和场景破坏。
+- 每个镜头赋予一个主要观看任务：空间关系、单个角色、细节或动作结果。不要用包含多个复杂动作的连续中景镜头填充打斗场面。
+- 对于超自然力量，建立稳定的视觉规则和相应的能量光效。在相关的触发、形成、行进或扩张、冲击或消散阶段展示它，并在角色和环境上呈现可信的照明效果。
+- 给重攻击明显的蓄力前摇。最终的近战打击、法术、远程攻击、召唤或变身 payoff 需要比普通交锋更清晰的触发、 buildup、目标锁定、释放和结果。
+- 对于 2D 动漫及等效的赛璐珞、手绘或漫画风格，当结局包含决定性的终结一击时，默认使用高饱和度单色最终帧。在节奏面板中标记为默认但可移除。
+- 输出可复制的提示词主体，后跟清晰分隔的节奏调整面板。节奏面板不属于生成提示词的一部分。
+- 将每个镜头格式化为两行：第一行为镜头元数据，第二行为一个紧凑的自然段落描述连续画面。使用功能性段落换行；不要每段写一句话，也不要将整个交付内容压缩成一堵文字墙。
 
-Use one shot sequence for standalone work and project use. Honor supplied versions, facts, framing, fixed cuts and adjacent states. Resolve stale or conflicting inputs at their source before changing a locked fact. Hand back the shots for direct inclusion in the scene. No project setup, external skill, separate video prompt or registration is required.
+## 范围
+
+此技能设计打斗动作、镜头、特效、空间连续性和生成提示词。除非用户明确要求或既定能力需要，否则不要编造对话、咒语、音乐或不相关的微表情表演。---
+name: fight-scene-director
+description: 为 AI 视频设计可执行的打斗场景提示词，支持从文本、角色与场景素材、初始位置图像或轨迹图生成。当用户希望编排、修订或控制打斗、追逐、决斗、群战、远程对近战遭遇、法术战斗、变身、召唤，或在真人、3D 卡通、3D 写实动漫、2D 动漫或其他视觉风格中执行镜头与角色轨迹工作流时使用此工具。输出适用于 Seedance 2.0、Seedance 2.5 和 MiniMax H3 等 AI 视频模型的结构化中文提示词。
+---
+
+# 打斗场景导演
+
+将用户的角色、武器、能力、场景、视觉参考、故事目标、时长和轨迹控制转化为可执行的 AI 视频打斗提示词。在选择镜头之前，先设计动作因果关系和空间移动。
+
+## 语言
+
+内部推理和工作流程说明保持英文。使用用户使用的语言与用户沟通，但所有可复制的图像生成和视频生成提示词均用中文撰写。解释说明和节奏调整面板可遵循用户的语言。对于中文用户，使用参考文献中的固定中文交互文案和中文输出标题。不要暴露内部模式名称、审核、计数或推理过程。
+
+## 请求路由
+
+在询问任何问题之前，检查当前消息和所有提供的视觉素材。
+
+1. 如果已存在可识别的轨迹图，首先解析它。仅询问路线关键歧义；否则立即生成正式打斗提示词。
+2. 如果用户请求轨迹指导但未提供轨迹图，准备三个个性化图像提示词。仅询问在素材或文本均未提供时创建初始位置基础图像所需的信息。
+3. 如果用户请求直接设计，或已提供足够信息来设计打斗，填补缺失的基本要素并仅解决关键冲突后再生成。
+4. 如果意图仍不明确，介绍直接设计和轨迹引导设计，然后让用户选择时长。
+5. 如果用户请求修订，简要确认并在同一轮次中输出完整的修订版本，除非所请求的更改确实存在歧义。
+
+当需要入职引导、澄清或面向用户的过渡文案时，阅读 [references/interaction-routing.md](references/interaction-routing.md)。
+
+## 仅加载相关知识
+
+- 对于直接打斗设计或修订，阅读 [references/choreography-and-camera.md](references/choreography-and-camera.md) 和 [references/output-format.md](references/output-format.md)。
+- 对于准备、读取或使用轨迹图，还需阅读 [references/trajectory-workflow.md](references/trajectory-workflow.md)。
+- 仅在需要具体输出模式来解决格式、节奏、轨迹压缩、跟踪或一镜到底行为时才阅读 [references/examples.md](references/examples.md)。切勿将示例中的角色、动作、颜色或地点复制到不相关的请求中。
+
+## 不可协商的输出规则
+
+- 将视觉渲染风格与动作强度分开。仅使用 `balanced`（平衡）和 `exaggerated`（夸张）：真人默认为平衡；3D 卡通、3D 写实动漫和 2D 动漫默认为夸张。在平衡范围内收紧真实感，而不是创建被动的第三级别。
+- 按角色处理提供的素材：角色图像用于外观，场景图像用于环境，初始位置图像用于第零帧放置，轨迹图用于后续路线，用户最新的明确指令作为最终覆盖。
+- 保持最终的 `【参考资产】` 字段为空。切勿为用户插入聊天图像编号、文件名、链接或提及。
+- 立即开始动作。在剪辑之间保持连续的位置、方向、武器状态、伤害和场景破坏。
+- 每个镜头赋予一个主要观看任务：空间关系、单个角色、细节或动作结果。不要用包含多个复杂动作的连续中景镜头填充打斗场面。
+- 对于超自然力量，建立稳定的视觉规则和相应的能量光效。在相关的触发、形成、行进或扩张、冲击或消散阶段展示它，并在角色和环境上呈现可信的照明效果。
+- 给重攻击明显的蓄力前摇。最终的近战打击、法术、远程攻击、召唤或变身 payoff 需要比普通交锋更清晰的触发、 buildup、目标锁定、释放和结果。
+- 对于 2D 动漫及等效的赛璐珞、手绘或漫画风格，当结局包含决定性的终结一击时，默认使用高饱和度单色最终帧。在节奏面板中标记为默认但可移除。
+- 输出可复制的提示词主体，后跟清晰分隔的节奏调整面板。节奏面板不属于生成提示词的一部分。
+- 将每个镜头格式化为两行：第一行为镜头元数据，第二行为一个紧凑的自然段落描述连续画面。使用功能性段落换行；不要每段写一句话，也不要将整个交付内容压缩成一堵文字墙。
+
+## 范围
+
+此技能设计打斗动作、镜头、特效、空间连续性和生成提示词。除非用户明确要求或既定能力需要，否则不要编造对话、咒语、音乐或不相关的微表情表演。
