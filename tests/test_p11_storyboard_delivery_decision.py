@@ -2,7 +2,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
-from anchor_utils import anchor_count
+from anchor_utils import anchor_count, location_count
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / ".agents/skills"
@@ -25,7 +25,7 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
             "历史缺件、旧布尔值、沉默或缺参数都不是", "纯诊断不重开交付选择",
             "生产故事板", "剧情推演格", "人工预演附件", "逐镜线稿卡", "动作专项预演",
             "即使推荐只交文字也要请用户确认", "明确授权你代选", "open_questions",
-            "NEEDS_DECISION", "只执行确认的类型和范围", "缺依据或范围不一致",
+            "NEEDS_DECISION", "只执行确认的类型和范围", "核对决定、文件内来源并集",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, block)
@@ -47,7 +47,7 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
         self.assertNotIn("不知/无事件", text)
         for fact in ("末次确认事实", "未知区间", "待查来源", "必要事实未核实不得交付"):
             self.assertIn(fact, text)
-        self.assertIn("必读 N2D-P11-M07 和 N2D-P11-TPL-SHOT", text)
+        self.assertIn("N2D-P11-M07 中的 N2D-P11-TPL-SHOT", resource("n2d-p11-t04")["content"])
         shot = resource("n2d-p11-tpl-shot")["content"]
         self.assertEqual(shot.count("4.5 字/秒"), 1)
         self.assertNotIn("4.5 字/秒", text)
@@ -84,9 +84,12 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
 
     def test_conditional_previs_document_has_no_self_selection_authority(self):
         text = read(SKILLS / "storyboard-development/references/storyboard-and-previs.md")
-        self.assertEqual(anchor_count(text, "N2D-P11-M08"), 1)
-        self.assertEqual(anchor_count(text, "N2D-P11-TPL-PANEL"), 1)
-        for phrase in ("### 2. 已确认的交付范围", "无可追溯的确认记录", "不是用户选择的证据",
+        for key in ("m08", "tpl-panel", "board-scope"):
+            row = resource("n2d-p11-" + key)
+            self.assertEqual(location_count(SKILLS / row["path"], row["anchor"]), 1)
+            self.assertEqual(anchor_count(text, row["anchor"]), 0)
+            self.assertIn(row["content"], text)
+        for phrase in ("### 已确认的交付范围", "无可追溯的确认记录", "不是用户选择的证据",
                        "不得根据风险、格数或资源存在重新选择", "生产故事板", "剧情推演格",
                        "人工预演附件", "逐镜线稿卡", "动作专项预演"):
             with self.subTest(phrase=phrase):
@@ -100,16 +103,17 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
             read(SKILLS / "storyboard-director/references/resource-registry.json"))["resources"]}
         self.assertEqual(registry["n2d-p11-m08"]["path"], "storyboard-development/references/storyboard-and-previs.md")
         self.assertEqual(registry["n2d-p11-tpl-panel"]["path"], "storyboard-development/references/storyboard-and-previs.md")
-        self.assertEqual(registry["n2d-p11-m08"]["version"], "4")
-        self.assertEqual(registry["n2d-p11-tpl-panel"]["version"], "2")
-        self.assertEqual(registry["n2d-p11-m07"]["version"], "4")
-        self.assertEqual(registry["n2d-p11-m09"]["version"], "5")
-        self.assertEqual(registry["n2d-p11-tpl-space"]["version"], "2")
+        for name, version in (("m08", "5"), ("tpl-panel", "3"), ("m07", "5"),
+                              ("m09", "6"), ("tpl-space", "3"), ("tpl-state", "2"),
+                              ("tpl-shot", "4"), ("world-state-contract", "2"), ("board-scope", "2")):
+            row = registry["n2d-p11-" + name]
+            self.assertEqual(row["version"], version)
+            self.assertIn(row["heading"], resource(row["id"])["content"].splitlines()[0])
 
         enabled = task("N2D-P11-T04", context={"storyboard_artifact": True})
         by_id = {item["id"]: item["content"] for item in enabled["resources"]}
         self.assertIn("n2d-p11-m08", by_id)
-        self.assertIn("N2D-P11-TPL-PANEL", by_id["n2d-p11-m08"])
+        self.assertIn(resource("n2d-p11-tpl-panel")["content"], by_id["n2d-p11-m08"])
         self.assertEqual(anchor_count(by_id["n2d-p11-m08"], "N2D-P11-M09"), 0)
         self.assertIn("动作专项预演", by_id["n2d-p11-m08"])
         self.assertNotIn("### 2. 调用裁决与产物选择", by_id["n2d-p11-m08"])
@@ -120,16 +124,15 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
         m07 = resource("n2d-p11-m07")["content"]
         self.assertEqual(anchor_count(m07, "N2D-P11-M08"), 0)
         self.assertNotIn("N2D-P11-TPL-PANEL", m07)
-        self.assertIn("N2D-P11-TPL-SHOT", m07)
-        self.assertIn("N2D-P11-TPL-STATE", m07)
-        self.assertIn("N2D-P11-TPL-SPACE", m07)
+        for name in ("shot", "state", "space"):
+            self.assertEqual(m07.count(resource("n2d-p11-tpl-" + name)["content"]), 1)
         m09 = resource("n2d-p11-m09")["content"]
         self.assertIn("storyboard-and-previs.md#N2D-P11-M08", m09)
-        self.assertIn("storyboard-and-previs.md#N2D-P11-TPL-PANEL", m09)
+        self.assertIn("每格实际来源", m09)
 
     def test_panel_guidance_separates_mapping_from_build_dependencies(self):
         panel = resource("n2d-p11-tpl-panel")["content"]
-        guidance = panel.split("#### 10.1", 1)[1]
+        guidance = panel.split("#### 登记面板取文与复核", 1)[1]
         for field in ("source_refs", "uses", "build_dependency", "revision", "sha256"):
             self.assertIn(field, guidance)
         self.assertIn("间接", guidance)
@@ -140,8 +143,8 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
             method = texts["n2d-p11-m08"]
             self.assertEqual(method.count(panel), 1)
             if name == "N2D-P11-CAM-T02":
-                self.assertEqual(texts["n2d-p11-tpl-panel"], panel)
-            example = method.split("### 12.", 1)[1]
+                self.assertNotIn("n2d-p11-tpl-panel", texts)
+            example = method.split("### 映射复核", 1)[1]
             self.assertIn("局部", example)
             self.assertIn("逐格", example)
             self.assertRegex(example, r"source_refs.*同一长镜.*递出相位.*接稳相位")
@@ -177,23 +180,16 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
         for internal in ("--input", "开发夹具", "ordered_panels", "page_header", "storyboard_ref",
                          "semantic_status", "media_readiness", "acceptance_status"):
             self.assertNotIn(internal, method)
-        self.assertNotIn("### 11.", panel)
+        self.assertNotIn("### 交付验收", panel)
         self.assertNotIn("案例 F", panel)
 
     def test_m07_retains_essential_boundaries_after_compression(self):
         text = read(SKILLS / "storyboard-development/references/storyboard-and-state-templates.md")
-        self.assertIn("### 原创正反判例：状态边界", text)
-        for phrase in ("道具交接", "跨生成段推门", "画外人物", "摄影投影改变",
-                       "跨场继承", "合法省略"):
-            with self.subTest(phrase=phrase):
-                self.assertIn(phrase, text)
-        # A change in panel visibility cannot end an effect or prove unchanged state.
-        rows = [line.strip("|").split("|") for line in text.splitlines()
-                if line.startswith("|未知、解除、不变|")]
-        self.assertEqual(len(rows), 1)
-        _, valid, invalid = rows[0]
-        self.assertRegex(valid, r"遮挡只影响观察.*熄灭须有证据")
-        self.assertIn("无记录即判不变", invalid)
+        method = resource("n2d-p11-m07")["content"]
+        for phrase in ("接稳未松手", "切镜或分段不重置", "画外或遮挡不等于离场",
+                       "不代表走入", "跨场只继承", "合法省略", "确认熄灭才写解除",
+                       "未知保留末次确认事实", "有连续依据"):
+            self.assertIn(phrase, method)
         method = resource("n2d-p11-m08")["content"]
         self.assertRegex(method, r"遮挡不等于离场.*画外人位置未知.*不补站位")
         self.assertNotIn("### 故事板产物路由", text)

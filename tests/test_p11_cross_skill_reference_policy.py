@@ -217,7 +217,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                 target = targets[key]
                 path = SKILL_ROOT / target["path"]
                 anchor = target["anchor"]
-                self.assertEqual(anchor_count(path.read_text(encoding="utf-8"), anchor), 1)
+                self.assertEqual(location_count(path, anchor), 1)
                 ref = path.name if path.parent == folder else target["path"]
                 self.assertIn(f"{ref}#{anchor}", body)
             self.assertNotRegex(body, r"(?<![-\w])(?:CAM|BLOCK|ACT|DIR|EDIT|FIGHT|VFX)\b")
@@ -340,8 +340,9 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
             links = re.findall(r"(facs-[a-z-]+\.md)(?:#([A-Z0-9-]+))?", source)
             self.assertEqual(set(links), {(path, key) for path, key in targets.items() if path != name})
         scene = SKILL_ROOT / "storyboard-development/references/storyboard-and-state-templates.md"
-        self.assertIn("acting-performance-design/references/facs-and-micro-expression.md#N2D-P11-ACT-M05",
-                      scene.read_text(encoding="utf-8"))
+        method = "references/facs-and-micro-expression.md#N2D-P11-ACT-M05"
+        self.assertIn(method, (root.parent / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertNotIn(method, scene.read_text(encoding="utf-8"))
 
     def test_director_condition_methods_link_to_their_actual_sources(self):
         root = SKILL_ROOT / "director-narrative-design" / "references"
@@ -516,11 +517,12 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                     self.assertEqual(location_count(target, anchor), 1)
 
     def test_review_calls_and_criteria_belong_to_the_same_specialist(self):
-        from anchor_utils import section_by_anchor
-
+        import sys
+        sys.path.insert(0, str(SKILL_ROOT / "storyboard-director/scripts"))
+        from production_resources import resource
         root = SKILL_ROOT / "storyboard-development/references"
-        source = (root / "storyboard-and-state-templates.md").read_text(encoding="utf-8")
-        scene = section_by_anchor(source, "N2D-P11-M09")
+        scene = resource("n2d-p11-m09")["content"]
+        stage = resource("n2d-p11-t05")["content"]
         contract = (root / "professional-review-contract.md").read_text(encoding="utf-8")
         for skill in P11_SKILLS - {"storyboard-development"}:
             self.assertNotIn(f"调用 `{skill}`", contract)
@@ -529,7 +531,11 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
             self.assertNotRegex(text, r"(?<![A-Za-z0-9_-])(?:DIR|ACT|BLOCK|CAM|EDIT|FIGHT|VFX|[TM]\d\d)(?![A-Za-z0-9_-])")
         for skill in sorted(P11_SKILLS - {"storyboard-development"}):
             with self.subTest(skill=skill):
-                calls = [line for line in scene.splitlines() if f"调用 `{skill}`" in line]
+                self.assertNotIn(f"调用 `{skill}`", scene)
+                self.assertNotIn(f"{skill}/references/", scene)
+                calls = [line for line in stage.splitlines() if f"调用 `{skill}`" in line
+                         and any(m["target"] == skill and (m["anchor"] or "").endswith("-T03")
+                                 for m in LOGICAL_REFERENCE.finditer(line))]
                 self.assertEqual(len(calls), 1)
                 refs = [m for m in LOGICAL_REFERENCE.finditer(calls[0]) if m["target"] == skill]
                 entries = [m["anchor"] for m in refs if m["skill_file"]]
@@ -538,7 +544,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                 if skill in ("fight-scene-director", "visual-effects-design"):
                     self.assertIn("核", calls[0])
                 else:
-                    self.assertTrue(any(m["file"] and "review" in m["file"] for m in refs))
+                    self.assertIn("独审", stage)
                 for ref in refs:
                     target = SKILL_ROOT / skill / ("references/" + ref["file"] if ref["file"] else "SKILL.md")
                     self.assertEqual(location_count(target, ref["anchor"][1:]), 1)

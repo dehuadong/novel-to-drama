@@ -20,6 +20,15 @@ import production
 from production_resources import condition, extract, task, dependency_order, resource, index
 
 
+def delivered_id(key, ids):
+    """Map an expected dependency to its containing payload, never to a permission."""
+    if key in {"n2d-p11-tpl-space", "n2d-p11-tpl-shot", "n2d-p11-tpl-state"} and "n2d-p11-m07" in ids:
+        return "n2d-p11-m07"
+    if key == "n2d-p11-tpl-panel" and "n2d-p11-m08" in ids:
+        return "n2d-p11-m08"
+    return key
+
+
 def task_context(task_id, context=None):
     """Supply explicit false/none decisions in tests; production callers must provide them."""
     values = {
@@ -404,7 +413,7 @@ class ResourceTests(unittest.TestCase):
 
     def test_registered_p11_p12_modules_include_their_internal_templates(self):
         for task_id, context, expected in (
-            ("N2D-P11-T04", {"storyboard_artifact": False}, ("n2d-p11-m07", "N2D-P11-TPL-SHOT")),
+            ("N2D-P11-T04", {"storyboard_artifact": False}, ("n2d-p11-m07", resource("n2d-p11-tpl-shot")["content"])),
             ("N2D-P12-T01", {"model_adapter": "seedance25"}, ("n2d-p12-m01", "N2D-P12-TPL-MODEL")),
             ("N2D-P12-T02", {"model_adapter": "seedance25"}, ("n2d-p12-m03", "N2D-P12-TPL-WIRING")),
             ("N2D-P12-T03", {"model_adapter": "seedance25"}, ("n2d-p12-m05", "N2D-P12-TPL-VIDEO-7")),
@@ -611,12 +620,13 @@ class ResourceTests(unittest.TestCase):
                     ))
                     choices = task_with_context(task_id)["optional_context_choices"]
                     off_context = dict.fromkeys(choices, False)
-                    off_ids = {item["id"] for item in task_with_context(task_id, off_context)["resources"]}
+                    off_rows = task_with_context(task_id, off_context)["resources"]
+                    off_ids = {item["id"] for item in off_rows}
 
                     if resource_id in required_closure:
                         # Required resources and their dependency closure remain present
                         # even when the optional condition for this template is disabled.
-                        self.assertIn(resource_id, off_ids)
+                        self.assertEqual(sum(row["content"].count(extracted) for row in off_rows), 1)
                     elif conditions:
                         # This is the actual negative assertion: it is not guarded by
                         # resource absence, so an accidental conditional inclusion fails.
@@ -627,8 +637,8 @@ class ResourceTests(unittest.TestCase):
                         key = condition["key"]
                         on_context = dict(off_context)
                         on_context[key] = condition["value"]
-                        on_ids = {item["id"] for item in task_with_context(task_id, on_context)["resources"]}
-                        self.assertIn(resource_id, on_ids)
+                        on_rows = task_with_context(task_id, on_context)["resources"]
+                        self.assertEqual(sum(row["content"].count(extracted) for row in on_rows), 1)
 
 
     def test_p11_template_disabled_assertion_rejects_unexpected_inclusion(self):
@@ -652,7 +662,7 @@ class ResourceTests(unittest.TestCase):
     def test_p11_p12_nested_templates_are_loaded_with_their_parent_modules(self):
         cases = [
             ("N2D-P11-T04", {"storyboard_artifact": True},
-             {"n2d-p11-m08": "N2D-P11-TPL-PANEL"}),
+             {"n2d-p11-m08": resource("n2d-p11-tpl-panel")["content"]}),
             ("N2D-P12-T01", {"model_adapter": "seedance25"},
              {"n2d-p12-m01": "N2D-P12-TPL-MODEL", "n2d-p12-m02": "N2D-P12-TPL-SEGMENT"}),
             ("N2D-P12-T03", {"model_adapter": "seedance25"},
@@ -856,7 +866,7 @@ class ResourceTests(unittest.TestCase):
         enabled = task("N2D-P11-T04", context={"storyboard_artifact": True})
         enabled_resources = {item["id"]: item["content"] for item in enabled["resources"]}
         self.assertIn("n2d-p11-m08", enabled_resources)
-        self.assertIn(registered["anchor"], enabled_resources["n2d-p11-m08"])
+        self.assertIn(registered["heading"], enabled_resources["n2d-p11-m08"])
         self.assertGreater(len(enabled_resources["n2d-p11-m08"]), 200)
 
         disabled = task("N2D-P11-T04", context={"storyboard_artifact": False})
@@ -1502,7 +1512,6 @@ class ResourceTests(unittest.TestCase):
             "n2d-p11-block-m04", "n2d-p11-block-m01", "n2d-p11-block-m03",
             "n2d-p11-cam-m01", "n2d-p11-cam-m02", "n2d-p11-cam-m05",
             "n2d-p11-world-state-contract", "n2d-p11-m07",
-            "n2d-p11-tpl-state", "n2d-p11-tpl-space",
         } <= ids)
 
     def test_act_tasks_do_not_change_vertical_p11_task_chain(self):
@@ -1630,8 +1639,7 @@ class ResourceTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1] / ".agents/skills/cinematography-design/references"
         core = "n2d-p11-cam-m01"
         geometry = "n2d-p11-cam-m02"
-        dependencies = [core, "n2d-p11-world-state-contract", "n2d-p11-m07",
-                        "n2d-p11-tpl-state", "n2d-p11-tpl-space"]
+        dependencies = [core, "n2d-p11-world-state-contract", "n2d-p11-m07"]
         single = resource(geometry)
         self.assertEqual([r["id"] for r in single["resolved_dependencies"]], dependencies)
         chain = dependencies + [geometry]
@@ -1681,7 +1689,8 @@ class ResourceTests(unittest.TestCase):
                     rows = task_with_context(task_id, {key: True})["resources"]
                     on = [row["id"] for row in rows]
                     self.assertNotIn(resource_id, off)
-                    self.assertIn(resource_id, on)
+                    self.assertEqual(sum(r["content"].count(resource(resource_id)["content"])
+                                         for r in rows), 1)
                     self.assertEqual(len(on), len(set(on)))
                     for row in rows:
                         if row["id"] in methods:
@@ -1705,10 +1714,12 @@ class ResourceTests(unittest.TestCase):
                 self.assertEqual(parts["n2d-p11-dir-t03"], resource("n2d-p11-dir-t03")["content"])
             review = parts["n2d-p11-m09"]
             self.assertIn("resource n2d-p11-professional-review-contract", review)
-            self.assertIn("director-narrative-design/references/narrative-review-and-cases.md#N2D-P11-DIR-M10", review)
-            domains = re.findall(r"^\| \*\*(\d+)\.", review, re.M)
-            self.assertEqual(domains, list("123456789"))
-            panel = next(line for line in review.splitlines() if "8. 面板与映射" in line)
+            self.assertNotIn("director-narrative-design/references/", review)
+            domains = dict(re.findall(r"^\|([^|]+)\|([^|]+)\|[^|]+\|$", review, re.M))
+            for domain in ("剧本忠实", "节拍与镜头功能", "空间与摄影", "表演与动作", "状态与资产",
+                           "术法与特效", "台词、声音与预算", "面板与映射", "视频交接"):
+                self.assertTrue(domains[domain].strip())
+            panel = domains["面板与映射"]
             self.assertIn("并集", panel)
             self.assertIn("每格", panel)
             self.assertNotIn("逐格 `source_refs` 覆盖全部", review)
@@ -1773,7 +1784,6 @@ class ResourceTests(unittest.TestCase):
             "n2d-p11-block-m04", "n2d-p11-block-m01", "n2d-p11-block-m03",
             "n2d-p11-cam-m01", "n2d-p11-cam-m02", "n2d-p11-cam-m05",
             "n2d-p11-world-state-contract", "n2d-p11-m07",
-            "n2d-p11-tpl-state", "n2d-p11-tpl-space",
         } <= ids)
 
     def test_cam_tasks_do_not_change_vertical_p11_task_chain(self):
@@ -1839,10 +1849,9 @@ class ResourceTests(unittest.TestCase):
                   "optics_and_focus": True},
                  {"n2d-p11-cam-m02", "n2d-p11-cam-m03", "n2d-p11-cam-m04", "n2d-p11-cam-m05"}),
                 ({"storyboard_previsualization": True},
-                 {"n2d-p11-m08", "n2d-p11-tpl-panel"}),
+                 {"n2d-p11-m08"}),
                 ({"world_state_space": True},
-                 {"n2d-p11-world-state-contract", "n2d-p11-m07",
-                  "n2d-p11-tpl-state", "n2d-p11-tpl-space"}),
+                 {"n2d-p11-world-state-contract", "n2d-p11-m07"}),
             ):
                 with self.subTest(task=task_id, context=context):
                     result = task_with_context(task_id, context)
@@ -1878,7 +1887,7 @@ class ResourceTests(unittest.TestCase):
             self.assertEqual(result["dependencies"], [])
             self.assertTrue({task_id.lower(), "n2d-p11-block-m01",
                              "n2d-p11-block-m07", "n2d-p11-world-state-contract",
-                             "n2d-p11-m07", "n2d-p11-tpl-state", "n2d-p11-tpl-space"} <= ids)
+                             "n2d-p11-m07"} <= ids)
             self.assertEqual("n2d-p11-block-m06" in ids, n in (1, 3))
             self.assertEqual("n2d-p11-m09" in ids, n in (2, 3))
             self.assertTrue(has_anchor(resource(task_id.lower())["content"], task_id))
@@ -1925,7 +1934,7 @@ class ResourceTests(unittest.TestCase):
                 if row["id"] in bodies:
                     self.assertEqual(row["content"], bodies[row["id"]])
                 for dependency in row.get("dependencies", []):
-                    self.assertLess(ids.index(dependency), ids.index(row["id"]))
+                    self.assertLess(ids.index(delivered_id(dependency, ids)), ids.index(row["id"]))
             return set(ids)
 
         for n in range(1, 4):
@@ -1936,6 +1945,7 @@ class ResourceTests(unittest.TestCase):
                     off = checked_ids(task(task_id, context={key: False}))
                     on = checked_ids(task(task_id, context={key: True}))
                     self.assertEqual(off, baseline)
+                    expected = {delivered_id(k, on) for k in expected}
                     self.assertTrue(expected <= on)
                     self.assertFalse((expected - baseline) & off)
             with self.assertRaises(ConfigError) as err:
@@ -1982,7 +1992,7 @@ class ResourceTests(unittest.TestCase):
             self.assertTrue({"n2d-p11-block-m04", "n2d-p11-block-m05",
                              "n2d-p11-act-m03", "n2d-p11-cam-m05",
                              "n2d-p12-m06", "n2d-p12-tpl-boundary",
-                             "n2d-p11-m08", "n2d-p11-tpl-panel",
+                             "n2d-p11-m08",
                              "n2d-p11-professional-review-contract"} <= set(ids))
             self.assertNotIn("n2d-p10-tpl-white-block", ids)
             self.assertFalse(any(re.fullmatch(r"n2d-p11-(act|cam|fight|vfx|edit)-t[0-9]+", x)
@@ -2079,8 +2089,8 @@ class ResourceTests(unittest.TestCase):
             ids = {item["id"] for item in result["resources"]}
             self.assertEqual(result["dependencies"], [])
             self.assertTrue({tid.lower(), "n2d-p11-edit-m01", "n2d-p11-edit-m06",
-                             "n2d-p11-m01", "n2d-p11-tpl-beat", "n2d-p11-tpl-shot",
-                             "n2d-p11-m07", "n2d-p11-tpl-state",
+                             "n2d-p11-m01", "n2d-p11-tpl-beat",
+                             "n2d-p11-m07",
                              "n2d-p11-world-state-contract"} <= ids)
             self.assertEqual("n2d-p11-m09" in ids, n > 1)
             self.assertEqual("n2d-p11-professional-review-evidence" in ids, n > 1)
@@ -2149,7 +2159,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertTrue(row["content"].strip(), rid)
                 self.assertEqual(row["content"], expected["content"], rid)
                 self.assertEqual(row["version"], expected["version"], rid)
-                self.assertTrue(set(registry[rid].get("dependencies", [])) <= seen, rid)
+                self.assertTrue({delivered_id(k, ids) for k in registry[rid].get("dependencies", [])} <= seen, rid)
                 seen.add(rid)
             # Compare the logical closure, counting the verified embedded source once.
             evidence = "n2d-p11-professional-review-evidence"
@@ -2168,12 +2178,13 @@ class ResourceTests(unittest.TestCase):
                 with self.subTest(task=tid, condition=condition):
                     on = checked_ids(task(tid, context={condition: True})["resources"])
                     off = checked_ids(task(tid, context={condition: False})["resources"])
-                    expected = dependency_closure(expected_direct) - baseline
+                    expected = {delivered_id(k, on) for k in dependency_closure(expected_direct)} - baseline
                     self.assertEqual(off, baseline)
                     self.assertEqual(on - baseline, expected)
                     self.assertEqual(on, baseline | expected)
             combined = checked_ids(task(tid, context=dict.fromkeys(cases, True))["resources"])
-            self.assertEqual(combined, baseline | dependency_closure(set().union(*cases.values())))
+            closure = dependency_closure(set().union(*cases.values()))
+            self.assertEqual(combined, baseline | {delivered_id(k, combined) for k in closure})
             with self.assertRaises(ConfigError) as err:
                 task(tid, context={"transition_design": "yes"})
             self.assertEqual(err.exception.code, "INVALID_CONTEXT")
@@ -2264,7 +2275,7 @@ class ResourceTests(unittest.TestCase):
                              "n2d-p12-tpl-boundary", "n2d-p12-tpl-segment",
                              "n2d-p12-tpl-sound", "n2d-p13-t04",
                              "n2d-p11-block-m05", "n2d-p11-cam-m04",
-                             "n2d-p11-tpl-panel", "n2d-p11-professional-review-contract",
+                             "n2d-p11-m08", "n2d-p11-professional-review-contract",
                              "p11-horizontal-call-contract"} <= set(ids))
             self.assertNotIn("workflow-anchors", ids)
             self.assertFalse(any(re.fullmatch(r"n2d-p11-(act|cam|block|fight|vfx)-t[0-9]+", x)

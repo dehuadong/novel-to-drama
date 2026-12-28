@@ -168,7 +168,9 @@ class InlineDialogueContractTests(unittest.TestCase):
         storyboard = (ROOT / ".agents/skills/storyboard-development/SKILL.md").read_text(encoding="utf-8")
         from production_resources import resource
 
-        self.assertIn("必读 N2D-P11-M07 和 N2D-P11-TPL-SHOT", storyboard)
+        entry = resource("n2d-p11-t04")["content"]
+        self.assertIn(entry, storyboard)
+        self.assertIn("N2D-P11-TPL-SHOT", entry)
         shot = resource("n2d-p11-tpl-shot")["content"]
         self.assertIn("台词：说话者、对象、原文、演法", shot)
         self.assertIn("实际发声区间与相应动作相位", shot)
