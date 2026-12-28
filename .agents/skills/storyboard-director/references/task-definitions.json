@@ -2368,7 +2368,7 @@
       "id": "N2D-P11-CAM-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-CAM",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p11-cam-t01",
         "n2d-p11-cam-m01",
@@ -2431,15 +2431,6 @@
           }
         },
         {
-          "resource_id": "n2d-p11-m07",
-          "condition": {
-            "op": "eq",
-            "key": "world_state",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
           "resource_id": "n2d-p11-tpl-state",
           "condition": {
             "op": "eq",
@@ -2449,7 +2440,7 @@
           }
         },
         {
-          "resource_id": "n2d-p11-block-m02",
+          "resource_id": "n2d-p11-cam-m02",
           "condition": {
             "op": "eq",
             "key": "spatial_layout",
@@ -2458,7 +2449,16 @@
           }
         },
         {
-          "resource_id": "n2d-p11-block-m04",
+          "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_behavior",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m05",
           "condition": {
             "op": "eq",
             "key": "crowd_behavior",
@@ -2504,15 +2504,6 @@
         },
         {
           "resource_id": "n2d-p11-world-state-contract",
-          "condition": {
-            "op": "eq",
-            "key": "world_state_space",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p11-m07",
           "condition": {
             "op": "eq",
             "key": "world_state_space",
@@ -2609,7 +2600,7 @@
       "id": "N2D-P11-CAM-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-CAM",
-      "definition_version": "3",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p11-cam-t02",
         "n2d-p11-cam-m01",
@@ -2673,15 +2664,6 @@
           }
         },
         {
-          "resource_id": "n2d-p11-m07",
-          "condition": {
-            "op": "eq",
-            "key": "world_state",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
           "resource_id": "n2d-p11-tpl-state",
           "condition": {
             "op": "eq",
@@ -2691,7 +2673,7 @@
           }
         },
         {
-          "resource_id": "n2d-p11-block-m02",
+          "resource_id": "n2d-p11-cam-m02",
           "condition": {
             "op": "eq",
             "key": "spatial_layout",
@@ -2700,7 +2682,16 @@
           }
         },
         {
-          "resource_id": "n2d-p11-block-m04",
+          "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_behavior",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m05",
           "condition": {
             "op": "eq",
             "key": "crowd_behavior",
@@ -2737,15 +2728,6 @@
         },
         {
           "resource_id": "n2d-p11-world-state-contract",
-          "condition": {
-            "op": "eq",
-            "key": "world_state_space",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p11-m07",
           "condition": {
             "op": "eq",
             "key": "world_state_space",
@@ -2851,7 +2833,7 @@
       "id": "N2D-P11-CAM-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-CAM",
-      "definition_version": "3",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p11-cam-t03",
         "n2d-p11-cam-m01",
@@ -2915,15 +2897,6 @@
           }
         },
         {
-          "resource_id": "n2d-p11-m07",
-          "condition": {
-            "op": "eq",
-            "key": "world_state",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
           "resource_id": "n2d-p11-tpl-state",
           "condition": {
             "op": "eq",
@@ -2933,7 +2906,7 @@
           }
         },
         {
-          "resource_id": "n2d-p11-block-m02",
+          "resource_id": "n2d-p11-cam-m02",
           "condition": {
             "op": "eq",
             "key": "spatial_layout",
@@ -2942,7 +2915,16 @@
           }
         },
         {
-          "resource_id": "n2d-p11-block-m04",
+          "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_behavior",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m05",
           "condition": {
             "op": "eq",
             "key": "crowd_behavior",
@@ -2979,15 +2961,6 @@
         },
         {
           "resource_id": "n2d-p11-world-state-contract",
-          "condition": {
-            "op": "eq",
-            "key": "world_state_space",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p11-m07",
           "condition": {
             "op": "eq",
             "key": "world_state_space",
@@ -3981,7 +3954,7 @@
       "id": "N2D-P11-EDIT-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-EDIT",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-edit-t01",
         "n2d-p11-edit-m01",
@@ -4035,6 +4008,15 @@
           }
         },
         {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
           "resource_id": "n2d-p11-cam-m04",
           "condition": {
             "op": "eq",
@@ -4063,6 +4045,15 @@
         },
         {
           "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_reconstruction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
           "condition": {
             "op": "eq",
             "key": "spatial_reconstruction",
@@ -4372,7 +4363,7 @@
       "id": "N2D-P11-EDIT-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-EDIT",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-edit-t02",
         "n2d-p11-edit-m01",
@@ -4428,6 +4419,15 @@
           }
         },
         {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
           "resource_id": "n2d-p11-cam-m04",
           "condition": {
             "op": "eq",
@@ -4456,6 +4456,15 @@
         },
         {
           "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_reconstruction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
           "condition": {
             "op": "eq",
             "key": "spatial_reconstruction",
@@ -4765,7 +4774,7 @@
       "id": "N2D-P11-EDIT-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-EDIT",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-edit-t03",
         "n2d-p11-edit-m01",
@@ -4821,6 +4830,15 @@
           }
         },
         {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
           "resource_id": "n2d-p11-cam-m04",
           "condition": {
             "op": "eq",
@@ -4849,6 +4867,15 @@
         },
         {
           "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_reconstruction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
           "condition": {
             "op": "eq",
             "key": "spatial_reconstruction",

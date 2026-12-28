@@ -202,65 +202,45 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
             self.assertNotRegex(body, r"(?<![A-Za-z0-9_-])(?:DIR|CAM|BLOCK|EDIT|ACT|FIGHT|VFX|[TM]\d\d)\b")
             self.assertNotRegex(body, r"(?<!#)N2D-P(?:10|12)-|(?<!#)N2D-P11-(?!BLOCK-)")
 
-    def test_camera_specialties_bind_related_methods_and_the_shot_template(self):
-        folder = SKILL_ROOT / "cinematography-design/references"
+    def test_camera_entry_points_to_actual_local_methods(self):
+        folder = SKILL_ROOT / "cinematography-design"
+        entry = (folder / "SKILL.md").read_text(encoding="utf-8")
         registry = json.loads((SKILL_ROOT / "storyboard-director/references/resource-registry.json")
                               .read_text(encoding="utf-8"))["resources"]
         targets = {r["id"]: r for r in registry}
-        links_by_method = {3: (1, 2, 4, 5, 6, 7), 4: (1, 2, 3, 5, 7),
-                           5: (1, 2, 3, 4, 6, 7), 6: (2, 3, 5, 7)}
-        for number, links in links_by_method.items():
-            source = targets[f"n2d-p11-cam-m{number:02d}"]
-            body = (SKILL_ROOT / source["path"]).read_text(encoding="utf-8")
-            self.assertEqual(reviewed_reference_errors(SKILL_ROOT / source["path"], body, targets), [])
-            for key in ["n2d-p11-tpl-shot", *(f"n2d-p11-cam-m{i:02d}" for i in links)]:
-                target = targets[key]
-                path = SKILL_ROOT / target["path"]
-                anchor = target["anchor"]
-                self.assertEqual(location_count(path, anchor), 1)
-                ref = path.name if path.parent == folder else target["path"]
-                self.assertIn(f"{ref}#{anchor}", body)
-            self.assertNotRegex(body, r"(?<![-\w])(?:CAM|BLOCK|ACT|DIR|EDIT|FIGHT|VFX)\b")
-            self.assertNotRegex(body, r"(?<!#)N2D-P11-(?!CAM-)")
-
-    def test_camera_core_and_geometry_bind_methods_and_formal_records(self):
-        folder = SKILL_ROOT / "cinematography-design/references"
-        core = (folder / "camera-core.md").read_text(encoding="utf-8")
-        geometry = (folder / "camera-geometry-and-axis.md").read_text(encoding="utf-8")
-        registry = json.loads((SKILL_ROOT / "storyboard-director/references/resource-registry.json")
-                              .read_text(encoding="utf-8"))["resources"]
-        targets = {r["id"]: r for r in registry}
-        for number, topic in enumerate(("轴线", "变焦", "推拉", "群像", "曝光", "交付"), 2):
+        for number, topic in enumerate(("观察", "轴线", "变焦", "路径", "构图", "曝光", "交回"), 1):
             target = targets[f"n2d-p11-cam-m{number:02d}"]
             path = SKILL_ROOT / target["path"]
-            self.assertEqual(path.parent, folder)
-            anchor = target["anchor"]
-            self.assertEqual(anchor_count(path.read_text(encoding="utf-8"), anchor), 1)
-            line, = [line for line in core.splitlines() if f"{path.name}#{anchor}" in line]
-            self.assertIn(topic, line.split("|")[1])
-        for body, key in ((core, "n2d-p11-tpl-shot"), (geometry, "n2d-p11-m07")):
-            target = targets[key]
-            self.assertIn(target["path"] + "#" + target["anchor"], body)
-            self.assertNotRegex(body, r"(?<![-\w])(?:CAM|BLOCK|ACT|DIR|EDIT|FIGHT|VFX)\b")
-            self.assertNotRegex(body, r"(?<!#)N2D-P11-(?!CAM-)")
+            self.assertEqual(path.parent, folder / "references")
+            link = f"(references/{path.name})"
+            line, = [line for line in entry.splitlines() if link in line]
+            self.assertIn(topic, line)
+            if "anchor" in target:
+                self.assertEqual(location_count(path, target["anchor"]), 1)
+            body = path.read_text(encoding="utf-8")
+            self.assertEqual(reviewed_reference_errors(path, body, targets), [])
+            self.assertNotRegex(body, ROLE_TOKEN)
+            self.assertNotIn("N2D-", body)
 
-    def test_camera_conditions_bind_the_actual_template_and_evidence_sections(self):
-        package = SKILL_ROOT / "cinematography-design"
-        entry = (package / "SKILL.md").read_text(encoding="utf-8")
-        delivery = (package / "references/templates-and-review.md").read_text(encoding="utf-8")
-        registry = json.loads((SKILL_ROOT / "storyboard-director/references/resource-registry.json")
-                              .read_text(encoding="utf-8"))["resources"]
-        targets = {r["id"]: r["path"] + "#" + r["anchor"] for r in registry if r.get("anchor")}
-        for key, suffix in (("world_state", "tpl-state"), ("space_template", "tpl-space"),
-                            ("storyboard_previsualization", "tpl-panel"),
-                            ("cross_professional_review", "professional-review-contract")):
-            row, = [line for line in entry.splitlines() if f"`{key}`" in line]
-            self.assertIn(targets["n2d-p11-" + suffix], row)
-        self.assertIn(targets["n2d-p11-tpl-shot"], delivery)
-        for body in (entry, delivery):
-            self.assertIn(targets["n2d-p11-professional-review-evidence"], body)
-            self.assertNotRegex(body, r"(?<![-\w])(?:CAM|BLOCK|ACT|DIR|EDIT|[MT]\d\d)\b")
-            self.assertNotRegex(body, r"(?<!#)N2D-P11-(?!CAM-)")
+    def test_camera_conditions_bind_actual_templates_and_evidence(self):
+        import sys
+        sys.path.insert(0, str(SKILL_ROOT / "storyboard-director/scripts"))
+        from production_resources import resource, task
+        for n in range(1, 4):
+            for flag, suffix in (("world_state", "tpl-state"), ("space_template", "tpl-space"),
+                                 ("storyboard_previsualization", "tpl-panel"),
+                                 ("cross_professional_review", "professional-review-contract")):
+                rows = task(f"N2D-P11-CAM-T{n:02d}", context={flag: True})["resources"]
+                target = resource("n2d-p11-" + suffix)
+                self.assertTrue(target["path"].startswith("storyboard-development/references/"))
+                self.assertEqual(sum(r["content"].count(target["content"]) for r in rows), 1)
+            rows = task(f"N2D-P11-CAM-T{n:02d}")["resources"]
+            evidence = resource("n2d-p11-professional-review-evidence")["content"]
+            self.assertEqual(sum(r["content"].count(evidence) for r in rows), int(n != 1))
+            shot = resource("n2d-p11-tpl-shot")["content"]
+            self.assertFalse(any(shot in r["content"] for r in rows))
+        stage = task("N2D-P11-T04", context={"storyboard_artifact": False})["resources"]
+        self.assertEqual(sum(r["content"].count(shot) for r in stage), 1)
 
     def test_act_dialogue_and_emotion_bind_budget_to_shot_not_parent(self):
         refs = SKILL_ROOT / "storyboard-director/references"

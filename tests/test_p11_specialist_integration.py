@@ -52,6 +52,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         for pack, flag, template in (("ACT", "world_state", "state"),
                                      ("ACT", "state_template", "state"),
                                      ("ACT", "shot_template", "shot"),
+                                     ("CAM", "world_state", "state"),
                                      ("CAM", "space_template", "space"),
                                      ("CAM", "storyboard_previsualization", "panel"),
                                      ("BLOCK", "storyboard_previsualization", "panel"),
@@ -91,7 +92,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 self.assertEqual(sum(row["content"].count(templates[name]) for row in rows), 1, name)
                 self.assertNotIn("n2d-p11-tpl-" + name, {row["id"] for row in rows})
 
-        for key in ("block-m01", "block-m02", "cam-m02", "block-m05", "block-m06", "block-m07", "edit-m01"):
+        for key in ("block-m01", "block-m02", "block-m05", "block-m06", "block-m07", "edit-m01"):
             with self.subTest(resource=key):
                 check(resource("n2d-p11-" + key)["resolved_dependencies"], ("shot", "space", "state"))
         for pack in ("CAM", "BLOCK", "EDIT"):
@@ -101,7 +102,14 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 if pack == "CAM":
                     context["world_state_space"] = True
                 with self.subTest(task=tid):
-                    check(task(tid, context=context)["resources"], templates)
+                    rows = task(tid, context=context)["resources"]
+                    if pack == "CAM":
+                        check(rows, ("panel",))
+                        for name in ("space", "state"):
+                            self.assertEqual(sum(r["content"].count(templates[name]) for r in rows), 1)
+                        self.assertFalse(any(templates["shot"] in r["content"] for r in rows))
+                    else:
+                        check(rows, templates)
 
     def test_scene_method_requires_actual_call_owner_and_anchor(self):
         from production_provenance import _authority
@@ -381,8 +389,29 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     self.assertEqual([r["content"] for r in rows if r["id"] == "n2d-p11-cam-m04"],
                                      [] if key in ("camera_focus", "camera_optics") else [movement])
 
+    def test_camera_sources_keep_external_scope_without_dispatch(self):
+        tasks = index(ROOT, "task-definitions.json", "tasks")
+        registry = index(ROOT, "resource-registry.json", "resources")
+        for n in range(1, 4):
+            for pack, owner, method, flags in (
+                ("BLOCK", "scene-blocking-design", 1, [{}]),
+                ("EDIT", "editing-and-transition-design", 3,
+                 [{"camera_movement": True}, {"spatial_reconstruction": True}]),
+            ):
+                tid = f"N2D-P11-{pack}-T{n:02d}"
+                key = f"n2d-p11-cam-m{method:02d}"
+                args = tasks, registry, owner, tid, registry[key]["path"], key.upper()
+                for flag in flags:
+                    claim = authority_method(*args, root=ROOT, contexts=[flag])
+                    self.assertEqual(claim["resource"], key)
+                    self.assertEqual(claim["size"], len(resource(key)["content"]))
+                if pack == "EDIT":
+                    with self.assertRaises(ConfigError) as error:
+                        authority_method(*args, root=ROOT, contexts=[{}])
+                    self.assertEqual(error.exception.code, "CONDITION_NOT_MET")
+
     def test_optics_and_motion_keep_distinct_failure_conditions(self):
-        rows = task("N2D-P11-CAM-T03", context={"camera_movement": True})["resources"]
+        rows = task("N2D-P11-CAM-T03", context={"camera_movement": True, "optics_and_focus": True})["resources"]
         bodies = {r["id"]: re.sub(r"\s+", "", r["content"]) for r in rows}
         optics = bodies["n2d-p11-cam-m03"]
         motion = bodies["n2d-p11-cam-m04"]
@@ -443,13 +472,10 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
 
     def test_camera_slices_match_source_across_direct_and_external_calls(self):
         source = (ROOT / ".agents/skills/cinematography-design/SKILL.md").read_text(encoding="utf-8")
-        # Use independent source boundaries, including any nested headings.
-        starts = [source.index("# N2D-ENTRY-P11-CAM")]
-        starts.extend(source.index(f"## N2D-P11-CAM-T{i:02d}") for i in range(1, 4))
-        starts.append(source.index("\n## ", starts[-1]) + 1)
-        entry, *slices = [source[a:b] for a, b in zip(starts, starts[1:])]
-        self.assertEqual(resource("p11-cam-entry")["content"], entry)
-        for i, expected in enumerate(slices, 1):
+        start = source.index("## 请求路由")
+        self.assertEqual(resource("p11-cam-entry")["content"], source[source.index("# 摄影"):])
+        expected = source[start:]
+        for i in range(1, 4):
             rows = task(f"N2D-P11-CAM-T{i:02d}")["resources"]
             self.assertEqual([r["content"] for r in rows if r["id"] == f"n2d-p11-cam-t{i:02d}"], [expected])
         vertical = task("N2D-P11-T03", context={"style_fit": False})
@@ -485,7 +511,6 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 body = resource("n2d-p11-tpl-" + template)["content"]
                 self.assertEqual(sum(r["content"].count(body) for r in item["resolved_dependencies"]), 1)
         for owner, key, needs_layout in (
-            ("CAM", "spatial_layout", True),
             ("EDIT", "spatial_reconstruction", True), ("EDIT", "prop_interaction", False),
         ):
             for n in range(1, 4):
@@ -553,21 +578,16 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                         else:
                             self.assertNotIn("n2d-p11-block-m07", order)
 
-    def test_block_crowd_payloads_in_external_branches(self):
-        folder = ROOT / ".agents/skills/scene-blocking-design/references"
-        expected = [(f"n2d-p11-block-m0{i}", (folder / name).read_text(encoding="utf-8"))
-                    for i, name in enumerate(("power-geometry-and-relationships.md",
-                                             "crowd-behavior-direction.md"), 3)]
-        selected = {k for k, _ in expected}
-        for owner, key in (("CAM", "crowd_behavior"),):
-            for n in range(1, 4):
-                tid = f"N2D-P11-{owner}-T0{n}"
+    def test_camera_uses_existing_layout_without_blocking_methods(self):
+        for n in range(1, 4):
+            tid = f"N2D-P11-CAM-T0{n}"
+            for key in ("spatial_layout", "crowd_behavior"):
                 for ctx in ({}, {key: False}, {key: True}):
                     with self.subTest(task=tid, context=ctx):
-                        rows = task(tid, context=ctx)["resources"]
-                        self.assertEqual([(r["id"], r["content"]) for r in rows
-                                          if r["id"] in selected], expected if ctx.get(key) else [])
-                        self.assertNotIn("n2d-p11-block-m07", {r["id"] for r in rows})
+                        selected = ids(task(tid, context=ctx))
+                        self.assertFalse(any(k.startswith("n2d-p11-block-") for k in selected))
+                        self.assertEqual("n2d-p11-cam-m02" in selected, bool(ctx.get(key)))
+                        self.assertEqual("n2d-p11-cam-m05" in selected, key == "crowd_behavior" and bool(ctx.get(key)))
 
     def test_block_information_and_crowd_constraints_in_assembled_methods(self):
         rows = task("N2D-P11-BLOCK-T03", context={"crowd_behavior": True})["resources"]
@@ -670,12 +690,12 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     + list(definition.get("optional_context_choices", {}))
                 )
             }
-            if package in ("DIR", "ACT"):
+            if package in ("DIR", "ACT", "CAM"):
                 skill += resource("p11-horizontal-call-contract")["content"]
             if package in ("FIGHT", "VFX"):
                 skill = resource("p11-horizontal-call-contract")["content"]
             self.assertTrue(condition_keys <= set(re.findall(r"[a-z][a-z0-9_]+", skill)))
-            if slug in ("cinematography-design", "scene-blocking-design",
+            if slug in ("scene-blocking-design",
                         "editing-and-transition-design"):
                 evidence = index(ROOT, "resource-registry.json", "resources")["n2d-p11-professional-review-evidence"]
                 self.assertIn(f"{evidence['path']}#{evidence['anchor']}", skill)
@@ -693,7 +713,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 with self.subTest(task=task_id, mode="base"):
                     base_ids = ids(task(task_id, context=context))
                     self.assertIn("p11-horizontal-call-contract", base_ids)
-                    self.assertEqual("production-delivery-contract" in base_ids, package not in ("FIGHT", "VFX", "DIR", "ACT"))
+                    self.assertEqual("production-delivery-contract" in base_ids, package not in ("FIGHT", "VFX", "DIR", "ACT", "CAM"))
                     self.assertEqual("n2d-p11-professional-review-evidence" in base_ids, number >= 2)
                     self.assertNotIn("n2d-p11-professional-review-contract", base_ids)
                     self.assertNotIn("workflow-anchors", base_ids)
@@ -862,9 +882,9 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertTrue({
             "n2d-p11-cam-m01", "n2d-p11-cam-m02",
             "n2d-p11-cam-m04", "n2d-p11-cam-m06",
-            "n2d-p11-block-m02", "n2d-p11-world-state-contract",
-            "n2d-p11-m07",
+            "n2d-p11-world-state-contract", "n2d-p11-tpl-state",
         } <= ids(camera))
+        self.assertFalse({"n2d-p11-block-m02", "n2d-p11-m07"} & ids(camera))
         state = resource("n2d-p11-tpl-state")["content"]
         self.assertEqual(sum(r["content"].count(state) for r in camera["resources"]), 1)
 
