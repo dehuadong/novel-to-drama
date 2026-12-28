@@ -53,11 +53,9 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         action_template = self.read(
             ".agents/skills/storyboard-development/references/combat-construction-and-load.md"
         )
-        vfx_template = self.read(
-            ".agents/skills/visual-effects-design/SKILL.md"
-        )
+        vfx_template = ROOT / specialists["VFX"][0]
         self.assertTrue(has_anchor(action_template, "N2D-P11-TPL-ACTION"))
-        self.assertTrue(has_anchor(vfx_template, "N2D-P11-TPL-VFX"))
+        self.assertEqual(location_count(vfx_template, "N2D-P11-TPL-VFX"), 1)
         self.assertIn("references/combat-construction-and-load.md", skill)
         self.assertIn("storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING", skill)
         self.assertIn("storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT", skill)

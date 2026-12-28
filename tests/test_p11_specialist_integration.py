@@ -68,6 +68,36 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             self.assertTrue(check(claim + "-MISSING", calls))
             self.assertTrue(check(claim.replace(method, "SKILL.md#" + tid), calls))
 
+    def test_vfx_provenance_requires_method_not_another_section(self):
+        from unittest.mock import patch
+        from production_provenance import _authority
+        from production_state import _snapshot
+
+        registry = index(ROOT, "resource-registry.json", "resources")
+        entry = registry["n2d-p11-tpl-vfx"]
+        expected = _snapshot(resource(entry["id"])["content"])
+
+        def check(tid):
+            header = ("权威源：storyboard-development / N2D-P11-T01 → "
+                      "storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01；"
+                      f"visual-effects-design / {tid} → visual-effects-design/SKILL.md#N2D-P11-TPL-VFX")
+            evidence = []
+            errors = _authority(header, "storyboard", "", contexts={tid: [{}]}, installation=None,
+                                project=None, state=None, workline=None, rows=[], evidence=evidence)
+            return errors, evidence[-1].get("revision")
+
+        for mode in range(1, 4):
+            tid = f"N2D-P11-VFX-T0{mode}"
+            self.assertEqual(check(tid), ([], expected))
+        with patch("production_resources.index", side_effect=lambda root, name, key:
+                   registry if key == "resources" else index(root, name, key)):
+            for title in ("视觉特效设计", "请求路由", "按效果选择关键细节", "铜镜显形", "剑气撞盾", "水墨转场"):
+                with self.subTest(title=title), patch.dict(entry, heading=title):
+                    errors, revision = check("N2D-P11-VFX-T01")
+                    self.assertIn("expected the registered VFX method", str(errors))
+                    self.assertIsNone(revision)
+            self.assertEqual(check("N2D-P11-VFX-T01"), ([], expected))
+
     def test_whole_method_requires_unique_identity_and_actual_task_use(self):
         from production_resources import authority_method
         from production_state import _snapshot
@@ -762,7 +792,9 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                          "visual-effects-design/SKILL.md")
         self.assertEqual(registry["n2d-p11-tpl-vfx"]["anchor"], "N2D-P11-TPL-VFX")
         self.assertIn("N2D-P11-TPL-ACTION", action["content"])
-        self.assertIn("N2D-P11-TPL-VFX", vfx["content"])
+        source = (ROOT / ".agents/skills" / vfx["path"]).read_text(encoding="utf-8")
+        start = source.index("## 把变化写进镜头")
+        self.assertEqual(vfx["content"], source[start:].split("\n## ", 1)[0] + "\n")
         self.assertIn("模板", action["content"])
         for term in ("媒介", "遮挡", "光", "持续", "后态"):
             self.assertIn(term, vfx["content"])

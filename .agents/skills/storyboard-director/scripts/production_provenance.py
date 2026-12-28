@@ -160,8 +160,13 @@ def _authority(text, kind, path, *, contexts, installation, project, state, work
                 raise ValueError("expected skill / full task → skill/references/file.md#anchor")
             if tid in RETIRED_ACTION_TASKS and tid not in tasks:
                 raise ValueError(f"{tid} 历史来源未核，需匹配的原版本安装集")
-            if claim["path"] == "visual-effects-design/SKILL.md" and claim["anchor"] != "N2D-P11-TPL-VFX":
-                raise ValueError("expected the registered VFX method")
+            if claim["path"] == "visual-effects-design/SKILL.md":
+                # Legacy installations locate the method by its visible ID alone.
+                vfx = registry.get("n2d-p11-tpl-vfx", {})
+                if (claim["anchor"] != "N2D-P11-TPL-VFX" or vfx.get("anchor") != claim["anchor"]
+                        or vfx.get("path") != claim["path"]
+                        or ("heading" in vfx and vfx["heading"] != "把变化写进镜头")):
+                    raise ValueError("expected the registered VFX method")
             method = authority_method(tasks, registry, claim["skill"], tid, claim["path"], claim["anchor"],
                                       root=root, contexts=contexts.get(tid, ()), project=project,
                                       state=state, workline=workline)

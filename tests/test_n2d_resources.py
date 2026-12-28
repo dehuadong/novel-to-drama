@@ -584,9 +584,10 @@ class ResourceTests(unittest.TestCase):
                     source,
                     entry["anchor"],
                     include_nested_anchors=entry.get("include_nested_anchors", False),
+                    heading=entry.get("heading"),
                 )
                 self.assertEqual(extracted, expected)
-                self.assertIn(entry["anchor"], extracted)
+                self.assertIn(entry.get("heading", entry["anchor"]), extracted)
                 self.assertGreater(len(extracted.strip()), 40)
 
                 consumers = []
@@ -2373,7 +2374,27 @@ class ResourceTests(unittest.TestCase):
                                              for p in (package / "references").glob("*.md"))):
                         self.assertNotRegex(source, r"【参考资产】|【详细打斗分镜提示词】|打斗视频提示词|## SC\d+-SH\d+")
                 else:
-                    self.assertEqual(re.findall(r"N2D-P11-[A-Z]+-T\d+", content), [tid])
+                    self.assertEqual(content, resource("n2d-p11-vfx-t01")["content"])
+                    self.assertIn(("设计时", "获准修订", "审查时")[mode-1], content)
+                    self.assertIn("保留原稿", content)
+                    method = resource("n2d-p11-tpl-vfx")["content"]
+                    details = resource("n2d-p11-vfx-m01")["content"]
+                    entry = resource("n2d-entry-p11-vfx")["content"]
+                    self.assertNotIn("N2D-", entry)
+                    sections = [content, method, details]
+                    for section in sections:
+                        self.assertEqual(entry.count(section), 1)
+                        self.assertFalse(any(section in other for other in sections if other != section))
+                    for example in ("铜镜显形", "剑气撞盾", "水墨转场"):
+                        self.assertIn(example, details)
+                    for review, recovery in itertools.product((False, True), repeat=2):
+                        context = {"cross_professional_review": review, "upstream_recovery": recovery}
+                        loaded = task(tid, context=context)["resources"]
+                        self.assertCountEqual([r["content"] for r in loaded if r["path"] == selected[0]["path"]],
+                                              sections)
+                        ids = [r["id"] for r in loaded]
+                        self.assertEqual(ids.count("n2d-p11-professional-review-contract"), int(review or recovery))
+                        self.assertEqual("n2d-p11-professional-review-evidence" in ids, mode != 1)
                 for key in ("action_camera", "body_motion", "spell_energy", "vfx_handoff"):
                     with self.assertRaises(ConfigError):
                         task(tid, context={key: True})
@@ -2685,7 +2706,7 @@ class P11LegacyModuleCutoverTests(unittest.TestCase):
 
         effect = resource("n2d-p11-tpl-vfx", root=root)
         self.assertEqual(effect["path"], "visual-effects-design/SKILL.md")
-        self.assertNotIn("N2D-P11-VFX-T01", effect["content"])
+        self.assertNotIn("## 请求路由", effect["content"])
 
 
     def test_p11_t02_and_t03_assemble_only_new_specialist_routes(self):

@@ -1593,43 +1593,49 @@
       "id": "n2d-entry-p11-vfx",
       "path": "visual-effects-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-ENTRY-P11-VFX"
+      "version": "2",
+      "anchor": "N2D-ENTRY-P11-VFX",
+      "heading": "视觉特效设计"
     },
     {
       "id": "n2d-p11-tpl-vfx",
       "path": "visual-effects-design/SKILL.md",
       "kind": "markdown",
-      "version": "2",
-      "anchor": "N2D-P11-TPL-VFX"
+      "version": "3",
+      "anchor": "N2D-P11-TPL-VFX",
+      "heading": "把变化写进镜头"
     },
     {
       "id": "n2d-p11-vfx-m01",
       "path": "visual-effects-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-VFX-M01"
+      "version": "2",
+      "anchor": "N2D-P11-VFX-M01",
+      "heading": "按效果选择关键细节"
     },
     {
       "id": "n2d-p11-vfx-t01",
       "path": "visual-effects-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-VFX-T01"
+      "version": "2",
+      "anchor": "N2D-P11-VFX-T01",
+      "heading": "请求路由"
     },
     {
       "id": "n2d-p11-vfx-t02",
       "path": "visual-effects-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-VFX-T02"
+      "version": "2",
+      "anchor": "N2D-P11-VFX-T02",
+      "heading": "请求路由"
     },
     {
       "id": "n2d-p11-vfx-t03",
       "path": "visual-effects-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-VFX-T03"
+      "version": "2",
+      "anchor": "N2D-P11-VFX-T03",
+      "heading": "请求路由"
     }
   ],
   "model_capabilities": [
