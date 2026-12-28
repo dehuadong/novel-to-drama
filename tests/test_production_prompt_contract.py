@@ -1,5 +1,5 @@
 from pathlib import Path
-from anchor_utils import has_anchor
+from anchor_utils import has_anchor, location_count
 import unittest
 
 
@@ -47,8 +47,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         }
         for name, (path, anchor) in specialists.items():
             with self.subTest(specialist=name):
-                content = self.read(path)
-                self.assertTrue(has_anchor(content, anchor))
+                self.assertEqual(location_count(ROOT / path, anchor), 1)
                 self.assertIn(name, skill)
 
         action_template = self.read(

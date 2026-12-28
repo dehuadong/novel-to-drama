@@ -1,7 +1,7 @@
 import re
 import unittest
 from pathlib import Path
-from anchor_utils import heading_anchors
+from anchor_utils import heading_anchors, mapped_headings
 
 ROOT = Path(__file__).resolve().parents[1]
 BARE_MODULE = re.compile(r"(?<![A-Za-z0-9_-])M[0-9]{2}(?![A-Za-z0-9_-])")
@@ -160,7 +160,7 @@ class ModuleReferencePolicyTests(unittest.TestCase):
             for match in MODULE_DECLARATION.finditer(text):
                 anchor = match.group("comment") or match.group("label")
                 found.setdefault(anchor, []).append(path.relative_to(ROOT / ".agents" / "skills").as_posix())
-            for anchor in heading_anchors(text):
+            for anchor in [*heading_anchors(text), *mapped_headings().get(path, [])]:
                 if VERTICAL_MODULE_ANCHOR.fullmatch(anchor) or P11_HORIZONTAL_MODULE_ANCHOR.fullmatch(anchor):
                     found.setdefault(anchor, []).append(path.relative_to(ROOT / ".agents" / "skills").as_posix())
 

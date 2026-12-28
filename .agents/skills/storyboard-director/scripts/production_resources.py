@@ -48,7 +48,7 @@ def index(root, filename, key):
     return result
 
 
-def extract(text, anchor, include_nested_anchors=False):
+def extract(text, anchor, include_nested_anchors=False, *, heading=None):
     lines = text.splitlines(keepends=True)
     visible = []
     fence = None
@@ -65,6 +65,15 @@ def extract(text, anchor, include_nested_anchors=False):
             visible.append(i)
     headings = [(i, len(re.match(r"^(#{1,6})\s", lines[i]).group(1)))
                 for i in visible if re.match(r"^(#{1,6})\s", lines[i])]
+    # Registered natural headings are exact, scoped to one file and never inferred
+    # from the machine ID. Ignore examples in fenced blocks just as for legacy IDs.
+    if heading is not None:
+        hits = [(i, level) for i, level in headings if lines[i][level:].strip() == heading]
+        if len(hits) != 1:
+            raise ConfigError("ANCHOR_AMBIGUOUS" if hits else "ANCHOR_MISSING", anchor)
+        start, level = hits[0]
+        end = next((i for i, n in headings if i > start and n <= level), len(lines))
+        return "".join(lines[start:end])
     # A stable ID may be carried by a Markdown heading (canonical since the C batch)
     # or by the legacy HTML comment (retained for parsing older documents).
     comment_pattern = re.compile(r"^\s*<!--\s*" + re.escape(anchor) + r"(?=\s|\||-->)")
@@ -141,7 +150,8 @@ def _read_resource(resource_id, root, entries):
     except OSError as exc:
         raise ConfigError("RESOURCE_UNREADABLE", str(path)) from exc
     if entry.get("anchor"):
-        content = extract(content, entry["anchor"], include_nested_anchors=entry.get("include_nested_anchors", False))
+        content = extract(content, entry["anchor"], entry.get("include_nested_anchors", False),
+                          heading=entry.get("heading"))
     return {**entry, "content": content}
 
 
@@ -717,7 +727,15 @@ def authority_method(tasks, registry, owner, tid, path, anchor, *, root, context
     dependency_order([tid], tasks, "TASK_DEPENDENCY_MISSING", "TASK_DEPENDENCY_CYCLE")
     origin = registry[origins[0]]
     _read_resource(origins[0], root, registry)
-    _read_resource("entry", root, {"entry": dict(origin, anchor=entry["entry"])})
+    if "heading" in origin:
+        # The entry and the task can select different sections in the same file.
+        owners = [key for key, item in registry.items()
+                  if item.get("anchor") == entry["entry"] and item["path"] == origin["path"]]
+        if len(owners) != 1:
+            raise ConfigError("TASK_OWNER_MISMATCH", entry["entry"])
+        _read_resource(owners[0], root, registry)
+    else:
+        _read_resource("entry", root, {"entry": dict(origin, anchor=entry["entry"])})
     keys = [key for key, item in registry.items()
             if item["path"] == path and item.get("anchor") == anchor and item["kind"] == "markdown"]
     if len(keys) != 1:

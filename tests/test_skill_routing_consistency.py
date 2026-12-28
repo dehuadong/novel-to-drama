@@ -2,7 +2,7 @@ import json
 import re
 import unittest
 from pathlib import Path
-from anchor_utils import anchor_count, has_anchor
+from anchor_utils import anchor_count, has_anchor, location_count, mapped_headings
 
 ROOT = Path(__file__).resolve().parents[1]
 SCREENPLAY_CONTROLLER = ROOT / ".agents/skills/drama-director/SKILL.md"
@@ -152,9 +152,9 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 self.assertTrue(path.is_file(), f"missing horizontal skill entry: {slug}")
                 content = path.read_text(encoding="utf-8")
                 self.assertRegex(content, rf"(?m)^name: {re.escape(slug)}$")
-                self.assertEqual(anchor_count(content, anchor), 1)
+                self.assertEqual(location_count(path, anchor), 1)
                 occurrences = sum(
-                    anchor_count(candidate.read_text(encoding="utf-8"), anchor)
+                    location_count(candidate, anchor)
                     for candidate in SKILL_ROOT.rglob("*.md")
                 )
                 self.assertEqual(occurrences, 1, f"{anchor} must be unique across the skill tree")
@@ -166,19 +166,26 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         for pack, slug in P11_HORIZONTAL_SKILLS.items():
             path = SKILL_ROOT / slug / "SKILL.md"
             content = path.read_text(encoding="utf-8")
+            mapped = mapped_headings().get(path, [])
             task_ids = P11_HORIZONTAL_TASK.findall(content)
+            task_ids.extend(m.groups() for a in mapped if (m := P11_HORIZONTAL_TASK.fullmatch(a)))
             expected = [(pack, "01"), (pack, "02"), (pack, "03")]
             with self.subTest(pack=pack):
                 self.assertEqual(task_ids, expected)
                 for suffix in ("01", "02", "03"):
                     task_id = f"N2D-P11-{pack}-T{suffix}"
-                    self.assertEqual(content.count(task_id), 1, f"{task_id} must appear once in its owning task list")
+                    self.assertEqual(content.count(task_id) + mapped.count(task_id), 1, f"{task_id} must appear once in its owning task list")
                     self.assertIsNotNone(P11_HORIZONTAL_TASK.fullmatch(task_id))
 
     def test_p11_horizontal_module_anchors_are_unique_and_owned_by_their_package(self):
         seen = {}
         for path in SKILL_ROOT.rglob("*.md"):
             content = path.read_text(encoding="utf-8")
+            for anchor in mapped_headings().get(path, []):
+                if re.fullmatch(r"N2D-P11-[A-Z]+-M[0-9]{2}", anchor):
+                    self.assertNotIn(anchor, seen)
+                    self.assertEqual(path.relative_to(SKILL_ROOT).parts[0], P11_HORIZONTAL_SKILLS[anchor.split("-")[2]])
+                    seen[anchor] = path
             for match in P11_HORIZONTAL_MODULE.finditer(content):
                 anchor = match.group(5) or match.group(1) or match.group(3)
                 pack = match.group(6) or match.group(2) or match.group(4)
@@ -374,8 +381,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
 
         for pack, slug in P11_HORIZONTAL_SKILLS.items():
             with self.subTest(pack=pack):
-                skill = (SKILL_ROOT / slug / "SKILL.md").read_text(encoding="utf-8")
-                self.assertTrue(has_anchor(skill, f"N2D-ENTRY-P11-{pack}"))
+                self.assertEqual(location_count(SKILL_ROOT / slug / "SKILL.md", f"N2D-ENTRY-P11-{pack}"), 1)
                 for number in range(1, 4):
                     task_id = f"N2D-P11-{pack}-T{number:02d}"
                     self.assertIn(task_id, tasks)

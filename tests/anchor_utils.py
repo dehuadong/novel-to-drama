@@ -1,4 +1,36 @@
 import re
+import json
+from pathlib import Path
+from functools import lru_cache
+
+
+@lru_cache(maxsize=1)
+def mapped_headings():
+    """Verify registry-only identities against their actual file and runtime selection."""
+    import sys
+    root = Path(__file__).resolve().parents[1] / ".agents/skills"
+    owner = root / "storyboard-director"
+    sys.path.insert(0, str(owner / "scripts"))
+    try:
+        from production_resources import resource
+    finally:
+        sys.path.pop(0)
+    result = {}
+    for row in json.loads((owner / "references/resource-registry.json").read_bytes())["resources"]:
+        if "heading" in row:
+            loaded = resource(row["id"])
+            path = root / row["path"]
+            if (loaded["path"] != row["path"] or loaded["anchor"] != row["anchor"]
+                    or not loaded["content"].partition("\n")[2].strip()
+                    or loaded["content"] not in path.read_text(encoding="utf-8")):
+                raise AssertionError(row)
+            result.setdefault(path, []).append(row["anchor"])
+    return result
+
+
+def location_count(path, anchor):
+    return (anchor_count(path.read_text(encoding="utf-8"), anchor)
+            + mapped_headings().get(path, []).count(anchor))
 
 
 def anchor_count(text, anchor):

@@ -45,6 +45,26 @@ def anchor_count(text: str, anchor: str) -> int:
     heading = re.compile(rf"(?m)^#{{1,6}}\s+{re.escape(anchor)}(?=$|[｜|:：\s])")
     return len(comment.findall(text)) + len(labelled.findall(text)) + len(heading.findall(text))
 
+def natural_heading_count(text, title):
+    """Count exact visible Markdown titles, excluding fenced examples."""
+    if not isinstance(title, str) or not title.strip():
+        return 0
+    count, fence = 0, None
+    for line in text.splitlines():
+        marker = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if marker:
+            token = marker[1]
+            if fence is None:
+                fence = token
+            elif token[0] == fence[0] and len(token) >= len(fence):
+                fence = None
+        elif fence is None:
+            heading = re.match(r"^#{1,6}\s+(.+)$", line)
+            if heading and heading[1].strip() == title:
+                count += 1
+    return count
+
+
 def inspect_reference_text(source_skill, source_path, text, known_skills, read_target):
     errors = []
     for number, line in enumerate(text.splitlines(), 1):
@@ -170,6 +190,13 @@ def validate_resource_registry_paths(root: Path, skill_root: Path | None = None)
                 errors.append(
                     f"{display_path(registry, root)}:resource[{index}]: MISSING_RESOURCE_REGISTRY_PATH: {raw_path}"
                 )
+            elif "heading" in item:
+                text = resolved.read_text(encoding="utf-8")
+                anchor = item.get("anchor")
+                if (not isinstance(anchor, str) or not anchor or anchor_count(text, anchor)
+                        or natural_heading_count(text, item["heading"]) != 1):
+                    errors.append(f"{display_path(registry, root)}:resource[{index}]: "
+                                  f"RESOURCE_ANCHOR_INVALID: {raw_path}#{anchor}")
             elif "anchor" in item and (not isinstance(item["anchor"], str) or not item["anchor"]
                                        or anchor_count(resolved.read_text(encoding="utf-8"), item["anchor"]) != 1):
                 errors.append(f"{display_path(registry, root)}:resource[{index}]: "
