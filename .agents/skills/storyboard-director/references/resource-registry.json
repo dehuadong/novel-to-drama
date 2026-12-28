@@ -1513,7 +1513,7 @@
       "id": "n2d-entry-p11-fight",
       "path": "fight-scene-director/SKILL.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-ENTRY-P11-FIGHT",
       "heading": "打斗场景导演"
     },
@@ -1521,9 +1521,9 @@
       "id": "n2d-p11-fight-m01",
       "path": "fight-scene-director/SKILL.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P11-FIGHT-M01",
-      "heading": "任务输入"
+      "heading": "任务输入与输出"
     },
     {
       "id": "n2d-p11-fight-m02",

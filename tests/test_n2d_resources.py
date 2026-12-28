@@ -2344,7 +2344,8 @@ class ResourceTests(unittest.TestCase):
                     inputs = modules["n2d-p11-fight-m01"]
                     self.assertIn(inputs, direct)
                     self.assertNotIn(inputs, content)
-                    for fact in ("视觉风格", "光源", "时窗", "切点"):
+                    for fact in ("视觉风格", "光源", "时窗", "切点", "balanced", "exaggerated",
+                                 "观看任务", "无光", "蓄力", "单色终帧"):
                         self.assertIn(fact, inputs)
                     # Both callers must receive the full professional method and review, not just an example.
                     for suffix, filename in (("m02", "choreography-and-camera.md"), ("m03", "output-format.md")):
