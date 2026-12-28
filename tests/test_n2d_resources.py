@@ -1914,7 +1914,7 @@ class ResourceTests(unittest.TestCase):
             "beat_template": {"n2d-p11-tpl-beat"},
             "shot_template": {"n2d-p11-tpl-shot"},
             "storyboard_previsualization": {"n2d-p11-m08", "n2d-p11-tpl-panel"},
-            "segment_boundary": {"n2d-p11-block-m06", "n2d-p12-m06", "n2d-p12-tpl-boundary"},
+            "segment_boundary": {"n2d-p11-block-m06", "n2d-p12-m06"},
         }
         folder = Path(__file__).resolve().parents[1] / ".agents/skills/scene-blocking-design/references"
         files = ("core", "spatial-layout-and-paths", "power-geometry-and-relationships",
@@ -1950,6 +1950,24 @@ class ResourceTests(unittest.TestCase):
                     with self.assertRaises(ConfigError) as err:
                         task(task_id, context={key: "yes"})
                     self.assertEqual(err.exception.code, "INVALID_CONTEXT")
+
+    def test_block_boundary_compaction_preserves_other_tasks_and_incompatible_rows(self):
+        from production_resources import _without_nested_templates
+        parent = resource("n2d-p12-m06")
+        child = resource("n2d-p12-tpl-boundary")
+        pair = [parent, child]
+        for tid in (None, "N2D-P11-EDIT-T01", "N2D-P12-T03"):
+            self.assertEqual(_without_nested_templates(pair, tid), pair)
+        tid = "N2D-P11-BLOCK-T01"
+        self.assertEqual(_without_nested_templates(pair, tid), [parent])
+        self.assertEqual(_without_nested_templates([child], tid), [child])
+        for change in (dict(version="old"), dict(path="other.md"), dict(anchor="OTHER"),
+                       dict(content=child["content"].splitlines()[0])):
+            rows = [parent, dict(child, **change)]
+            self.assertEqual(_without_nested_templates(rows, tid), rows)
+        for body in ("missing", parent["content"] + child["content"]):
+            rows = [dict(parent, content=body), child]
+            self.assertEqual(_without_nested_templates(rows, tid), rows)
 
     def test_block_relationship_and_crowd_are_independent(self):
         relation, crowd = "n2d-p11-block-m03", "n2d-p11-block-m04"
@@ -1988,7 +2006,7 @@ class ResourceTests(unittest.TestCase):
             self.assertEqual(len(ids), len(set(ids)))
             self.assertTrue({"n2d-p11-block-m04", "n2d-p11-block-m05",
                              "n2d-p11-act-m03", "n2d-p11-cam-m05",
-                             "n2d-p12-m06", "n2d-p12-tpl-boundary",
+                             "n2d-p12-m06",
                              "n2d-p11-m08",
                              "n2d-p11-professional-review-contract"} <= set(ids))
             self.assertNotIn("n2d-p10-tpl-white-block", ids)

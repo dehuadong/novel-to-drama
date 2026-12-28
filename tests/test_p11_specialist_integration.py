@@ -611,10 +611,28 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                         if loaded:
                             self.assertTrue(deps <= set(order[:order.index(rid)]))
                         if owner == "BLOCK":
-                            for target in ("n2d-p12-m06", "n2d-p12-tpl-boundary"):
-                                self.assertEqual(order.count(target), int(ctx.get("segment_boundary", False)))
+                            enabled = bool(ctx.get("segment_boundary"))
+                            self.assertEqual(order.count("n2d-p12-m06"), int(enabled))
+                            child = resource("n2d-p12-tpl-boundary")
+                            self.assertNotIn(child["id"], order)
+                            self.assertEqual(sum(r["content"].count(child["content"]) for r in rows), int(enabled))
                         else:
                             self.assertNotIn("n2d-p11-block-m07", order)
+
+    def test_block_boundary_source_requires_real_segment_even_after_compaction(self):
+        tasks = index(ROOT, "task-definitions.json", "tasks")
+        registry = index(ROOT, "resource-registry.json", "resources")
+        child = resource("n2d-p12-tpl-boundary")
+        for number in range(1, 4):
+            tid = f"N2D-P11-BLOCK-T{number:02d}"
+            args = tasks, registry, "scene-blocking-design", tid, child["path"], child["anchor"]
+            claim = authority_method(*args, root=ROOT, contexts=[{"segment_boundary": True}])
+            self.assertEqual((claim["resource"], claim["source"], claim["size"]),
+                             (child["id"], "conditional", len(child["content"])))
+            for context in ({}, {"spatial_continuity": True, "segment_boundary": False}):
+                with self.assertRaises(ConfigError) as error:
+                    authority_method(*args, root=ROOT, contexts=[context])
+                self.assertEqual(error.exception.code, "CONDITION_NOT_MET")
 
     def test_camera_uses_existing_layout_without_blocking_methods(self):
         for n in range(1, 4):
