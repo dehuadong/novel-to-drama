@@ -1582,16 +1582,19 @@ class ResourceTests(unittest.TestCase):
             self.assertIn("n2d-p11-cam-m07", definition["required_resources"])
             assembled = task_with_context(task_id)
             ids = {item["id"] for item in assembled["resources"]}
-            self.assertTrue({resource_id, "n2d-p11-cam-m01", "n2d-p11-cam-m07", "n2d-p11-tpl-shot"} <= ids)
+            self.assertTrue({resource_id, "n2d-p11-cam-m01", "n2d-p11-cam-m07"} <= ids)
+            self.assertFalse({"production-delivery-contract", "n2d-p11-tpl-shot", "n2d-p11-m07"} & ids)
             task_body = next(item["content"] for item in assembled["resources"] if item["id"] == resource_id)
-            self.assertTrue(has_anchor(task_body, task_id))
-            self.assertNotIn(f"N2D-P11-CAM-T{number + 1:02d}", task_body) if number < 3 else None
+            self.assertEqual(resource_registry[resource_id]["anchor"], task_id)
+            for key in definition["optional_context_choices"]:
+                self.assertIn(key, task_body)
         for number in range(1, 8):
             resource_id = f"n2d-p11-cam-m{number:02d}"
             self.assertIn(resource_id, resource_registry)
             body = resource(resource_id)["content"]
-            self.assertTrue(has_anchor(body, f"N2D-P11-CAM-M{number:02d}"))
-            self.assertGreater(len(body), 500)
+            path = root / ".agents/skills" / resource_registry[resource_id]["path"]
+            self.assertEqual(body, path.read_text(encoding="utf-8"))
+            self.assertNotIn(resource_id.upper(), body)
 
     def test_camera_framing_and_light_have_independent_triggers(self):
         folder = Path(__file__).resolve().parents[1] / ".agents/skills/cinematography-design/references"
@@ -1605,14 +1608,14 @@ class ResourceTests(unittest.TestCase):
             self.assertEqual([(r["id"], r["content"]) for r in rows if r["id"] in expected],
                              [(key, expected[key]) for key in ids])
 
-        for number, order in ((5, [1, 2, 5]), (6, [1, 6])):
+        for number, order in ((5, [1, 5]), (6, [1, 6])):
             single = resource(f"n2d-p11-cam-m{number:02d}")
             check(single["resolved_dependencies"] + [single], order)
         for number, framing, light in itertools.product(range(1, 4), (False, True), (False, True)):
             context = {"composition_and_framing": framing, "lighting_color_and_texture": light}
             with self.subTest(task=number, context=context):
                 rows = task(f"N2D-P11-CAM-T{number:02d}", context=context)["resources"]
-                check(rows, [1] + ([2, 5] if framing else []) + ([6] if light else []))
+                check(rows, [1] + ([5] if framing else []) + ([6] if light else []))
 
     def test_camera_optics_and_movement_are_directional_dependencies(self):
         folder = Path(__file__).resolve().parents[1] / ".agents/skills/cinematography-design/references"
@@ -1621,23 +1624,24 @@ class ResourceTests(unittest.TestCase):
                     for i, name in enumerate(names, 2)]
         keys = dict(expected)
 
-        def check(rows, count):
-            self.assertEqual([(r["id"], r["content"]) for r in rows if r["id"] in keys], expected[:count])
+        def check(rows, order):
+            self.assertEqual([(r["id"], r["content"]) for r in rows if r["id"] in keys],
+                             [expected[n - 2] for n in order])
 
-        for count in (2, 3):
-            single = resource(expected[count - 1][0])
-            check(single["resolved_dependencies"] + [single], count)
+        for n, order in ((3, [3]), (4, [2, 4])):
+            single = resource(expected[n - 2][0])
+            check(single["resolved_dependencies"] + [single], order)
         for number, optics, movement in itertools.product(range(1, 4), (False, True), (False, True)):
             context = {"optics_and_focus": optics, "camera_movement": movement}
             with self.subTest(task=number, context=context):
                 result = task(f"N2D-P11-CAM-T{number:02d}", context=context)
-                check(result["resources"], 3 if movement else 2 if optics else 0)
+                check(result["resources"], ([3] if optics else []) + ([2, 4] if movement else []))
 
     def test_camera_geometry_dependency_order_and_payload_through_indirect_routes(self):
         root = Path(__file__).resolve().parents[1] / ".agents/skills/cinematography-design/references"
         core = "n2d-p11-cam-m01"
         geometry = "n2d-p11-cam-m02"
-        dependencies = [core, "n2d-p11-world-state-contract", "n2d-p11-m07"]
+        dependencies = [core]
         single = resource(geometry)
         self.assertEqual([r["id"] for r in single["resolved_dependencies"]], dependencies)
         chain = dependencies + [geometry]
@@ -1646,8 +1650,7 @@ class ResourceTests(unittest.TestCase):
         expected[geometry] = (root / "camera-geometry-and-axis.md").read_text(encoding="utf-8")
         for number in range(1, 4):
             name = f"N2D-P11-CAM-T{number:02d}"
-            for key in ("camera_geometry", "optics_and_focus", "camera_movement",
-                        "composition_and_framing", "spatial_layout", "crowd_behavior"):
+            for key in ("camera_geometry", "camera_movement", "spatial_layout", "crowd_behavior"):
                 with self.subTest(task=name, trigger=key):
                     rows = task(name, context={key: True})["resources"]
                     self.assertEqual([(r["id"], r["content"]) for r in rows if r["id"] in chain],
@@ -1663,8 +1666,8 @@ class ResourceTests(unittest.TestCase):
             "composition_and_framing": "n2d-p11-cam-m05",
             "lighting_color_and_texture": "n2d-p11-cam-m06",
             "world_state": "n2d-p11-world-state-contract",
-            "spatial_layout": "n2d-p11-block-m02",
-            "crowd_behavior": "n2d-p11-block-m04",
+            "spatial_layout": "n2d-p11-cam-m02",
+            "crowd_behavior": "n2d-p11-cam-m05",
             "cross_professional_review": "n2d-p11-professional-review-contract",
             "space_template": "n2d-p11-tpl-space",
             "world_state_space": "n2d-p11-tpl-state",
@@ -1694,7 +1697,7 @@ class ResourceTests(unittest.TestCase):
                         if row["id"] in methods:
                             self.assertEqual(row["content"], methods[row["id"]])
                     if key == "camera_movement":
-                        expected = [f"n2d-p11-cam-m{i:02d}" for i in range(1, 5)]
+                        expected = [f"n2d-p11-cam-m{i:02d}" for i in (1, 2, 4)]
                         self.assertEqual([item for item in on if item in expected], expected)
         with self.assertRaises(ConfigError) as error:
             task("N2D-P11-CAM-T01", context={"camera_geometry": "yes"})
@@ -1775,14 +1778,13 @@ class ResourceTests(unittest.TestCase):
         self.assertNotIn(evidence_id, design_ids)
         self.assertNotIn(review_id, design_ids)
 
-    def test_cam_crowd_resource_loads_its_declared_shared_dependencies(self):
-        ids = {item["id"] for item in task(
-            "N2D-P11-CAM-T01", context={"crowd_behavior": True})["resources"]}
-        self.assertTrue({
-            "n2d-p11-block-m04", "n2d-p11-block-m01", "n2d-p11-block-m03",
-            "n2d-p11-cam-m01", "n2d-p11-cam-m02", "n2d-p11-cam-m05",
-            "n2d-p11-world-state-contract", "n2d-p11-m07",
-        } <= ids)
+    def test_cam_crowd_uses_local_visibility_and_framing(self):
+        for number in range(1, 4):
+            ids = {item["id"] for item in task(
+                f"N2D-P11-CAM-T{number:02d}", context={"crowd_behavior": True})["resources"]}
+            self.assertTrue({"n2d-p11-cam-m01", "n2d-p11-cam-m02", "n2d-p11-cam-m05"} <= ids)
+            self.assertFalse(any(key.startswith("n2d-p11-block-") for key in ids))
+            self.assertFalse({"n2d-p11-world-state-contract", "n2d-p11-m07"} & ids)
 
     def test_cam_tasks_do_not_change_vertical_p11_task_chain(self):
         root = Path(__file__).resolve().parents[1]
@@ -1849,7 +1851,7 @@ class ResourceTests(unittest.TestCase):
                 ({"storyboard_previsualization": True},
                  {"n2d-p11-m08"}),
                 ({"world_state_space": True},
-                 {"n2d-p11-world-state-contract", "n2d-p11-m07"}),
+                 {"n2d-p11-world-state-contract", "n2d-p11-tpl-state", "n2d-p11-tpl-space"}),
             ):
                 with self.subTest(task=task_id, context=context):
                     result = task_with_context(task_id, context)
@@ -1870,7 +1872,7 @@ class ResourceTests(unittest.TestCase):
                 "cross_professional_review": True,
             })
             ids = {item["id"] for item in result["resources"]}
-            self.assertTrue({"n2d-p11-block-m02", "n2d-p11-block-m04",
+            self.assertTrue({"n2d-p11-cam-m02", "n2d-p11-cam-m05",
                              "n2d-p11-professional-review-contract"} <= ids)
             self.assertFalse(any(re.fullmatch(r"n2d-p11-(block|act|fight|vfx|edit)-t[0-9]+", x)
                                  for x in ids))
@@ -2112,9 +2114,9 @@ class ResourceTests(unittest.TestCase):
                                     "n2d-p12-tpl-segment", "n2d-p12-tpl-boundary"},
             "audiovisual_editing": {"n2d-p11-edit-m05"},
             "camera_geometry": {"n2d-p11-cam-m02"},
-            "camera_movement": {"n2d-p11-cam-m04"},
+            "camera_movement": {"n2d-p11-cam-m03", "n2d-p11-cam-m04"},
             "spatial_layout": {"n2d-p11-block-m02", "n2d-p11-block-m06"},
-            "spatial_reconstruction": {"n2d-p11-cam-m02", "n2d-p11-cam-m04",
+            "spatial_reconstruction": {"n2d-p11-cam-m02", "n2d-p11-cam-m03", "n2d-p11-cam-m04",
                                        "n2d-p11-block-m02", "n2d-p11-block-m06"},
             "prop_interaction": {"n2d-p11-block-m05"},
             "acting_dialogue": {"n2d-p11-act-m01", "n2d-p11-act-m03"},
@@ -2225,12 +2227,16 @@ class ResourceTests(unittest.TestCase):
             task_maps.append(direct)
             self.assertEqual(set(direct), set(matrix))
             for condition, resource_ids in direct.items():
-                # The SKILL matrix names condition-triggered entry resources.
-                # Transitive resources are supplied by the registry dependency graph
-                # and are checked separately by the exact-closure test above.
-                self.assertEqual(resource_ids, matrix[condition], condition)
+                # EDIT retains the optics method previously supplied through movement.
+                # Its two public routing choices and all their explicit links remain unchanged.
+                support = {"n2d-p11-cam-m03"} if condition in ("camera_movement", "spatial_reconstruction") else set()
+                self.assertEqual(resource_ids, matrix[condition] | support, condition)
+                for rid in support:
+                    entry = registry[rid]
+                    self.assertEqual(entry["path"], "cinematography-design/references/optics-and-focus.md")
+                    self.assertEqual(location_count(root / ".agents/skills" / entry["path"], rid.upper()), 1)
 
-            for condition, resource_ids in direct.items():
+            for condition, resource_ids in matrix.items():
                 for rid in resource_ids:
                     self.assertIn(rid, registry)
                     resource_item = registry[rid]
@@ -2311,9 +2317,10 @@ class ResourceTests(unittest.TestCase):
                 self.assertEqual(len(re.findall(r"(?m)^# .+$", source)), 1)
                 markers = [x for x in heading_anchors(source)
                            if re.fullmatch(r"N2D-P11-(?:ACT|CAM|BLOCK|EDIT)-M\d{2}", x)]
-                if package == "act":
+                if package in ("act", "cam"):
                     self.assertEqual(markers, [])
-                    if item["id"].endswith(("m01", "m03", "m04")):
+                    mapped = ("m01", "m03", "m04") if package == "act" else ("m01", "m02", "m03", "m04", "m05")
+                    if item["id"].endswith(mapped):
                         self.assertEqual(location_count(path, item["id"].upper()), 1)
                     else:
                         self.assertNotIn("anchor", item)

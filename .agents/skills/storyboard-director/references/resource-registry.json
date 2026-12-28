@@ -992,102 +992,84 @@
       "id": "n2d-p11-cam-m01",
       "path": "cinematography-design/references/camera-core.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-CAM-M01",
-      "include_nested_anchors": true
+      "heading": "镜头观察设计"
     },
     {
       "id": "n2d-p11-cam-m02",
       "path": "cinematography-design/references/camera-geometry-and-axis.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-CAM-M02",
-      "include_nested_anchors": true,
       "dependencies": [
-        "n2d-p11-cam-m01",
-        "n2d-p11-world-state-contract",
-        "n2d-p11-m07",
-        "n2d-p11-tpl-state",
-        "n2d-p11-tpl-space"
-      ]
+        "n2d-p11-cam-m01"
+      ],
+      "heading": "摄影几何、轴线与机位可见性"
     },
     {
       "id": "n2d-p11-cam-m03",
       "path": "cinematography-design/references/optics-and-focus.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-CAM-M03",
-      "include_nested_anchors": true,
+      "version": "2",
       "dependencies": [
-        "n2d-p11-cam-m01",
-        "n2d-p11-cam-m02"
-      ]
+        "n2d-p11-cam-m01"
+      ],
+      "anchor": "N2D-P11-CAM-M03",
+      "heading": "摄影光学、焦段、景深与焦点"
     },
     {
       "id": "n2d-p11-cam-m04",
       "path": "cinematography-design/references/camera-movement.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-CAM-M04",
-      "include_nested_anchors": true,
       "dependencies": [
         "n2d-p11-cam-m01",
-        "n2d-p11-cam-m02",
-        "n2d-p11-cam-m03"
-      ]
+        "n2d-p11-cam-m02"
+      ],
+      "heading": "镜内摄影机运动"
     },
     {
       "id": "n2d-p11-cam-m05",
       "path": "cinematography-design/references/composition-and-framing.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-CAM-M05",
-      "include_nested_anchors": true,
       "dependencies": [
-        "n2d-p11-cam-m01",
-        "n2d-p11-cam-m02"
-      ]
+        "n2d-p11-cam-m01"
+      ],
+      "heading": "构图、画框信息与画幅适配"
     },
     {
       "id": "n2d-p11-cam-t01",
       "path": "cinematography-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-CAM-T01",
-      "include_nested_anchors": true,
-      "dependencies": [
-        "production-delivery-contract"
-      ]
+      "heading": "请求路由"
     },
     {
       "id": "n2d-p11-cam-t02",
       "path": "cinematography-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-CAM-T02",
-      "include_nested_anchors": true,
-      "dependencies": [
-        "production-delivery-contract"
-      ]
+      "heading": "请求路由"
     },
     {
       "id": "n2d-p11-cam-t03",
       "path": "cinematography-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-CAM-T03",
-      "include_nested_anchors": true,
-      "dependencies": [
-        "production-delivery-contract"
-      ]
+      "heading": "请求路由"
     },
     {
       "id": "n2d-p11-cam-m06",
       "path": "cinematography-design/references/lighting-color-and-texture.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-CAM-M06",
-      "include_nested_anchors": true,
+      "version": "2",
       "dependencies": [
         "n2d-p11-cam-m01"
       ]
@@ -1096,12 +1078,9 @@
       "id": "n2d-p11-cam-m07",
       "path": "cinematography-design/references/templates-and-review.md",
       "kind": "markdown",
-      "version": "2",
-      "anchor": "N2D-P11-CAM-M07",
-      "include_nested_anchors": true,
+      "version": "3",
       "dependencies": [
-        "n2d-p11-cam-m01",
-        "n2d-p11-tpl-shot"
+        "n2d-p11-cam-m01"
       ]
     },
     {
@@ -1308,9 +1287,9 @@
       "id": "p11-cam-entry",
       "path": "cinematography-design/SKILL.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-ENTRY-P11-CAM",
-      "include_nested_anchors": true
+      "heading": "摄影与镜头语言"
     },
     {
       "id": "p11-block-entry",

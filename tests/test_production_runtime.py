@@ -744,7 +744,10 @@ class ProductionRuntimeTests(unittest.TestCase):
         self._start_script_design(tid, version, {"character_profile": True})
 
     def test_cam_new_design_can_use_script_location_without_existing_shot(self):
-        self._start_script_design("N2D-P11-CAM-T01", "2", {"camera_geometry": True})
+        definitions = json.loads((self.skill / "references/task-definitions.json").read_text())
+        tid = "N2D-P11-CAM-T01"
+        version = next(t["definition_version"] for t in definitions["tasks"] if t["id"] == tid)
+        self._start_script_design(tid, version, {"camera_geometry": True})
 
     def _start_script_design(self, task_id, version, context):
         self.cli = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
