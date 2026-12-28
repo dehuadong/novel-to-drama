@@ -561,6 +561,130 @@ def run_cli(*args):
                           capture_output=True, text=True, encoding="utf-8")
 
 
+def register_drawings(t, selected=7):
+    """Same underlying shot, three separate image prompts. No real media."""
+    bases = [ref("p10-scenes", "SCENE-1-T"), ref("p10-protagonists", "CHAR-1-T"),
+             ref("p10-protagonists", "CHAR-2-T"), ref("p10-props", "PROP-1-T")]
+    drawings, figures, blocks = [], [], []
+    for n, (kind, title, prompt) in enumerate((
+        ("INITIAL_PANORAMA", "初始站位全景图", "保留渡口茶棚的北门木柱与旧桌。林晚守在桌边，周砚立于门内，账簿合拢。"),
+        ("PERSON_TRAJECTORY", "人物动作轨迹图", "保留初始全景，只标周砚从门内走向桌边的实线与停步节点。"),
+        ("DUAL_TRAJECTORY", "双轨迹图", "在初始全景上分别标周砚走向桌边的实线和摄影机随停步减速的蓝线。")
+    ), 5):
+        heading = f"图{n}｜渡口茶棚｜{title}"
+        blocks.append(f"### {heading}\n\n{FENCE}text\n{prompt}\n{FENCE}\n\n")
+        drawings.append(make_record(kind, "trajectory_prompt", heading, 1,
+            dict(scene_id="SC000001", representation=kind, shot_refs=["SC000001-SH0001"],
+                 video_reference=n == selected), bases if n == 5 else [ref("p11-board", "INITIAL_PANORAMA")]))
+        figures.append(dict(figure_number=n, image_target_ref=ref("p11-board", kind), state="active"))
+    body = t.md_text("p11-board").replace("## SC000001｜", "## 动作轨迹制图\n\n" + "".join(blocks) + "## SC000001｜")
+    t.rewrite("p11-board", md_text=body, mutate=lambda o: o["records"].extend(drawings))
+    t.rewrite("p10-inventory", mutate=lambda o: o["records"][0]["data"]["image_figures"].extend(figures))
+    return drawings
+
+
+class TrajectoryTests(unittest.TestCase):
+    def setUp(self):
+        self.t = P12DeliverableContractTests()
+        self.addCleanup(self.t.doCleanups)
+        self.t.setUp()
+
+    def test_registered_prompts_and_unselected_images(self):
+        from production_compile import compile_registered
+        t = self.t
+        def board():
+            return compile_registered("storyboard", t.config, WL, "p11-board", "BOARD")[0]["prompt"]
+        original = board()
+        drawings = register_drawings(t, None)
+        self.assertEqual(original, board())
+        for item in drawings:
+            result = compile_registered("image", t.config, WL, "p11-board", item["id"])[0]
+            self.assertIn(result["prompt"], t.md_text("p11-board"))
+            self.assertNotIn("##", result["prompt"])
+        video = compile_registered("video", t.config, WL, "p12-video", "SEG000001")[0]
+        self.assertNotIn("@图片7", video["prompt"])
+
+    def test_wrong_base_scope_and_figure_recover(self):
+        from production_project import records
+        from production_state import Error
+        t = self.t
+        register_drawings(t)
+        def patch(field, value):
+            def update(obj):
+                row = obj["records"][-1]
+                if field == "uses":
+                    row[field] = value
+                else:
+                    row["data"][field] = value
+            t.rewrite("p11-board", mutate=update)
+        for field, value, fix in (
+                ("uses", [ref("p11-board", "PERSON_TRAJECTORY")], [ref("p11-board", "INITIAL_PANORAMA")]),
+                ("uses", [ref("p11-board", "DUAL_TRAJECTORY")], [ref("p11-board", "INITIAL_PANORAMA")]),
+                ("uses", [ref("p11-board", "INITIAL_PANORAMA", "old")], [ref("p11-board", "INITIAL_PANORAMA")]),
+                ("shot_refs", ["SC000001-SH0099"], ["SC000001-SH0001"])):
+            patch(field, value)
+            with self.assertRaises(Error):
+                records(t.config, WL)
+            patch(field, fix)
+            records(t.config, WL)
+        body = t.md_text("p11-board")
+        for bad in (body.replace("图7｜", "图8｜"), body.replace("## SC000001｜", f"{FENCE}text\n多余块\n{FENCE}\n## SC000001｜")):
+            t.rewrite("p11-board", md_text=bad)
+            with self.assertRaises(Error):
+                records(t.config, WL)
+        t.rewrite("p11-board", md_text=body)
+        records(t.config, WL)
+
+    def test_registered_trajectory_and_receipt(self):
+        from production_compile import compile_registered
+        from production_state import Error
+        t = self.t
+        drawing = register_drawings(t)[-1]
+        sid = "SEG000001"
+        source = ref("p11-board", drawing["id"])
+        controls = ["人物路线", "摄影机运动"]
+        excludes = ["身份", "图例"]
+        item = dict(logical_id="PATH", representation=drawing["id"], media_type="image",
+                    necessity="required", ref=source, figure_number=7, excluded_roles=excludes,
+                    roles=[dict(target="渡口双轨迹图", controls=controls, excludes=excludes)])
+        clean = t.md_text("p12-wiring")
+        md = t.md_text("p12-video").replace("时段光影：", "渡口双轨迹图 @图片7 约束周砚走向桌边及跟随减速的机位。\n时段光影：")
+        t.rewrite("p12-video", md_text=md.replace("【强制禁止项】\n", "【强制禁止项】\n禁止路线、箭头、编号、图例与摄影机图标入画。"))
+        def apply(status):
+            item["status"] = status
+            def wire(o):
+                p = o["records"][0]["data"]
+                p["reference_plan"][4:] = [item]
+                p["reference_bindings"] = ([dict(segment_id=sid, logical_id="PATH", order=0, local_token="@图片7")]
+                                           if status == "mounted" else [])
+            label = dict(planned="计划", provided_unverified="待核验", verified="已核验", mounted="已挂载")[status]
+            line = (f"| 图7 | 渡口双轨迹图 | 图 | SC000001.md 图7 | 人物路线、摄影机运动 | 身份、图例 | "
+                    f"{label} | {item.get('actual_slot', '未挂载')} |\n")
+            t.rewrite("p12-wiring", mutate=wire, md_text=clean + line)
+            return compile_registered("video", t.config, WL, "p12-video", sid)[0]
+        self.assertIn("@图片7", apply("planned")["prompt"])
+        raw = b"\x89PNG\r\n\x1a\n0000IHDRfixtureIDATIEND0000"
+        (t.root/"stub").write_bytes(raw)
+        media = item["media_evidence"] = dict(path="stub", media_type="image", segment_id=sid,
+                                              ref=source, sha256=hashlib.sha256(raw).hexdigest())
+        apply("provided_unverified")
+        with self.assertRaises(Error):
+            apply("verified")
+        media["review"] = dict(reviewer="fixture", finding="人物起点、停步与摄影机线分开")
+        apply("verified")
+        item.update(actual_slot="@图片1", mount_evidence="receipt.json")
+        proof = dict(receipt_id="fixture", segment_id=sid, ref=source, media_type="image", sha256=media["sha256"],
+                     logical_id="PATH", local_token="@图片7", actual_slot="@图片1")
+        for bad in (dict(segment_id="SEG000002"), dict(local_token="@图片1"), dict(sha256="wrong")):
+            (t.root/"receipt.json").write_text(json.dumps({**proof, **bad}))
+            with self.assertRaises(Error):
+                apply("mounted")
+        (t.root/"receipt.json").write_text(json.dumps(proof))
+        result = apply("mounted")
+        self.assertIn("@图片7", result["prompt"])
+        self.assertIn("禁止路线", result["prompt"])
+
+
 class P12DeliverableContractTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

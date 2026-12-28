@@ -278,7 +278,7 @@ def registered_coverage(manifest, rows, enabled, closure):
         entry = {"artifact_id": key[1], "record_id": ident, "kind": kind,
                  "workline": owner, "revision": row["version"]["revision"]}
         reason = _unit_exclusion(row, unit, mapping, enabled) if owner == line else None
-        if not reason and owner == line and kind == "image_target":
+        if not reason and owner == line and kind in ("image_target", "trajectory_prompt"):
             figure = figures.get(key[1:])
             if not figure:
                 raise ConfigError("IMAGE_FIGURE_MISSING", ident)
@@ -292,7 +292,7 @@ def registered_coverage(manifest, rows, enabled, closure):
                 raise ConfigError("P14_TARGET_OUTSIDE_SCOPE", f"{ident}: {reason}")
             report["excluded"].append(dict(entry, reason=reason))
         elif selected:
-            if kind in ("image_target", "generation_segment"):
+            if kind in ("image_target", "trajectory_prompt", "generation_segment"):
                 block = (loc["path"], loc["locator"]["heading"], loc["locator"]["block"])
                 if block in feed_blocks:
                     raise ConfigError("P14_DUPLICATE_PROMPT_LOCATOR", ident)
@@ -866,7 +866,7 @@ def review_evidence(text, items, targets, read_block, *, media=False, registered
 
 def review_targets(rows):
     """Derive applicable execution families from this unit's actual records."""
-    families = {"image_target": "image", "generation_segment": "video",
+    families = {"image_target": "image", "trajectory_prompt": "image", "generation_segment": "video",
                 "voice_profile": "audio", "soundscape": "audio", "utterance": "audio",
                 "bgm_cue": "audio", "edit_link": "audio", "sound_event": "audio"}
     return {families[r["kind"]] for r in rows if r["kind"] in families}

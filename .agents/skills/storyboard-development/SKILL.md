@@ -53,6 +53,8 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 混合交锋一次完成，另有独立委托才分开处理，不按题材、服饰或画风互斥。普通走动、递物调用 `acting-performance-design`，静态特效、普通烟火不自动触发。纯摄影不重做机制。读 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE` 继承已选风格，style_fit 只控制适配。纯诊断不写回，获准修订复验并恢复原任务。
 
+需要按图规划动作时，随原委托给出同版场景全景基础图（完整提示词或用户实图）、人物当期造型、武器、风格与动作窗。已有可辨轨迹图直接解读；只需动作设计时不追加制图。仅制图准备时必读 `references/storyboard-and-state-templates.md` 的“动作轨迹制图”（`resource n2d-p11-trajectory`），保存三稿和返图指导，等用户返回所选图后恢复本次委托。不得把准备稿当作完成的分镜。
+
 ### N2D-P11-T04｜分镜与故事板、预演
 
 定源镜时必须读 world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT 的实际入口与回补方法。逐镜从同版场入口推算，跨场、同场再入及位置或持物改变后分别核。入口事实不清回 N2D-P11-T02，视角与遮挡不清回 N2D-P11-T03，缺匹配图交 `visual-asset-prompt-design/SKILL.md#N2D-P10-T04`。

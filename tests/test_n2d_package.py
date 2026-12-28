@@ -48,6 +48,33 @@ def package_input():
 
 
 class PackageCoverageTests(unittest.TestCase):
+    def test_trajectory_coverage_distinguishes_retired_and_foreign(self):
+        import test_p12_deliverable_contract as delivery
+        from production_project import records
+        from production_package import registered_coverage
+        from production_state import Error
+        t = delivery.P12DeliverableContractTests()
+        self.addCleanup(t.doCleanups)
+        t.setUp()
+        delivery.register_drawings(t)
+        rows = [r for r in records(t.config, delivery.WL)[2] if r["kind"] in ("inventory", "trajectory_prompt")]
+        inventory = next(r for r in rows if r["kind"] == "inventory")
+        data = inventory["payload"]
+        data["image_figures"][-1]["state"] = "retired"
+        selected = [delivery.script_ref(), delivery.ref("p11-board", "INITIAL_PANORAMA")]
+        manifest = dict(scope=inventory["scope"], payload=dict(unit_ids=data["unit_ids"],
+                        coverage=dict(target_map={"scene": selected})))
+        rows.append(dict(rows[-1], scope=dict(inventory["scope"], workline="other")))
+        def check():
+            return registered_coverage(manifest, rows, {"P10", "P11"}, set())
+        with self.assertRaises(Error) as caught:
+            check()
+        self.assertEqual(caught.exception.code, "P14_UNMAPPED_DELIVERY_TARGET")
+        selected.append(delivery.ref("p11-board", "PERSON_TRAJECTORY"))
+        report = check()
+        self.assertEqual({e["figure_number"] for e in report["direct"]}, {5, 6})
+        self.assertEqual([e["reason"] for e in report["excluded"]], ["retired"])
+
     def test_cue_evidence_boundary_in_package(self):
         data = package_input()
         cue = {"id": "CUE-1", "kind": "bgm_cue", "cue_id": "CUE-1",

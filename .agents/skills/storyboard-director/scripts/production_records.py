@@ -18,6 +18,7 @@ CATEGORIES = ("protagonists", "recurring-supporting", "episodic-characters", "en
               "extras", "scenes", "props", "static-vfx", "white-blocks")
 SCENE = r"SC(?!000000)[0-9]{6}"
 UNIT = rf"(?:EP(?!0000)[0-9]{{4}}|{SCENE})"
+TRAJECTORY_IMAGES = ("INITIAL_PANORAMA", "PERSON_TRAJECTORY", "DUAL_TRAJECTORY")
 PANEL_SELECTION_KINDS = ("production", "story_deduction", "manual_previs", "line_art", "action_previs")
 
 def panel_selection_kind(path):
@@ -41,7 +42,7 @@ KINDS = {
 RECORD_KINDS = {
     "asset_inventory": {"inventory"}, "style_baseline": {"style"},
     "asset_supplement": {"asset", "variant", "image_target"},
-    "storyboard": {"storyboard"}, "storyboard_panels": {"panel", "panel_coverage"},
+    "storyboard": {"storyboard", "trajectory_prompt"}, "storyboard_panels": {"panel", "panel_coverage"},
     "professional_review": {"professional_review"},
     "generation_segments": {"generation_segment", "sound_event"},
     "reference_plan": {"reference_plan"}, "previs_prompt": {"previs_prompt"},
@@ -54,6 +55,7 @@ REQUIRED = {
     "asset": "asset_id category template_id reference_roles source_refs",
     "variant": "asset_id category template_id reference_roles source_refs parent_asset_ref",
     "image_target": "asset_id category template_id reference_roles source_refs asset_ref",
+    "trajectory_prompt": "scene_id representation shot_refs video_reference",
     "storyboard": "scene_id ordered_shots entry_state state_events exit_state style_ref white_block_check",
     "panel": "panel_id shot_ref phase_refs purpose shot_size",
     "panel_coverage": "selection_kind scope_refs basis decision_ref",
@@ -515,6 +517,15 @@ def validate_data(kind, data, record_id=None):
     for field in required_arrays.get(kind, ()):
         if not isinstance(data[field], list):
             fail("INVALID_RECORD_STRUCTURE", f"{kind}.{field}")
+    if kind == "trajectory_prompt":
+        scene, shots = data["scene_id"], data["shot_refs"]
+        if (not isinstance(scene, str) or not re.fullmatch(SCENE, scene)
+                or data["representation"] not in TRAJECTORY_IMAGES
+                or type(data["video_reference"]) is not bool
+                or not isinstance(shots, list)
+                or any(not isinstance(x, str) or not re.fullmatch(scene + r"-SH[0-9]{4}", x) for x in shots)
+                or len(shots) != len(set(shots)) or (data["video_reference"] and not shots)):
+            fail("INVALID_TRAJECTORY_SCOPE", record_id)
     if kind == "panel":
         if "selection_kind" in data and data["selection_kind"] not in PANEL_SELECTION_KINDS:
             fail("INVALID_PANEL_KIND", data["selection_kind"])
@@ -833,6 +844,25 @@ def read_pair(root, artifact):
         for r in item["uses"]:
             ref(r)
         validate_data(item["kind"], item["data"], item["id"])
+    if artifact["kind"] == "storyboard":
+        drawings = [i for i in obj["records"] if i["kind"] == "trajectory_prompt"]
+        if drawings:
+            boards = [i for i in obj["records"] if i["kind"] == "storyboard"]
+            boundary = locator_text(source, boards[0]["locator"])[1] if boards else len(source.splitlines()) + 1
+            shots = {s["shot_id"] for board in boards for s in board["data"]["ordered_shots"]}
+            _, headings, fences = markdown_index(source, artifact["path"])
+            for drawing in drawings:
+                data, loc = drawing["data"], drawing["locator"]
+                block, line = locator_text(source, loc)
+                start, level, _ = next(h for h in headings if h[2] == loc["heading"])
+                end = next((n for n, depth, _ in headings if n > start and depth <= level), boundary - 1)
+                if (sum(start < n < end for n, _, _ in fences) != 1
+                        or not artifact["path"].endswith("/" + data["scene_id"] + ".md")
+                        or loc["block"] != 1 or line >= boundary
+                        or not re.fullmatch(r"图[1-9][0-9]*｜[^｜]+｜.+", loc["heading"])
+                        or re.search(r"\[REF:|〔|〕|\{\{|N2D-RECORD", block)
+                        or not set(data["shot_refs"]).issubset(shots)):
+                    fail("INVALID_TRAJECTORY_PROMPT", drawing["id"])
     if artifact["kind"] == "storyboard_panels":
         typed_kind = panel_selection_kind(artifact["path"])
         if typed_kind:
@@ -1010,6 +1040,12 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
             videos = [(a["path"], item["id"], item["data"]) for a in owned
                       if a["kind"] == "generation_segments"
                       for item in loaded[(wl, a["artifact_id"])]["records"] if item["kind"] == "generation_segment"]
+            if "P11" in active:
+                for a in owned:
+                    if a["kind"] == "storyboard":
+                        items = loaded[wl, a["artifact_id"]]["records"]
+                        if not any(item["kind"] == "storyboard" for item in items):
+                            fail("INCOMPLETE_PHASE_DELIVERY", a["path"])
             for phase in sorted(active):
                 if isinstance(state, AuditView) and phase not in state.due:
                     continue
@@ -1368,7 +1404,13 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
         if owner["kind"] == "inventory":
             for item in p["image_figures"]:
                 if item["state"] == "active":
-                    target = resolve(item["image_target_ref"], owner, {"image_target", "panel"})
+                    target = resolve(item["image_target_ref"], owner, {"image_target", "panel", "trajectory_prompt"})
+                    if target["kind"] == "trajectory_prompt":
+                        loc = target["source_locator"]["locator"]
+                        if (target["scope"] != owner["scope"] or target["version"]["revision"] != item["image_target_ref"]["revision"]
+                                or item["image_target_ref"].get("sha256", target["version"]["sha256"]) != target["version"]["sha256"]
+                                or not loc["heading"].startswith(f"图{item['figure_number']}｜")):
+                            fail("IMAGE_FIGURE_MISMATCH", item)
                     if target["kind"] == "panel":
                         panel = target["payload"]
                         if (target["scope"] != owner["scope"] or panel.get("selection_kind") != "production"
@@ -1388,9 +1430,38 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                 figure = figures.get(item["figure_number"])
                 if not figure or figure["state"] != "active" or identity(figure["image_target_ref"]) != identity(item["ref"]):
                     fail("IMAGE_FIGURE_MISMATCH", item)
-                target = resolve(item["ref"], owner, {"image_target", "panel"})
+                target = resolve(item["ref"], owner, {"image_target", "panel", "trajectory_prompt"})
+                if target["kind"] == "trajectory_prompt":
+                    data = target["payload"]
+                    if (not data["video_reference"] or item["representation"] != data["representation"]
+                            or item["ref"]["revision"] != target["version"]["revision"]):
+                        fail("INVALID_TRAJECTORY_REFERENCE", item)
                 if figure["image_target_ref"]["revision"] != item["ref"]["revision"] and target["version"]["revision"] == item["ref"]["revision"]:
                     fail("IMAGE_FIGURE_MISMATCH", item)
+        elif owner["kind"] == "trajectory_prompt":
+            key = (wl, owner["source_locator"]["artifact_id"], owner["id"])
+            if key not in active:
+                if not any(identity(i["image_target_ref"]) == key for i in inventory.get("image_figures", [])):
+                    fail("IMAGE_FIGURE_MISSING", owner["id"])
+                continue  # Retired drawings are historical, never new sources.
+            bases = []
+            for link in p["uses"]:
+                base = resolve(link, owner, {"image_target", "trajectory_prompt"})
+                if (base["scope"] != owner["scope"] or active.get(identity(link)) != link["revision"]
+                        or base["version"]["revision"] != link["revision"]):
+                    fail("INVALID_TRAJECTORY_SOURCE", link)
+                bases.append(base)
+            if p["representation"] == "INITIAL_PANORAMA":
+                valid = (all(b["kind"] == "image_target" for b in bases)
+                         and any(b["payload"]["template_id"] in ("SCENE-MASTER", "SCENE-5", "SCENE-FUSED") for b in bases))
+            else:
+                valid = len(bases) == 1 and (
+                    (bases[0]["kind"] == "trajectory_prompt"
+                     and bases[0]["payload"]["representation"] == "INITIAL_PANORAMA"
+                     and bases[0]["payload"]["scene_id"] == p["scene_id"])
+                    or (bases[0]["kind"] == "image_target" and bases[0]["payload"]["template_id"] == "SCENE-FUSED"))
+            if not valid:
+                fail("INVALID_TRAJECTORY_SOURCE", owner["id"])
         elif owner["kind"] == "image_target":
             parent = resolve(p["asset_ref"],owner,{"asset","variant"})
             if parent["payload"]["asset_id"] != p["asset_id"]:

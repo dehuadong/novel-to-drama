@@ -820,6 +820,34 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertTrue({"UPSTREAM_STORYBOARD_MISSING_PHASE_SHOT_MAPPING",
                          "P11_PHASE_SHOT_MAPPING_MISMATCH"} & {x["code"] for x in result["diagnostics"]})
 
+    def test_trajectory_reference_scope_and_reuse(self):
+        board = next(r for r in self.rows if r["kind"] == "storyboard")
+        data = json.loads(json.dumps(self.segment))
+        segment = data["segment"]
+        for kind in ("INITIAL_PANORAMA", "PERSON_TRAJECTORY", "DUAL_TRAJECTORY"):
+            source = ref("p11-storyboard", "story-r2", kind)
+            p = dict(representation=kind, video_reference=True, shot_refs=["SC000001-SH0001"])
+            rows = self.rows + [dict(board, kind="trajectory_prompt", id=kind, payload=p)]
+            item = dict(segment["reference_plan"][0], logical_id="ROUTE", representation=kind,
+                        figure_number=7, ref=source)
+            segment["reference_plan"][1:] = [item]
+            for sid in ("SEG000001", "SEG000002"):
+                segment["id"] = sid
+                segment["reference_bindings"][0]["segment_id"] = sid
+                result = validate_segment_sources(data, rows)
+                self.assertNotEqual(result["status"], "ERROR", result)
+            for field, bad in (("video_reference", False), ("shot_refs", ["SC000001-SH0002"]),
+                               ("representation", "other")):
+                old, p[field] = p[field], bad
+                self.assertIn("INVALID_TRAJECTORY_REFERENCE", {d["code"] for d in
+                              validate_segment_sources(data, rows)["diagnostics"]})
+                p[field] = old
+            source["scope"]["workline"] = "line-b"
+            self.assertEqual(validate_segment_sources(data, rows)["status"], "ERROR")
+            source["scope"]["workline"] = "line-a"
+            source["revision"] = "old"
+            self.assertEqual(validate_segment_sources(data, rows)["status"], "ERROR")
+
     def test_stale_storyboard_revision_is_rejected(self):
         data = json.loads(json.dumps(self.segment))
         data["source_versions"]["storyboard"] = "story-old"

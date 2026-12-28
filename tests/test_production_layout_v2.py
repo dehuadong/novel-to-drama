@@ -207,6 +207,34 @@ class LayoutTests(unittest.TestCase):
         state=json.loads(self.state.read_text());state["artifacts"]=artifacts;dump(self.input,state)
         args=["update-state","--config",self.config,"--input",self.input,"--staging-dir",self.staging]
         return self.run_cli(*args,*(["--apply"] if apply else []),expected=expected)
+    def test_trajectory_draft_without_fabricated_shots(self):
+        from production_compile import compile_registered
+        from production_records import validate_state_pairs
+        from production_state import Error
+        artifacts = self.fixtures()
+        inv = artifacts[0]
+        obj = json.loads((self.staging / inv["record_path"]).read_text())
+        drawings = []
+        for number, kind in enumerate(("INITIAL_PANORAMA", "PERSON_TRAJECTORY", "DUAL_TRAJECTORY"), 2):
+            item = rec(kind, "trajectory_prompt", dict(scene_id="SC000001", representation=kind,
+                                                       video_reference=False, shot_refs=[]))
+            item["locator"]["heading"] = f"图{number}｜茶棚｜{kind}"
+            item["uses"] = [ref("scenes", "TARGET") if number == 2 else ref("board", "INITIAL_PANORAMA")]
+            drawings.append(item)
+            obj["records"][0]["data"]["image_figures"].append(
+                dict(figure_number=number, image_target_ref=ref("board", kind), state="active"))
+        artifacts[0] = pair(self.staging, "P10", "asset_inventory", "inventory", "inventory.md", obj["records"])
+        artifacts.append(pair(self.staging, "P11", "storyboard", "board", "SC000001.md", drawings))
+        self.publish(artifacts)
+        for item in drawings:
+            result, _ = compile_registered("image", self.config, "line-a", "board", item["id"])
+            self.assertEqual(result["prompt"], "实际提示词 " + item["id"])
+        state = json.loads(self.state.read_text())
+        next(r for r in state["phases"] if r["phase"] == "P11")["lifecycle"] = "ready_for_review"
+        with self.assertRaises(Error) as caught:
+            validate_state_pairs(self.root, artifacts, state)
+        self.assertEqual(caught.exception.code, "INCOMPLETE_PHASE_DELIVERY")
+
     def test_complete_scene_body(self):
         from test_p12_deliverable_contract import build, board_md
         from production_project import records
