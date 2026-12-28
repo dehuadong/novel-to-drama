@@ -1326,7 +1326,9 @@ class ResourceTests(unittest.TestCase):
             if number == 1:
                 for complex_space in (False, True):
                     scene = task("N2D-P11-T02", context={"complex_space": complex_space})
-                    self.assertEqual([r["content"] for r in scene["resources"] if r["id"] == rid], [expected])
+                    loaded = {r["id"]: r["content"] for r in scene["resources"]}
+                    self.assertNotIn(rid, loaded)
+                    self.assertIn(f"acting-performance-design/SKILL.md#{tid}", loaded["n2d-p11-t02"])
 
     def test_act_dialogue_and_emotion_keep_decision_boundaries(self):
         for suffix, filename, criteria in (
@@ -2713,8 +2715,8 @@ class P11LegacyModuleCutoverTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         t02 = task("N2D-P11-T02", root=root, context={"complex_space": False})
         t02_ids = [item["id"] for item in t02["resources"]]
-        self.assertIn("n2d-p11-block-t01", t02_ids)
-        self.assertIn("n2d-p11-act-t01", t02_ids)
+        self.assertNotIn("n2d-p11-block-t01", t02_ids)
+        self.assertNotIn("n2d-p11-act-t01", t02_ids)
         for legacy in ("n2d-p11-m02", "n2d-p11-m03"):
             self.assertNotIn(legacy, t02_ids)
 

@@ -19,7 +19,7 @@ class StoryboardResourceTests(unittest.TestCase):
     def test_five_phase_tasks_and_conditional_specialist_routes(self):
         expected = {
             1: {"n2d-p11-t01", "n2d-p11-m01", "n2d-p10-m01", "n2d-p10-m09"},
-            2: {"n2d-p11-t02", "n2d-p11-block-t01", "n2d-p11-act-t01",
+            2: {"n2d-p11-t02",
                 "n2d-p10-m04", "n2d-p10-m06", "n2d-p11-m07"},
             3: {"n2d-p11-t03", "style-translation"},
             4: {"n2d-p11-t04", "n2d-p11-m07"},

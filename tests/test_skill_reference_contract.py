@@ -36,13 +36,21 @@ class SkillReferenceContractTests(unittest.TestCase):
         self.assertNotIn(owner + "/SKILL.md#N2D-P10-", entry)
         for number in range(1, 6):
             self.assertEqual(VALIDATOR.anchor_count(entry, f"N2D-P10-T0{number}"), 1)
+        registry = json.loads((root / "storyboard-director/references/resource-registry.json").read_bytes())
+        row, = [r for r in registry["resources"] if r.get("anchor") == anchor]
+        self.assertEqual(row["path"], f"{target}/SKILL.md")
+        heading = row["heading"]
         for source, body, expected in (
             (entry.replace(link, anchor), spatial, False),
             (entry.replace(link, f"{owner}/SKILL.md#{anchor}"), entry, False),
             (entry, spatial + "\n### " + anchor, False),
+            (entry, spatial.replace(heading, "错误标题"), False),
+            (entry, spatial + "\n### " + heading, False),
             (entry, spatial, True),
         ):
-            self.assertEqual(link in source and VALIDATOR.anchor_count(body, anchor) == 1, expected)
+            found = (link in source and VALIDATOR.natural_heading_count(body, heading) == 1
+                     and VALIDATOR.anchor_count(body, anchor) == 0)
+            self.assertEqual(found, expected)
 
     def test_shared_style_resolves_image_delivery_at_owner_only(self):
         root = ROOT / ".agents/skills"

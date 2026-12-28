@@ -93,7 +93,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 skill = SKILL_ROOT / slug / "SKILL.md"
                 self.assertTrue(skill.is_file(), f"missing skill for P{phase}: {slug}")
                 content = skill.read_text(encoding="utf-8")
-                self.assertEqual(anchor_count(content, entry), 1)
+                self.assertEqual(location_count(skill, entry), 1)
         self.assertFalse((SKILL_ROOT / "ancient-text-to-drama").exists())
 
     def test_every_declared_task_anchor_exists_once_in_its_skill(self):
@@ -107,7 +107,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 anchor = f"N2D-P{phase}-T{number:02d}"
                 with self.subTest(anchor=anchor):
                     self.assertEqual(
-                        anchor_count(content, anchor),
+                        location_count(skill, anchor),
                         1,
                         f"{anchor} must be a unique, real task anchor in {skill}",
                     )
@@ -303,7 +303,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
             self.assertIn(boundary, description)
 
         tasks = director.split("## 任务入口与路由", 1)[1].split("## P11正式协调模块与模板资源", 1)[0]
-        self.assertIn("### N2D-P11-T05", tasks)
+        self.assertIn("专业审查与交接", tasks)
         self.assertIn("纯诊断不写回", tasks)
         self.assertIn("获准返修", tasks)
         self.assertIn("N2D-P11-ACT-T03", tasks)
@@ -340,10 +340,10 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("调整实际生成段边界与模型时间映射归`shot-prompt-design`", routing)
         self.assertNotIn("调整实际生成段边界归`storyboard-development`", routing)
         self.assertIn("配音归`audio-editing-design`", routing)
-        self.assertIn("不得按关键词机械触发 DIR", routing)
-        self.assertIn("摄影机从哪里拍，归 CAM", routing)
-        self.assertIn("观众跟谁知道/感知，归 DIR", routing)
-        self.assertIn("局部叙事问题直接进入 DIR-T02 或 DIR-T03", routing)
+        self.assertIn("只为未解决的独立问题", routing)
+        self.assertIn("摄影机从哪里拍看摄影", routing)
+        self.assertIn("观众跟谁知道真相看叙事", routing)
+        self.assertIn("局部叙事问题直接交 `director-narrative-design`", routing)
         mapping = (ROOT / "docs/implementation/p11-dir-method-source-mapping.md").read_text(encoding="utf-8")
         self.assertIn("DIR-I03 已完成 storyboard-director 横向路由与 P11 T01/T05 协调接线", mapping)
         self.assertNotIn("未提前接线，DIR-I02", mapping)
@@ -377,7 +377,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         tasks = {item["id"]: item for item in definitions["tasks"]}
         for task_id in ("N2D-P11-T02", "N2D-P11-T03"):
             self.assertIn(task_id, tasks)
-            self.assertTrue(has_anchor(director, task_id))
+            self.assertEqual(location_count(SKILL_ROOT / "storyboard-development/SKILL.md", task_id), 1)
 
         for pack, slug in P11_HORIZONTAL_SKILLS.items():
             with self.subTest(pack=pack):

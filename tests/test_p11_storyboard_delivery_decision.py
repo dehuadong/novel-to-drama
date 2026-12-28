@@ -2,7 +2,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
-from anchor_utils import anchor_count, section_by_anchor
+from anchor_utils import anchor_count
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / ".agents/skills"
@@ -18,7 +18,8 @@ def read(path):
 class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
     def test_stage_entry_owns_decision_before_conditional_resources(self):
         text = read(SKILLS / "storyboard-development/SKILL.md")
-        block = section_by_anchor(text, "N2D-P11-T04")
+        block = resource("n2d-p11-t04")["content"]
+        self.assertIn(block, text)
         for phrase in (
             "交付范围先确认", "同工作线、批次、场次", "P0-B 只继承用户明确提出的要求",
             "历史缺件、旧布尔值、沉默或缺参数都不是", "纯诊断不重开交付选择",

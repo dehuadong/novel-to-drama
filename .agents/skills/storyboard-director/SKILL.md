@@ -7,13 +7,12 @@ description: 统筹用户已授权剧本的 P10—P14 AI影视制作提示词开
 
 已建档的制作任务开工及交接前必读 `references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实。写交付稿和复验时必读 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 的制作产物文档头，按本次装配逐条核实责任任务、方法章节和使用位置。缺项回补后回原任务复验。
 
-
 ## 唯一职责边界
 
 本技能是 `visual-asset-prompt-design`—`ai-production-prompt-development` 制作提示词开发的独立总控入口，负责本项目初始化、专业技能协调、状态管理与成果验收。
 
 - `visual-asset-prompt-design`：`visual-asset-prompt-design`
-- `storyboard-development`：`storyboard-development` 是唯一整场导演协调主体；并按任务事实调用七个横向专业技能：`acting-performance-design`、`cinematography-design`、`scene-blocking-design`、`editing-and-transition-design`、`fight-scene-director`、`visual-effects-design`、`director-narrative-design`。
+- `storyboard-development`：唯一整场导演协调入口，负责专业委托、采用与整场交付。
 - `shot-prompt-design`：`shot-prompt-design`
 - `audio-editing-design`：`audio-editing-design`
 - `ai-production-prompt-development`：`ai-production-prompt-development`（阶段验收技能，不是总控）。
@@ -32,7 +31,6 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 独立机械入口为 `scripts/production.py`，使用方法见 `references/production-cli.md`。配置、状态和任务/资源注册表由本技能持有。初始化默认 dry-run，用户确认后显式 apply。`visual-asset-prompt-design`—`ai-production-prompt-development` 通过规范阶段技能入口及独立制作 CLI 执行。
 
 ## N2D-ENTRY-P0B｜P0-B：制作项目独立初始化
-
 
 ### N2D-P0B-T01：确认制作项目身份与剧本输入
 
@@ -74,21 +72,9 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 | P13 | `audio-editing-design` | `N2D-ENTRY-P13` | 配音、环境/动作声、音乐、声桥及剪辑设计 |
 | P14 | `ai-production-prompt-development` | `N2D-ENTRY-P14` | 覆盖、连续性、引用展开、冲突审查与交付验收 |
 
-### P11 七个横向专业技能路由
+### P11 请求分流
 
-七个横向专业技能均属于 专业能力，不构成额外阶段。依据实际修改对象调用，不因当前阶段或任务熟悉程度省略必需的专业模块。
-
-| 专业对象 | 技能 | 责任范围 |
-|---|---|---|
-| 人物表演 | `acting-performance-design` | 可见表演、动作反应、情绪行为和人物声音表现 |
-| 摄影 | `cinematography-design` | 机位、构图、镜头光学、运动及视觉连续性 |
-| 空间/群像调度 | `scene-blocking-design` | 空间拓扑、人物站位、路径、轴线和群体运动 |
-| 剪辑/转场 | `editing-and-transition-design` | 镜间关系、切点、转场及节奏组织 |
-| 动作分镜 | `fight-scene-director` | 完整追逐与交锋，含动作特效 |
-| 视觉特效 | `visual-effects-design` | 独立效果、异象与特效转场 |
-| 导演叙事 | `director-narrative-design` | 导演剧本解读、叙事视角、观众信息与悬念、戏剧行动/节拍、观众情绪/张力、叙事时空、视觉修辞、类型媒介策略及 VO/OS 叙事功能 |
-
-完整专业任务分流及授权执行必须读取 `references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 与 `references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`。
+整场或跨镜整合交 `storyboard-development`。明确的专业请求直达专业入口，不先跑阶段链。对象不明时查 `references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING`。先核已有结果，只有独立缺口才另行委托。普通咨询按给定材料处理，无需项目配置，不作正式登记。
 
 ### 路由执行规则
 
@@ -102,13 +88,13 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 6. `ai-production-prompt-development`发现上游事实错误时，返回产生该事实的专业技能修正；`ai-production-prompt-development`不覆盖或重写上游专业决策。
 7. 更新本制作状态中的实际产物版本、验收状态和受影响依赖。
 
-**从结果描述定位修改层。** 用户以“故事板不对、情绪不够、镜头太平、光影没层次”等结果或感受提出问题或要求时，先读取当前制作状态和已有产物，确定指代的场、镜、相位、面板、生成段及版本，再判断是诊断、改表达还是改专业事实。只诊断或“先看看/为什么”只读；改表达留在该产物所属阶段，不改已批准的设计事实；改导演、摄影、表演、调度、剪辑、动作或状态事实才进入对应专业技能的授权修订。不能凭孤立词直接定专业，也不凭一句评价重做整场。能从状态或产物确定的对象、版本和未提及范围不重复问；对象或修改层歧义会影响专业或授权时，才问用户可识别的对象、范围、保留项，不要求内部编号。专业入口可直接受理，不要求先回总控。
+**从结果描述定位修改层。** 用户以“故事板不对、情绪不够、镜头太平、光影没层次”等结果或感受提出问题或要求时，正式项目先读取当前制作状态和已有产物，确定指代的场、镜、相位、面板、生成段及版本，再判断是诊断、改表达还是改专业事实。只诊断或“先看看/为什么”只读；改表达留在该产物所属阶段，不改已批准的设计事实；改导演、摄影、表演、调度、剪辑、动作或状态事实才进入对应专业技能的授权修订。不能凭孤立词直接定专业，也不凭一句评价重做整场。能从状态或产物确定的对象、版本和未提及范围不重复问；对象或修改层歧义会影响专业或授权时，才问用户可识别的对象、范围、保留项，不要求内部编号。专业入口可直接受理，不要求先回总控。
 
 开工时确定两板，进入分镜交付前再按 `storyboard-development/SKILL.md#N2D-P11-T04` 的「交付范围先确认」流程读取已有用户决定；无决定时推荐并等待确认，未决保留在现有 `open_questions`，不得默认 `storyboard_artifact=false` 跳过。确认后只装配所选范围，交付时核对决定依据；总控不另设选择稿。
 
 ## 状态与验收
 
-`storyboard-development` 每次独立专业调用或整场协调中的专业执行前，必须执行 [横向调用契约](references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT) 的实例登记、暂停、返修、复验和恢复规则；使用既有制作状态，不新增任务台账。
+正式项目实际执行专业任务时，按 [横向调用契约](references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT) 核现有实例、许可、证据及恢复。已在同次委托读全的同版契约直接复用，不重复附给专业。
 
 制作配置和状态分别使用 `production-project.json`、`production-state.json`，Schema 见本技能 references。阶段状态采用 `pending`、`in_progress`、`blocked`、`ready_for_review`、`accepted`；内容审查状态独立记录。机械检查不等于专业内容审查或用户验收。
 

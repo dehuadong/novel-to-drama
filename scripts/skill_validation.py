@@ -82,6 +82,25 @@ def validate_skills(root, skills_dir=None):
         except (OSError, KeyError, TypeError, ValueError) as exc:
             r.add("SKILLS.SPECIALIST_ENTRY", "failed", f"无法解析专业入口登记：{exc}")
             return r
+
+    def entry_counts(path, text, anchor):
+        local_count = anchor_definition_count(text, anchor)
+        global_count = sum(
+            anchor_definition_count(candidate.read_text(encoding="utf-8"), anchor)
+            for candidate in base.rglob("*.md")
+        )
+        for entry in entries:
+            if entry.get("anchor") == anchor and "heading" in entry:
+                if __package__:
+                    from .validate_skill_references import natural_heading_count
+                else:
+                    from validate_skill_references import natural_heading_count
+                global_count += 1
+                if (entry.get("path") == path.relative_to(base).as_posix()
+                        and isinstance(entry["heading"], str) and entry["heading"].strip()):
+                    local_count += natural_heading_count(text, entry["heading"])
+        return local_count, global_count
+
     for f in files:
         rel = f.relative_to(root).as_posix() if f.is_relative_to(root) else f.as_posix()
         text = f.read_text(encoding="utf-8")
@@ -104,6 +123,9 @@ def validate_skills(root, skills_dir=None):
         }
         if f.parent.name in expected_entries:
             missing_entries = [a for a in expected_entries[f.parent.name] if a not in text]
+            if f.parent.name == "storyboard-development":
+                missing_entries = [a for a in expected_entries[f.parent.name]
+                                   if entry_counts(f, text, a) != (1, 1)]
             r.add("SKILLS.PHASE_ENTRY", "passed" if not missing_entries else "failed",
                   "专项阶段入口锚点齐全" if not missing_entries else f"缺少入口锚点：{', '.join(missing_entries)}", subject=rel)
         # Horizontal P11 specialist entries are independent skill entrypoints,
@@ -123,20 +145,7 @@ def validate_skills(root, skills_dir=None):
         }
         specialist_entry = expected_specialist_entries.get(f.parent.name)
         if specialist_entry:
-            local_count = anchor_definition_count(text, specialist_entry)
-            global_count = sum(
-                anchor_definition_count(candidate.read_text(encoding="utf-8"), specialist_entry)
-                for candidate in base.rglob("*.md")
-            )
-            for entry in entries:
-                if entry.get("anchor") == specialist_entry and "heading" in entry:
-                    if __package__:
-                        from .validate_skill_references import natural_heading_count
-                    else:
-                        from validate_skill_references import natural_heading_count
-                    global_count += 1
-                    if entry.get("path") == f.relative_to(base).as_posix():
-                        local_count += natural_heading_count(text, entry["heading"])
+            local_count, global_count = entry_counts(f, text, specialist_entry)
             ok = local_count == 1 and global_count == 1
             if local_count == 0:
                 message = f"缺少横向专业入口锚点：{specialist_entry}"
