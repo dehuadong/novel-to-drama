@@ -122,14 +122,23 @@ class ReferencePreparationTests(unittest.TestCase):
             cli = dest / "storyboard-director/scripts/production.py"
             env = dict(os.environ, PYTHONPATH="", N2D_REPOSITORY_ROOT=folder)
             context = root / "context.json"
-            for n in (2, 3, 4, 5):
-                task = f"N2D-P12-T0{n}"
+            for phase, n in ((11, 3), (11, 4), (12, 2), (12, 3), (12, 4), (12, 5)):
+                task = f"N2D-P{phase}-T0{n}"
                 flags = dict(reference_mapping=True, audio_dialogue_sync=True) if n == 4 else {}
+                if phase == 11:
+                    flags = dict(style_fit=False) if n == 3 else dict(storyboard_artifact=False)
                 context.write_text(json.dumps(task_context(task, flags)), encoding="utf-8")
                 direct = ("import json,production,production_resources as r,sys;"
                           "print(json.dumps(r.task(sys.argv[1],context=json.load(open(sys.argv[2])))))")
                 results = []
-                for args in (["-c", direct, task, str(context)], [str(cli), "task", task, "--context", str(context)]):
+                command = [str(cli), "task", task, "--context", str(context)]
+                if task == "N2D-P11-T04":
+                    from test_production_acceptance_gates_728 import user_decision
+                    decision = user_decision("TEXT", "storyboard_artifact", False,
+                                             dict(project="test", workline="line-a", phase="P11"))
+                    (root/"decisions.json").write_text(json.dumps([decision]))
+                    command.extend(["--decisions", str(root/"decisions.json")])
+                for args in (["-c", direct, task, str(context)], command):
                     proc = subprocess.run([sys.executable, *args], cwd=cli.parent, env=env,
                                           capture_output=True, text=True)
                     self.assertEqual(proc.returncode, 0, (proc.stdout + proc.stderr)[:400])
@@ -138,8 +147,23 @@ class ReferencePreparationTests(unittest.TestCase):
                         obj = obj["result"]
                     results.append({r["id"]: r["content"] for r in obj["resources"]})
                 self.assertEqual(*results)
+                if phase == 11:
+                    if n == 3:
+                        self.assertIn("resource n2d-p11-trajectory", results[0]["n2d-p11-t03"])
+                        proc = subprocess.run([sys.executable, str(cli), "resource", "n2d-p11-trajectory"],
+                                              cwd=cli.parent, env=env, capture_output=True, text=True, check=True)
+                        content = json.loads(proc.stdout)["result"]["content"]
+                        self.assertIn("DUAL_TRAJECTORY", content)
+                        self.assertNotIn("逐镜主模板", content)
+                    else:
+                        self.assertNotIn("DUAL_TRAJECTORY", results[0]["n2d-p11-m07"])
+                    continue
                 self.assertIn("同镜并用与取舍", results[0]["n2d-p12-m03"])
+                self.assertIn("仅供设计时只转写动作", results[0]["n2d-p12-m03"])
+                if n == 3:
+                    self.assertIn("摄影机曲线", results[0]["n2d-p12-m05"])
                 if n in (4, 5):
+                    self.assertIn("人物线不能支配摄影机", results[0]["n2d-p12-m08"])
                     self.assertIn("局部是否扩大为整轨", results[0]["n2d-p12-m08"])
 
     def test_registered_video_and_receipt_recheck(self):

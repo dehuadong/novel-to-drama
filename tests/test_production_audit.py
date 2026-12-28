@@ -419,6 +419,30 @@ class AuditTests(unittest.TestCase):
             self.assertEqual(report["media"], "NOT_ASSESSED")
             self.assertFalse(list((self.line/"对外交付"/uid).iterdir()))
 
+    def test_trajectory_export_requires_base_and_preserves_alias(self):
+        import test_p12_deliverable_contract as delivery
+        from production_compile import offline_files
+        t = delivery.P12DeliverableContractTests()
+        self.addCleanup(t.doCleanups)
+        t.setUp()
+        def locate_blocks(obj):
+            for row in obj["records"]:
+                if row["kind"] == "image_target":
+                    row["locator"]["block"] = 1
+        for aid in ("p10-scenes", "p10-protagonists", "p10-props"):
+            t.rewrite(aid, mutate=locate_blocks)
+        delivery.register_drawings(t)
+        rows = records(t.config, WL)[2]
+        args = (t.config, WL, t.state, rows)
+        selected = ["SCENE-1-T", "CHAR-1-T", "CHAR-2-T", "PROP-1-T", "PERSON_TRAJECTORY"]
+        with self.assertRaises(Error) as caught:
+            offline_files(*args, selected)
+        self.assertEqual(caught.exception.code, "EXPORT_DEPENDENCY_REQUIRED")
+        files = offline_files(*args, selected + ["INITIAL_PANORAMA"])
+        self.assertIn("图6", files["交付索引.md"])
+        self.assertIn("实线与停步节点", files["0005.txt"])
+        self.assertNotIn("摄影机", files["0005.txt"])
+
     def test_export_and_old_package_guard(self):
         self.complete()
         selected = ["CHAR-001","SEG000001"]

@@ -852,6 +852,7 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
     if plan_row is not None and plan_row.get("scope") != scope:
         diagnostics.append(_diag("REFERENCE_PLAN_SCOPE_MISMATCH", "P12 reference plan scope mismatch"))
 
+    from production_records import TRAJECTORY_IMAGES
     asset_count = 0
     references = segment.get("reference_plan", [])
     if not isinstance(references, list):
@@ -861,6 +862,18 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
         if not isinstance(item, dict):
             continue
         if "source" not in item:
+            if item.get("representation") in TRAJECTORY_IMAGES:
+                row = resolve(item.get("ref"), f"reference_plan[{index}].ref", {"trajectory_prompt"})
+                if row is not None:
+                    drawing = row["payload"]
+                    shots = {span["shot_ref"] for span in segment["ordered_spans"]}
+                    if (item.get("media_type") != "image" or not drawing.get("video_reference")
+                            or drawing.get("representation") != item["representation"]
+                            or shots.isdisjoint(drawing.get("shot_refs", []))):
+                        diagnostics.append(_diag("INVALID_TRAJECTORY_REFERENCE", "核对本段获准原图、用途及源镜范围",
+                                                 ref=row["id"]))
+                    propagate_index_diagnostics(row, "P11 trajectory drawing")
+                continue
             grid = item.get("representation") == "CLEAN_GRID"
             kinds = {"panel"} if grid else {"asset", "variant", "image_target"}
             row = resolve(item.get("ref"), f"reference_plan[{index}].ref", kinds, allow_shared=not grid)

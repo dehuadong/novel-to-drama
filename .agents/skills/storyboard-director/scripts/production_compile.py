@@ -426,9 +426,11 @@ def registered_prompt(source, row, figure=None, *, rows=(), root=None, readings=
         if readings is None:
             readings = registered_readings(root, project, state, rows, row["scope"])
         return readings[row["id"]]["text"]
-    feed = row["kind"] in ("image_target", "generation_segment")
+    feed = row["kind"] in ("image_target", "trajectory_prompt", "generation_segment")
     if feed and locator["block"] == 0:
         raise ConfigError("PROMPT_BLOCK_REQUIRED", row["id"])
+    if row["kind"] == "trajectory_prompt" and figure is None:
+        raise ConfigError("IMAGE_FIGURE_MISSING", row["id"])
     if figure is not None:
         heading = re.match(r"图([0-9]+)", locator["heading"])
         if not heading or heading[1] != str(figure):
@@ -473,7 +475,7 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
     if len(matches) != 1:
         raise ConfigError("REGISTERED_RECORD_NOT_FOUND", record)
     row = matches[0]
-    kinds = {"image": {"image_target"}, "preview": {"panel", "previs_prompt"},
+    kinds = {"image": {"image_target", "trajectory_prompt"}, "preview": {"panel", "previs_prompt"},
              "storyboard": {"storyboard"}, "video": {"generation_segment"},
              "audio": {"soundscape", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"},
              "package": {"delivery_manifest"}}
@@ -638,7 +640,7 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
                         if target is not None:
                             path=inside(root,target["source_locator"]["path"])
                             number = figures.get((ref["artifact_id"], target["id"])) if (
-                                target["kind"] == "image_target" and target["scope"] == row["scope"]) else None
+                                target["kind"] in ("image_target", "trajectory_prompt") and target["scope"] == row["scope"]) else None
                             slot["text"] = registered_text(path.read_bytes().decode("utf-8"), target, number,
                                                            extract, locator_text)
         catalog=[]
@@ -707,7 +709,7 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
 def offline_files(path, wl, state, rows, selected):
     """Build only selected frozen execution blocks, with explicit local dependencies."""
     import re
-    commands = {"image_target": "image", "generation_segment": "video", "previs_prompt": "preview",
+    commands = {"image_target": "image", "trajectory_prompt": "image", "generation_segment": "video", "previs_prompt": "preview",
                 "panel": "preview", "utterance": "audio", "bgm_cue": "audio", "storyboard": "storyboard"}
     by_id = {r["id"]: r for r in rows}
     if len(set(selected)) != len(selected):
@@ -731,7 +733,7 @@ def offline_files(path, wl, state, rows, selected):
             if other == key or other not in by_id:
                 continue
             dep = by_id[other]
-            if dep["kind"] not in ("image_target", "generation_segment", "utterance", "previs_prompt", "panel"):
+            if dep["kind"] not in ("image_target", "trajectory_prompt", "generation_segment", "utterance", "previs_prompt", "panel"):
                 continue
             if other not in names:
                 raise ConfigError("EXPORT_DEPENDENCY_REQUIRED", key + " → " + other)

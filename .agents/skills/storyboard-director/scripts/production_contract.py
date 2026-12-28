@@ -15,7 +15,8 @@ from slice_context import assemble, estimate
 OUTPUTS = {
     "P0-B": ("brief",) * 5,
     "P10": ("inventory", "style", "image_target", "image_target", "inventory style image_target"),
-    "P11": ("storyboard", "storyboard", "storyboard", "storyboard panel panel_coverage", "storyboard"),
+    "P11": ("storyboard", "storyboard", "storyboard trajectory_prompt",
+            "storyboard panel panel_coverage", "storyboard trajectory_prompt"),
     "P12": ("generation_segment", "reference_plan", "generation_segment sound_event",
             "generation_segment reference_plan previs_prompt", "generation_segment reference_plan previs_prompt sound_event"),
     "P13": ("voice_profile", "utterance", "soundscape bgm_cue sound_event", "edit_link"),
@@ -154,7 +155,7 @@ def check_record(path, root, wl, state, row, source, *, current_job=None, draft_
         _refs(root, dict(state, workline=wl), payload["source_refs"])
         return "production_records.read_pair", {k: payload[k] for k in
                 ("instance_id", "mode", "target_locator", "conclusion", "findings")}
-    command = {"image_target": "image", "storyboard": "storyboard", "generation_segment": "video",
+    command = {"image_target": "image", "trajectory_prompt": "image", "storyboard": "storyboard", "generation_segment": "video",
                "panel": "preview", "previs_prompt": "preview", "utterance": "audio", "edit_link": "audio",
                "bgm_cue": "audio", "delivery_manifest": "package"}.get(kind)
     if command:
@@ -174,6 +175,12 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
     context = request.get("context", {})
     targets = list(outputs_for(tid, result["kinds"], rows, context))
     expected = dict(previous)
+    if "trajectory_prompt" in result["kinds"]:
+        retired = {f["image_target_ref"]["record_id"] for r in rows if r["kind"] == "inventory"
+                   for f in r["payload"]["image_figures"] if f["state"] == "retired"}
+        targets = [r for r in targets if r["kind"] != "trajectory_prompt" or r["id"] not in retired]
+        expected = {key: value for key, value in expected.items()
+                    if value[0] != "trajectory_prompt" or key not in retired}
     objects = request.get("objects", [])
     if not isinstance(objects, list):
         raise Error("INVALID_OBJECTS", tid)
@@ -195,13 +202,13 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
                               "actual": "交付/00_立项包.md", "status": "PENDING" if result["estimate"] else "CHECKED", "script": "audit_contract.plan"}]
         return
     if tid == "N2D-P10-T05":
-        panel_files = {a["artifact_id"] for a in state["artifacts"]
-                       if a["workline"] == wl and a["kind"] == "storyboard_panels"}
+        p11_files = {a["artifact_id"] for a in state["artifacts"]
+                       if a["workline"] == wl and a["kind"] in ("storyboard_panels", "storyboard")}
         for row in rows:
             if row["kind"] == "inventory":
                 for figure in row["payload"]["image_figures"]:
                     ref = figure["image_target_ref"]
-                    if ref["scope"]["workline"] == wl and ref["artifact_id"] in panel_files:
+                    if ref["scope"]["workline"] == wl and ref["artifact_id"] in p11_files:
                         continue
                     if figure["state"] == "active":
                         expected.setdefault(figure["image_target_ref"]["record_id"],
