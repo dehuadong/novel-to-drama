@@ -78,7 +78,12 @@ class StoryboardResourceTests(unittest.TestCase):
             self.assertIn(f"N2D-P11-M{number:02d}", result["content"])
         for key in ("beat", "space", "shot", "state", "action", "vfx", "panel"):
             result = resource("n2d-p11-tpl-" + key)
-            self.assertIn("N2D-P11-TPL-" + key.upper(), result["content"])
+            if key == "vfx":
+                self.assertEqual(result["anchor"], "N2D-P11-TPL-VFX")
+                self.assertTrue(result["content"].startswith("## 把变化写进镜头\n"))
+                self.assertIn("持续、消散与后态", result["content"])
+            else:
+                self.assertIn("N2D-P11-TPL-" + key.upper(), result["content"])
 
     def test_blocking_uses_p10_white_block_without_copying_template(self):
         spatial = resource("n2d-p11-block-m02")["content"]
