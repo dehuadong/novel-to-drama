@@ -35,7 +35,7 @@ description: 设计、诊断、审查与修订动作分镜提示词，支持从�
 ### 仅加载相关知识
 
 - 设计、诊断、审查和修订均读 [references/choreography-and-camera.md](references/choreography-and-camera.md) 与 [references/output-format.md](references/output-format.md)，按实际事件使用方法和复核判据。
-- 准备、读取或使用轨迹图时读 [references/trajectory-workflow.md](references/trajectory-workflow.md)。仅制图时按其中的制图步骤交付。
+- 准备、读取或使用轨迹图时读 [references/trajectory-workflow.md](references/trajectory-workflow.md)。仅制图时按其中的制图步骤交付。返图默认仅供动作设计。明确指定原图还用于视频生成时，随分镜交回轨迹参考意图。
 - 仅在需要具体表达来解决节奏、轨迹压缩、跟踪或一镜到底时读 [references/examples.md](references/examples.md)。不要照搬示例中的角色、动作、颜色、地点或结果。
 
 ### 不可协商的输出规则

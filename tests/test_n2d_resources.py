@@ -2352,6 +2352,14 @@ class ResourceTests(unittest.TestCase):
                         self.assertIn(f"references/{filename}", inputs)
                         source = (package / "references" / filename).read_text(encoding="utf-8")
                         self.assertEqual(modules[f"n2d-p11-fight-{suffix}"].strip(), source.strip())
+                    # Follow the conditional link without adding the trajectory guide to every task.
+                    guide = resource("n2d-p11-fight-m04")
+                    self.assertNotIn(guide["id"], modules)
+                    self.assertIn("references/trajectory-workflow.md", inputs)
+                    self.assertIn("轨迹参考意图", inputs)
+                    self.assertEqual(guide["content"], (package / "references/trajectory-workflow.md").read_text(encoding="utf-8"))
+                    for scope in ("人物动作轨迹图", "人物与摄影机双轨迹图", "仅供动作设计", "原图用于视频生成"):
+                        self.assertIn(scope, guide["content"])
                     output = modules["n2d-p11-fight-m03"]
                     for check in ("继承状态", "反馈", "接触", "时间轴", "邻镜"):
                         self.assertIn(check, output)
