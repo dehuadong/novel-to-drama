@@ -1,120 +1,92 @@
-import json
-import re
+import sys
 import unittest
 from pathlib import Path
-from anchor_utils import anchor_count, location_count
-
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL_ROOT = ROOT / ".agents/skills/director-narrative-design"
-TEMPLATE = SKILL_ROOT / "references/output-templates-and-artifact-mapping.md"
-REGISTRY = ROOT / ".agents/skills/storyboard-director/references/resource-registry.json"
+sys.path.insert(0, str(SKILL_ROOT.parent / "storyboard-director/scripts"))
+from production_resources import ConfigError, authority_method, index, resource, task
 
 
 class DirOutputTemplateContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.template = TEMPLATE.read_text(encoding="utf-8")
-        cls.registry = json.loads(REGISTRY.read_text(encoding="utf-8"))["resources"]
+        cls.tasks = index(ROOT, "task-definitions.json", "tasks")
+        cls.registry = index(ROOT, "resource-registry.json", "resources")
+        cls.design = "N2D-P11-DIR-T01"
+        cls.off = dict.fromkeys(cls.tasks[cls.design]["context_choices"], False)
 
-    def test_template_anchor_and_registration_are_preserved(self):
-        anchor = "N2D-P11-DIR-OUTPUT-TEMPLATES"
-        self.assertEqual(anchor_count(self.template, anchor), 1)
-        matches = [item for item in self.registry if item["id"] == "n2d-p11-dir-output-templates"]
-        self.assertEqual(len(matches), 1)
-        self.assertEqual(matches[0]["anchor"], anchor)
-        self.assertEqual(matches[0]["path"], "director-narrative-design/references/output-templates-and-artifact-mapping.md")
-        self.assertFalse(matches[0].get("include_nested_anchors", False))
+    def test_output_keeps_formal_identity_without_heading_id(self):
+        key = "n2d-p11-dir-output-templates"
+        entry = resource(key)
+        path = SKILL_ROOT / "references/output-templates-and-artifact-mapping.md"
+        self.assertEqual(entry["content"], path.read_text())
+        self.assertNotIn("anchor", entry)
+        for mode in ("01", "02", "03"):
+            result = authority_method(self.tasks, self.registry, SKILL_ROOT.name,
+                                      "N2D-P11-DIR-T" + mode, entry["path"], key.upper(), root=ROOT)
+            self.assertEqual(result["resource"], key)
+            self.assertEqual(result["size"], len(entry["content"]))
 
-    def test_template_points_to_all_method_sources_without_republishing_their_procedures(self):
-        for number in range(1, 11):
-            with self.subTest(module=number):
-                self.assertIn(f"N2D-P11-DIR-M{number:02d}", self.template)
-        self.assertNotIn("### 执行步骤", self.template)
-        self.assertNotIn("### 判断标准", self.template)
+    def test_method_origin_depends_on_actual_request(self):
+        key = "n2d-p11-dir-m03"
+        path = self.registry[key]["path"]
 
-    def test_sections_and_conditional_outputs_are_independently_usable(self):
-        sections = re.split(r"(?m)^## (\d+)\. ", self.template)
-        self.assertEqual(sections[1::2], list(map(str, range(1, 13))))
-        by_number = dict(zip(sections[1::2], sections[2::2]))
-        self.assertNotIn(r"\n", self.template)
-        self.assertNotRegex(
-            self.template,
-            r"(?<![A-Za-z0-9_-])(?:DIR|ACT|CAM|BLOCK|EDIT|FIGHT|VFX|T0[123])(?![A-Za-z0-9_-])",
-        )
-        expected = {
-            "3": ("剧本消费", "关键解释", "未覆盖范围"),
-            "4": ("感知渠道", "聚焦转换", "不得提前暴露"),
-            "5": ("最早可推知位置", "正式证实位置", "人物获知位置"),
-            "6": ("观众已知", "人物情绪与观众体验", "未验证"),
-            "7": ("载体", "变奏", "可能误读"),
-            "8": ("授权状态", "原判据复验", "原任务恢复定位与条件"),
-        }
-        for number, markers in expected.items():
-            with self.subTest(section=number):
-                blocks = re.findall(r"(?ms)^```text\n(.*?)^```$", by_number[number])
-                self.assertEqual(len(blocks), 1)
-                for marker in markers:
-                    self.assertIn(marker, blocks[0])
-        self.assertRegex(by_number["6"], r"必读.*N2D-P11-DIR-M04")
-        self.assertIn("N2D-P11-DIR-M03", by_number["6"])
+        def resolve(owner=SKILL_ROOT.name, source=path, anchor=key.upper(), **flags):
+            return authority_method(self.tasks, self.registry, owner, self.design, source, anchor,
+                                    root=ROOT, contexts=[dict(self.off, **flags)])
 
-    def test_cross_skill_targets_belong_to_their_sources(self):
-        for path, anchor in (
-            ("references/director-decision-and-beats.md", "N2D-P11-TPL-BEAT"),
-            ("references/storyboard-and-state-templates.md", "N2D-P11-M07"),
-            ("references/professional-review-contract.md", "N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE"),
-            ("SKILL.md", "N2D-P11-T01"),
-            ("SKILL.md", "N2D-P11-T05"),
+        self.assertEqual(resolve(audience_information=True)["resource"], key)
+        for params, expected in (
+            ({"perspective": True}, "CONDITION_NOT_MET"),
+            ({"source": self.registry["n2d-p11-dir-m02"]["path"]}, "METHOD_LOCATION_MISMATCH"),
+            ({"owner": "storyboard-development"}, "TASK_OWNER_MISMATCH"),
+            ({"source": self.registry["n2d-p11-dir-m10"]["path"],
+              "anchor": "N2D-P11-DIR-M10"}, "TASK_RESOURCE_MISMATCH"),
         ):
-            with self.subTest(anchor=anchor):
-                target = f"storyboard-development/{path}#{anchor}"
-                self.assertIn(target, self.template)
-                self.assertNotIn(anchor, self.template.replace(target, ""))
-                source = SKILL_ROOT.parent / "storyboard-development" / path
-                self.assertEqual(location_count(source, anchor), 1)
+            with self.subTest(params=params), self.assertRaises(ConfigError) as error:
+                resolve(**params)
+            self.assertEqual(error.exception.code, expected)
 
-    def test_modes_paths_and_evidence_locations(self):
-        permissions, rest = self.template.split("## 2.", 1)
-        for mode in ("diagnosis", "review", "revision", "design"):
-            rows = [line for line in permissions.splitlines()
-                    if line.startswith("|") and f"`{mode}`" in line]
-            self.assertEqual(len(rows), 1, mode)
-            row = rows[0]
-            if mode in ("diagnosis", "review"):
-                self.assertRegex(row, r"只读.*(?:不得|禁止|不)(?:修改|写回)被审")
-                self.assertIn("professional_review", row)
-            elif mode == "revision":
-                self.assertRegex(row, r"授权.*原场稿.*不登记")
-        layout = rest.split("## 3.", 1)[0]
-        for path in ("P11-storyboards/<WL>/", "records/<WL>/P11/", "reviews/<SC>.md",
-                     "panels/<SC>/<selection_kind>.md", "scene_unit_map", "<UNIT>/"):
-            self.assertIn(path, layout)
-        self.assertNotRegex(self.template, r"SC\d{6}")
-        evidence = self.template.split("## 12.", 1)[1]
-        for position, purpose in (("locator", "审查章节"), ("data.target_locator", "被审位置"),
-                                  ("findings[].locator", "问题位置"), ("origin_locator", "返回")):
-            self.assertRegex(evidence, re.escape(f"`{position}`") + ".*" + purpose)
-        for key in ("instance_id", "task_id", "definition_version", "mode", "range",
-                    "script_revision", "script_sha256", "source_refs", "findings", "conclusion"):
-            self.assertIn(key, evidence)
-        self.assertRegex(evidence, r"uses.*空数组")
-        self.assertIn("不得重复", evidence)
+    def test_reveal_uses_observer_evidence_and_an_adoptable_shot(self):
+        parts = {r["id"]: r["content"] for r in task(
+            self.design, context=dict(self.off, audience_information=True))["resources"]}
+        self.assertIn("感知渠道", parts["n2d-p11-dir-m02"])
+        self.assertIn("最早可推知", parts["n2d-p11-dir-m03"])
+        output = parts["n2d-p11-dir-output-templates"]
+        self.assertRegex(output, "读清原句.*只见纸背.*辨认.*交包")
+        self.assertIn("出口状态", output)
+        self.assertNotIn("n2d-p11-dir-m10", parts)
+        self.assertNotIn("production-delivery-contract", parts)
+
+    def test_stage_takes_decisions_and_keeps_final_authority(self):
+        entry = resource("n2d-p11-t01")["content"]
+        self.assertIn("director-narrative-design/SKILL.md#N2D-P11-DIR-T01", entry)
+        self.assertIn("揭示顺序", entry)
+        self.assertIn("导演叙事结论引用与版本", resource("n2d-p11-tpl-beat")["content"])
+        self.assertIn("冻结", resource("n2d-p11-m01")["content"])
+        for mode in ("02", "03"):
+            self.assertIn("director-narrative-design/SKILL.md#N2D-P11-DIR-T" + mode,
+                          resource("n2d-p11-t05")["content"])
+
+    def test_modes_and_evidence_locations(self):
+        for number in (2, 3):
+            parts = {r["id"]: r["content"] for r in task(
+                f"N2D-P11-DIR-T{number:02d}", context=self.off)["resources"]}
+            evidence = parts["n2d-p11-professional-review-evidence"]
+            for marker in ("reviews/<SC>.md", "配对 JSON", "scene_unit_map", "instance_id",
+                           "task_id", "definition_version", "mode", "range", "script_revision",
+                           "script_sha256", "source_refs", "findings", "conclusion",
+                           "locator（审查章节）", "data.target_locator", "被审位置", "问题位置",
+                           "origin_locator", "不作独审登记", "project query --kind professional_review"):
+                self.assertIn(marker, evidence)
+            self.assertIn("获准修订", parts["n2d-p11-dir-m10"])
 
     def test_official_shot_fields_cannot_be_replaced_by_validation_fields(self):
         from test_p11_panel_delivery_files import board_record
         from production_records import validate_data
         from production_state import Error
 
-        layout = self.template.partition("## 2.")[2].partition("## 3.")[0]
-        official, heading, independent = layout.partition("### 独立结构校验")
-        self.assertTrue(heading)
-        self.assertNotIn("planned_duration", official)
-        self.assertNotIn("shots[].id", official)
-        for key in ("scene_id", "ordered_shots", "shot_id", "duration_budget_ms", "phase_ids"):
-            self.assertIn(key, official)
-        for key in ("scenes[].id", "shots[].id", "planned_duration"):
-            self.assertIn(key, independent)
         validate_data("storyboard", board_record()["data"])
         for key, wrong in (("ordered_shots", "shots"), ("shot_id", "id"),
                            ("duration_budget_ms", "planned_duration")):
@@ -127,16 +99,15 @@ class DirOutputTemplateContractTests(unittest.TestCase):
                 self.assertEqual(caught.exception.code, "INVALID_RECORD_STRUCTURE")
 
     def test_existing_artifact_and_readonly_evidence_contracts_remain(self):
-        for marker in (
-            "独立 JSON 对",
-            "storyboard artifact",
-            "professional_review",
-            "TASK_READONLY_EVIDENCE_REQUIRED",
-            "project query --kind professional_review",
-            "N2D-P11-TPL-BEAT",
-        ):
-            with self.subTest(marker=marker):
-                self.assertIn(marker, self.template)
+        for mode in ("01", "05"):
+            stage = task("N2D-P11-T" + mode, context={})["resources"]
+            self.assertEqual(sum(r["id"] == "production-delivery-contract" for r in stage), 1)
+        for flag in ("upstream_recovery", "cross_professional_review"):
+            rows = task("N2D-P11-DIR-T02", context=dict(self.off, **{flag: True}))["resources"]
+            evidence = resource("n2d-p11-professional-review-evidence")["content"]
+            self.assertEqual(sum(r["content"].count(evidence) for r in rows), 1)
+            self.assertIn("project affected", next(r["content"] for r in rows
+                                                   if r["id"] == "n2d-p11-professional-review-contract"))
 
 
 if __name__ == "__main__":

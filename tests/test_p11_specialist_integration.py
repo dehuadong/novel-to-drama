@@ -272,14 +272,14 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
     def test_dir_all_three_tasks_load_exact_core_and_condition_closure(self):
         # Expected module membership is explicit, independent of registry definitions.
         cases = {
-            "perspective": {2, 3},
+            "perspective": {2},
             "audience_information": {2, 3},
             "dramatic_beats": {4},
-            "audience_tension": {4, 5},
+            "audience_tension": {5},
             "narrative_time_space": {6},
             "visual_rhetoric": {7},
             "genre_medium": {8},
-            "vo_os": {2, 3, 9},
+            "vo_os": {9},
         }
         def check_contents(result):
             for item in result["resources"]:
@@ -292,7 +292,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         for n in range(1, 4):
             tid = f"N2D-P11-DIR-T{n:02d}"
             required = {tid.lower(), "p11-horizontal-call-contract",
-                        "n2d-p11-dir-output-templates", "production-delivery-contract"} | module_ids({1, 10})
+                        "n2d-p11-dir-output-templates"} | module_ids({1} if n == 1 else {1, 10})
             if n >= 2:
                 required.add("n2d-p11-professional-review-evidence")
             with self.subTest(task=tid, case="all false"):
@@ -302,7 +302,9 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 self.assertEqual(ids(result), required)
                 check_contents(result)
                 text = next(r["content"] for r in result["resources"] if r["id"] == tid.lower())
-                self.assertEqual([x for x in heading_anchors(text) if re.fullmatch(r"N2D-P11-DIR-T\d+", x)], [tid])
+                self.assertNotIn(tid, text)
+                self.assertEqual(resource(tid.lower())["anchor"], tid)
+                self.assertIn("请求路由", text)
             for key, expected in cases.items():
                 with self.subTest(task=tid, case=key):
                     result = task(tid, context=dict(off, **{key: True}))
@@ -670,10 +672,12 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     + list(definition.get("optional_context_choices", {}))
                 )
             }
+            if package == "DIR":
+                skill += resource("p11-horizontal-call-contract")["content"]
             if package in ("FIGHT", "VFX"):
                 skill = resource("p11-horizontal-call-contract")["content"]
             self.assertTrue(condition_keys <= set(re.findall(r"[a-z][a-z0-9_]+", skill)))
-            if slug in ("director-narrative-design", "cinematography-design", "scene-blocking-design",
+            if slug in ("cinematography-design", "scene-blocking-design",
                         "editing-and-transition-design"):
                 evidence = index(ROOT, "resource-registry.json", "resources")["n2d-p11-professional-review-evidence"]
                 self.assertIn(f"{evidence['path']}#{evidence['anchor']}", skill)
@@ -691,7 +695,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 with self.subTest(task=task_id, mode="base"):
                     base_ids = ids(task(task_id, context=context))
                     self.assertIn("p11-horizontal-call-contract", base_ids)
-                    self.assertEqual("production-delivery-contract" in base_ids, package not in ("FIGHT", "VFX"))
+                    self.assertEqual("production-delivery-contract" in base_ids, package not in ("FIGHT", "VFX", "DIR"))
                     self.assertEqual("n2d-p11-professional-review-evidence" in base_ids, number >= 2)
                     self.assertNotIn("n2d-p11-professional-review-contract", base_ids)
                     self.assertNotIn("workflow-anchors", base_ids)
@@ -750,8 +754,12 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             source = ROOT / ".agents/skills/director-narrative-design/references" / name
             with self.subTest(resource=resource_id):
                 self.assertEqual(entry["path"], f"director-narrative-design/references/{name}")
-                self.assertEqual(entry["anchor"], resource_id.upper())
-                self.assertIs(entry["include_nested_anchors"], True)
+                if number == 1:
+                    self.assertEqual(entry["anchor"], resource_id.upper())
+                    self.assertEqual("# " + entry["heading"], source.read_text().splitlines()[0])
+                else:
+                    self.assertNotIn("anchor", entry)
+                    self.assertNotIn("heading", entry)
                 self.assertEqual(resource(resource_id)["content"], source.read_text(encoding="utf-8"))
 
     def test_vertical_t02_coordinates_block_and_act_and_complex_space_is_conditional(self):
@@ -890,22 +898,10 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
     def test_dir_output_templates_are_canonical_and_assembled_for_all_tasks(self):
         template = resource("n2d-p11-dir-output-templates")
         body = template["content"]
-        self.assertIn("N2D-P11-DIR-OUTPUT-TEMPLATES", body)
-        for heading in (
-            "导演读本与叙事阐释", "叙事视角与聚焦", "观众信息矩阵与悬念/揭示",
-            "观众情绪与张力路径", "视觉母题与叙事修辞",
-            "诊断、授权修订与独立审查",
-        ):
-            self.assertIn(heading, body)
-        self.assertIn("独立 JSON 对", body)
-        self.assertIn("SHA-256", body)
-        self.assertIn("scene/beat/shot", body)
-        self.assertIn("不新增", body)
-        self.assertIn("TASK_READONLY_EVIDENCE_REQUIRED", body)
-        self.assertIn("professional_review", body)
-        self.assertNotIn("N2D-RECORD JSON 围栏", body)
+        self.assertIn("局部落镜", body)
+        self.assertIn("连续场面", body)
         self.assertNotIn("generation_segment_id", body)
-
+        self.assertNotIn("professional_review", body)
         decisions = (
             "perspective", "audience_information", "dramatic_beats",
             "audience_tension", "narrative_time_space", "visual_rhetoric",
@@ -916,7 +912,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 f"N2D-P11-DIR-T{number:02d}",
                 context=dict.fromkeys(decisions, False),
             )
-            self.assertEqual(assembled["definition_version"], "2")
+            self.assertEqual(assembled["definition_version"], "3")
             loaded = [item for item in assembled["resources"]
                       if item["id"] == "n2d-p11-dir-output-templates"]
             self.assertEqual(len(loaded), 1)
@@ -928,8 +924,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
 
         skill = (ROOT / ".agents/skills/director-narrative-design/SKILL.md").read_text(encoding="utf-8")
         coordinator = (ROOT / ".agents/skills/storyboard-development/references/director-decision-and-beats.md").read_text(encoding="utf-8")
-        self.assertIn("output-templates-and-artifact-mapping.md#N2D-P11-DIR-OUTPUT-TEMPLATES", skill)
-        self.assertIn("导演叙事结论引用与版本", coordinator)
+        self.assertIn("output-templates-and-artifact-mapping.md", skill)
+        self.assertIn("导演叙事结论引用与版本", resource("n2d-p11-tpl-beat")["content"])
 
     def test_dir_method_modules_have_positive_negative_cases_and_decision_oracles(self):
         # These are authored-method coverage contracts, not model execution.
@@ -954,8 +950,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 self.assertIn(positive, body)
                 self.assertIn(negative, body)
                 self.assertIn(oracle, body)
-                self.assertRegex(body, r"(?m)^## 1\.")
-                self.assertRegex(body, r"(?m)^## (?:[2-9]|10)\.")
+                self.assertNotIn("N2D-P11-DIR-", body)
 
     def test_dir_review_distinguishes_access_to_contents_from_purpose(self):
         review = re.sub(r"\s+", "", resource("n2d-p11-dir-m10")["content"])
@@ -972,20 +967,15 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
 
     def test_dir_review_keeps_readonly_evidence_and_repair_separate(self):
         review = resource("n2d-p11-dir-m10")["content"]
-        matrix = review.partition("## 3.")[2].partition("## 4.")[0]
-        criteria = [row for row in matrix.splitlines() if row.startswith("|")][2:]
-        self.assertEqual(len(criteria), 8)
-        for row in criteria:
-            self.assertEqual(row.count("|"), 3)
-            self.assertTrue(all(cell.strip() for cell in row.strip("|").split("|")))
-        flat = re.sub(r"\s+", "", review)
-        self.assertRegex(flat, r"诊断与独审只读[^。]*(?:不改|禁止修改|不得修改)被审稿")
-        self.assertIn("独立`professional_review`", flat)
-        self.assertRegex(flat, r"仅经用户明确授权才改原场稿[^。]*重开权")
-        self.assertIn("修订不登记为只读证据", flat)
-        self.assertRegex(flat, r"origin_locator`返回原任务")
-        self.assertRegex(flat, r"projectaffected.*原判据复验.*完成边界续接")
-        self.assertIn("references/output-templates-and-artifact-mapping.md#N2D-P11-DIR-OUTPUT-TEMPLATES", flat)
+        self.assertIn("诊断与独审只读，不改被审稿", review)
+        self.assertIn("核重开权", review)
+        self.assertIn("按原判据重查", review)
+        tid = "N2D-P11-DIR-T02"
+        keys = index(ROOT, "task-definitions.json", "tasks")[tid]["context_choices"]
+        parts = task(tid, context=dict.fromkeys(keys, False))["resources"]
+        text = "".join(r["content"] for r in parts)
+        for term in ("professional_review", "revision", "不作独审登记", "origin_locator", "完成边界"):
+            self.assertIn(term, text)
 
     def test_dir_knowledge_changes_require_evidence_for_each_observer(self):
         focus, info, tension = (re.sub(r"\s+", "", resource(f"n2d-p11-dir-m{n:02d}")["content"])
@@ -1010,7 +1000,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertRegex(voice, r"无声空镜(?:不增|不添|不得新增)话者")
         self.assertRegex(voice, r"空盒[^。]*(?:不能|不得|不可)补独白")
         self.assertRegex(voice, r"(?:不得|不能|禁止)擅改原词")
-        self.assertRegex(voice, r"听觉关系交`audio-editing-design`")
+        self.assertRegex(voice, r"先听见呼声再转头.*依据安排反应")
 
     def test_dir_time_jumps_preserve_state_and_cut_authority(self):
         body = re.sub(r"\s+", "", resource("n2d-p11-dir-m06")["content"])
@@ -1019,12 +1009,12 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertRegex(body, r"重述[^。]*不重复结算")
         self.assertRegex(body, r"回切(?:不再|不得重复)登记[^。]*交付")
         self.assertRegex(body, r"遮挡(?:不能|不足以)证明易手[^。]*不能[^。]*未变")
-        self.assertRegex(body, r"editing-and-transition-design[^。]*切点方案[^。]*storyboard-development[^。]*授权")
+        self.assertIn("回切动作提出切点方案", body)
         self.assertRegex(body, r"建议(?:不等于|不能代替|不代表)批准")
         registry = index(ROOT, "resource-registry.json", "resources")
         for key in ("n2d-p11-world-state-contract", "n2d-p11-m07", "n2d-p11-tpl-state"):
             entry = registry[key]
-            self.assertIn(f"{entry['path']}#{entry['anchor']}", body)
+            self.assertNotIn(entry["path"], body)
             loaded = resource(key)
             self.assertEqual(loaded["anchor"], entry["anchor"])
             self.assertIn(entry["heading"], loaded["content"].splitlines()[0])
@@ -1033,10 +1023,10 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         motif, medium = (re.sub(r"\s+", "", resource(f"n2d-p11-dir-m{n:02d}")["content"])
                          for n in (7, 8))
         self.assertRegex(motif, r"(?:不能|不得|不可)为母题新增道具")
-        self.assertRegex(motif, r"泄漏[^。]*audience_information=true")
+        self.assertRegex(motif, r"泄漏[^。]*最早可推知")
         self.assertRegex(motif, r"留白[^。]*(?:保留|守住)[^。]*因果")
-        self.assertRegex(medium, r"全剧读本[^。]*dramatic_beats=true")
-        self.assertRegex(medium, r"省略[^。]*narrative_time_space=true")
+        self.assertIn("全剧或单集读本核行动链", resource("n2d-entry-p11-dir")["content"])
+        self.assertRegex(medium, r"省略[^。]*反查必要前提")
         self.assertRegex(medium, r"画幅[^。]*(?:不能|不得)改写既定关系")
         self.assertRegex(medium, r"竖屏(?:不要求|无需|不强制)尾钩")
         self.assertRegex(medium, r"变更定位[^。]*用户裁定")
@@ -1056,9 +1046,11 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
     def test_dir_entry_slices_keep_permissions_and_repair_contract(self):
         design, diagnosis, review = (re.sub(r"\s+", "", resource(f"n2d-p11-dir-t0{i}")["content"])
                                      for i in (1, 2, 3))
-        self.assertRegex(design, r"无镜号.*原文.*storyboard-development.*授权.*场稿")
-        self.assertRegex(diagnosis, r"首因.*诊断只读.*独立登记.*仅经用户明确授权.*原场稿.*复验.*恢复")
-        self.assertRegex(review, r"只读.*原判据.*独立登记.*未验证.*storyboard-development.*不替代")
+        self.assertEqual(design, diagnosis)
+        self.assertEqual(design, review)
+        self.assertRegex(design, "无镜号.*原句.*落镜")
+        self.assertRegex(diagnosis, "诊断.*独审.*保留原稿")
+        self.assertRegex(review, "获准修订.*指定段落.*复查邻镜.*版本与授权")
         tid = "N2D-P11-DIR-T02"
         keys = index(ROOT, "task-definitions.json", "tasks")[tid]["context_choices"]
         contract = "n2d-p11-professional-review-contract"
@@ -1077,7 +1069,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertRegex(action, r"继续收拾[^。]*(一拍|同拍)")
         self.assertRegex(action, r"新条件[^。]*(选择|可选方案)[^。]*划")
         self.assertRegex(action, r"未写[^。]*(不可|不得|不能)[^。]*补")
-        self.assertRegex(action, r"storyboard-development[^。]*授权[^。]*不自行改镜序")
+        self.assertRegex(action, r"未经授权不自行改镜序")
 
     def test_dir_vertical_coordination_and_direct_local_routing_are_distinct(self):
         definitions = index(ROOT, "task-definitions.json", "tasks")
@@ -1135,9 +1127,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertRegex(horizontal, r"shot-prompt-design[^。]*视频提示词编译")
         self.assertIn("不能按孤立词判专业", horizontal)
         self.assertRegex(horizontal, r"观众跟谁.*叙事.*摄影机从哪里拍.*摄影")
-        for name, purpose in (("acting-performance-design", "表演"), ("cinematography-design", "观察"),
-                              ("scene-blocking-design", "交接"), ("editing-and-transition-design", "镜间")):
-            self.assertRegex(routing, rf"调用\s*`{name}`[^。]*?{purpose}")
+        self.assertNotIn("-design`", routing)
+        self.assertIn("用视线和遮挡安排表演", routing)
         self.assertRegex(horizontal, r"成立就沿用.*信息边界未定.*反应缺失.*观察位置不可行")
 
     def test_dir_fact_source_and_narrative_unit_boundaries_remain_canonical(self):
@@ -1148,13 +1139,10 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         review_contract = resource("n2d-p11-professional-review-contract")["content"]
         self.assertIn("节拍也不是镜头或生成段", beat)
         self.assertIn("视频生成段及后期剪辑的技术时码不同", time_space)
-        for unit in ("scene/beat/shot/phase/panel", "scenes[].id", "beats[].id",
-                     "shots[].id", "phases[].id", "panels[].id"):
-            self.assertIn(unit, mapping)
         self.assertIn("节拍不等于镜头、面板、动作相位或生成段", mapping)
-        self.assertRegex(mapping, r"导演叙事不直接决定.*camera.*切点")
-        self.assertRegex(mapping, r"editing-and-transition-design.*切点.*storyboard-development.*授权")
-        self.assertIn("storyboard-development/references/director-decision-and-beats.md#N2D-P11-TPL-BEAT", mapping)
+        self.assertIn("不授予正式改稿或切点变更权", mapping)
+        self.assertIn("导演叙事结论引用与版本", resource("n2d-p11-tpl-beat")["content"])
+        self.assertIn("切点", coordinator)
         self.assertIn("N2D-P11-M07", review_contract)
         self.assertIn("已批准的资产 ID、版本和字段", review_contract)
         self.assertIn("投影变化不能覆盖真实位置", review_contract)

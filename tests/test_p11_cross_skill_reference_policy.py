@@ -346,25 +346,14 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
 
     def test_director_condition_methods_link_to_their_actual_sources(self):
         root = SKILL_ROOT / "director-narrative-design" / "references"
-        required = {
-            "narrative-perspective.md": {1, 3, 6},
-            "audience-information-and-suspense.md": {1, 2},
-            "audience-emotion-and-tension.md": {1, 2, 3, 4},
-            "vo-os-narrative-information.md": {1, 2, 3},
-            "narrative-time-and-space.md": {1, 2, 3},
-            "visual-narrative-and-rhetoric.md": {1, 2, 3, 5, 6},
-            "genre-and-medium-strategy.md": {1, 4, 6},
-            "narrative-review-and-cases.md": set(range(1, 10)),
-        }
-        for name, numbers in required.items():
-            with self.subTest(source=name):
-                text = (root / name).read_text(encoding="utf-8")
-                links = re.findall(r"references/([a-z-]+\.md)#(N2D-P11-DIR-M\d+)", text)
-                targets = {anchor for _, anchor in links}
-                self.assertTrue({f"N2D-P11-DIR-M{n:02d}" for n in numbers} <= targets)
-                for filename, anchor in links:
-                    source = (root / filename).read_text(encoding="utf-8")
-                    self.assertEqual(anchor_count(source, anchor), 1, (filename, anchor))
+        entry = (root.parent / "SKILL.md").read_text()
+        links = re.findall(r"\(references/([a-z-]+\.md)\)", entry)
+        self.assertCountEqual(links, [p.name for p in root.glob("*.md")])
+        for name in links:
+            text = (root / name).read_text()
+            self.assertTrue(text.partition("\n")[2].strip())
+            self.assertNotIn("N2D-P11-DIR-", text)
+            self.assertNotIn("storyboard-development/", text)
 
     def test_all_p11_skill_markdown_uses_logical_cross_skill_paths(self):
         violations = []

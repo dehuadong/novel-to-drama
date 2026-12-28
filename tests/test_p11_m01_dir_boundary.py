@@ -62,15 +62,14 @@ class P11M01DirBoundaryTests(unittest.TestCase):
         self.assertIn("导演叙事专业判断由 `director-narrative-design` 提供", self.coordinator)
         self.assertIn("N2D-P11-DIR-T01", self.coordinator)
         self.assertIn("N2D-P11-DIR-T03", self.coordinator)
-        entry = re.sub(r"\s+", "", self.dir_skill)
-        self.assertRegex(entry, r"整场分镜协调、最终镜头取舍和主产物验收(?:交|归|仍归)`storyboard-development`")
-        self.assertRegex(entry, r"局部[^|]*张力[^|]*[|]audience_tension=true")
-        self.assertRegex(entry, r"(任何|所有)授权修订[^。]*cross_professional_review=true")
-        self.assertRegex(entry, r"跨阶段或跨任务[^。]*upstream_recovery=true")
-        self.assertNotIn("只有实际跨专业转交、跨责任源修订", entry)
-        for anchor in ("CONTRACT", "EVIDENCE"):
-            target = f"storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-{anchor}"
-            self.assertIn(target, entry)
+        self.assertIn("交连续镜头叙事", self.dir_skill)
+        self.assertIn("局部等待", self.dir_skill)
+        self.assertIn("只补场序、正式镜号和接缝", self.coordinator)
+        self.assertNotIn("storyboard-director/", self.dir_skill)
+        workflow = (SKILLS / "storyboard-director/references/production-workflow-anchors.md").read_text()
+        for term in ("cross_professional_review=true", "upstream_recovery=true",
+                     "任何授权修订", "professional-review-evidence", "professional-review-contract"):
+            self.assertIn(term, workflow)
 
     def test_m07_and_m08_distinguish_dir_analysis_from_m01_integration(self):
         self.assertIn("直接采用同版导演叙事结论和已批准的节拍取舍", self.m07)
