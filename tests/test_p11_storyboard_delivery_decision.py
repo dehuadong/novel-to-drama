@@ -102,7 +102,7 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
         self.assertEqual(registry["n2d-p11-m08"]["version"], "4")
         self.assertEqual(registry["n2d-p11-tpl-panel"]["version"], "2")
         self.assertEqual(registry["n2d-p11-m07"]["version"], "4")
-        self.assertEqual(registry["n2d-p11-m09"]["version"], "4")
+        self.assertEqual(registry["n2d-p11-m09"]["version"], "5")
         self.assertEqual(registry["n2d-p11-tpl-space"]["version"], "2")
 
         enabled = task("N2D-P11-T04", context={"storyboard_artifact": True})
