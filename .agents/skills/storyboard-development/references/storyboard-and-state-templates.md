@@ -12,9 +12,9 @@
 
 返图后核对地标、人物、武器、朝向和空间，按实图图例辨清人物线、攻击线和摄影机线，核交汇、障碍与终点。歧义影响结果时只问冲突处。恢复原动作委托，按交回分镜写入调度、摄影、表演与动作及出口。shot_refs 填适用源镜号，明确指定原图投喂才将对应目标 video_reference 置 true，在相关镜行点明原图、适用区间、人物对应、必守路线、摄影机约束及辅助标记不入画。外部原图只据实匹配获准目标，找不到来源保留待核，不能倒造制图稿或图号。
 
-## N2D-P11-M07｜分镜与世界状态
+## 从导演源镜形成正式场稿
 
-按授权单元和场序核对同版场稿，各场保存本场源格，跨场引用原场。启用时每场在 storyboard 的 story_deduction 登记 trigger 与 reason。重场、多人互动、点名逐场交剧情格，纯过渡、空镜、无人转场或非触发写具体依据。先核全场应交内容，身份与接触变化回原镜，禁止用局部观察抵扣全场。
+按授权单元和场序核对同版场稿。先核全场应交内容，身份与接触变化回原镜。启用剧情推演时逐场在 storyboard 的 story_deduction 登记 trigger 与 reason，按附件方法判断，不能用局部观察抵扣全场。
 
 ### 从导演源镜确定续接许可
 
@@ -32,51 +32,30 @@
 
 以完整逐镜文字分镜为主产物。核对获准剧本定位、工作线、版本、场次及授权。人读稿写观众能看见、听见的结果，配对 JSON 登记引用、状态和正文位置，不另建台账。
 
-- 场限定时空与入口。节拍从原文和导演意图取得叙事任务。镜头在同一场连续观察一个或多个节拍，先定观众何时知道什么，再按 N2D-P11-TPL-SHOT 写逐镜。从 `director-narrative-design` 的同版交付引用导演叙事专业依据（读本、视角/聚焦、观众信息/悬念、行动节拍、张力、时空、修辞、类型媒介、VO/OS），按适用范围落实。整场导演目标、节拍组织、跨专业协调与获准切点取自 N2D-P11-M01，不重做专业分析。
+- 直接采用同版导演叙事结论和已批准的节拍取舍。逐次定位原句、行动、听者反应和知情边界，落实到相应镜头的叙事任务。一镜可以连续观察多个节拍。需要比较取舍时回 `director-decision-and-beats.md#N2D-P11-M01` 核对备选方案。
 - 动作可跨节拍和镜头。相位标出可观察时刻，可跨镜或重叠。面板按实际范围引用镜、相位或节拍，允许一镜多格和多对多映射。获准切点或连续运动意图决定镜间关系，面板和生成段都不能决定镜数、创建切点或重置状态。
 - 静态身份、造型、材质、固定拓扑取 `visual-asset-prompt-design` 的资产与版本。同款道具分别定位实例。表演、调度、动作、摄影和剪辑方案提供依据，提议不自动成为事件。由分镜责任方核实后写回原记录。静态源错回资产责任方，剧情或结果未决交用户。
-- 空间按 N2D-P11-TPL-SPACE 建立。凡涉及实例、持物、在场、持续效果或前后态，先完整读 `world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、本模块及 N2D-P11-TPL-STATE，再查同版源稿。中途发现依赖立即补读。跨专业复核按 `professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 执行。
-- 视频生成只消费批准的镜、相位与状态引用。后期声音取声源及动作关系。交付验收查连续性证据和未决项。三者不写回动态事实。
+- 先按下方空间记录建立场入口。已有同版状态可直接引用；重算或追查时读 `world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`。新增或修订事件用下方状态记录，不另存当前状态。局部登记只取需要的模板。
 
 ### 从场入口推到镜头与场出口
 
-1. 只取本场会影响行动或连续性的事实。对照前场出口、时空省略依据与本场剧本，按事件模板建立入口快照。重新定位新空间，不从上场画面左右推断方位。
-2. 定位本镜所属节拍及故事时刻。按实例从入口应用此前生效事件，核对持有、姿态、位置、伤损和持续效果。动作开始、接触、完成可在不同镜头。按实际完成点认定结果，共同因果中的任一前提不成立，整项不应用。
-3. 对照机位、观察方向、视线、画框及遮挡，区分主体移动和可见范围变化。投影冲突先查空间与事件时序，不能迎合构图改写世界坐标。
-4. 核对前镜出口与后镜入口。跨镜、跨段保持同一动作和实例，剪辑省略须注明已知边界，不得从下一镜倒造事件。按故事顺序推导场出口，仅在交接需要时保留必要快照。
+按前场有效出口、剧本与省略依据建立本场必要快照。按故事时刻定位每镜，核前镜出口和后镜入口。动作可按起始、过程、接触、顶点、结果、反应、出口选取可见相位，静止可无相位，不设配额。跨镜推门要区分触把、开启中和已全开，切镜或分段不重置。合法省略只确认有据的结果，不倒造过程。
 
-|判定|处理|
-|---|---|
-|确认变化|核对前态、原因、后态和顺序，引用生效事件。|
-|确认不变|有连续依据才沿用，不建空事件。|
-|未知|保留末次确认事实、未知区间和待查来源。补证前不发布依赖结论。|
-|中间态|写已发生的接触或进行中的动作，继续追踪到完成点。|
-|解除|找出连接、效果或约束终止的实际原因和时刻。|
-|跨场继承|保留仍有效事实，重建位置、朝向、轴线及局部关系。|
-
-发现冲突先定位首个分歧。按授权修本镜表达或依世界状态契约回源；复算相邻镜与出口，复验后回原镜继续。
+机位变化使静止者入画，不代表走入。看不见持续效果时先查遮挡和时序，确认熄灭才写解除。发现首个分歧，核对实例和生效位置；修后复算邻镜与出口，回原镜继续。
 
 ### 登记分镜与独立结构校验
 
 正式分镜按场登记。`ordered_shots` 逐镜填写 shot_id、duration_budget_ms（正整数，毫秒）、phase_ids、locator、professional_refs、camera、sound_refs。核对相位归属、事件前提与出入口。禁止用独立校验的 planned_duration 替代正式预算。
 
-以下八类集合仅用于独立结构校验。除动作可用字符串外，按各集合的唯一 id 查引用。
+独立查结构时，按唯一 id 在八类集合间核对。scenes、instances 定位场与实例，actions 可用非空字符串或带非空字符串 id 的对象。beats 用 scene_ref、script_refs、narrative_function 和可解析的 action_refs 说明依据。shots 的 beat_refs 指同场节拍，camera 为非空对象；可选 planned_duration 以有限非负秒数表示。
 
-|集合|查错依据|
-|---|---|
-|scenes、instances|场与实例可定位，内部快照未经此检查验证。|
-|actions|非空字符串或含非空字符串 id 的对象，只取动作标识。|
-|beats|scene_ref 有效，script_refs 与 narrative_function 非空，action_refs 可解析。|
-|shots|scene_ref 有效，beat_refs 映射同场节拍，camera 为非空对象。planned_duration 可缺，提供时为有限非负秒数。|
-|phases|shot_refs 须映射镜头。action_ref 如有须有效，interval 如有须为对象，允许重叠。毫秒窗须为整数且 0 ≤ start_ms < end_ms。单镜无域或明确归属 shot:<镜号> 时核对该镜正时长上界。跨镜未分配的区间不逐镜套用。|
-|state_events|instance_ref 有效，changes、source_locator 为非空对象，story_order 为非负整数。shot_or_phase_ref 与所属镜或相位的 state_event_refs 双向一致。|
-|panels|source_refs 逐项定位镜、相位或节拍，projection_ref 如有须定位镜或相位。selection_kind 限五类，creates_cut 不得为 true。|
+phases 列 shot_refs，按需带 action_ref 与 interval。允许重叠，毫秒窗为整数且 0 ≤ start_ms < end_ms。单镜无域或指定 shot:<镜号> 时核该镜正时长上界，不把未分配的跨镜时窗套给每镜。state_events 核 instance_ref、非空对象 changes 与 source_locator、非负整数 story_order；shot_or_phase_ref 与相应 state_event_refs 双向一致。panels 的 source_refs 逐项回到镜、相位或节拍，projection_ref 只指镜或相位，selection_kind 限附件所列五类，creates_cut 不得为 true。错引回首次不符的记录。
 
 结构通过后仍须对照原稿核验实例与资产版本、跨场继承、变化类型与单位、动作时序、摄影几何与投影。不得据此确认事件、批准生成段映射或切点。
 
-### N2D-P11-TPL-SHOT｜逐镜主模板
+### 逐镜主模板
 
-每场人读稿依次写场号与剧情标题、导演意图与节拍、资产固定图号与中文名、空间与初始站位及白模结论、光影基准与声线来源、连续编号逐镜、场出口与衔接。场头注明工作线、获准剧本版本与范围、用户确认的成片画幅与表现形式，指明风格和资产版本、对应正文位置。横版人物板不决定成片构图。图号沿用资产登记，不增编或重排。按 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK` 的 WB01—WB07 复查入口、相位、出口和道具状态，命中须引用匹配的 WHITE-EMPTY/WHITE-BLOCK 固定图号。缺目标调用 `visual-asset-prompt-design`（`visual-asset-prompt-design/SKILL.md#N2D-P10-T04`）补齐验收后回原镜。
+场头注明工作线、获准剧本版本与范围、已确认的成片画幅与表现形式、风格和资产版本及原文位置。横版人物板不决定成片构图。按 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK` 的 WB01—WB07 复查入口、相位、出口和道具状态，命中时沿用匹配的 WHITE-EMPTY/WHITE-BLOCK 固定图号。缺目标按实际入口回补，验收后回原镜。
 
 场记录的 locator 指向“场号｜剧情标题”，每镜 locator 指向该镜完整标题，均用 block=0。镜标题可与场标题同级。逐项以中文栏名和冒号起行，场头依次写导演意图、节拍、资产、空间与初始站位、白模、光影基准、声线来源。资产写固定图号与中文主体，白模写触发依据及适用图号。最后一镜剪辑之后另起一行写“场出口与衔接”，交代谁留在哪里、持物及下一场接点。
 
@@ -116,12 +95,9 @@
 
 声音影响理解、反应或跨镜连续时，在声音栏写明有依据的声源、可见性、相对地标、远近、遮挡与运动。听者能否听见、何时反应须有依据。接触声按材质、重量与力度写可听结果，不编造距离或混音参数。
 
-- 门外脚步由远及近，停在门前。画面可留在听者身上，不添加敲门声。
-- 雨声从室内延续到门外空镜，因遮挡变化改变听感，切镜不重置雨声。按实际延续、变化或中断决定声桥。
+例如门外脚步由远及近停在门前，可一直看听者，不虚构敲门声。雨声从室内延续到室外空镜时，按遮挡改变听感，切镜不重置雨声。
 
-生成段内声画同步交 `shot-prompt-design`，后期配音、音效、音乐与混音交 `audio-editing-design`。分镜只写观察事实与归属。
-
-### N2D-P11-TPL-STATE｜状态事件模板
+### 状态事件记录
 
 场入口快照只列本场适用的身份与造型版本、伤损、位置、朝向、姿态、事务、道具实例与持有者、手位、承托或落点、穿戴与连接、可变环境及持续效果。
 
@@ -130,10 +106,10 @@
 1. 用资产版本核身份，用实例区分同款物件。前态取场入口和此前已生效事件，须与该实例最后有效后态相符。
 2. 据可见行为、剧本明确事件或已确认机制判断原因。投影、剪辑、面板和生成段边界不能改变事实。
 3. 按故事顺序定位实际生效点。交接时接稳未松手仍属中间态，原持有者松手且接收者接稳才转为独立持有。放置须接触承托面，离手须有可推导落点，解除须有终止证据。
-4. 同一事件各变化须有共同因果，前提不全不得部分应用。重叠动作须证明可并存，不能按文件顺序覆盖冲突。无变化不建事件。未知保留末次确认事实、未知区间与待查来源，未验证结果不作出口事实。
+4. 同一事件各变化须有共同因果，前提不全不得部分应用。重叠动作须证明可并存，不能按文件顺序覆盖冲突。有连续依据才确认不变，无变化不建事件。未知保留末次确认事实、未知区间与待查来源，未验证结果不作出口事实。
 5. 由分镜责任方核实后写回原记录。从入口依生效顺序推导场末和必要边界。跨镜、跨场只继承仍有效事实，新空间重新定位。补证后复算相邻镜再回原镜。
 
-### N2D-P11-TPL-SPACE｜空间与群像模板
+### 空间与群像记录
 
 场ID/资产版本｜固定方位与垂直层级｜门窗、通道、障碍、固定物、真实光源｜人物双地标、朝向、视线、姿态、手位与事务｜群体区域、人数与密度｜道具实例与承托｜主轴与可用机位｜逐拍路径、阻挡、接触、落点｜场末变化。
 
@@ -141,65 +117,24 @@
 - 先按路径或剧本确认进出与实际在场，再按机位判断入画。画外或遮挡不等于离场。人物能否感知画外对象须查距离、阻隔、注意力与信息来源。
 - 人数与密度区分实数、有据估算与未知，不能以入画人数替代在场总数。
 
-### 原创正反判例：状态边界
+## 整场审查与局部修订
 
-|情形|按证据判断|避免误写|
+先固定工作线、集场、被审稿 revision 与审查范围。直接消费获准剧本时核 revision、SHA-256 与配对记录 uses。整场汇总、协作或授权返修沿用 `professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`，缺少时取 `resource n2d-p11-professional-review-contract`。单项审查只报告实际委托范围。
+
+逐域核对同版原文、实际采用位置和独立结论。已成立的结果直接使用；区分有据不适用、范围外未评、已触发但缺证。把缺口、最先出错的位置及影响交回阶段入口，由入口决定是否补独审。仅取得方法或结构校验通过不能代替专业判断。
+
+|审查域|怎样核实|不成立时返回|
 |---|---|---|
-|道具交接|按实际承托与松手分相位|递出即转手或虚构共同承托|
-|跨镜、跨生成段推门|触把、开启中、全开连续追踪|段界重置为关闭|
-|画外人物|近景未拍到的在场者沿用原实例|另建实例或写离场|
-|摄影投影改变|机位移动让静止者入画|写成人物走入|
-|未知、解除、不变|遮挡只影响观察，熄灭须有证据|无记录即判不变|
-|跨场继承|保留有效伤损与持物，新场重新定位|复制上场画面左右|
-|合法省略|依据足够可确认收纳结果，否则留未知|补造未发生的伸手或落地|
+|剧本忠实|沿原文逐次对照事件顺序、身份关系、发言者、原句、行动原因与结果。|指出第一处遗漏、错序或篡改，原义未决交用户。|
+|节拍与镜头功能|逐镜试去，核新信息、听者反应、停顿和持续观察是否仍完整。查首个泄露信息的画面或声音。|回节拍与切点说明删留代价，冻结切点不擅改。|
+|空间与摄影|先按地标、通道和轴线验证路径，再按机位核画框左右、遮挡、视线、焦点与光源。机位可达不能证明人物没有穿墙。|分开标出错拓扑、不可达位置或投影偏差。|
+|表演与动作|核动机、身体事务、听戏和情绪变化。从前态追到触发、作用、承托、反馈及出口，查旁人是否能感知。|回首次缺失的动作相位或反应，跨镜交接只发生一次。|
+|状态与资产|从入口沿生效事件查实例、手位、伤损、落点与持续效果。核实资产版本。|错引回镜行，动态事实回原事件，固定身份或拓扑错才回资产。|
+|术法与特效|核获准触发、对象、媒介、形态、传播尺度、遮挡、光影、环境反馈和解除。|回效果起止及残留位置，新增能力或破坏结果交用户。|
+|台词、声音与预算|逐次查画内外、原词、对象、演法、气口、发声窗、接触声、声源方位与跨镜延续。|镜内放不下回时间预算，实际段内错配回对应映射，未实测不报实测。|
+|面板与映射|按已确认类型查 `storyboard-and-previs.md#N2D-P11-M08`。核每格实际来源、投影和文件内并集，专项不抵扣全场。|错格回附件，源镜事实有误回原镜；未见图不称验图。|
+|视频交接|核批准的镜、相位、入口、素材、风格和版本。已有生成段才核区间覆盖，段界不新增切点或重置状态。|区分派生映射错误与源事实错误，无下游文件仍可审导演稿。|
 
-附件范围由 N2D-P11-T04 确认，选定后读 `storyboard-and-previs.md#N2D-P11-M08`。
+逐域交回覆盖范围、判据、实际版本与证据定位、结论及未决项。区分结构、专业语义、真实媒体与用户签收。保留不同意见，列出取舍后果；不能以总分抵消缺陷。仅在适用证据齐全、阻断已解除且必要决定有效时放行对应范围。
 
-### 七态动作相位库
-
-按可见变化选起始、过程、接触、顶点、结果、反应、出口。静止可无相位，长镜可含多个相位，不设动作步骤或镜数配额。
-
-## N2D-P11-M09｜整场审查与局部返工
-
-### 先定对象和覆盖范围
-
-整场审查、跨专业协调或局部返工，必读本节与 `professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。未随任务返回时先取 `resource n2d-p11-professional-review-contract`。单专业任务即使附带本节，也只查委托范围。
-
-1. 核实项目、工作线、集场、被审源稿及实际 revision，标出节拍、镜、相位、事件、面板或生成段的具体位置。直接消费获准剧本时按入口取得 revision、SHA-256 并在配对 records JSON 的 uses 登记。旧版结论不能放行新版。
-2. 对照九域逐项标明本次对象、需判断的问题与证据。区分明确不适用、范围外未评估、已触发但证据不足。只审一域就只报告该域，不能宣称整场通过。
-3. 按九域表将同版定位、证据和待判问题交对应专业。凡涉及导演叙事，director_narrative_review 填 true；确定无关才填 false，省略仍未知。收到专业入口后还须执行独立审查，取回判据、版本和原始结论。整场负责比较可行方案、协调冲突及返工顺序，不覆盖专业判断。
-
-### 专业调用与方法
-
-下列各行由九域中的相应问题触发。调用后逐项判断该任务的全部条件，完整读取审查模块及所有命中的方法。下列定位用于核实重点依据，其他触发方法同样必读。若只载入入口，继续按专业任务装配。缺失时标未验证，不能据摘要裁定。
-
-- 导演叙事调用 `director-narrative-design`（`director-narrative-design/SKILL.md#N2D-P11-DIR-T03`），读 `director-narrative-design/references/narrative-review-and-cases.md#N2D-P11-DIR-M10`。按读本逐项核视角与聚焦、观众信息、行动节拍、张力、叙事时空、视觉修辞、类型媒介、旁白与画外信息。提前揭示须追到观众首次获得信息的镜或声音。若观众只能认出信封标记，比较调整取景和延后切换能否保留反应且不泄露内文。
-- 人物表演调用 `acting-performance-design`（`acting-performance-design/SKILL.md#N2D-P11-ACT-T03`），读 `acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06`、`acting-performance-design/references/core.md#N2D-P11-ACT-M01`。按人物档案、身体事务、情绪与程式化表演取对应方法，涉及对白、听戏或反应读 `acting-performance-design/references/dialogue-and-reaction.md#N2D-P11-ACT-M03`，精细微表情读 `acting-performance-design/references/facs-and-micro-expression.md#N2D-P11-ACT-M05`。
-- 摄影与镜头语言调用 `cinematography-design`（`cinematography-design/SKILL.md#N2D-P11-CAM-T03`），读 `cinematography-design/references/templates-and-review.md#N2D-P11-CAM-M07`、`cinematography-design/references/camera-core.md#N2D-P11-CAM-M01`。按问题分别取摄影几何、光学焦点、运镜和构图方法，光色材质读 `cinematography-design/references/lighting-color-and-texture.md#N2D-P11-CAM-M06`。
-- 场面调度与空间站位调用 `scene-blocking-design`（`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T03`），读 `scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`、`scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01` 和 `scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06`。按需核布局、路径、人物关系及群像，交接与承托读 `scene-blocking-design/references/prop-interaction-and-state.md#N2D-P11-BLOCK-M05`。
-- 剪辑与连续性调用 `editing-and-transition-design`（`editing-and-transition-design/SKILL.md#N2D-P11-EDIT-T03`），读 `editing-and-transition-design/references/editing-templates-and-review.md#N2D-P11-EDIT-M06`、`editing-and-transition-design/references/core.md#N2D-P11-EDIT-M01`。组接与节奏读 `editing-and-transition-design/references/shot-assembly-and-rhythm.md#N2D-P11-EDIT-M02`，转场读 `editing-and-transition-design/references/transition-library.md#N2D-P11-EDIT-M03`，跨镜、跨场或跨段读 `editing-and-transition-design/references/continuity-and-boundaries.md#N2D-P11-EDIT-M04`，声桥、静默与声画剪辑读 `editing-and-transition-design/references/audiovisual-editing.md#N2D-P11-EDIT-M05`。
-- 按实际对象复核。完整交锋、追逐、战斗变形和混合动作调用 `fight-scene-director`（`fight-scene-director/SKILL.md#N2D-P11-FIGHT-T03`） 核因果、受力、身法、持有、轨迹、机位、节奏与后态。独立效果调用 `visual-effects-design`（`visual-effects-design/SKILL.md#N2D-P11-VFX-T03`） 核媒介、尺度、传播、遮挡、光影、持续与解除。不为动作附属效果重复派单。
-
-### 九项审查域与责任回退
-
-整场目标、节拍组织与获准切点查 `director-decision-and-beats.md#N2D-P11-M01`。涉及逐镜、相位、状态或实例须读 `storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-and-state-templates.md#N2D-P11-TPL-SHOT`、`storyboard-and-state-templates.md#N2D-P11-TPL-STATE` 和 `world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`。下表指明各域的判断依据与回源对象，不要求无关专业参加。
-
-| 审查域 | 对照实际交付判断 | 触发与回源 |
-|---|---|---|
-| **1. 剧本忠实** | 逐段对照事件次序、身份关系、原对白和说话者、行动因果与结果。 | 叙事解读交导演叙事，台词表达交人物表演。擅改或源义未决须标明原文与差异交用户裁定，不能补写剧本。 |
-| **2. 节拍与镜头功能** | 每镜给观众什么新信息，或为何保留停顿与持续观察？区分不同主体反应与无效重复，不设镜数和反应切配额。 | 信息控制交导演叙事，听戏交表演，视点交摄影，冗余、组接、切点、转场、跨镜边界与声桥交剪辑。整场比较删留代价，冻结切点须另获授权。 |
-| **3. 空间与摄影** | 用同版固定拓扑核站位、朝向、通道、轴线与路径，再验机位可达性、观察方向、画框左右、遮挡、视线、焦点和光源连续。 | 固定结构回视觉资产，人物路径与群像回调度，机位及投影回摄影。两者独立复核，不能因机位可达放过穿墙路径。 |
-| **4. 表演与动作** | 从目标、事务、对白和听戏核情绪及可见反应。沿前态、过程、接触或作用、承重、反馈追到结果，核群体是否能感知。 | 个体回表演，路径回调度。完整动作交 `fight-scene-director` 一次核实，按相位追踪过程，不按题材拆派。 |
-| **5. 状态与资产** | 以场入口和生效事件推到出口，核同一实例的手位、持有、接稳、松手、落点、伤损及持续效果。遮挡不等于离场。 | 动态状态回分镜主稿。身份、造型、拓扑、材质与风格版本有误，查原件并调用 `visual-asset-prompt-design`，不将动态事实写回母版。 |
-| **6. 术法与特效** | 对照获准能力、施术者、媒介、触发与对象，核形态、尺度、位置、遮挡、环境反馈、持续与终止及风格兼容。 | 静态法阵回资产，交锋内效果由动作导演核实，独立效果交 `visual-effects-design`。只在与已定空间或投影冲突时复核该处。新增能力、目标或破坏结果交用户。 |
-| **7. 台词、声音与预算** | 核原词、顺序、对象、画内外、演法、气口、发声窗、声源方位、接触反馈与跨镜延续。预算不可写成实测时间码。 | 听戏回表演，镜内时间回逐镜模板，声桥回剪辑。段内同步查 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`。后期调用 `audio-editing-design`，声线查 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M01`，逐句配音查 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M02`，音效音乐查 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03`，声画剪辑与混音查 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04`。 |
-| **8. 面板与映射** | 读 `storyboard-and-previs.md#N2D-P11-M08` 和 `storyboard-and-previs.md#N2D-P11-TPL-PANEL`。按 N2D-P11-T04 的有效决定逐类查 selection_kind 分文件、每文件一条 panel_coverage、每格一条 panel。每格查标识、顺序、source_refs 指向的真实镜、相位或节拍及适用的 projection_ref。 | 人读声明与 JSON 一致，生产板 scope_refs 对齐本场完整源镜，专项对齐确认范围，文件内来源并集覆盖该范围，每格按自身来源核对，不得越界，不要求单格覆盖全范围。局部诊断线稿部分选镜不要求全场，单格不能代替缺失范围。一镜多格不等于多镜。错映射回附件，投影回摄影，源镜回分镜。面板不产生切点，无素材不称已验图。 |
-| **9. 视频交接** | 查已批准的镜、相位、状态、素材、风格与资产版本、未决项。生成段已规划时核实际覆盖和时间区间，段界不重置状态或改变切点。 | 调用 `shot-prompt-design`，拆段与段间衔接读 `shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`、`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`，模型契约、提示词质量及声音表达读 `shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08` 和当前模型约束。派生错误留在视频任务，源事实错才回相应责任方。 |
-
-### 汇总、返修与退出
-
-逐域交付实际覆盖范围、结论、专业任务及版本、独立证据定位和未验证项。分别说明文本结构、专业语义、真实媒体及用户验收进度。没有媒体保留验证缺口。未执行、来源失效或证据不足均不能计通过。
-
-争议分列事实、判断、推断和待裁定事项。每项指定主责任源、协作方、处理次序与候选方案代价，保留各方原结论。不得综合打分抵消缺陷。仅在适用项均有有效结论、阻断问题已解决且必要决定齐备时放行对应范围。
-
-诊断和审查只读。按协作契约第 5、7、8 节交接授权、已知影响、未知依赖和恢复条件。获准后调用各责任专业的局部诊改任务，修后按原证据复验同一实例与受影响引用，再回原位置继续。
+诊断与独审不改稿。按协作契约“获准修订与恢复”核权限和影响，修后按原判据重查同一实例、邻镜、引用它的格与已有下游，再回原位置。

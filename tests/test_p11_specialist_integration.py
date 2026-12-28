@@ -46,6 +46,62 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     with self.assertRaises(ConfigError):
                         validate_data("professional_review", dict(payload, **change))
 
+    def test_embedded_templates_keep_exact_scope_and_body(self):
+        registry = index(ROOT, "resource-registry.json", "resources")
+        tasks = index(ROOT, "task-definitions.json", "tasks")
+        for pack, flag, template in (("ACT", "world_state", "state"),
+                                     ("ACT", "shot_template", "shot"),
+                                     ("CAM", "space_template", "space"),
+                                     ("CAM", "storyboard_previsualization", "panel"),
+                                     ("BLOCK", "storyboard_previsualization", "panel"),
+                                     ("EDIT", "storyboard_previsualization", "panel")):
+            tid = f"N2D-P11-{pack}-T01"
+            owner = registry[tid.lower()]["path"].split("/")[0]
+            key = "n2d-p11-tpl-" + template
+            row = resource(key)
+            args = tasks, registry, owner, tid, row["path"], row["anchor"]
+            with self.subTest(task=tid, template=template):
+                rows = task(tid, context={flag: True})["resources"]
+                self.assertEqual(sum(r["content"].count(row["content"]) for r in rows), 1)
+                claim = authority_method(*args, root=ROOT, contexts=[{flag: True}])
+                self.assertEqual((claim["resource"], claim["source"], claim["size"]),
+                                 (key, "conditional", len(row["content"])))
+                with self.assertRaises(ConfigError) as error:
+                    authority_method(*args, root=ROOT, contexts=[{flag: False}])
+                self.assertEqual(error.exception.code, "CONDITION_NOT_MET")
+
+        # A visible shot template in M07 does not grant ACT permission to claim it.
+        tid = "N2D-P11-ACT-T01"
+        context = {"world_state": True, "shot_template": False}
+        shot = resource("n2d-p11-tpl-shot")
+        rows = task(tid, context=context)["resources"]
+        self.assertEqual(sum(r["content"].count(shot["content"]) for r in rows), 1)
+        with self.assertRaises(ConfigError) as error:
+            authority_method(tasks, registry, "acting-performance-design", tid, shot["path"],
+                             shot["anchor"], root=ROOT, contexts=[context])
+        self.assertEqual(error.exception.code, "CONDITION_NOT_MET")
+
+    def test_nested_templates_once_in_tasks_and_independent_dependencies(self):
+        templates = {name: resource("n2d-p11-tpl-" + name)["content"]
+                     for name in ("shot", "space", "state", "panel")}
+
+        def check(rows, names):
+            for name in names:
+                self.assertEqual(sum(row["content"].count(templates[name]) for row in rows), 1, name)
+                self.assertNotIn("n2d-p11-tpl-" + name, {row["id"] for row in rows})
+
+        for key in ("block-m01", "block-m02", "cam-m02", "block-m05", "block-m06", "block-m07", "edit-m01"):
+            with self.subTest(resource=key):
+                check(resource("n2d-p11-" + key)["resolved_dependencies"], ("shot", "space", "state"))
+        for pack in ("CAM", "BLOCK", "EDIT"):
+            for n in range(1, 4):
+                tid = f"N2D-P11-{pack}-T0{n}"
+                context = {"storyboard_previsualization": True}
+                if pack == "CAM":
+                    context["world_state_space"] = True
+                with self.subTest(task=tid):
+                    check(task(tid, context=context)["resources"], templates)
+
     def test_scene_method_requires_actual_call_owner_and_anchor(self):
         from production_provenance import _authority
         header = ("权威源：storyboard-development / N2D-P11-T01 → "
@@ -181,8 +237,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                         with self.subTest(task=tid, flags=flags, budget=budget):
                             items = task(tid, context=context)["resources"]
                             for key, required in expected.items():
-                                actual = [r["content"] for r in items if r["id"] == key]
-                                self.assertEqual(actual, [sources[key]] if required else [], key)
+                                count = sum(r["content"].count(sources[key]) for r in items)
+                                self.assertEqual(count, int(required), key)
 
 
     def test_act_core_and_profile_reach_direct_and_external_consumers_intact(self):
@@ -423,8 +479,10 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             deps = {row["id"] for row in item["resolved_dependencies"]}
             self.assertNotIn(delivery, deps)
             self.assertEqual(core in deps, rid == layout)
-            self.assertTrue({"n2d-p11-world-state-contract", "n2d-p11-tpl-space",
-                             "n2d-p11-tpl-state"} <= deps)
+            self.assertTrue({"n2d-p11-world-state-contract", "n2d-p11-m07"} <= deps)
+            for template in ("space", "state"):
+                body = resource("n2d-p11-tpl-" + template)["content"]
+                self.assertEqual(sum(r["content"].count(body) for r in item["resolved_dependencies"]), 1)
         for owner, key, needs_layout in (
             ("ACT", "crowd_behavior", True), ("CAM", "spatial_layout", True),
             ("EDIT", "spatial_reconstruction", True), ("EDIT", "prop_interaction", False),
@@ -448,7 +506,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertEqual(standalone["content"], body)
         dependencies = {row["id"] for row in standalone["resolved_dependencies"]}
         self.assertTrue({"n2d-p11-block-m01", "n2d-p11-world-state-contract",
-                         "n2d-p11-tpl-state", "n2d-p11-tpl-shot"} <= dependencies)
+                         "n2d-p11-m07"} <= dependencies)
         self.assertNotIn("n2d-p11-block-m07", dependencies)
         for owner in ("EDIT",):
             for n in range(1, 4):
@@ -469,7 +527,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         item = resource(rid)
         self.assertEqual(item["content"], body)
         deps = {row["id"] for row in item["resolved_dependencies"]}
-        self.assertTrue({"n2d-p11-block-m01", "n2d-p11-tpl-shot"} <= deps)
+        self.assertTrue({"n2d-p11-block-m01", "n2d-p11-m07"} <= deps)
         self.assertNotIn("n2d-p11-block-m07", deps)
         consumers = {
             "BLOCK": ("spatial_continuity", "segment_boundary"),
@@ -761,8 +819,10 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             "n2d-p11-cam-m01", "n2d-p11-cam-m02",
             "n2d-p11-cam-m04", "n2d-p11-cam-m06",
             "n2d-p11-block-m02", "n2d-p11-world-state-contract",
-            "n2d-p11-m07", "n2d-p11-tpl-state",
+            "n2d-p11-m07",
         } <= ids(camera))
+        state = resource("n2d-p11-tpl-state")["content"]
+        self.assertEqual(sum(r["content"].count(state) for r in camera["resources"]), 1)
 
         self.assertTrue({"n2d-p11-fight-m01", "n2d-p11-fight-m02", "n2d-p11-fight-m03"}
                         <= ids(task("N2D-P11-FIGHT-T01")))
@@ -965,7 +1025,9 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         for key in ("n2d-p11-world-state-contract", "n2d-p11-m07", "n2d-p11-tpl-state"):
             entry = registry[key]
             self.assertIn(f"{entry['path']}#{entry['anchor']}", body)
-            self.assertIn(entry["anchor"], heading_anchors(resource(key)["content"]))
+            loaded = resource(key)
+            self.assertEqual(loaded["anchor"], entry["anchor"])
+            self.assertIn(entry["heading"], loaded["content"].splitlines()[0])
 
     def test_dir_motif_and_medium_conditions_keep_their_scope(self):
         motif, medium = (re.sub(r"\s+", "", resource(f"n2d-p11-dir-m{n:02d}")["content"])

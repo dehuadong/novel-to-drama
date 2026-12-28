@@ -185,7 +185,10 @@ else:
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             payload = json.loads(result.stdout)
             self.assertEqual(payload["status"], "OK")
-            self.assertIn("N2D-P11-WORLD-STATE-CONTRACT", payload["result"]["content"])
+            row = payload["result"]
+            self.assertEqual(row["anchor"], "N2D-P11-WORLD-STATE-CONTRACT")
+            self.assertEqual(row["path"], "storyboard-development/references/world-state-contract.md")
+            self.assertEqual(row["content"], (skills / row["path"]).read_text(encoding="utf-8"))
             result = subprocess.run(
                 [sys.executable, str(cli), "resource", "n2d-p11-dir-m10"],
                 cwd=repo, text=True, capture_output=True,

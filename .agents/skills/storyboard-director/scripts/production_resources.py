@@ -178,11 +178,38 @@ def dependency_order(ids, entries, missing, cycle):
     return ordered
 
 
+def _without_nested_templates(rows):
+    """Compact only the delivered text. Selection and method evidence use the original rows."""
+    parents = {r["id"]: r for r in rows if r["id"] in ("n2d-p11-m07", "n2d-p11-m08")}
+    if not parents:
+        return rows
+    result = []
+    for row in rows:
+        key = row["id"]
+        if key in ("n2d-p11-tpl-shot", "n2d-p11-tpl-state", "n2d-p11-tpl-space"):
+            parent = parents.get("n2d-p11-m07")
+        elif key == "n2d-p11-tpl-panel":
+            parent = parents.get("n2d-p11-m08")
+        else:
+            parent = None
+        # Both rows came from the same installation and registry snapshot.
+        # Keep legacy layouts and never infer a child from the parent alone.
+        if (parent and parent.get("heading") and row.get("heading")
+                and parent["path"] == row["path"] and parent.get("version") and row.get("version")
+                and row.get("anchor") == key.upper() and parent.get("anchor") == parent["id"].upper()
+                and row["content"].partition("\n")[2].strip()
+                and parent["content"].count(row["content"]) == 1):
+            continue
+        result.append(row)
+    return result
+
+
 def resource(resource_id, root=ROOT):
     entries = index(root, "resource-registry.json", "resources")
     order = dependency_order([resource_id], entries, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
     result = _read_resource(resource_id, root, entries)
-    result["resolved_dependencies"] = [_read_resource(key, root, entries) for key in order[:-1]]
+    deps = [_read_resource(key, root, entries) for key in order[:-1]]
+    result["resolved_dependencies"] = _without_nested_templates(deps)
     return result
 
 
@@ -593,6 +620,13 @@ def _capacity_review_resources(match):
 
 
 def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=None, decision_scope=None, state=None):
+    result = _selected_task(task_id, root, context, project_config=project_config,
+                            decisions=decisions, decision_scope=decision_scope, state=state)
+    result["resources"] = _without_nested_templates(result["resources"])
+    return result
+
+
+def _selected_task(task_id, root, context, *, project_config, decisions, decision_scope, state):
     entries = index(root, "task-definitions.json", "tasks")
     if task_id not in entries:
         if isinstance(task_id, str) and task_id.endswith("#N2D-P10-T01") and "N2D-P10-T01" in entries:
@@ -772,8 +806,8 @@ def authority_method(tasks, registry, owner, tid, path, anchor, *, root, context
         if not contexts:
             raise ConfigError("CONTEXT_REQUIRED" if key in reachable else "TASK_RESOURCE_MISMATCH", tid + " / " + key)
         for context in contexts:
-            assembled = task(tid, root=root, context=context, project_config=project, state=state,
-                             decisions=(state or {}).get("decisions", []), decision_scope={"workline": workline})
+            assembled = _selected_task(tid, root=root, context=context, project_config=project, state=state,
+                                       decisions=(state or {}).get("decisions", []), decision_scope={"workline": workline})
             method = next((r for r in assembled["resources"] if r["id"] == key), None)
             if method:
                 source = "conditional" if any(r["resource_id"] == key for r in entry["conditional_resources"]) else "dependency"

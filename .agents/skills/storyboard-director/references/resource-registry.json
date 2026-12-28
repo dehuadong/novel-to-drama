@@ -363,7 +363,7 @@
       "id": "n2d-p11-t02",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P11-T02",
       "dependencies": [
         "production-delivery-contract"
@@ -385,7 +385,7 @@
       "id": "n2d-p11-t04",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "6",
+      "version": "7",
       "anchor": "N2D-P11-T04",
       "dependencies": [
         "production-delivery-contract"
@@ -396,7 +396,7 @@
       "id": "n2d-p11-t05",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "9",
+      "version": "10",
       "anchor": "N2D-P11-T05",
       "dependencies": [
         "production-delivery-contract"
@@ -423,31 +423,33 @@
       "id": "n2d-p11-m07",
       "path": "storyboard-development/references/storyboard-and-state-templates.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P11-M07",
-      "include_nested_anchors": true
+      "heading": "从导演源镜形成正式场稿"
     },
     {
       "id": "n2d-p11-board-scope",
       "path": "storyboard-development/references/storyboard-and-previs.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-BOARD-SCOPE"
+      "version": "2",
+      "anchor": "N2D-P11-BOARD-SCOPE",
+      "heading": "两板决定与适用例外"
     },
     {
       "id": "n2d-p11-m08",
       "path": "storyboard-development/references/storyboard-and-previs.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P11-M08",
-      "include_nested_anchors": true
+      "heading": "从源镜制作故事板与预演"
     },
     {
       "id": "n2d-p11-m09",
       "path": "storyboard-development/references/storyboard-and-state-templates.md",
       "kind": "markdown",
-      "version": "5",
-      "anchor": "N2D-P11-M09"
+      "version": "6",
+      "anchor": "N2D-P11-M09",
+      "heading": "整场审查与局部修订"
     },
     {
       "id": "n2d-p11-tpl-beat",
@@ -461,22 +463,25 @@
       "id": "n2d-p11-tpl-space",
       "path": "storyboard-development/references/storyboard-and-state-templates.md",
       "kind": "markdown",
-      "version": "2",
-      "anchor": "N2D-P11-TPL-SPACE"
+      "version": "3",
+      "anchor": "N2D-P11-TPL-SPACE",
+      "heading": "空间与群像记录"
     },
     {
       "id": "n2d-p11-tpl-shot",
       "path": "storyboard-development/references/storyboard-and-state-templates.md",
       "kind": "markdown",
-      "version": "3",
-      "anchor": "N2D-P11-TPL-SHOT"
+      "version": "4",
+      "anchor": "N2D-P11-TPL-SHOT",
+      "heading": "逐镜主模板"
     },
     {
       "id": "n2d-p11-tpl-state",
       "path": "storyboard-development/references/storyboard-and-state-templates.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-TPL-STATE"
+      "version": "2",
+      "anchor": "N2D-P11-TPL-STATE",
+      "heading": "状态事件记录"
     },
     {
       "id": "n2d-p11-tpl-action",
@@ -490,8 +495,9 @@
       "id": "n2d-p11-tpl-panel",
       "path": "storyboard-development/references/storyboard-and-previs.md",
       "kind": "markdown",
-      "version": "2",
-      "anchor": "N2D-P11-TPL-PANEL"
+      "version": "3",
+      "anchor": "N2D-P11-TPL-PANEL",
+      "heading": "生产故事板提示词"
     },
     {
       "id": "p12-entry",
@@ -919,8 +925,9 @@
       "id": "n2d-p11-world-state-contract",
       "path": "storyboard-development/references/world-state-contract.md",
       "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P11-WORLD-STATE-CONTRACT"
+      "version": "2",
+      "anchor": "N2D-P11-WORLD-STATE-CONTRACT",
+      "heading": "世界状态读取、提议与写回"
     },
     {
       "id": "n2d-p11-professional-review-contract",
