@@ -178,9 +178,12 @@ def dependency_order(ids, entries, missing, cycle):
     return ordered
 
 
-def _without_nested_templates(rows):
+def _without_nested_templates(rows, task_id=None):
     """Compact only the delivered text. Selection and method evidence use the original rows."""
-    parents = {r["id"]: r for r in rows if r["id"] in ("n2d-p11-m07", "n2d-p11-m08")}
+    parent_ids = {"n2d-p11-m07", "n2d-p11-m08"}
+    if task_id in ("N2D-P11-BLOCK-T01", "N2D-P11-BLOCK-T02", "N2D-P11-BLOCK-T03"):
+        parent_ids.add("n2d-p12-m06")
+    parents = {r["id"]: r for r in rows if r["id"] in parent_ids}
     if not parents:
         return rows
     result = []
@@ -190,11 +193,19 @@ def _without_nested_templates(rows):
             parent = parents.get("n2d-p11-m07")
         elif key == "n2d-p11-tpl-panel":
             parent = parents.get("n2d-p11-m08")
+        elif key == "n2d-p12-tpl-boundary":
+            parent = parents.get("n2d-p12-m06")
         else:
             parent = None
         # Both rows came from the same installation and registry snapshot.
         # Keep legacy layouts and never infer a child from the parent alone.
-        if (parent and parent.get("heading") and row.get("heading")
+        if not parent:
+            result.append(row)
+            continue
+        # The segment pair uses explicit anchors, not mapped natural headings.
+        compatible = (parent.get("version") == row.get("version") if key == "n2d-p12-tpl-boundary"
+                      else parent.get("heading") and row.get("heading"))
+        if (compatible
                 and parent["path"] == row["path"] and parent.get("version") and row.get("version")
                 and row.get("anchor") == key.upper() and parent.get("anchor") == parent["id"].upper()
                 and row["content"].partition("\n")[2].strip()
@@ -622,7 +633,7 @@ def _capacity_review_resources(match):
 def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=None, decision_scope=None, state=None):
     result = _selected_task(task_id, root, context, project_config=project_config,
                             decisions=decisions, decision_scope=decision_scope, state=state)
-    result["resources"] = _without_nested_templates(result["resources"])
+    result["resources"] = _without_nested_templates(result["resources"], task_id)
     return result
 
 

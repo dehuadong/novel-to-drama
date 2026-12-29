@@ -163,44 +163,38 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
         registry = json.loads((SKILL_ROOT / "storyboard-director/references/resource-registry.json")
                               .read_text(encoding="utf-8"))["resources"]
         targets = {r["id"]: r for r in registry}
-        common = ("n2d-p11-professional-review-evidence", "n2d-p11-professional-review-contract",
-                  "n2d-p11-m09", "n2d-p11-tpl-beat", "n2d-p11-tpl-shot")
-        bindings = {
-            "SKILL.md": common + ("n2d-p10-white-check", "n2d-p10-tpl-white-block"),
-            "references/blocking-templates-and-review.md": common + (
-                "n2d-p11-tpl-state", "n2d-p11-tpl-space", "n2d-p11-m07"),
-            "references/core.md": ("n2d-p11-world-state-contract", "n2d-p11-m07",
-                                   "n2d-p11-act-m03", "n2d-p11-combat-construction-and-load"),
-            "references/spatial-layout-and-paths.md": (
-                "n2d-p11-tpl-space", "n2d-p11-tpl-state", "n2d-p11-cam-m02",
-                "n2d-p10-white-check", "n2d-p10-m08", "n2d-p10-tpl-white-block"),
-            "references/power-geometry-and-relationships.md": (
-                "n2d-p11-dir-m01", "n2d-p11-world-state-contract", "n2d-p11-tpl-beat",
-                "n2d-p11-act-m01", "n2d-p11-act-m03", "n2d-p11-act-m04",
-                "n2d-p11-cam-m02", "n2d-p11-cam-m05", "n2d-p11-professional-review-contract"),
-            "references/crowd-behavior-direction.md": (
-                "n2d-p11-world-state-contract", "n2d-p11-tpl-space", "n2d-p11-tpl-shot",
-                "n2d-p11-tpl-state", "n2d-p11-act-m03", "n2d-p11-cam-m02",
-                "n2d-p11-cam-m05", "n2d-p11-professional-review-contract"),
-            "references/spatial-continuity-and-review.md": (
-                "n2d-p11-world-state-contract", "n2d-p11-m07", "n2d-p11-tpl-space",
-                "n2d-p11-tpl-state", "n2d-p11-tpl-shot", "n2d-p11-cam-m02",
-                "n2d-p10-white-check", "n2d-p12-m06", "n2d-p12-tpl-boundary",
-                "n2d-p11-professional-review-contract"),
-            "references/prop-interaction-and-state.md": (
-                "n2d-p11-world-state-contract", "n2d-p11-m07", "n2d-p11-tpl-state",
-                "n2d-p11-tpl-space", "n2d-p11-tpl-shot", "n2d-p11-professional-review-contract"),
-        }
-        for filename, required in bindings.items():
-            path = folder / filename
+        entry = (folder / "SKILL.md").read_text(encoding="utf-8")
+        self.assertEqual(reviewed_reference_errors(folder / "SKILL.md", entry, targets), [])
+        for number in range(1, 8):
+            target = targets[f"n2d-p11-block-m{number:02d}"]
+            path = SKILL_ROOT / target["path"]
+            self.assertEqual(path.parent, folder / "references")
+            self.assertEqual(entry.count(f"(references/{path.name})"), 1)
+            if "anchor" in target:
+                self.assertEqual(location_count(path, target["anchor"]), 1)
             body = path.read_text(encoding="utf-8")
             self.assertEqual(reviewed_reference_errors(path, body, targets), [])
-            for rid in required:
+            self.assertNotRegex(body, ROLE_TOKEN)
+            self.assertNotIn("N2D-", body)
+
+        import sys
+        sys.path.insert(0, str(SKILL_ROOT / "storyboard-director/scripts"))
+        from production_resources import resource, task
+        for number in range(1, 4):
+            tid = f"N2D-P11-BLOCK-T{number:02d}"
+            base = task(tid)["resources"]
+            evidence = resource("n2d-p11-professional-review-evidence")["content"]
+            self.assertEqual(sum(r["content"].count(evidence) for r in base), int(number != 1))
+            for item in task(tid)["conditional_resources"]:
+                rid = item["resource_id"]
+                if rid.startswith("n2d-p11-block-"):
+                    continue
                 target = targets[rid]
                 self.assertEqual(location_count(SKILL_ROOT / target["path"], target["anchor"]), 1)
-                self.assertIn(f"`{target['path']}#{target['anchor']}`", body)
-            self.assertNotRegex(body, r"(?<![A-Za-z0-9_-])(?:DIR|CAM|BLOCK|EDIT|ACT|FIGHT|VFX|[TM]\d\d)\b")
-            self.assertNotRegex(body, r"(?<!#)N2D-P(?:10|12)-|(?<!#)N2D-P11-(?!BLOCK-)")
+                rows = task(tid, context={item["condition"]["key"]: True})["resources"]
+                body = resource(rid)["content"]
+                self.assertEqual(sum(r["content"].count(body) for r in rows), 1, rid)
+                self.assertFalse(any(body in r["content"] for r in base), rid)
 
     def test_camera_entry_points_to_actual_local_methods(self):
         folder = SKILL_ROOT / "cinematography-design"

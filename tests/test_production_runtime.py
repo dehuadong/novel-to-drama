@@ -430,7 +430,10 @@ class ProductionRuntimeTests(unittest.TestCase):
                                      {"prop_interaction": True, "spatial_continuity": True}, finding)
 
     def test_block_initial_design_uses_script_without_old_shot(self):
-        self._start_script_design("N2D-P11-BLOCK-T01", "2", {"spatial_layout": True})
+        definitions = json.loads((self.skill / "references/task-definitions.json").read_text())
+        tid = "N2D-P11-BLOCK-T01"
+        version = next(t["definition_version"] for t in definitions["tasks"] if t["id"] == tid)
+        self._start_script_design(tid, version, {"spatial_layout": True})
 
     def test_camera_review_locations_survive_failed_registration_and_retry(self):
         finding = dict(locator="SC000001-SH0001/交接", criterion="双方手位同时可辨",

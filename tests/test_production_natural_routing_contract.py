@@ -28,7 +28,10 @@ class ProductionNaturalLanguageRoutingContractTests(unittest.TestCase):
                 if name == "cinematography-design":
                     for fact in ("不要求建项或旧镜号", "同版获准原文", "视觉风格", "诊断只读", "版本和权限"):
                         self.assertIn(fact, text)
-                if name in ("cinematography-design", "acting-performance-design", "director-narrative-design", "fight-scene-director", "visual-effects-design"):
+                if name == "scene-blocking-design":
+                    for fact in ("无需建项", "同版获准原文", "视觉风格", "只问会改变结果", "诊断只读", "版本和权限"):
+                        self.assertIn(fact, text)
+                if name in ("scene-blocking-design", "cinematography-design", "acting-performance-design", "director-narrative-design", "fight-scene-director", "visual-effects-design"):
                     self.assertNotIn("storyboard-director/", text)
                     self.assertRegex(text, "authorized revision|获准修订")
                     self.assertRegex(text, "Leave the draft intact|保留原稿")

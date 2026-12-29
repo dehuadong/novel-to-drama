@@ -91,12 +91,14 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                         self.assertIn(f"`{route['entry']}`", active_controller)
                     for task in route["tasks"]:
                         self.assertEqual(location_count(ROOT / SKILLS[route["skill"]], task), 1)
-                    if route["skill"] == "cinematography-design":
+                    if route["skill"] in ("cinematography-design", "scene-blocking-design"):
                         import sys
                         sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
                         from production_resources import task
                         tid, = route["tasks"]
-                        rows = task(tid, context={"camera_movement": True})["resources"]
+                        context = ({"camera_movement": True} if route["skill"] == "cinematography-design"
+                                   else {"spatial_layout": True, "spatial_continuity": True})
+                        rows = task(tid, context=context)["resources"]
                         for module in route["modules"]:
                             row, = [r for r in rows if r["id"] == module.lower()]
                             path = ROOT / ".agents/skills" / row["path"]

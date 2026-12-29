@@ -56,6 +56,9 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                                      ("CAM", "space_template", "space"),
                                      ("CAM", "storyboard_previsualization", "panel"),
                                      ("BLOCK", "storyboard_previsualization", "panel"),
+                                     ("BLOCK", "world_state", "state"),
+                                     ("BLOCK", "space_template", "space"),
+                                     ("BLOCK", "shot_template", "shot"),
                                      ("EDIT", "storyboard_previsualization", "panel")):
             tid = f"N2D-P11-{pack}-T01"
             owner = registry[tid.lower()]["path"].split("/")[0]
@@ -92,18 +95,21 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 self.assertEqual(sum(row["content"].count(templates[name]) for row in rows), 1, name)
                 self.assertNotIn("n2d-p11-tpl-" + name, {row["id"] for row in rows})
 
-        for key in ("block-m01", "block-m02", "block-m05", "block-m06", "block-m07", "edit-m01"):
-            with self.subTest(resource=key):
-                check(resource("n2d-p11-" + key)["resolved_dependencies"], ("shot", "space", "state"))
+        check(resource("n2d-p11-edit-m01")["resolved_dependencies"], ("shot", "space", "state"))
+        for n in range(1, 8):
+            rows = resource(f"n2d-p11-block-m{n:02d}")["resolved_dependencies"]
+            self.assertEqual([r["id"] for r in rows], ["n2d-p11-block-m01"] if n > 1 else [])
         for pack in ("CAM", "BLOCK", "EDIT"):
             for n in range(1, 4):
                 tid = f"N2D-P11-{pack}-T0{n}"
                 context = {"storyboard_previsualization": True}
                 if pack == "CAM":
                     context["world_state_space"] = True
+                elif pack == "BLOCK":
+                    context.update(world_state=True, space_template=True)
                 with self.subTest(task=tid):
                     rows = task(tid, context=context)["resources"]
-                    if pack == "CAM":
+                    if pack in ("CAM", "BLOCK"):
                         check(rows, ("panel",))
                         for name in ("space", "state"):
                             self.assertEqual(sum(r["content"].count(templates[name]) for r in rows), 1)
@@ -238,8 +244,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 for flags in ((False, False), (True, False), (False, True), (True, True)):
                     context = dict(zip(keys, flags))
                     expected = dict(zip((dialogue, emotion), flags))
-                    expected[shot] = owner in ("BLOCK", "EDIT")
-                    for budget in ((False, True) if owner == "ACT" else (False,)):
+                    expected[shot] = owner == "EDIT"
+                    for budget in ((False, True) if owner in ("ACT", "BLOCK") else (False,)):
                         if budget:
                             context["shot_template"] = True
                             expected[shot] = True
@@ -343,7 +349,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         folder = ROOT / ".agents/skills/cinematography-design/references"
         framing = (folder / "composition-and-framing.md").read_text(encoding="utf-8")
         cases = {"CAM": ("crowd_behavior",),
-                 "BLOCK": ("relationship_geometry", "crowd_behavior", "camera_composition"),
+                 "BLOCK": ("camera_composition",),
                  }
         for owner, keys in cases.items():
             for key in keys:
@@ -394,7 +400,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         registry = index(ROOT, "resource-registry.json", "resources")
         for n in range(1, 4):
             for pack, owner, method, flags in (
-                ("BLOCK", "scene-blocking-design", 1, [{}]),
+                ("BLOCK", "scene-blocking-design", 1, [{"camera_geometry": True}]),
                 ("EDIT", "editing-and-transition-design", 3,
                  [{"camera_movement": True}, {"spatial_reconstruction": True}]),
             ):
@@ -405,10 +411,9 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     claim = authority_method(*args, root=ROOT, contexts=[flag])
                     self.assertEqual(claim["resource"], key)
                     self.assertEqual(claim["size"], len(resource(key)["content"]))
-                if pack == "EDIT":
-                    with self.assertRaises(ConfigError) as error:
-                        authority_method(*args, root=ROOT, contexts=[{}])
-                    self.assertEqual(error.exception.code, "CONDITION_NOT_MET")
+                with self.assertRaises(ConfigError) as error:
+                    authority_method(*args, root=ROOT, contexts=[{}])
+                self.assertEqual(error.exception.code, "CONDITION_NOT_MET")
 
     def test_optics_and_motion_keep_distinct_failure_conditions(self):
         rows = task("N2D-P11-CAM-T03", context={"camera_movement": True, "optics_and_focus": True})["resources"]
@@ -437,7 +442,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         folder = ROOT / ".agents/skills/cinematography-design/references"
         core = (folder / "camera-core.md").read_text(encoding="utf-8")
         geometry = (folder / "camera-geometry-and-axis.md").read_text(encoding="utf-8")
-        cases = [("BLOCK", {}), ("EDIT", {"spatial_reconstruction": True})]
+        cases = [("BLOCK", {"camera_geometry": True}), ("EDIT", {"spatial_reconstruction": True})]
         for owner, context in cases:
             for number in range(1, 4):
                 with self.subTest(owner=owner, number=number, context=context):
@@ -495,6 +500,27 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             self.assertRegex(repair, r"[，。](?:保留|保存)原版")
             self.assertRegex(repair, r"projectaffected.*[，。后](?:重跑|重新执行)原失败检查.*通过后[，才方可]*(?:恢复|续接)原任务")
 
+    def test_block_method_sources_follow_the_actual_request(self):
+        tasks = index(ROOT, "task-definitions.json", "tasks")
+        registry = index(ROOT, "resource-registry.json", "resources")
+        flags = (None, "spatial_layout", "relationship_geometry", "crowd_behavior",
+                 "prop_interaction", "spatial_continuity", None)
+        for number in range(1, 4):
+            tid = f"N2D-P11-BLOCK-T{number:02d}"
+            for n, flag in enumerate(flags, 1):
+                key = f"n2d-p11-block-m{n:02d}"
+                path = registry[key]["path"]
+                args = tasks, registry, "scene-blocking-design", tid, path, key.upper()
+                with self.subTest(task=tid, method=key):
+                    context = {flag: True} if flag else {}
+                    claim = authority_method(*args, root=ROOT, contexts=[context])
+                    source = (ROOT / ".agents/skills" / path).read_text(encoding="utf-8")
+                    self.assertEqual((claim["resource"], claim["size"]), (key, len(source)))
+                    if flag:
+                        with self.assertRaises(ConfigError) as error:
+                            authority_method(*args, root=ROOT, contexts=[{flag: False}])
+                        self.assertEqual(error.exception.code, "CONDITION_NOT_MET")
+
     def test_block_core_and_layout_through_external_consumers(self):
         core, layout, delivery = (f"n2d-p11-block-m{n:02d}" for n in (1, 2, 7))
         folder = ROOT / ".agents/skills/scene-blocking-design/references"
@@ -506,11 +532,12 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             deps = {row["id"] for row in item["resolved_dependencies"]}
             self.assertNotIn(delivery, deps)
             self.assertEqual(core in deps, rid == layout)
-            self.assertTrue({"n2d-p11-world-state-contract", "n2d-p11-m07"} <= deps)
-            for template in ("space", "state"):
-                body = resource("n2d-p11-tpl-" + template)["content"]
-                self.assertEqual(sum(r["content"].count(body) for r in item["resolved_dependencies"]), 1)
+            self.assertEqual(deps, {core} if rid == layout else set())
+        tasks = index(ROOT, "task-definitions.json", "tasks")
+        registry = index(ROOT, "resource-registry.json", "resources")
+        space = resource("n2d-p11-tpl-space")
         for owner, key, needs_layout in (
+            ("EDIT", "spatial_layout", True),
             ("EDIT", "spatial_reconstruction", True), ("EDIT", "prop_interaction", False),
         ):
             for n in range(1, 4):
@@ -519,6 +546,18 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     with self.subTest(task=tid, context=context):
                         rows = task(tid, context=context)["resources"]
                         self.assertNotIn(delivery, {row["id"] for row in rows})
+                        self.assertEqual(sum(r["content"].count(space["content"]) for r in rows), 1)
+                        camera = {r["id"] for r in rows if r["id"].startswith("n2d-p11-cam-")}
+                        expected_cam = {f"n2d-p11-cam-m0{i}" for i in range(1, 5)}
+                        self.assertEqual(camera, expected_cam if key == "spatial_reconstruction" and context.get(key) else set())
+                        args = tasks, registry, "editing-and-transition-design", tid, space["path"], space["anchor"]
+                        if context.get(key):
+                            source = authority_method(*args, root=ROOT, contexts=[context])
+                            self.assertEqual(source["resource"], space["id"])
+                        else:
+                            with self.assertRaises(ConfigError) as error:
+                                authority_method(*args, root=ROOT, contexts=[context])
+                            self.assertEqual(error.exception.code, "CONDITION_NOT_MET")
                         selected = [(r["id"], r["content"]) for r in rows if r["id"] in bodies]
                         expected = [core, layout] if needs_layout else [core]
                         self.assertEqual(selected, [(k, bodies[k]) for k in expected]
@@ -531,8 +570,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         standalone = resource(rid)
         self.assertEqual(standalone["content"], body)
         dependencies = {row["id"] for row in standalone["resolved_dependencies"]}
-        self.assertTrue({"n2d-p11-block-m01", "n2d-p11-world-state-contract",
-                         "n2d-p11-m07"} <= dependencies)
+        self.assertEqual(dependencies, {"n2d-p11-block-m01"})
         self.assertNotIn("n2d-p11-block-m07", dependencies)
         for owner in ("EDIT",):
             for n in range(1, 4):
@@ -553,7 +591,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         item = resource(rid)
         self.assertEqual(item["content"], body)
         deps = {row["id"] for row in item["resolved_dependencies"]}
-        self.assertTrue({"n2d-p11-block-m01", "n2d-p11-m07"} <= deps)
+        self.assertEqual(deps, {"n2d-p11-block-m01"})
         self.assertNotIn("n2d-p11-block-m07", deps)
         consumers = {
             "BLOCK": ("spatial_continuity", "segment_boundary"),
@@ -566,17 +604,35 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     ctx = {k: v for k, v in zip(keys, values) if v is not None}
                     with self.subTest(task=tid, context=ctx):
                         rows = task(tid, context=ctx)["resources"]
-                        loaded = (owner == "BLOCK" and n != 2) or any(values)
+                        loaded = any(values)
                         self.assertEqual([r["content"] for r in rows if r["id"] == rid],
                                          [body] if loaded else [])
                         order = [r["id"] for r in rows]
                         if loaded:
                             self.assertTrue(deps <= set(order[:order.index(rid)]))
                         if owner == "BLOCK":
-                            for target in ("n2d-p12-m06", "n2d-p12-tpl-boundary"):
-                                self.assertEqual(order.count(target), int(ctx.get("segment_boundary", False)))
+                            enabled = bool(ctx.get("segment_boundary"))
+                            self.assertEqual(order.count("n2d-p12-m06"), int(enabled))
+                            child = resource("n2d-p12-tpl-boundary")
+                            self.assertNotIn(child["id"], order)
+                            self.assertEqual(sum(r["content"].count(child["content"]) for r in rows), int(enabled))
                         else:
                             self.assertNotIn("n2d-p11-block-m07", order)
+
+    def test_block_boundary_source_requires_real_segment_even_after_compaction(self):
+        tasks = index(ROOT, "task-definitions.json", "tasks")
+        registry = index(ROOT, "resource-registry.json", "resources")
+        child = resource("n2d-p12-tpl-boundary")
+        for number in range(1, 4):
+            tid = f"N2D-P11-BLOCK-T{number:02d}"
+            args = tasks, registry, "scene-blocking-design", tid, child["path"], child["anchor"]
+            claim = authority_method(*args, root=ROOT, contexts=[{"segment_boundary": True}])
+            self.assertEqual((claim["resource"], claim["source"], claim["size"]),
+                             (child["id"], "conditional", len(child["content"])))
+            for context in ({}, {"spatial_continuity": True, "segment_boundary": False}):
+                with self.assertRaises(ConfigError) as error:
+                    authority_method(*args, root=ROOT, contexts=[context])
+                self.assertEqual(error.exception.code, "CONDITION_NOT_MET")
 
     def test_camera_uses_existing_layout_without_blocking_methods(self):
         for n in range(1, 4):
@@ -590,24 +646,20 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                         self.assertEqual("n2d-p11-cam-m05" in selected, key == "crowd_behavior" and bool(ctx.get(key)))
 
     def test_block_information_and_crowd_constraints_in_assembled_methods(self):
-        rows = task("N2D-P11-BLOCK-T03", context={"crowd_behavior": True})["resources"]
+        rows = task("N2D-P11-BLOCK-T03", context={"crowd_behavior": True, "relationship_geometry": True})["resources"]
         methods = {row["id"]: re.sub(r"\s+", "", row["content"]) for row in rows}
         relation = methods["n2d-p11-block-m03"]
         crowd = methods["n2d-p11-block-m04"]
-        for body in (relation, crowd):
-            self.assertRegex(body, r"诊断与独审(?:均)?(?:只读|不得写回|禁止修改)")
-            self.assertRegex(body, r"(?<!不)(?:回|返回|恢复)原任务")
+        self.assertIn("诊断只读", methods["n2d-p11-block-t03"])
+        self.assertIn("回原实例原位置重验", methods["n2d-p11-block-m07"])
+        self.assertIn("未获信息者不得提前反应", methods["n2d-p11-block-m01"])
+        self.assertRegex(relation, r"低位(?:不等于|不代表|并非)失权")
+        self.assertRegex(relation, r"接近(?:不等于|不代表|并非)同意")
         for rule in (
-            r"低位(?:不等于|不代表|并非)失权",
-            r"接近(?:不等于|不代表|并非)同意",
-            r"共同提示[^。；]*?(?<!不)(?:允许|可以|可)同步",
-            r"未获信息者(?:不得|不能|禁止)提前反应",
-            r"(?:不强制|无需|不必)恢复",
-        ):
-            self.assertRegex(relation, rule)
-        for rule in (
+            r"共同提示[^。]*可以同步",
+            r"不必恢复",
             r"具名[^。]*有台词[^。]*(?<!不)(?:保留|保持)独立(?:角色)?身份",
-            r"(?:不|不得|不能)直接降为C",
+            r"不能把必要反馈降成背景",
             r"(?<!不)(?:保留|继承)画外在场者",
             r"(?:只有|仅在|只在)[^。；]*(?:接收|任务|传播)[^。；]*?"
             r"(?:(?<!没)有差异|不同|不一致)(?:时|才|时才)(?:安排|采用|考虑)错峰",
@@ -618,17 +670,17 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertNotRegex(crowd, r"七段式|(?:^|[。；，|])(?:必须|强制)(?:全员)?错峰")
 
     def test_block_spatial_constraints_in_consumed_methods(self):
-        rows = task("N2D-P11-BLOCK-T02", context={"spatial_layout": False})["resources"]
+        rows = task("N2D-P11-BLOCK-T02", context={"spatial_layout": True})["resources"]
         methods = {r["id"]: re.sub(r"\s+", "", r["content"]) for r in rows}
         core = methods["n2d-p11-block-m01"]
         layout = methods["n2d-p11-block-m02"]
         for rule in (
             r"初建[^。]*(?:无需|不要求)旧镜号",
             r"能听见(?:不等于|不能证明)已经知情",
-            r"正式状态由`storyboard-development`(?:确认|核准)并(?:写回|登记)",
-            r"调度(?:不|不得|禁止)自行落稿",
         ):
             self.assertRegex(core, rule)
+        self.assertIn("正式入口、事件及出口由阶段确认", methods["n2d-p11-block-m07"])
+        self.assertIn("不自行改写冻结记录", methods["n2d-p11-block-m07"])
         # Check the direction of constraints in this method, not examples in delivery.
         for rule in (
             r"单地标(?:只限|仅限)[^。]*临时推演[^。]*正式空间模板[^。]*双地标",
@@ -639,34 +691,28 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             r"换持者(?:即使原地也|仍|也)?命中WB06",
             r"逐人(?:核|检查|核对)(?:至少|不少于)两个可见锚点",
             r"动态路径另记[^。]*图内(?:不|禁止)画路线",
-            r"交事件建议，由`storyboard-development`(?:确认|核准)并(?:登记|写回)",
         ):
             self.assertRegex(layout, rule)
 
     def test_block_delivery_permissions_and_handoff_in_assembled_methods(self):
         entry = (ROOT / ".agents/skills/scene-blocking-design/SKILL.md").read_text(encoding="utf-8")
         self.assertRegex(entry, r"任一(?:成立|触发)(?:即读|必读|就读)完整协作契约")
-        self.assertRegex(entry, r"(?:只读|纯)诊断(?:不|不得|禁止)写回")
-        self.assertRegex(entry, r"(?:诊断只读|只读诊断)[^。]*?登记证据")
         for number in range(1, 4):
-            context = {"prop_interaction": True, "segment_boundary": True}
-            rows = task(f"N2D-P11-BLOCK-T{number:02d}", context=context)["resources"]
-            methods = [r["content"] for r in rows if r["id"] == "n2d-p11-block-m07"]
-            self.assertEqual(len(methods), 1)
-            body = re.sub(r"\s+", "", methods[0])
-            for rule in (
-                r"诊断与独审均(?:不得|禁止|不能)(?:改写|修改)被审稿",
-                r"追加`professional_review`，(?:保留|保存)历史",
-                r"`revision`(?:只|仅)改明确授权的调度责任源",
-                r"递交先接稳(?:再|后才)松手",
-                r"双方共持同一信封\|从办事员撤手继续，(?:不|不得)重演接取",
-                r"仅段首错译，交`shot-prompt-design`核权修正",
-                r"用旧引用执行`projectaffected`",
-                r"(?:重跑|重新执行)原失败检查",
-                r"通过后[^。]*回父实例[^。]*从保存位置(?:恢复|续接)原任务",
-            ):
-                with self.subTest(task=number, rule=rule):
-                    self.assertRegex(body, rule)
+            context = {"prop_interaction": True, "segment_boundary": True, "upstream_recovery": True}
+            tid = f"N2D-P11-BLOCK-T{number:02d}"
+            rows = task(tid, context=context)["resources"]
+            methods = {r["id"]: r["content"] for r in rows}
+            self.assertEqual(len(methods), len(rows))
+            self.assertIn("诊断只读", methods[tid.lower()])
+            delivery = methods["n2d-p11-block-m07"]
+            for point in ("保留原稿和独立证据", "获准后只改指定调度源", "双方共持同一信封",
+                          "从办事员撤手继续，不重演接取", "按旧引用", "回原实例原位置重验"):
+                self.assertIn(point, delivery)
+            self.assertIn("交方松开后才由受方单持", methods["n2d-p11-block-m05"])
+            self.assertIn("保留源稿，指出派生区间", methods["n2d-p11-block-m06"])
+            contract = methods["n2d-p11-professional-review-contract"]
+            for point in ("追加 professional_review", "保留历史", "project affected", "续接"):
+                self.assertIn(point, contract)
 
     def test_all_seven_horizontal_tasks_share_review_evidence_and_recovery_contract(self):
         definitions = index(ROOT, "task-definitions.json", "tasks")
@@ -690,13 +736,12 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     + list(definition.get("optional_context_choices", {}))
                 )
             }
-            if package in ("DIR", "ACT", "CAM"):
+            if package in ("DIR", "ACT", "CAM", "BLOCK"):
                 skill += resource("p11-horizontal-call-contract")["content"]
             if package in ("FIGHT", "VFX"):
                 skill = resource("p11-horizontal-call-contract")["content"]
             self.assertTrue(condition_keys <= set(re.findall(r"[a-z][a-z0-9_]+", skill)))
-            if slug in ("scene-blocking-design",
-                        "editing-and-transition-design"):
+            if slug == "editing-and-transition-design":
                 evidence = index(ROOT, "resource-registry.json", "resources")["n2d-p11-professional-review-evidence"]
                 self.assertIn(f"{evidence['path']}#{evidence['anchor']}", skill)
             else:
@@ -713,7 +758,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 with self.subTest(task=task_id, mode="base"):
                     base_ids = ids(task(task_id, context=context))
                     self.assertIn("p11-horizontal-call-contract", base_ids)
-                    self.assertEqual("production-delivery-contract" in base_ids, package not in ("FIGHT", "VFX", "DIR", "ACT", "CAM"))
+                    self.assertEqual("production-delivery-contract" in base_ids, package not in ("FIGHT", "VFX", "DIR", "ACT", "CAM", "BLOCK"))
                     self.assertEqual("n2d-p11-professional-review-evidence" in base_ids, number >= 2)
                     self.assertNotIn("n2d-p11-professional-review-contract", base_ids)
                     self.assertNotIn("workflow-anchors", base_ids)
