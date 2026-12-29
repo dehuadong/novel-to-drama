@@ -4,6 +4,7 @@ import re
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -293,9 +294,10 @@ class SkillReferenceContractTests(unittest.TestCase):
             self.assertEqual(errors, [], "\\n".join(errors))
 
     def test_edit_methods_resolve_on_their_actual_routes(self):
-        sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
-        from production_resources import authority_method, index, resource
-        from production_state import ConfigError
+        scripts = ROOT / ".agents/skills/storyboard-director/scripts"
+        with patch.object(sys, "path", [str(scripts), *sys.path]):
+            from production_resources import authority_method, index
+            from production_state import ConfigError, _snapshot
         registry = index(ROOT, "resource-registry.json", "resources")
         tasks = index(ROOT, "task-definitions.json", "tasks")
         owner = "editing-and-transition-design"
@@ -304,12 +306,19 @@ class SkillReferenceContractTests(unittest.TestCase):
             for i, key in enumerate((None, "shot_assembly", "transition_design",
                                      "continuity_boundary", "audiovisual_editing", None), 1):
                 rid = f"n2d-p11-edit-m0{i}"
-                path = registry[rid]["path"]
+                filename = ("core", "shot-assembly-and-rhythm", "transition-library",
+                            "continuity-and-boundaries", "audiovisual-editing",
+                            "editing-templates-and-review")[i - 1]
+                path = f"{owner}/references/{filename}.md"
                 ctx = {key: True} if key else {}
                 args = tasks, registry, owner, tid, path, rid.upper()
                 result = authority_method(*args, root=ROOT, contexts=[ctx])
                 self.assertEqual(result["resource"], rid)
-                self.assertEqual(result["size"], len(resource(rid)["content"]))
+                content = (ROOT / ".agents/skills" / path).read_text(encoding="utf-8")
+                self.assertEqual(result["size"], len(content))
+                self.assertEqual(result["revision"], _snapshot(content))
+                self.assertEqual(result["definition_version"], tasks[tid]["definition_version"])
+                self.assertEqual(result["source"], "conditional" if key else "required")
                 if key:
                     with self.assertRaises(ConfigError) as error:
                         authority_method(*args, root=ROOT, contexts=[{}])
