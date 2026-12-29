@@ -971,7 +971,7 @@
       "id": "n2d-p11-cam-m01",
       "path": "cinematography-design/references/camera-core.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P11-CAM-M01",
       "heading": "镜头观察设计"
     },
@@ -990,7 +990,7 @@
       "id": "n2d-p11-cam-m03",
       "path": "cinematography-design/references/optics-and-focus.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "dependencies": [
         "n2d-p11-cam-m01"
       ],
@@ -1013,7 +1013,7 @@
       "id": "n2d-p11-cam-m05",
       "path": "cinematography-design/references/composition-and-framing.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P11-CAM-M05",
       "dependencies": [
         "n2d-p11-cam-m01"
@@ -1048,7 +1048,7 @@
       "id": "n2d-p11-cam-m06",
       "path": "cinematography-design/references/lighting-color-and-texture.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "dependencies": [
         "n2d-p11-cam-m01"
       ]
