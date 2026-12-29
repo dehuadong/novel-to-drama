@@ -1324,7 +1324,7 @@
       "id": "n2d-entry-p11-dir",
       "path": "director-narrative-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-ENTRY-P11-DIR",
       "heading": "导演叙事"
     },
@@ -1356,7 +1356,7 @@
       "id": "n2d-p11-dir-m01",
       "path": "director-narrative-design/references/script-interpretation.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P11-DIR-M01",
       "heading": "导演读本与创作阐释"
     },
@@ -1364,13 +1364,13 @@
       "id": "n2d-p11-dir-m02",
       "path": "director-narrative-design/references/narrative-perspective.md",
       "kind": "markdown",
-      "version": "2"
+      "version": "3"
     },
     {
       "id": "n2d-p11-dir-m03",
       "path": "director-narrative-design/references/audience-information-and-suspense.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "dependencies": [
         "n2d-p11-dir-m02"
       ]
@@ -1379,7 +1379,7 @@
       "id": "n2d-p11-dir-m04",
       "path": "director-narrative-design/references/dramatic-action-and-beats.md",
       "kind": "markdown",
-      "version": "2"
+      "version": "3"
     },
     {
       "id": "n2d-p11-dir-m05",
@@ -1391,37 +1391,37 @@
       "id": "n2d-p11-dir-m06",
       "path": "director-narrative-design/references/narrative-time-and-space.md",
       "kind": "markdown",
-      "version": "2"
+      "version": "3"
     },
     {
       "id": "n2d-p11-dir-m07",
       "path": "director-narrative-design/references/visual-narrative-and-rhetoric.md",
       "kind": "markdown",
-      "version": "2"
+      "version": "3"
     },
     {
       "id": "n2d-p11-dir-m08",
       "path": "director-narrative-design/references/genre-and-medium-strategy.md",
       "kind": "markdown",
-      "version": "2"
+      "version": "3"
     },
     {
       "id": "n2d-p11-dir-m09",
       "path": "director-narrative-design/references/vo-os-narrative-information.md",
       "kind": "markdown",
-      "version": "2"
+      "version": "3"
     },
     {
       "id": "n2d-p11-dir-m10",
       "path": "director-narrative-design/references/narrative-review-and-cases.md",
       "kind": "markdown",
-      "version": "2"
+      "version": "3"
     },
     {
       "id": "n2d-p11-dir-output-templates",
       "path": "director-narrative-design/references/output-templates-and-artifact-mapping.md",
       "kind": "markdown",
-      "version": "2"
+      "version": "3"
     },
     {
       "id": "n2d-p13-audiovisual-presets",
