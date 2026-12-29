@@ -4055,7 +4055,7 @@
       "id": "N2D-P11-EDIT-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-EDIT",
-      "definition_version": "3",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p11-edit-t01",
         "n2d-p11-edit-m01",
@@ -4253,25 +4253,7 @@
           }
         },
         {
-          "resource_id": "n2d-p12-tpl-sound",
-          "condition": {
-            "op": "eq",
-            "key": "segment_audio",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
           "resource_id": "n2d-p11-edit-m05",
-          "condition": {
-            "op": "eq",
-            "key": "music_cue",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p12-m07",
           "condition": {
             "op": "eq",
             "key": "music_cue",
@@ -4299,15 +4281,6 @@
         },
         {
           "resource_id": "n2d-p13-m04",
-          "condition": {
-            "op": "eq",
-            "key": "post_audio",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p13-t04",
           "condition": {
             "op": "eq",
             "key": "post_audio",
@@ -4404,6 +4377,24 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m04",
+          "condition": {
+            "op": "eq",
+            "key": "segment_boundary",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p12-m06",
+          "condition": {
+            "op": "eq",
+            "key": "segment_boundary",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -4481,6 +4472,10 @@
           false
         ],
         "upstream_recovery": [
+          true,
+          false
+        ],
+        "segment_boundary": [
           true,
           false
         ]
@@ -4491,12 +4486,11 @@
       "id": "N2D-P11-EDIT-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-EDIT",
-      "definition_version": "3",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p11-edit-t02",
         "n2d-p11-edit-m01",
         "n2d-p11-edit-m06",
-        "n2d-p11-m09",
         "n2d-p11-professional-review-evidence",
         "p11-horizontal-call-contract"
       ],
@@ -4691,25 +4685,7 @@
           }
         },
         {
-          "resource_id": "n2d-p12-tpl-sound",
-          "condition": {
-            "op": "eq",
-            "key": "segment_audio",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
           "resource_id": "n2d-p11-edit-m05",
-          "condition": {
-            "op": "eq",
-            "key": "music_cue",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p12-m07",
           "condition": {
             "op": "eq",
             "key": "music_cue",
@@ -4737,15 +4713,6 @@
         },
         {
           "resource_id": "n2d-p13-m04",
-          "condition": {
-            "op": "eq",
-            "key": "post_audio",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p13-t04",
           "condition": {
             "op": "eq",
             "key": "post_audio",
@@ -4842,6 +4809,24 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m04",
+          "condition": {
+            "op": "eq",
+            "key": "segment_boundary",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p12-m06",
+          "condition": {
+            "op": "eq",
+            "key": "segment_boundary",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -4919,6 +4904,10 @@
           false
         ],
         "upstream_recovery": [
+          true,
+          false
+        ],
+        "segment_boundary": [
           true,
           false
         ]
@@ -4929,12 +4918,11 @@
       "id": "N2D-P11-EDIT-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-EDIT",
-      "definition_version": "3",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p11-edit-t03",
         "n2d-p11-edit-m01",
         "n2d-p11-edit-m06",
-        "n2d-p11-m09",
         "n2d-p11-professional-review-evidence",
         "p11-horizontal-call-contract"
       ],
@@ -5129,25 +5117,7 @@
           }
         },
         {
-          "resource_id": "n2d-p12-tpl-sound",
-          "condition": {
-            "op": "eq",
-            "key": "segment_audio",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
           "resource_id": "n2d-p11-edit-m05",
-          "condition": {
-            "op": "eq",
-            "key": "music_cue",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p12-m07",
           "condition": {
             "op": "eq",
             "key": "music_cue",
@@ -5175,15 +5145,6 @@
         },
         {
           "resource_id": "n2d-p13-m04",
-          "condition": {
-            "op": "eq",
-            "key": "post_audio",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p13-t04",
           "condition": {
             "op": "eq",
             "key": "post_audio",
@@ -5280,6 +5241,24 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m04",
+          "condition": {
+            "op": "eq",
+            "key": "segment_boundary",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p12-m06",
+          "condition": {
+            "op": "eq",
+            "key": "segment_boundary",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -5357,6 +5336,10 @@
           false
         ],
         "upstream_recovery": [
+          true,
+          false
+        ],
+        "segment_boundary": [
           true,
           false
         ]

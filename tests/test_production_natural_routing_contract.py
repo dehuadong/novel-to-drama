@@ -28,21 +28,12 @@ class ProductionNaturalLanguageRoutingContractTests(unittest.TestCase):
                 if name == "cinematography-design":
                     for fact in ("不要求建项或旧镜号", "同版获准原文", "视觉风格", "诊断只读", "版本和权限"):
                         self.assertIn(fact, text)
-                if name == "scene-blocking-design":
+                if name in ("scene-blocking-design", "editing-and-transition-design"):
                     for fact in ("无需建项", "同版获准原文", "视觉风格", "只问会改变结果", "诊断只读", "版本和权限"):
                         self.assertIn(fact, text)
-                if name in ("scene-blocking-design", "cinematography-design", "acting-performance-design", "director-narrative-design", "fight-scene-director", "visual-effects-design"):
-                    self.assertNotIn("storyboard-director/", text)
-                    self.assertRegex(text, "authorized revision|获准修订")
-                    self.assertRegex(text, "Leave the draft intact|保留原稿")
-                    continue
-                self.assertIn("**自然语言局部修订入口。**", text)
-                self.assertIn("p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING", text)
-                self.assertIn("对象、版本及修改层", text)
-                self.assertIn("只读诊断不写回", text)
-                self.assertIn("明确授权", text)
-                self.assertIn("对象或授权不足", text)
-                self.assertIn("责任不在本专业", text)
+                self.assertNotIn("storyboard-director/", text)
+                self.assertRegex(text, "authorized revision|获准修订")
+                self.assertRegex(text, "Leave the draft intact|保留原稿")
 
     def test_all_stage_entries_route_results_without_keyword_dispatch(self):
         for name in STAGES:

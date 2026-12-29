@@ -95,7 +95,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 self.assertEqual(sum(row["content"].count(templates[name]) for row in rows), 1, name)
                 self.assertNotIn("n2d-p11-tpl-" + name, {row["id"] for row in rows})
 
-        check(resource("n2d-p11-edit-m01")["resolved_dependencies"], ("shot", "space", "state"))
+        self.assertEqual(resource("n2d-p11-edit-m01")["resolved_dependencies"], [])
         for n in range(1, 8):
             rows = resource(f"n2d-p11-block-m{n:02d}")["resolved_dependencies"]
             self.assertEqual([r["id"] for r in rows], ["n2d-p11-block-m01"] if n > 1 else [])
@@ -115,7 +115,9 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                             self.assertEqual(sum(r["content"].count(templates[name]) for r in rows), 1)
                         self.assertFalse(any(templates["shot"] in r["content"] for r in rows))
                     else:
-                        check(rows, templates)
+                        check(rows, ("panel",))
+                        for name in ("shot", "state", "space"):
+                            self.assertFalse(any(templates[name] in r["content"] for r in rows))
 
     def test_scene_method_requires_actual_call_owner_and_anchor(self):
         from production_provenance import _authority
@@ -244,7 +246,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 for flags in ((False, False), (True, False), (False, True), (True, True)):
                     context = dict(zip(keys, flags))
                     expected = dict(zip((dialogue, emotion), flags))
-                    expected[shot] = owner == "EDIT"
+                    expected[shot] = False
                     for budget in ((False, True) if owner in ("ACT", "BLOCK") else (False,)):
                         if budget:
                             context["shot_template"] = True
@@ -546,7 +548,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     with self.subTest(task=tid, context=context):
                         rows = task(tid, context=context)["resources"]
                         self.assertNotIn(delivery, {row["id"] for row in rows})
-                        self.assertEqual(sum(r["content"].count(space["content"]) for r in rows), 1)
+                        self.assertEqual(sum(r["content"].count(space["content"]) for r in rows), int(bool(context.get(key))))
                         camera = {r["id"] for r in rows if r["id"].startswith("n2d-p11-cam-")}
                         expected_cam = {f"n2d-p11-cam-m0{i}" for i in range(1, 5)}
                         self.assertEqual(camera, expected_cam if key == "spatial_reconstruction" and context.get(key) else set())
@@ -741,16 +743,12 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     + list(definition.get("optional_context_choices", {}))
                 )
             }
-            if package in ("DIR", "ACT", "CAM", "BLOCK"):
+            if package in ("DIR", "ACT", "CAM", "BLOCK", "EDIT"):
                 skill += resource("p11-horizontal-call-contract")["content"]
             if package in ("FIGHT", "VFX"):
                 skill = resource("p11-horizontal-call-contract")["content"]
             self.assertTrue(condition_keys <= set(re.findall(r"[a-z][a-z0-9_]+", skill)))
-            if slug == "editing-and-transition-design":
-                evidence = index(ROOT, "resource-registry.json", "resources")["n2d-p11-professional-review-evidence"]
-                self.assertIn(f"{evidence['path']}#{evidence['anchor']}", skill)
-            else:
-                self.assertIn("professional-review-evidence", skill)
+            self.assertIn("professional-review-evidence", skill)
             self.assertIn("cross_professional_review", skill)
             self.assertIn("upstream_recovery", skill)
             for number in range(1, 4):
@@ -763,7 +761,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 with self.subTest(task=task_id, mode="base"):
                     base_ids = ids(task(task_id, context=context))
                     self.assertIn("p11-horizontal-call-contract", base_ids)
-                    self.assertEqual("production-delivery-contract" in base_ids, package not in ("FIGHT", "VFX", "DIR", "ACT", "CAM", "BLOCK"))
+                    self.assertNotIn("production-delivery-contract", base_ids)
                     self.assertEqual("n2d-p11-professional-review-evidence" in base_ids, number >= 2)
                     self.assertNotIn("n2d-p11-professional-review-contract", base_ids)
                     self.assertNotIn("workflow-anchors", base_ids)

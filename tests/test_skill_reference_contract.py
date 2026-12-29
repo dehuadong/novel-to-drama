@@ -4,6 +4,7 @@ import re
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -292,22 +293,44 @@ class SkillReferenceContractTests(unittest.TestCase):
             errors = VALIDATOR.validate_repository(repo, skills)
             self.assertEqual(errors, [], "\\n".join(errors))
 
-    def test_continuity_required_methods_use_full_path_anchors(self):
-        path = ROOT / ".agents/skills/editing-and-transition-design/references/continuity-and-boundaries.md"
-        text = path.read_text(encoding="utf-8")
-        refs = {
-            "storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07": "分镜与世界状态",
-            "shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02": "生成段规划与时间预算",
-            "shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06": "跨段连续性与剪辑意图映射",
-            "editing-and-transition-design/references/core.md#N2D-P11-EDIT-M01": "剪辑策略、导演授权与切点设计",
-            "editing-and-transition-design/references/editing-templates-and-review.md#N2D-P11-EDIT-M06": "剪辑模板、诊断、修订与复验",
-            "shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-TPL-BOUNDARY": "段缝边界",
-        }
-        for ref, title in refs.items():
-            with self.subTest(ref=ref):
-                self.assertIn(ref, text)
-                self.assertIn(title, text)
-        self.assertNotIn("并读取 N2D-P11-M07、N2D-P12-M02 和 N2D-P12-M06", text)
+    def test_edit_methods_resolve_on_their_actual_routes(self):
+        scripts = ROOT / ".agents/skills/storyboard-director/scripts"
+        with patch.object(sys, "path", [str(scripts), *sys.path]):
+            from production_resources import authority_method, index
+            from production_state import ConfigError, _snapshot
+        registry = index(ROOT, "resource-registry.json", "resources")
+        tasks = index(ROOT, "task-definitions.json", "tasks")
+        owner = "editing-and-transition-design"
+        for n in range(1, 4):
+            tid = f"N2D-P11-EDIT-T0{n}"
+            for i, key in enumerate((None, "shot_assembly", "transition_design",
+                                     "continuity_boundary", "audiovisual_editing", None), 1):
+                rid = f"n2d-p11-edit-m0{i}"
+                filename = ("core", "shot-assembly-and-rhythm", "transition-library",
+                            "continuity-and-boundaries", "audiovisual-editing",
+                            "editing-templates-and-review")[i - 1]
+                path = f"{owner}/references/{filename}.md"
+                ctx = {key: True} if key else {}
+                args = tasks, registry, owner, tid, path, rid.upper()
+                result = authority_method(*args, root=ROOT, contexts=[ctx])
+                self.assertEqual(result["resource"], rid)
+                content = (ROOT / ".agents/skills" / path).read_text(encoding="utf-8")
+                self.assertEqual(result["size"], len(content))
+                self.assertEqual(result["revision"], _snapshot(content))
+                self.assertEqual(result["definition_version"], tasks[tid]["definition_version"])
+                self.assertEqual(result["source"], "conditional" if key else "required")
+                if key:
+                    with self.assertRaises(ConfigError) as error:
+                        authority_method(*args, root=ROOT, contexts=[{}])
+                    self.assertEqual(error.exception.code, "CONDITION_NOT_MET")
+                for bad_owner, bad_path, code in (
+                    ("storyboard-development", path, "TASK_OWNER_MISMATCH"),
+                    (owner, path + ".md", "METHOD_LOCATION_MISMATCH"),
+                ):
+                    with self.assertRaises(ConfigError) as error:
+                        authority_method(tasks, registry, bad_owner, tid, bad_path,
+                                         rid.upper(), root=ROOT, contexts=[ctx])
+                    self.assertEqual(error.exception.code, code)
         errors = VALIDATOR.validate_repository(ROOT)
         self.assertEqual(errors, [], "\n".join(errors))
 
