@@ -70,35 +70,36 @@ class P10Resources(unittest.TestCase):
                     task(tid, context=dict(context, standing_white=True))
 
     def test_scene_selection_precedes_layout_and_cup_transfer_tracks_instances(self):
-        def decisions(body, columns):
-            rows = {}
-            for line in body.splitlines():
-                fields = tuple(cell.strip() for cell in line.strip("|").split("|"))
-                if line.startswith("|") and len(fields) == 3 and fields[0] in columns:
-                    self.assertNotIn(fields[0], rows)
-                    rows[fields[0]] = fields[1:]
-            return rows
-
-        scenes = {"单向空镜": "否", "单场门后揭示": "是", "非核心楼梯追逐": "是"}
-        transfers = {"中断": ("桌角", "原持者"), "完成": ("桌角", "接收者")}
         for key in ("N2D-P10-T04", "N2D-P10-T05"):
             def assemble(**flags):
                 return {i["id"]: i["content"] for i in task(key, context=p10_context(key, flags))["resources"]}
 
             initial = assemble(scene_design=True)
             self.assertNotIn("n2d-p10-m08", initial)
-            rows = decisions(initial["n2d-p10-m04"], scenes)
-            self.assertEqual({k: result for k, (result, _) in rows.items()}, scenes)
-            self.assertTrue(all(reason for _, reason in rows.values()))
-            for case, choice in scenes.items():
-                with self.subTest(task=key, case=case):
-                    selected = assemble(scene_design=True, scene_master=True, scene_five=choice == "是")
-                    self.assertEqual("n2d-p10-m08" in selected, choice == "是")
-                    self.assertEqual("n2d-p10-tpl-scene-5" in selected, choice == "是")
-            cups = assemble(prop_design=True, prop_single=True, continuity_review=True)
-            self.assertIn("n2d-p10-tpl-prop-1", cups)
-            self.assertNotIn("n2d-p10-tpl-prop-4", cups)
-            self.assertEqual(decisions(cups["n2d-p10-m06"], transfers), transfers)
+            self.assertNotIn("n2d-p10-tpl-scene-5", initial)
+            method = initial["n2d-p10-m04"]
+            # The choice must be explained before its template or camera matrix is loaded.
+            for criterion in (r"母版[^。]*覆盖[^。]*不[^。]*视图",
+                              r"反向视角[^。]*补图[^。]*普通方案",
+                              r"多[个向][^。]*交叉核实[^。]*五视图",
+                              r"方案[^。]*不能覆盖[^。]*回到决定"):
+                self.assertRegex(method, criterion)
+            for five in (False, True):
+                with self.subTest(task=key, scene_five=five):
+                    selected = assemble(scene_design=True, scene_master=True, scene_five=five)
+                    self.assertEqual(selected["n2d-p10-m04"], method)
+                    self.assertEqual("n2d-p10-m08" in selected, five)
+                    self.assertEqual("n2d-p10-tpl-scene-5" in selected, five)
+
+            props = assemble(prop_design=True, prop_single=True, continuity_review=True)
+            self.assertIn("n2d-p10-tpl-prop-1", props)
+            self.assertNotIn("n2d-p10-tpl-prop-4", props)
+            for criterion in (r"同款[^。]*外观[^。]*实例[^。]*数量",
+                              r"未参与[^。]*原状态",
+                              r"接触[^。]*原持者",
+                              r"接稳[^。]*松手[^。]*归属[^。]*占手",
+                              r"中断[^。]*承托[^。]*落点"):
+                self.assertRegex(props["n2d-p10-m06"], criterion)
 
     def test_impact_source_scope_and_missing_baseline(self):
         import re
@@ -149,30 +150,20 @@ class P10Resources(unittest.TestCase):
             self.assertEqual([item["content"] for item in items if item["id"] == "n2d-p10-m07"], [method], tid)
 
     def test_visible_identity_decisions_reach_creation_and_review(self):
-        # Read the decisions, not the example's wording or the order of the rows.
-        def decisions(body):
-            table = {}
-            self.assertIn("|允许相似|共用身份母版|", body.replace(" ", ""))
-            for line in body.splitlines():
-                if line.startswith("|"):
-                    fields = [cell.strip() for cell in line.strip("|").split("|")]
-                    if len(fields) == 4 and fields[1] in ("是", "否"):
-                        self.assertNotIn(fields[0], table)
-                        table[fields[0]] = tuple(fields[1:3])
-            return table
-
-        expected = {"亲缘姐妹": ("是", "否"), "制服同僚": ("是", "否"),
-                    "不同个体扮作替身": ("是", "否"), "同人只换外衣": ("是", "是")}
         method = resource("n2d-p10-m02")["content"]
-        self.assertEqual(decisions(method), expected)
-        self.assertEqual(decisions(method.replace("平眉杏眼", "眉形相近")), expected)
+        for criterion in (r"不同[^。]*个体[^。]*相似[^。]*不共用[^。]*母版",
+                          r"难辨[^。]*保留相似[^。]*分别登记",
+                          r"出镜者[^。]*面貌[^。]*图外",
+                          r"同一[^。]*个体[^。]*换装[^。]*继承[^。]*母版",
+                          r"原板[^。]*无法[^。]*独立建母版"):
+            self.assertRegex(method, criterion)
         for key in ("N2D-P10-T03", "N2D-P10-T05"):
             for context in ({"character_board": "char-4"}, {"group_board": True},
                             {"character_board": "char-8", "identity_master_state": "planned"}):
                 with self.subTest(task=key, context=context):
                     rows = task(key, context=p10_context(key, context))["resources"]
                     body, = [r["content"] for r in rows if r["id"] == "n2d-p10-m02"]
-                    self.assertEqual(decisions(body), expected)
+                    self.assertEqual(body, method)
 
     def test_group_derivative_method_is_reachable_without_false_appearance_flag(self):
         import re
@@ -520,7 +511,7 @@ class P10Resources(unittest.TestCase):
         for rid, expected, terms in [
             ("n2d-p10-m09", source[start:split],
              ("光线的写法", "确认风格来源与适用媒介", "视觉执行基准（八项）",
-              "表演与动作执行基准（四项）", "白模：独立灰白", "二维水墨示范")),
+              "表演与动作执行基准（四项）")),
             ("n2d-p10-m02", source[split:],
              ("专业设计顺序", "核心主角", "常驻重要配角", "阶段性/单集功能角色",
               "群像角色", "群演/背景角色", "四格是人物身份母版", "八格是补充细节板",
@@ -529,6 +520,9 @@ class P10Resources(unittest.TestCase):
         ]:
             with self.subTest(resource=rid):
                 body = resource(rid)["content"]
+                if rid == "n2d-p10-m09":
+                    self.assertRegex(body, r"独立白模[^。]*灰白[^。]*排除[^。]*剧情光[^。]*纹理")
+                    self.assertRegex(body, r"二维水墨[^。]*不[^。]*真人皮肤摄影")
                 self.assertEqual(body, expected)
                 for term in terms:
                     self.assertIn(term, body)
