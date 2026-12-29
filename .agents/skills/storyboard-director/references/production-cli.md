@@ -29,7 +29,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config F
 
 当前独立文字编译入口支持 `compile image|preview|video|audio|package`。image复用九个锁定资产模板；preview按已确认面板映射逐页装配。既有template、storyboard及style-library入口保留。实际媒体生成不适用。
 
-制作命令输出JSON；0表示本次机械操作成功，1表示检查失败，2表示未决或无法完成。PARTIAL/UNVERIFIED不是通过；参数解析错误输出INVALID_ARGUMENTS JSON诊断；--help仍输出帮助文本。scope、input_versions及coverage按实际操作返回任务、资源、配置契约版本、剧本版本及检查覆盖计数；未登记版本不推测。当前任务定义已登记P0-B、`visual-asset-prompt-design`、`storyboard-development`、`shot-prompt-design`、`audio-editing-design`、`ai-production-prompt-development`任务；`storyboard-development`条件资源按复杂空间、动作复杂度和术法/VFX实际需求调用。`audio-editing-design`声音记录可通过共享项目查询索引；compile audio已支持基于显式`shot-prompt-design`/`audio-editing-design`引用生成文字声音提示词；compile package已支持基于`visual-asset-prompt-design`–`audio-editing-design`显式来源与目标映射生成`ai-production-prompt-development`文字交付视图。不得把机械结果当内容验收或自动推进依据。
+制作命令输出JSON；0表示本次机械操作成功，1表示检查失败，2表示未决或无法完成。PARTIAL/UNVERIFIED不是通过；参数解析错误输出INVALID_ARGUMENTS JSON诊断；--help仍输出帮助文本。scope、input_versions及coverage按实际操作返回任务、资源、配置契约版本、剧本版本及检查覆盖计数；未登记版本不推测。当前任务定义已登记P0-B、`visual-asset-prompt-design`、`storyboard-development`、`shot-prompt-design`、`audio-editing-design`、`ai-production-prompt-development`任务；`storyboard-development`条件资源依实际任务定义选择，如 N2D-P11-T03 按 style_fit 判断风格适配。独立动作与特效请求按横向路由调用。`audio-editing-design`声音记录可通过共享项目查询索引；compile audio已支持基于显式`shot-prompt-design`/`audio-editing-design`引用生成文字声音提示词；compile package已支持基于 P10 至 P13 的显式来源与目标映射生成`ai-production-prompt-development`文字交付视图。不得把机械结果当内容验收或自动推进依据。
 
 
 ## N2D-VIDEO-MODEL-CLI｜视频模型引用与统一读取
@@ -41,9 +41,14 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" video-check --co
 ```
 
 
-`compile video` / `video-check` 使用 `--config --workline --artifact --record` 时，在既有登记、引用、容量检查之后执行 `shot-prompt-design` 完整交付校验：从登记读取同 UNIT 的 video、wiring 和应交 previs 独立 MD/JSON 及有效豁免，校验九标题正文（STYLE 八项、PERFORMANCE 四项、时段光影五要素、逐镜时码/镜号/五项镜头头/画面主体·声音·台词、对白原文与 4.5/6 字/秒预算、固定图号、@图片N 别名与中文名一致、正文无阶段代号与流程转指、声线锁、画外/后期归属、白模入口与颜色身份）、固定八列接线表与逐镜人工预演。登记预演的 `compile preview` 也须反查同版真实投喂块与完整预期段集。成功时 `result.p12_contract` 返回结构摘要，previs_evidence 按段列版本、定位、页格数或豁免依据。按 shot-prompt-design/references/storyboard-previsualization.md#N2D-P12-M04 专业复核，未见图保留未评；缺文件、错误 locator/版本/摘要或任一结构失败直接返回 ERROR。该摘要只代表机械结构检查，不是专业语义或媒体验收。编译与登记最终正文共用 `validate_feed_translation`：依来源屏蔽正式对白后，检查阶段代号、内部字段、旧 @中文名（图N）锚点、空泛职责标签和“按既定设计就位”等流程转指（P12_LEGACY_ANCHOR_SYNTAX / P12_INTERNAL_STAGE_REFERENCE / P12_FEED_PLACEHOLDER / P12_FEED_PROCESS_LANGUAGE，gate P12-FEED-TRANSLATION）；别名只用同号 @图片N，不按上传顺序重编号。
+`compile video` / `video-check` 使用 `--config --workline --artifact --record` 时，在既有登记、引用、容量检查之后执行 `shot-prompt-design` 完整交付校验：从登记读取同 UNIT 的 video、wiring 和应交 previs 独立 MD/JSON 及有效豁免，校验九标题正文（STYLE 八项、PERFORMANCE 四项、时段光影五要素、逐镜时码/镜号/五项镜头头/画面主体·声音，段内对白内联于画面主体的发声拍，声音写同步声与后期接口，不另设台词栏、对白原文与 4.5/6 字/秒预算、固定图号、@图片N 别名与中文名一致、正文无阶段代号与流程转指、声线锁、画外/后期归属、白模入口与颜色身份）、固定八列接线表与逐镜人工预演。登记预演的 `compile preview` 也须反查同版真实投喂块与完整预期段集。成功时 `result.p12_contract` 返回结构摘要，previs_evidence 按段列版本、定位、页格数或豁免依据。按 shot-prompt-design/references/storyboard-previsualization.md#N2D-P12-M04 专业复核，未见图保留未评；缺文件、错误 locator/版本/摘要或任一结构失败直接返回 ERROR。该摘要只代表机械结构检查，不是专业语义或媒体验收。编译与登记最终正文共用 `validate_feed_translation`：依来源屏蔽正式对白后，检查阶段代号、内部字段、旧 @中文名（图N）锚点、空泛职责标签和“按既定设计就位”等流程转指（P12_LEGACY_ANCHOR_SYNTAX / P12_INTERNAL_STAGE_REFERENCE / P12_FEED_PLACEHOLDER / P12_FEED_PROCESS_LANGUAGE，gate P12-FEED-TRANSLATION）；别名只用同号 @图片N，不按上传顺序重编号。
 
-`task --config` 读取验证后的配置和存在的 `state.decisions`（先验证用户决策记录）；可选 `--workline` 必须与明确配置的工作线一致。`shot-prompt-design` 各任务及 P14-T04 读取 `production_spec.video_model`（进入 P12 前必须已登记，见 P0-B 契约），并核对 `--context` 中的 `model_adapter`。路径未登记、未授权或模型未注册时 task 返回 NEEDS_DECISION，按模型引用契约核来源。无配置的 `task N2D-P11-T04` 必须通过 `--decisions DECISIONS_JSON` 提供决策数组（或 `{decisions:[...]}`）；仅 `--context` 的布尔值不是确认证据。其他任务不装配模型能力。编译与检查的 `--config`、`--workline` 必须成对提供，生成段 scope 必须属于该项目及工作线；只在本次内存输入中继承模型，随后才作容量与正文检查。独立任务和独立生成段保留原有显式 model_adapter、segment.model_key 接口。
+用 `task --config` 先验证配置和已有 `state.decisions`。`--workline` 如指定须与明确配置的工作线一致。下列任务解析 `production_spec.video_model` 并核对 `--context` 的 `model_adapter`。进入 P12 前须登记模型，路径未登记、授权无效或模型未注册时返回 NEEDS_DECISION，按模型引用契约核来源，不静默改用其他模型。
+
+- `shot-prompt-design` 各任务及 `ai-production-prompt-development` 的 N2D-P14-T04 均解析。
+- `ai-production-prompt-development` 的 N2D-P14-T03 按 `review_target` 判断。video 必须解析，all 在项目启用 P12 或显式提供 model_adapter 时解析。image、audio 不装配视频能力。
+
+无配置的 `task N2D-P11-T04` 必须通过 `--decisions DECISIONS_JSON` 提供决策数组（或 `{decisions:[...]}`），仅 `--context` 的布尔值不是确认证据。编译与检查的 `--config`、`--workline` 必须成对提供，生成段 scope 必须属于该项目及工作线。只在本次内存输入中继承模型，再作容量与正文检查。独立任务和独立生成段保留显式 model_adapter、segment.model_key 接口。
 
 三入口共用 adapter_selection 的 key、status 与 sources。项目 confirmed 或旧默认引用核 decision_id。受控默认引用核 policy_ref 和 authorization_id，来源为 project_default_execution_path。详见 N2D-VIDEO-MODEL-REFERENCE。不重复选模。相同显式来源并列，不同返回 VIDEO_MODEL_CONFLICT。任务返回注册能力，编译及检查只带来源和容量结果。按 scope 和 input_versions.project_config_sha256 复核，不覆盖配置。
 
@@ -104,7 +109,7 @@ readiness.scope 标识项目、阶段、工作线与阶段修订，resume 记录
 
 任何新写成 accepted 的阶段都先按真实登记记录重算门禁：`update-state` 用候选状态重跑该阶段检查及其已 accepted 上游，staged publish 在临时发布副本中重跑同一入口；任何非 PASS 检查返回 `ACCEPTANCE_GATE_FAILED` 且不写状态。`state.decisions` 每条记录必须有 decision_id、key、value、scope、source=user、evidence、带时区的 decided_at 与 revision；同作用域同键按 decided_at 取最新（制作规格逐字段，同刻冲突待核），值变为空/`withdrawn` 即撤回。`video_model`、`scope/production_requirements/authorization` 与 `storyboard_artifact` 都从这些记录取值；证据字段不能由默认、推测或“继续”代填。
 
-`storyboard_artifact` 的 `value=false` 只确认文字分镜，不增加附件。另行委托的专项保留在同一决定对象的 selections 中。`value=true` 时 `value` 必须是 `{storyboard_artifact:true, basis:"user_confirmed"|"user_delegated", selections:[{selection_kind, scope_refs:[{kind,id}]}]}`；每个已登记分类型面板的 `panel_coverage.decision_ref` 必须等于该 decision_id，`basis` 必须等于已确认 basis，专项范围须逐项匹配。生产板从场稿完整源镜推导应交格，实际组板从视频执行计划推导，逐格复验正文，剧情格逐场核销，不能只交所选子集。决策 scope 可含 `revision`；它与当前 P11 阶段 revision 不符，或同 key 出现更晚的撤回记录时，旧确认失效。
+`storyboard_artifact` 旧布尔 false 仅免生产板，不免终稿人工预演。明确关闭两板用同一 value 对象 `{storyboard_artifact:false, final_previs:false}`。单板选择、逐段例外及专项 selections 分别核授权范围和版本。启用时在对象中记 `storyboard_artifact:true`、`basis`（`user_confirmed` 或 `user_delegated`）和非空 `selections`，每项记录 selection_kind 和 scope_refs 中的 kind、id。未指定 final_previs 时仍须终稿预演。每个已登记分类型面板的 `panel_coverage.decision_ref` 必须等于该 decision_id，`basis` 必须等于已确认 basis，专项范围须逐项匹配。生产板从场稿完整源镜推导应交格，实际组板从视频执行计划推导，逐格复验正文，剧情格逐场核销，不能只交所选子集。决策 scope 可含 `revision`；它与当前 P11 阶段 revision 不符，或同 key 出现更晚的撤回记录时，旧确认失效。
 
 ### 分集建档
 

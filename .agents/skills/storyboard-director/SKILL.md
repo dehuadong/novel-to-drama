@@ -1,6 +1,6 @@
 ---
 name: storyboard-director
-description: 统筹用户已授权剧本的 P10—P14 AI影视制作提示词开发，包括视觉资产、导演分镜、七个P11横向专业包（含DIR导演叙事）、镜头/生成段提示词、声音剪辑及最终覆盖审查验收。适用于制作项目独立初始化、直接接收外部只读剧本、阶段路由、局部修订、制作域跨专业回退与验收协调。
+description: 统筹用户授权剧本的 P10—P14 制作提示词开发。适用于只读剧本接入、独立初始化、阶段调度、七个横向专业直达、局部修订、跨阶段恢复、质检与交付验收协调。
 ---
 
 # N2D-ENTRY-STORYBOARD-DIRECTOR｜导演分镜提示词总控（storyboard-director）
@@ -9,15 +9,9 @@ description: 统筹用户已授权剧本的 P10—P14 AI影视制作提示词开
 
 ## 唯一职责边界
 
-本技能是 `visual-asset-prompt-design`—`ai-production-prompt-development` 制作提示词开发的独立总控入口，负责本项目初始化、专业技能协调、状态管理与成果验收。
+`storyboard-director` 独立管理制作项目的身份、范围、授权和状态。按阶段路由组织专业协作、跨阶段恢复、独立机械总审与交付。由用户决定是否签收。
 
-- `visual-asset-prompt-design`：`visual-asset-prompt-design`
-- `storyboard-development`：唯一整场导演协调入口，负责专业委托、采用与整场交付。
-- `shot-prompt-design`：`shot-prompt-design`
-- `audio-editing-design`：`audio-editing-design`
-- `ai-production-prompt-development`：`ai-production-prompt-development`（阶段验收技能，不是总控）。
-
-用户明确指定的剧本文件作为只读制作输入，可以是仓库内文件或外部文件。输入必须明确路径、版本及适用范围。
+用户明确指定的剧本文件作为只读制作输入，可以是仓库内文件或外部文件。输入必须明确路径、版本及适用范围。正式对白以同版原文为准，不自行改写。
 
 ## 启动与恢复
 
@@ -28,7 +22,7 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 - `references/production-project.schema.json`
 - `references/production-state.schema.json`
 
-独立机械入口为 `scripts/production.py`，使用方法见 `references/production-cli.md`。配置、状态和任务/资源注册表由本技能持有。初始化默认 dry-run，用户确认后显式 apply。`visual-asset-prompt-design`—`ai-production-prompt-development` 通过规范阶段技能入口及独立制作 CLI 执行。
+独立机械入口为 `scripts/production.py`，命令见 `references/production-cli.md`。配置、状态及任务和资源注册表由本技能持有。
 
 ## N2D-ENTRY-P0B｜P0-B：制作项目独立初始化
 
@@ -38,13 +32,17 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 ### N2D-P0B-T02：确认制作范围、规格与授权
 
-启用分镜先定两板。取同项目、工作线和版本的 storyboard_artifact 决定，说明每段生产板供编写、每段终稿预演供人工反查，推荐启用。无有效选择保留 NEEDS_DECISION 和 open_questions，允许无关建档，禁止把沉默或“继续”记作关闭。已确认则逐集引用同一决定。旧 false 只免分镜生产板。用户明确关闭两板时沿用同一 value 对象记 storyboard_artifact:false 和 final_previs:false。局部改选限获准单元和段，编排生成段时核逐段例外。立项第三节按已知时长除以模型上限向上取整，仅给段数下界，未知写原因。另算字符批次。登记段缝策略、适用范围及已有约束。第五节列两板、逐场剧情格与逐格消费的到期点，第六节列检查，第七节留续跑位置。
+启用分镜时分别推荐两板。生产板按全场源镜与相位推导应交格，逐场核剧情格。按镜头在真实生成段中的出现关系组板，默认逐段对照同版投喂终稿做人工预演。
 
-确认启用阶段、工作线及授权。分别确认成片画幅（9:16、16:9 或自定）和视觉表现形式（默认展示真人写实，另有二维、三维、混合）。两项均须用户明确选择；已有有效决定直接继承。只答画幅、沉默、题材或授权全流程都不能代选。未答留待决，不写默认值。建项不问发布平台、时长或模型。继承既定执行路径。不把风格设为建项必答项；已有确认风格登记来源，否则交 P10-T02 推荐并由用户确认。
+逐集复用同项目、工作线和版本的 storyboard_artifact 决定。无有效选择留 NEEDS_DECISION 和 open_questions，允许无关建档。沉默或“继续”不表示关闭。旧 false 只免生产板。明确关闭两板才在同一 value 记 storyboard_artifact:false 和 final_previs:false。单板改选、专项及例外按授权逐段核，撤回或换版重核。
 
-场景方案单独确认。先读 visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04，对照剧本说明普通单景、五视图与站位分离、实景轴测融合分别解决什么。沿用有明确含义的有效选择，保留用户原话。选择序号、已有图片、询问可行性或“继续”不足以改选。全片决定写回立项规格，局部决定只覆盖获准的工作线、场景与几何版本。未决只暂停相关选图，先做不受影响的资产。
+立项第三节依公共交付契约估段数下界，时长未知写原因。另算字符批次，登记段缝策略、范围和约束。第五节列两板、剧情格和逐格消费到期点，第六节列检查，第七节留续跑位置。
 
-在现有 decisions 记 key=scene_scheme，value 为 single、separate、fused 或明确委托的 delegated。scope 从 project 到 workline，再到 scene_id 与 geometry_revision，局部两项成对填写。换版重核。明确要求纯白模时选 separate。委托时按空间事实记录取舍，未获授权或同范围决定冲突时只问影响生产的差异。场景方案不改变成片画幅或故事板决定。
+核阶段、工作线和授权。成片画幅（9:16、16:9 或自定）和表现形式（默认展示真人写实，另有二维、三维、混合）两项均须用户明确选择。继承有效决定，未答留待决，不写默认值。沿用执行路径，不问平台、时长或模型。不把风格设为建项必答项。登记已确认来源，缺时由 `visual-asset-prompt-design` 盘点后推荐并取得用户确认。
+
+场景单独决定，不改变画幅或两板。先读 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04`，按剧本说明普通单景、五视图与站位分离、实景轴测融合的用途。沿用有效选择并保留原话。序号、已有图片、询问或“继续”不足以改选。未决只暂停相关选图。
+
+在 decisions 记 scene_scheme。全片写回立项规格，scope 从 project 到 workline，局部须成对指定 scene_id 和 geometry_revision。换版重核。每个空间版本只选 single、separate、fused 之一，明确委托才记 delegated 并依空间事实说明取舍。纯白模用 separate，融合不默认追加白模，不因槽位不足改选。缺授权或同域冲突只问影响生产的差异。
 
 ### N2D-P0B-T03：规划制作目录与初始文件
 
@@ -56,49 +54,39 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 ### N2D-P0B-T05：独立初始化交付
 
-按 references/production-cli.md 的初始化命令核预览，用户确认后才 apply。交付配置、状态、输入、目录和下一入口。仅授权建档可保留待决。恢复按 readiness 补缺后返回原任务，不重问有效决定。
+按 references/production-cli.md 的初始化命令先 dry-run，用户确认同一 preview-id 后才显式 apply。交付配置、状态、输入、目录和下一入口。仅授权建档可保留待决。恢复按 readiness 补缺后返回原任务，不重问有效决定。
 
 获准开工时必须按 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 核集目，按 references/production-cli.md 的分集建档步骤运行 scripts/audit_contract.py --init。首集也单独建档。回读七节立项包、集档及总索引，未核项保留，回原任务。
 
-恢复、阶段收口、单集或全片验收及指定导出时，必读 references/production-cli.md#N2D-TASK-DELIVERY-AUDIT 的独立总审步骤。按授权集序核同版实物与跨集承接，回补复验后返回原定位。未指定导出时原位交付。
+恢复、阶段收口、单集或全片验收及指定导出时，除预算核销外，另读 `references/production-cli.md` 的「独立总审、跨集复验和离线交付」。按授权集序核同版实物与跨集承接，回补复验后返回原定位。未指定导出时原位交付。
 
 ## P10—P14 阶段路由
 
 | 阶段 | 专业技能/责任方 | 入口 | 主要交付 |
 |---|---|---|---|
-| P10 | `visual-asset-prompt-design` | `N2D-ENTRY-P10` | 视觉风格、人物/场景/道具/特效资产提示词 |
-| P11 | `storyboard-development`（唯一整场协调）+ `director-narrative-design`（横向叙事专业） | `N2D-ENTRY-P11` / `N2D-ENTRY-P11-DIR` | 导演叙事依据、整场节拍、逐镜分镜、空间/世界状态及按范围确定的故事板 |
-| P12 | `shot-prompt-design` | `N2D-ENTRY-P12` | 生成段、时间轴、参考素材接线和视频提示词 |
-| P13 | `audio-editing-design` | `N2D-ENTRY-P13` | 配音、环境/动作声、音乐、声桥及剪辑设计 |
-| P14 | `ai-production-prompt-development` | `N2D-ENTRY-P14` | 覆盖、连续性、引用展开、冲突审查与交付验收 |
+| P10 | `visual-asset-prompt-design` | `N2D-ENTRY-P10` | 风格、人物身份、场景、道具及静态特效供分镜和视频引用 |
+| P11 | `storyboard-development`（唯一整场协调）+ `director-narrative-design`（横向叙事专业） | `N2D-ENTRY-P11` / `N2D-ENTRY-P11-DIR` | 整合专业成果，交付节拍、源镜、表演、切点、连续状态、续接许可和获准生产板 |
+| P12 | `shot-prompt-design` | `N2D-ENTRY-P12` | 按续接许可排实际段界、模型时间轴、素材接线和段内同步对白与声音，交视频提示词及终稿人工预演 |
+| P13 | `audio-editing-design` | `N2D-ENTRY-P13` | 固定声线与声音身份供分镜和视频提前使用，按实际段设计后期配音、环境、拟音、音乐、声桥和混音 |
+| P14 | `ai-production-prompt-development` | `N2D-ENTRY-P14` | 只做覆盖、连续性、展开、冲突和交付审查，复核九项依据和六节交付，提交候选结论 |
 
-### P11 请求分流
+### 按请求选择入口
 
-整场或跨镜整合交 `storyboard-development`。明确的专业请求直达专业入口，不先跑阶段链。对象不明时查 `references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING`。先核已有结果，只有独立缺口才另行委托。普通咨询按给定材料处理，无需项目配置，不作正式登记。
+普通咨询凭所给材料直达专业，不要求建项或登记。整场取舍和跨镜整合交 `storyboard-development`。明确的专业请求直接调用完整技能名，锚点只定位，不替代技能调用。先采用已有成果，仅为独立缺口另行委托。
 
-### 路由执行规则
+正式项目先查当前状态、最近交付与同版产物，定位对象和范围，区分新建、阶段执行、局部修订、诊断审查与恢复。结果描述或混合请求按 `references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 判修改层和责任方。只查原因不改源，只改表达留在原产物，改事实须核授权。仅在歧义影响归属或授权时澄清，不要求内部编号。
 
-先依据当前状态、已有产物和最近交付定位用户指代的实际对象及版本，再判断其要求改变或判断的对象，不以“视角、情绪、节奏、镜头”等孤立关键词触发专业包。叙事焦点/观众知识/信息揭示/观众情绪张力/宏观叙事时间与空间/视觉母题含义/类型媒介叙事/VO-OS叙事功能归 DIR；摄影机观察位置、焦点、构图归 CAM；人物情绪与可见表演归 ACT；镜间组接和实际切点归 EDIT；真实空间站位与行动路径归 BLOCK；静态资产身份归 `visual-asset-prompt-design`；正式台词事实归用户明确指定的正式剧本及版本；声音实现归 `audio-editing-design`；生成段编译归 `shot-prompt-design`。混合问题按责任事实拆分，可并行路由并共享正式剧本定位。
+共享同版事实，正式横向委托按单个活动实例执行。容量不足先由 `shot-prompt-design` 重排，涉及源镜或发声窗口回分镜。登记错误核实际记录。涉及上游设计错误的局部修订先修专业事实源，由获准的责任方更新实际版本、验收状态和依赖，只复验受影响下游，回原任务及位置。
 
-1. 先判定任务是新建、完整阶段执行、局部修订、诊断审查、专业事实回退或既有成果恢复。
-2. 只读取本制作项目配置、制作状态、用户授权剧本输入和本轮必要的上游资产/分镜成果。
-3. 按事实源路由：`visual-asset-prompt-design`资产身份归`visual-asset-prompt-design`；导演节拍、空间、表演、摄影、动作及分镜状态归 `storyboard-development` 或对应横向技能；续接许可归 storyboard-development，实际段界、模型时轴与视频提示词归`shot-prompt-design`；独立后期声音归`audio-editing-design`；`ai-production-prompt-development`只做覆盖、连续性、展开、冲突和交付审查。
-4. 调用规范技能名并进入指定阶段入口；专业任务调用对应专业技能入口。锚点只定位，不替代技能调用。
-5. 局部修订先修专业事实源，再依据真实引用关系复核受影响下游；不机械重跑整个制作阶段。
-6. `ai-production-prompt-development`发现上游事实错误时，返回产生该事实的专业技能修正；`ai-production-prompt-development`不覆盖或重写上游专业决策。
-7. 更新本制作状态中的实际产物版本、验收状态和受影响依赖。
-
-**从结果描述定位修改层。** 用户以“故事板不对、情绪不够、镜头太平、光影没层次”等结果或感受提出问题或要求时，正式项目先读取当前制作状态和已有产物，确定指代的场、镜、相位、面板、生成段及版本，再判断是诊断、改表达还是改专业事实。只诊断或“先看看/为什么”只读；改表达留在该产物所属阶段，不改已批准的设计事实；改导演、摄影、表演、调度、剪辑、动作或状态事实才进入对应专业技能的授权修订。不能凭孤立词直接定专业，也不凭一句评价重做整场。能从状态或产物确定的对象、版本和未提及范围不重复问；对象或修改层歧义会影响专业或授权时，才问用户可识别的对象、范围、保留项，不要求内部编号。专业入口可直接受理，不要求先回总控。
-
-开工时确定两板，进入分镜交付前再按 `storyboard-development/SKILL.md#N2D-P11-T04` 的「交付范围先确认」流程读取已有用户决定；无决定时推荐并等待确认，未决保留在现有 `open_questions`，不得默认 `storyboard_artifact=false` 跳过。确认后只装配所选范围，交付时核对决定依据；总控不另设选择稿。
+交付前按 `storyboard-development/SKILL.md#N2D-P11-T04` 的「交付范围先确认」复核已有决定及依据。只装配获准范围，未决不得默认 `storyboard_artifact=false` 跳过，不另设选择稿。
 
 ## 状态与验收
 
-正式项目实际执行专业任务时，按 [横向调用契约](references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT) 核现有实例、许可、证据及恢复。已在同次委托读全的同版契约直接复用，不重复附给专业。
+正式项目实际执行专业任务时，按 [横向调用契约](references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT) 核现有实例、许可、证据及恢复。同次委托已读全且上下文仍可用的同版公共契约直接复用。独立执行、跨会话、条件或版本变化时重核，缺什么补读什么。
 
 制作配置和状态分别使用 `production-project.json`、`production-state.json`，Schema 见本技能 references。阶段状态采用 `pending`、`in_progress`、`blocked`、`ready_for_review`、`accepted`；内容审查状态独立记录。机械检查不等于专业内容审查或用户验收。
 
-`visual-asset-prompt-design`—`ai-production-prompt-development` 只交付文字提示词、参考素材规划和必要的提示词展开稿；不声称实际生成图像、视频或音频。模型参数只采用用户确认或已核实的能力资料，未确认字段留空，不得以旧 CLI 能力推断实际平台能力。
+制作工作线只交付文字提示词、参考素材规划和必要的提示词展开稿；不声称实际生成图像、视频或音频。模型参数只采用用户确认或已核实的能力资料，未确认字段留空，不得以旧 CLI 能力推断实际平台能力。
 
 ## 禁止事项
 

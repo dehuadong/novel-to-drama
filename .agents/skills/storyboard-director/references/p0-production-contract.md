@@ -1,6 +1,6 @@
 # P0-B：导演分镜提示词独立初始化契约
 
-本契约只属于 storyboard-director，适用于 `visual-asset-prompt-design`—`ai-production-prompt-development`。
+本契约属于 `storyboard-director`，适用于 P10—P14 制作工作线。
 
 ## 剧本输入契约
 剧本是只读制作内容输入。必须由用户明确指定可读文件路径、修订/版本标识和适用范围。项目外文件标记 external_read_only: true。只读输入不得被本技能修改。
@@ -8,10 +8,10 @@
 ## 配置与状态
 - 配置：制作根下 production-project.json，符合 production-project.schema.json。
 - 状态：制作根下 production-state.json，符合 production-state.schema.json。
-- 两个文件只描述 `visual-asset-prompt-design`—`ai-production-prompt-development`。
+- 两个文件只描述本制作项目。
 - 制作根由用户明确确认。
 
-按 SKILL.md 的 N2D-P0B-T01—T05 执行。先生成 dry-run 内容，展示剧本输入引用、版本、只读属性、制作规格、启用阶段、输出目录和状态初始值；用户确认后才创建。已有文件必须先读取、比较和合并；不得覆盖或伪造 accepted 状态。
+按 SKILL.md 的 N2D-P0B-T01—N2D-P0B-T05 执行。先生成 dry-run 内容，展示剧本输入引用、版本、只读属性、制作规格、启用阶段、输出目录和状态初始值；用户确认后才创建。已有文件必须先读取、比较和合并；不得覆盖或伪造 accepted 状态。
 
 ## 用户确认与恢复
 
@@ -30,7 +30,7 @@
 
 ## P0-B 与 P10 风格职责边界
 
-P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格，不执行 `visual-asset-prompt-design` 视觉风格专业选型，不把风格列为建项必答项。项目已有 confirmed 风格时只登记其来源供下游继承；没有 confirmed 风格时不在初始化阶段追问。P10-T01 先提取剧本与资产视觉需求，P10-T02 才执行正式风格分析、检索、适配和推荐，并向用户确认后才写 confirmed。推荐完成后须在 P10-T02 取得用户明确采纳、另选或授权代选；只确认画幅、授权全流程或未回复都不等于确认风格。推荐未确认时保留 recommended／待确认，不作为已确认基准供下游锁定。
+建项不要求风格选型。已有 confirmed 风格只登记来源，否则由 `visual-asset-prompt-design` 先盘点剧本与资产需求（`visual-asset-prompt-design/SKILL.md#N2D-P10-T01`），再分析、检索、适配并推荐（`visual-asset-prompt-design/SKILL.md#N2D-P10-T02`）。推荐后须取得用户明确采纳、另选或授权代选才写 confirmed。只确认画幅、授权全流程或未回复均保留 recommended／待确认，下游不得锁定。
 
 ## N2D-VIDEO-MODEL-REFERENCE｜已有视频模型引用
 
@@ -99,7 +99,7 @@ SC 为六位稳定正整数，镜为 SC000001-SH0001，段为 SEG000001，UNIT �
 
 分集登记的开工七节是建档时点的基准。后续按任务在同一集档的“任务契约与核销历史”追加预算、义务、专业依据、实际定位及失败复验。查看对应任务最新回执，同时保留历次未交对象。未展开、未执行、只做局部检查或未作专业判断均不得宣布整集完成。
 
-跨集总审必须先读 ai-production-prompt-development / N2D-P14-M05。用获准顺序取前集最后一段和后集第一段，从各自的实稿核姿态、持物、位置和声音。后集集档受控区外单独一行写 `跨集复核 · ` 后接一个单行 JSON 对象，沿用 continuity_review.pairs 的单对结构。from_ref、to_ref 指两段同版登记。exit、entry 分别摘录两段实际出口、入口原文，text_evidence 解释承接，wiring_evidence 指明两端接线，allowed_changes 列获准差异。按实际切法、声桥和专业判断填写 kinds、sound_bridge、judgment。仅单集授权时标记边界未核，不开邻集。专业人员复核差异有无依据，逐字命中不能代替连续性判断。
+跨集总审必须先读 `ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M05`。用获准顺序取前集最后一段和后集第一段，从各自的实稿核姿态、持物、位置和声音。后集集档受控区外单独一行写 `跨集复核 · ` 后接一个单行 JSON 对象，沿用 continuity_review.pairs 的单对结构。from_ref、to_ref 指两段同版登记。exit、entry 分别摘录两段实际出口、入口原文，text_evidence 解释承接，wiring_evidence 指明两端接线，allowed_changes 列获准差异。按实际切法、声桥和专业判断填写 kinds、sound_bridge、judgment。仅单集授权时标记边界未核，不开邻集。专业人员复核差异有无依据，逐字命中不能代替连续性判断。
 
 补登资产与承接表时，原资产和来源定位均写可回查图号，段镜填实际生成段 ID 或镜号。核原身份和受影响段的接线，仅把确有依据的状态变化带到生效单元。按 references/production-cli.md#N2D-TASK-DELIVERY-AUDIT 重算，保留原失败和修复依据。
 

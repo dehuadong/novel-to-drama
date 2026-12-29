@@ -101,7 +101,9 @@ class StyleConfirmationGuardTests(unittest.TestCase):
         self.assertIn("推荐不等于确认", protocol)
         self.assertIn("不得写 `confirmed`", protocol)
         self.assertIn("用户只确认画幅、只授权执行全流程、未回复或没有反对，不等于确认视觉风格", skill)
-        self.assertIn("推荐完成后须在 P10-T02 取得用户明确采纳", p0b)
+        self.assertIn("visual-asset-prompt-design/SKILL.md#N2D-P10-T02", p0b)
+        self.assertRegex(p0b, r"推荐.*明确采纳.*另选.*授权代选.*才写 confirmed")
+        self.assertRegex(p0b, r"未回复.*recommended.*不得锁定")
         self.assertNotIn("推荐本身不得触发 NEEDS_DECISION", skill)
         self.assertNotIn("用户没有要求参与选型时，先给出首选和专业依据，再继续完成风格基准", protocol)
 
