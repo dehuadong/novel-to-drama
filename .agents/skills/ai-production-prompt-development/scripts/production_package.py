@@ -191,7 +191,9 @@ def validate_continuity_review(review, catalog, scope):
                 if payload.get("from_span") != from_ref.get("record_id") or payload.get("to_span") != to_ref.get("record_id"):
                     diagnostics.append(pair_error("BOUNDARY_SOUND_BRIDGE_BROKEN", f"{loc}.sound_bridge.edit_link_ref", "edit_link endpoints differ from pair"))
                 from production_audio import bridge_structure_errors
-                if bridge_structure_errors(payload):
+                # P13 also permits ordinary edits without a bridge and explicit hard cuts.
+                actual = payload.get("bridge")
+                if not isinstance(actual, dict) or actual.get("mode") == "hard_cut" or bridge_structure_errors(payload):
                     diagnostics.append(pair_error("BOUNDARY_SOUND_BRIDGE_BROKEN", f"{loc}.sound_bridge.edit_link_ref", str(pair_id)))
     for left, right in expected:
         count = seen.get((left, right), 0)
