@@ -103,7 +103,7 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
             read(SKILLS / "storyboard-director/references/resource-registry.json"))["resources"]}
         self.assertEqual(registry["n2d-p11-m08"]["path"], "storyboard-development/references/storyboard-and-previs.md")
         self.assertEqual(registry["n2d-p11-tpl-panel"]["path"], "storyboard-development/references/storyboard-and-previs.md")
-        for name, version in (("m08", "5"), ("tpl-panel", "3"), ("m07", "5"),
+        for name, version in (("m08", "6"), ("tpl-panel", "4"), ("m07", "5"),
                               ("m09", "6"), ("tpl-space", "3"), ("tpl-state", "2"),
                               ("tpl-shot", "4"), ("world-state-contract", "2"), ("board-scope", "2")):
             row = registry["n2d-p11-" + name]
@@ -144,11 +144,13 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
             self.assertEqual(method.count(panel), 1)
             if name == "N2D-P11-CAM-T02":
                 self.assertNotIn("n2d-p11-tpl-panel", texts)
-            example = method.split("### 映射复核", 1)[1]
-            self.assertIn("局部", example)
-            self.assertIn("逐格", example)
-            self.assertRegex(example, r"source_refs.*同一长镜.*递出相位.*接稳相位")
-            self.assertRegex(example, r"缺接触相位引用.*不能交付.*重取原格.*前格.*后格")
+            mapping = method.split("### 映射复核", 1)[1]
+            self.assertIn("同镜多格", mapping)
+            self.assertRegex(mapping, r"生产板.*occurrences.*所属镜.*时点.*相位.*覆盖")
+            self.assertRegex(mapping, r"动作专项.*已选相位.*逐格.*source_refs.*相位所属镜")
+            self.assertRegex(mapping, r"只引源镜.*(?:不能|不得|不可)代替.*相位")
+            self.assertRegex(mapping, r"漏引.*错引.*授权.*修正映射.*保留正确源稿")
+            self.assertRegex(mapping, r"重取原格.*相邻格.*动作.*状态.*复验.*下游")
 
     def test_registered_guidance_in_tasks_and_standalone_templates(self):
         def assembled(name, **context):
