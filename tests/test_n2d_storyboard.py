@@ -52,6 +52,45 @@ class StoryboardResourceTests(unittest.TestCase):
             "style_fit": True})["resources"]}
         self.assertTrue({"n2d-p10-m09", "style-fit", "style-translation"} <= t3_style)
 
+    def test_space_trigger_method_and_approved_entry_are_distinct(self):
+        def assembled(number, **context):
+            rows = task(f"N2D-P11-T0{number}", context=context)["resources"]
+            return {r["id"]: r["content"] for r in rows}
+
+        scene = assembled(1)
+        check = scene["n2d-p10-white-check"]
+        for n in range(1, 8):
+            self.assertIn(f"WB0{n}", check)
+        for term in ("WB01—WB07", "trigger_codes", "required", "同轴反打", "N2D-P11-TPL-SHOT"):
+            self.assertIn(term, scene["n2d-p11-t01"])
+        for enabled in (False, True):
+            space = assembled(2, complex_space=enabled)
+            self.assertEqual(space["n2d-p10-white-check"], check)
+            for key in ("n2d-p10-m08", "n2d-p10-white-fixed", "n2d-p10-tpl-white-block"):
+                self.assertEqual(key in space, enabled)
+            self.assertRegex(space["n2d-p11-t02"], r"融合[^。]*true")
+            self.assertRegex(space["n2d-p11-t02"], r"方法复核[^。]*不授权")
+        shot = resource("n2d-p11-tpl-shot")["content"]
+        layout = resource("n2d-p11-tpl-space")["content"]
+        for n in (4, 5):
+            for enabled in (False, True):
+                texts = assembled(n, storyboard_artifact=enabled)
+                self.assertIn("N2D-P11-TPL-SHOT", texts[f"n2d-p11-t0{n}"])
+                for template in (shot, layout, resource("n2d-p11-tpl-state")["content"]):
+                    self.assertEqual(texts["n2d-p11-m07"].count(template), 1)
+                self.assertIn("同版", texts["n2d-p11-world-state-contract"])
+        self.assertRegex(shot, r"separate[^。]*WHITE-EMPTY[^。]*WHITE-BLOCK[^。]*white_block")
+        self.assertRegex(shot, r"fused[^。]*同版[^。]*SCENE-FUSED[^。]*scene_layout[^。]*免同用途")
+        self.assertIn("纯白模不得替代", shot)
+        self.assertRegex(shot, r"白模栏[^。]*未触发[^。]*图号")
+        review = assembled(5)["n2d-p11-t05"]
+        self.assertRegex(review, r"entry_white_ref[^。]*entry_layout_ref[^。]*互斥")
+        for term in ("同入口复用", "几何版本", "换手"):
+            self.assertIn(term, layout)
+        entry = assembled(4, storyboard_artifact=False)["n2d-p11-t04"]
+        self.assertIn("错绑只修引用", entry)
+        self.assertRegex(entry, r"按权限调用 `visual-asset-prompt-design`[^。]*#N2D-P10-T04[^。]*#N2D-P10-T05[^。]*回原镜")
+
     def test_scene_inputs_and_budget_reach_their_task_slices(self):
         def assembled(number, **context):
             return {r["id"]: r["content"] for r in task(f"N2D-P11-T0{number}", context=context)["resources"]}
