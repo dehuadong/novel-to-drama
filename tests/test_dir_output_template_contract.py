@@ -54,7 +54,10 @@ class DirOutputTemplateContractTests(unittest.TestCase):
         self.assertIn("感知渠道", parts["n2d-p11-dir-m02"])
         self.assertIn("最早可推知", parts["n2d-p11-dir-m03"])
         output = parts["n2d-p11-dir-output-templates"]
-        self.assertRegex(output, "读清原句.*只见纸背.*辨认.*交包")
+        # Check what each observer can perceive and when a reaction is justified.
+        self.assertRegex(output, r"观众[^。]*(?:辨认|看清|读清|识别)")
+        self.assertRegex(output, r"(?:站位|遮挡|光线|视野)[^。]*(?:人物|角色)[^。]*(?:能否|是否|可见|看不见)")
+        self.assertRegex(output, r"(?:辨认|看清|读清|识别)[^。]*(?:再|才|随后)[^。]*(?:反应|回应)")
         self.assertIn("出口状态", output)
         self.assertNotIn("n2d-p11-dir-m10", parts)
         self.assertNotIn("production-delivery-contract", parts)
