@@ -1248,6 +1248,13 @@ class ResourceTests(unittest.TestCase):
                     self.assertEqual(key in texts, target in ("all", kind))
                 for term in ("single", "separate", "fused", "取声范围", "独立取出", "辅助平面图不能自动替代"):
                     self.assertIn(term, texts["n2d-p14-m03"])
+        # A project-wide review inherits the P12 requirement even without an explicit adapter.
+        project = {"scope": {"enabled_phases": ["P14"]}, "production_spec": {}}
+        self.assertNotIn("adapter_selection", task(tid, project_config=project, context={"review_target": "all"}))
+        project["scope"]["enabled_phases"].insert(0, "P12")
+        with self.assertRaises(ConfigError) as missing_model:
+            task(tid, project_config=project, context={"review_target": "all"})
+        self.assertEqual(missing_model.exception.code, "NEEDS_DECISION")
         with self.assertRaises(ConfigError) as bad:
             task(tid, context={"review_target": "bad"})
         self.assertEqual(bad.exception.code, "INVALID_CONTEXT")
@@ -1296,8 +1303,9 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("预算", budget)
         self.assertNotIn("--export", budget)
         init = task("N2D-P0B-T05")["resources"][-1]["content"]
-        heading, = re.findall(r"`references/production-cli[.]md` 的「([^」]+)」", init)
-        audit = extract(cli, None, heading=heading)
+        headings = re.findall(r"`references/production-cli[.]md` 的「([^」]+)」", init)
+        self.assertEqual(len(headings), 1)
+        audit = extract(cli, None, heading=headings[0])
         for term in ("audit_contract.py", "--all", "--export", "跨集", "离线"):
             self.assertIn(term, audit)
         review = resource("n2d-p14-m05")
