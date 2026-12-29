@@ -20,21 +20,35 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
         text = read(SKILLS / "storyboard-development/SKILL.md")
         block = resource("n2d-p11-t04")["content"]
         self.assertIn(block, text)
-        for phrase in (
-            "交付范围先确认", "同工作线、批次、场次", "P0-B 只继承用户明确提出的要求",
-            "历史缺件、旧布尔值、沉默或缺参数都不是", "纯诊断不重开交付选择",
-            "生产故事板", "剧情推演格", "人工预演附件", "逐镜线稿卡", "动作专项预演",
-            "即使推荐只交文字也要请用户确认", "明确授权你代选", "open_questions",
-            "NEEDS_DECISION", "只执行确认的类型和范围", "核对决定、文件内来源并集",
-        ):
-            with self.subTest(phrase=phrase):
-                self.assertIn(phrase, block)
         self.assertLess(block.index("交付范围先确认"), block.index("storyboard-and-previs.md#N2D-P11-M08"))
+        self.assertIn("N2D-P11-BOARD-SCOPE", block)
+        for phrase in ("纯诊断不重开", "请用户确认", "明确授权", "代选", "沉默", "不能代选", "实际范围", "文件内来源并集",
+                       "manual_previs", "不新增", "不抵扣", "basis", "selections"):
+            self.assertIn(phrase, block)
+        scope = resource("n2d-p11-board-scope")["content"]
+        for term in ("旧 false", "仅免", "storyboard_artifact:false", "final_previs:false", "overrides",
+                     "撤回", "revision", "凭证"):
+            self.assertIn(term, scope)
+        from production_decisions import panel_methods
+        for kind in (None, "line_art", "story_deduction", "action_previs", "production"):
+            with self.subTest(kind=kind):
+                value = {"storyboard_artifact": kind == "production", "basis": "user_confirmed",
+                         "selections": [{"selection_kind": kind, "scope_refs": [{"kind": "shot", "id": "S"}]}] if kind else []}
+                selected = panel_methods(value)
+                self.assertIs(selected, kind is not None)
+                self.assertIs(value["storyboard_artifact"], kind == "production")
+                for tid in ("N2D-P11-T04", "N2D-P11-T05"):
+                    rows = task(tid, context={"storyboard_artifact": selected})["resources"]
+                    texts = {row["id"]: row["content"] for row in rows}
+                    self.assertEqual("n2d-p11-m08" in texts, selected)
+                    if tid == "N2D-P11-T04":
+                        self.assertEqual(texts["n2d-p11-board-scope"], scope)
+                        self.assertEqual(texts[tid.lower()], block)
 
     def test_no_default_or_unconfirmed_boolean_before_assembly(self):
         content = resource("n2d-p11-t04")["content"]
         pending = next(line for line in content.splitlines() if "NEEDS_DECISION" in line)
-        self.assertIn("未答或暂缓时不得传默认值", pending)
+        self.assertIn("不得传默认值", pending)
         self.assertIn("open_questions", pending)
         self.assertLess(content.index(pending), content.index("storyboard-and-previs.md#"))
         for selected in (True, False):

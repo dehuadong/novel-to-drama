@@ -295,33 +295,30 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
 
     def test_p11_director_description_exposes_diagnosis_review_and_authorized_repair(self):
         director = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
-        match = re.search(r"^description: ([^\\n]+)$", director, re.MULTILINE)
+        match = re.search(r"^description: (.+)$", director, re.MULTILINE)
         self.assertIsNotNone(match)
         description = match.group(1)
 
-        # The entry must advertise the existing vertical director capabilities,
-        # not merely the lower-level phrase "分镜局部修订".
-        for intent in ("整场与分镜诊断", "导演层专业审查", "获授权的局部修订", "修订后复验"):
+        from test_n2d_resources import resource
+        for intent in ("整场协调", "镜头表现与取舍", "整场与分镜诊断", "导演层专业审查",
+                       "获授权的局部修订", "修订后复验", "续接许可", "生产故事板", "专项"):
             self.assertIn(intent, description)
-
-        # The description must preserve the vertical/horizontal responsibility split
-        # and the P10/P12 boundaries.
-        for boundary in ("整场协调", "镜头表现与取舍", "独立表演、摄影、调度、剪辑或动作请求直接分流至对应专业技能",
-                         "不负责静态资产母版或P12视频生成段编译"):
-            self.assertIn(boundary, description)
-
-        tasks = director.split("## 任务入口与路由", 1)[1].split("## P11正式协调模块与模板资源", 1)[0]
-        self.assertIn("专业审查与交接", tasks)
-        self.assertIn("纯诊断不写回", tasks)
-        self.assertIn("获准返修", tasks)
-        self.assertIn("N2D-P11-ACT-T03", tasks)
-        self.assertIn("N2D-P11-CAM-T03", tasks)
-        self.assertIn("N2D-P11-BLOCK-T03", tasks)
-        self.assertIn("N2D-P11-EDIT-T03", tasks)
-        self.assertIn("N2D-P11-FIGHT-T03", tasks)
-        self.assertIn("N2D-P11-VFX-T03", tasks)
-        self.assertIn("N2D-P11-DIR-T03", tasks)
-        self.assertIn("director-narrative-design", tasks)
+        self.assertRegex(description, r"静态资产[^。]*P10")
+        self.assertRegex(description, r"视频生成段[^。]*终稿人工预演[^。]*P12")
+        independent = next(line for line in description.split("。") if "独立" in line)
+        for role in ("导演叙事", "人物表演", "摄影", "场面调度", "剪辑", "动作分镜", "视觉特效"):
+            self.assertIn(role, independent)
+        entries = {n: resource(f"n2d-p11-t0{n}")["content"] for n in range(1, 6)}
+        for n in (2, 3, 4):
+            self.assertIn("纯诊断不写回", entries[n])
+            self.assertIn("恢复原任务", entries[n])
+        self.assertIn("获准返修", entries[5])
+        self.assertIn("审查只读", entries[5])
+        for code, slug in P11_HORIZONTAL_SKILLS.items():
+            locator = f"{slug}/SKILL.md#N2D-P11-{code}-T03"
+            self.assertIn(locator, entries[5])
+            self.assertIn(f"调用 `{slug}`", entries[5])
+            self.assertEqual(location_count(SKILL_ROOT / slug / "SKILL.md", locator.split("#")[1]), 1)
 
     def test_p11_vertical_tasks_wire_dir_design_and_scoped_review(self):
         refs = SKILL_ROOT / "storyboard-director/references"
@@ -364,18 +361,27 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
             self.assertIn(term, contract)
 
     def test_p11_resource_triggers_are_explicit_and_fail_closed(self):
-        p11 = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
-        tasks = p11.split("## 任务入口与路由", 1)[1].split("## P11正式协调模块与模板资源", 1)[0]
-        self.assertIn("必须明确填写 complex_space", tasks)
-        self.assertIn("必须明确填写 style_fit", tasks)
-        self.assertNotIn("action_complexity", tasks)
-        self.assertNotIn("spell_vfx", tasks)
-        self.assertIn("N2D-P11-T02", tasks)
-        self.assertIn("N2D-P11-T03", tasks)
-        self.assertIn("整场", tasks)
-        self.assertIn("N2D-P11-M08", tasks)
-        self.assertNotIn("按需", tasks)
-        self.assertNotIn("按需", p11.splitlines()[2])
+        from test_n2d_resources import resource, task
+        from production_state import Error as ConfigError
+
+        review = resource("n2d-p11-t05")["content"]
+        self.assertIn("N2D-P11-M08", review)
+        for tid, key, method in (("N2D-P11-T02", "complex_space", "n2d-p10-m08"),
+                                 ("N2D-P11-T03", "style_fit", "style-fit")):
+            self.assertIn(key, review)
+            with self.assertRaises(ConfigError) as missing:
+                task(tid, context={})
+            self.assertEqual(missing.exception.code, "CONTEXT_REQUIRED")
+            for enabled in (False, True):
+                rows = task(tid, context={key: enabled})["resources"]
+                texts = {r["id"]: r["content"] for r in rows}
+                self.assertIn(key, texts[tid.lower()])
+                self.assertEqual(method in texts, enabled)
+            for obsolete in ("action_complexity", "spell_vfx"):
+                self.assertNotIn(obsolete, texts[tid.lower()] + review)
+                with self.assertRaises(ConfigError) as invalid:
+                    task(tid, context={key: False, obsolete: True})
+                self.assertEqual(invalid.exception.code, "INVALID_TASK_CONTEXT")
 
     def test_p11_vertical_coordinator_and_horizontal_entries_remain_independently_routable(self):
         director = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")

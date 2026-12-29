@@ -64,9 +64,17 @@ class I03DeliveryContractTests(unittest.TestCase):
                      "图号｜资产类别｜中文资产名称｜模板/造型/状态名称｜目标状态｜出图提示词位置"):
             self.assertIn(term, p10)
         self.assertNotIn("WHITE-BLOCK 仍属于 P11", p10)
-        p11 = (ROOT / ".agents/skills/storyboard-development/SKILL.md").read_text(encoding="utf-8")
-        for term in ("时间预算：", "摄影：景别｜等效焦段｜机位与角度｜运镜及其用途", "构图：", "调度：", "光影：", "剪辑："):
-            self.assertIn(term, p11)
+        shot = resource("n2d-p11-tpl-shot")["content"]
+        for selected in (False, True):
+            rows = task("N2D-P11-T04", context={"storyboard_artifact": selected})["resources"]
+            texts = {row["id"]: row["content"] for row in rows}
+            self.assertRegex(texts["n2d-p11-t04"], r"必读[^。]*N2D-P11-M07")
+            self.assertIn("N2D-P11-TPL-SHOT", texts["n2d-p11-t04"])
+            self.assertEqual(texts["n2d-p11-m07"].count(shot), 1)
+            self.assertEqual(sum(row["content"].count(shot) for row in rows), 1)
+        example = shot.split("```text", 1)[1].split("```", 1)[0]
+        self.assertEqual([line.partition("：")[0] for line in example.splitlines() if "：" in line],
+                         ["时间预算", "叙事任务", "摄影", "构图", "调度", "表演与动作", "光影", "声音", "台词", "剪辑"])
         for n in range(1, 5):
             tid = f"N2D-P13-T0{n}"
             texts = {r["id"]: r["content"] for r in task(tid, context=task_context(tid))["resources"]}
