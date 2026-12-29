@@ -934,7 +934,7 @@
       "id": "n2d-p11-block-m01",
       "path": "scene-blocking-design/references/core.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P11-BLOCK-M01",
       "heading": "场面调度核心"
     },
@@ -953,7 +953,7 @@
       "id": "n2d-p11-block-m03",
       "path": "scene-blocking-design/references/power-geometry-and-relationships.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "dependencies": [
         "n2d-p11-block-m01"
       ]
@@ -962,7 +962,7 @@
       "id": "n2d-p11-block-m04",
       "path": "scene-blocking-design/references/crowd-behavior-direction.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "dependencies": [
         "n2d-p11-block-m01"
       ]
@@ -1090,7 +1090,7 @@
       "id": "n2d-p11-block-m05",
       "path": "scene-blocking-design/references/prop-interaction-and-state.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P11-BLOCK-M05",
       "heading": "道具交接与状态",
       "dependencies": [
@@ -1101,7 +1101,7 @@
       "id": "n2d-p11-block-m06",
       "path": "scene-blocking-design/references/spatial-continuity-and-review.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P11-BLOCK-M06",
       "heading": "空间连续与跨段续接",
       "dependencies": [
@@ -1112,7 +1112,7 @@
       "id": "n2d-p11-block-m07",
       "path": "scene-blocking-design/references/blocking-templates-and-review.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "dependencies": [
         "n2d-p11-block-m01"
       ]

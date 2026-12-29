@@ -653,6 +653,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertIn("诊断只读", methods["n2d-p11-block-t03"])
         self.assertIn("回原实例原位置重验", methods["n2d-p11-block-m07"])
         self.assertIn("未获信息者不得提前反应", methods["n2d-p11-block-m01"])
+        self.assertRegex(relation, r"未(?:获知|得知|收到)[^。]*(?:不得|不能|不可)提前[^。]*(?:权限|授权)")
         self.assertRegex(relation, r"低位(?:不等于|不代表|并非)失权")
         self.assertRegex(relation, r"接近(?:不等于|不代表|并非)同意")
         for rule in (
@@ -705,11 +706,15 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             self.assertEqual(len(methods), len(rows))
             self.assertIn("诊断只读", methods[tid.lower()])
             delivery = methods["n2d-p11-block-m07"]
-            for point in ("保留原稿和独立证据", "获准后只改指定调度源", "双方共持同一信封",
-                          "从办事员撤手继续，不重演接取", "按旧引用", "回原实例原位置重验"):
+            for point in ("保留原稿和独立证据", "获准后只改指定调度源", "按旧引用", "回原实例原位置重验"):
                 self.assertIn(point, delivery)
-            self.assertIn("交方松开后才由受方单持", methods["n2d-p11-block-m05"])
-            self.assertIn("保留源稿，指出派生区间", methods["n2d-p11-block-m06"])
+            self.assertRegex(delivery, r"(?:后拍|下一拍)[^。]*(?:不|禁止)(?:再)?(?:重演|重复)")
+            prop = methods["n2d-p11-block-m05"]
+            self.assertRegex(prop, r"双方(?:承重|承托)[^。]*(?:同一件|同一物件|同一实例)(?:共同持有|共持)")
+            self.assertRegex(prop, r"交方(?:松开|释放)后(?:才由受方|受方才)(?:单持|独自承托)")
+            self.assertRegex(prop, r"中止(?:就|时)?(?:按|沿用|停在)(?:最后可证的?|当前|实际)(?:支撑|承托|相位)")
+            continuity = methods["n2d-p11-block-m06"]
+            self.assertRegex(continuity, r"(?<!不)(?:保留源稿|保持源稿不变)[，,](?:只修|指出|标明)[^。]*派生区间")
             contract = methods["n2d-p11-professional-review-contract"]
             for point in ("追加 professional_review", "保留历史", "project affected", "续接"):
                 self.assertIn(point, contract)
