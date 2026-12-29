@@ -1,5 +1,6 @@
+import json
 from pathlib import Path
-from anchor_utils import has_anchor, location_count
+from anchor_utils import has_anchor, location_count, section_by_anchor
 import unittest
 
 
@@ -12,7 +13,15 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
 
     def test_production_controller_defines_only_its_own_input_contract(self):
         controller = self.read(".agents/skills/storyboard-director/SKILL.md")
-        for term in ("`visual-asset-prompt-design`—`ai-production-prompt-development` 制作提示词开发", "用户明确指定的剧本文件", "只读制作输入", "production-project.json", "production-state.json"):
+        for phase, skill in enumerate(("visual-asset-prompt-design", "storyboard-development",
+                                       "shot-prompt-design", "audio-editing-design",
+                                       "ai-production-prompt-development"), 10):
+            rows = [line for line in controller.splitlines() if line.startswith(f"| P{phase} |")]
+            self.assertEqual(len(rows), 1)
+            self.assertIn(f"`{skill}`", rows[0].split("|")[2])
+            self.assertIn(f"N2D-ENTRY-P{phase}", rows[0].split("|")[3])
+        self.assertNotIn("`visual-asset-prompt-design`—`ai-production-prompt-development`", controller)
+        for term in ("用户明确指定的剧本文件", "只读制作输入", "production-project.json", "production-state.json"):
             self.assertIn(term, controller)
         for term in ("P1—P9", "P9 accepted", "READY_FOR_HANDOFF", "drama-director", "ancient-text-to-drama"):
             self.assertNotIn(term, controller)
@@ -21,9 +30,18 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         controller = self.read(".agents/skills/storyboard-director/SKILL.md")
         routing = self.read(".agents/skills/storyboard-director/references/p11-horizontal-routing.md")
         workflow = self.read(".agents/skills/storyboard-director/references/production-workflow-anchors.md")
-        registry = self.read(".agents/skills/storyboard-director/references/resource-registry.json")
-        for anchor in ("N2D-P11-HORIZONTAL-ROUTING", "N2D-P11-HORIZONTAL-CALL-CONTRACT"):
-            self.assertIn(anchor, controller + routing + workflow + registry)
+        registry = json.loads(self.read(".agents/skills/storyboard-director/references/resource-registry.json"))
+        for rid, filename, anchor, source, evidence in (
+            ("p11-horizontal-routing", "p11-horizontal-routing.md", "N2D-P11-HORIZONTAL-ROUTING",
+             routing, "N2D-ENTRY-P11-DIR"),
+            ("p11-horizontal-call-contract", "production-workflow-anchors.md", "N2D-P11-HORIZONTAL-CALL-CONTRACT",
+             workflow, "professional_review"),
+        ):
+            path = f"references/{filename}"
+            self.assertIn(f"{path}#{anchor}", controller)
+            targets = [(row["path"], row["anchor"]) for row in registry["resources"] if row["id"] == rid]
+            self.assertEqual(targets, [(f"storyboard-director/{path}", anchor)])
+            self.assertIn(evidence, section_by_anchor(source, anchor))
         self.assertIn("director-narrative-design", controller.split("| P11 |", 1)[1].splitlines()[0])
         for skill in ("acting-performance-design", "cinematography-design", "scene-blocking-design",
                       "editing-and-transition-design", "fight-scene-director", "visual-effects-design", "director-narrative-design"):

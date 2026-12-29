@@ -1239,7 +1239,11 @@ class ResourceTests(unittest.TestCase):
         for target in ("image", "video", "audio", "all"):
             ctx = {"review_target": target, "model_adapter": "seedance25"}
             with self.subTest(target=target):
-                texts = {r["id"]: r["content"] for r in task(tid, context=ctx)["resources"]}
+                result = task(tid, context=ctx)
+                self.assertEqual("adapter_selection" in result, target in ("video", "all"))
+                if target != "video":
+                    self.assertNotIn("adapter_selection", task(tid, context={"review_target": target}))
+                texts = {r["id"]: r["content"] for r in result["resources"]}
                 for kind, key in (("image", "n2d-p10-m08"), ("video", "n2d-p12-m03"), ("audio", "n2d-p13-m03")):
                     self.assertEqual(key in texts, target in ("all", kind))
                 for term in ("single", "separate", "fused", "取声范围", "独立取出", "辅助平面图不能自动替代"):
@@ -1269,9 +1273,36 @@ class ResourceTests(unittest.TestCase):
 
     def test_workflow_navigation_lists_complete_task_ranges(self):
         root = Path(__file__).resolve().parents[1]
-        anchors = (root / ".agents/skills/storyboard-director/references/production-workflow-anchors.md").read_text(encoding="utf-8")
-        for phase, last in (("P12", 5), ("P13", 4), ("P14", 5)):
-            self.assertIn(f"N2D-{phase}-T01—T{last:02d}", anchors)
+        refs = root / ".agents/skills/storyboard-director/references"
+        anchors = resource("production-workflow-anchors")["content"]
+        tasks = index(root, "task-definitions.json", "tasks")
+        for phase in ("P0B", "P10", "P11", "P12", "P13", "P14"):
+            ids = sorted(tid for tid in tasks if re.fullmatch(rf"N2D-{phase}-T[0-9]{{2}}", tid))
+            self.assertEqual(ids, [f"N2D-{phase}-T{n:02d}" for n in range(1, 5 if phase == "P13" else 6)])
+            if phase == "P0B":
+                source = (refs / "p0-production-contract.md").read_text(encoding="utf-8")
+            else:
+                rows = [line for line in anchors.splitlines() if line.startswith(f"| {phase} |")]
+                self.assertEqual(len(rows), 1)
+                source = rows[0]
+            self.assertIn(f"{ids[0]}—{ids[-1]}", source)
+
+    def test_controller_separates_budget_from_independent_audit(self):
+        refs = Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/references"
+        cli = (refs / "production-cli.md").read_text(encoding="utf-8")
+        entry = resource("storyboard-director-entry")["content"]
+        self.assertIn("references/production-cli.md#N2D-TASK-DELIVERY-AUDIT", entry)
+        budget = extract(cli, "N2D-TASK-DELIVERY-AUDIT")
+        self.assertIn("预算", budget)
+        self.assertNotIn("--export", budget)
+        init = task("N2D-P0B-T05")["resources"][-1]["content"]
+        heading, = re.findall(r"`references/production-cli[.]md` 的「([^」]+)」", init)
+        audit = extract(cli, None, heading=heading)
+        for term in ("audit_contract.py", "--all", "--export", "跨集", "离线"):
+            self.assertIn(term, audit)
+        review = resource("n2d-p14-m05")
+        self.assertIn(f"{review['path']}#{review['anchor']}", resource("production-delivery-contract")["content"])
+        self.assertIn("复验", review["content"])
 
     def test_p14_entry_does_not_require_p9_phase_acceptance(self):
         root = Path(__file__).resolve().parents[1]

@@ -4,13 +4,13 @@
 
 | 阶段 | 责任技能 | 入口 | 任务范围 | 核心退出条件 |
 |---|---|---|---|---|
-| P10 | visual-asset-prompt-design | N2D-ENTRY-P10 | N2D-P10-T01—T05 | 资产覆盖剧本，身份/造型/空间一致，内容审查及用户验收 |
+| P10 | visual-asset-prompt-design | N2D-ENTRY-P10 | N2D-P10-T01—N2D-P10-T05 | 资产覆盖剧本，身份/造型/空间一致，内容审查及用户验收 |
 | P11 | storyboard-development | N2D-ENTRY-P11 | N2D-P11-T01—N2D-P11-T05 | 逐镜覆盖、导演节拍、空间/表演/摄影/动作连续性及专业审查 |
-| P12 | shot-prompt-design | N2D-ENTRY-P12 | N2D-P12-T01—T05 | 生成段/时间轴/素材接线可解析、动态可执行 |
-| P13 | audio-editing-design | N2D-ENTRY-P13 | N2D-P13-T01—T04 | 配音、音效、音乐、剪辑声桥与声画预算覆盖 |
-| P14 | ai-production-prompt-development | N2D-ENTRY-P14 | N2D-P14-T01—T05 | 覆盖、连续性、引用展开、冲突审查和最终交付验收 |
+| P12 | shot-prompt-design | N2D-ENTRY-P12 | N2D-P12-T01—N2D-P12-T05 | 生成段/时间轴/素材接线可解析、动态可执行 |
+| P13 | audio-editing-design | N2D-ENTRY-P13 | N2D-P13-T01—N2D-P13-T04 | 配音、音效、音乐、剪辑声桥与声画预算覆盖 |
+| P14 | ai-production-prompt-development | N2D-ENTRY-P14 | N2D-P14-T01—N2D-P14-T05 | 覆盖、连续性、引用展开、冲突审查和最终交付验收 |
 
-七个专业包均属于 横向专业能力，不构成额外阶段。`visual-asset-prompt-design`输入为用户明确授权的可读剧本文件、修订/版本及范围。`ai-production-prompt-development`负责制作域总审，不覆盖上游专业事实源；发现源设计错误时回到对应阶段技能修正，再复核实际受影响的下游。
+七个横向专业不增加阶段。视觉资产依据用户授权的可读剧本、版本和范围。`ai-production-prompt-development` 复核专业证据并提出候选结论，制作总控另行组织机械总审与用户验收。错误回责任源修正，只复核实际受影响的下游。
 
 ## N2D-P11-HORIZONTAL-CALL-CONTRACT｜P11横向调用契约
 
@@ -19,8 +19,8 @@
 1. 核对工作线、正式剧本与授权、场镜范围、当前产物版本和相关资产。记录发起任务、未完成位置、原验收判据及引用关系。新设计无既有镜号时以剧本定位，禁止虚构版本。
 2. 读取目标技能入口、完整任务及装配说明。按 `task-definitions.json` 的完整任务ID核对实际条件键和取值，依据正文逐项判定。仅对确认不适用的可选条件省略或传假；未知不得当作假。条件同时成立时合并，出现新事实立即补读。通过 `resource-registry.json` 和既有提取器解析依赖、完整章节及模板。不得把一个包的条件名原样套给另一个包。
 3. 同一委托、同一版本已完整读取的公共契约或所含片段直接复用，不把整套流程随专业输入重复下发。缺段补读，换版、变更授权或独立执行须重新核实适用范围与证据。共享方法不扩大授权。
-4. 纯诊断与审查（T02 `diagnosis` 模式、T03 `review` 模式）只交证据、影响及建议，并登记独立 `professional_review` artifact；T02以 `revision` 模式执行授权修订时不登记为独立诊断证据。涉及动态状态同时读取`storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`及实际状态源。只改获准的责任源，状态由其责任方确认。剧情或冻结设定冲突先交用户裁定。
-5. 例如`shot-prompt-design`发现人物跨镜无因换位，先区分原站位、镜头投影或编译引用错误。原站位问题调用 `N2D-P11-BLOCK-T02`，投影问题调用 `N2D-P11-CAM-T02`，仅编译错误留在`shot-prompt-design`。获准修复后按版本与 `project affected` 核对影响，只更新受影响引用，按原判据复验后恢复原任务及原位置。未修复时保留阻塞原因，不宣称已恢复。
+4. 纯诊断与审查只交证据、影响及建议，不改责任源。涉及动态状态同时读取`storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`及实际状态源。只改获准的责任源，状态由其责任方确认。剧情或冻结设定冲突先交用户裁定。
+5. 示例：若 `shot-prompt-design`发现人物跨镜无因换位，先区分原站位、镜头投影或编译引用错误。原站位问题调用 `scene-blocking-design`（`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T02`），投影问题调用 `cinematography-design`（`cinematography-design/SKILL.md#N2D-P11-CAM-T02`），仅编译错误留在`shot-prompt-design`。获准修复后按版本与 `project affected` 核对影响，只更新受影响引用，按原判据复验后恢复原任务及原位置。未修复时保留阻塞原因，不宣称已恢复。
 
 ### 横向条件资源的统一触发
 
@@ -28,9 +28,9 @@
 
 - `cross_professional_review=true`：实际发生跨专业转交，或任何授权修订、影响分析、复验需要共享协作契约时，设为true并装配完整 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`（资源ID `n2d-p11-professional-review-contract`）；单专业只读诊断/审查本身不自动触发。
 - `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务时，装配完整 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`；本文件的横向调用契约已是所有项目横向任务的基础必读资源，不再重复装配整份 `workflow-anchors`。
-- T02 `diagnosis` / T03 `review`：装配 `n2d-p11-professional-review-evidence` 并登记独立证据；T02 `revision` 模式不登记为只读诊断证据。
+- 只读诊断 `diagnosis` 与独立审查 `review` 装配 `n2d-p11-professional-review-evidence`。授权修订 `revision` 不登记为独立诊断证据。
 
-### DIR 跨阶段回退与原任务恢复
+### 导演叙事跨阶段回退与原任务恢复
 
 跨阶段发现叙事事实问题直接交 `director-narrative-design` 诊断、独审或获准修订。保留原文件、场或节拍、剧本版本及已完成边界，按下方实例恢复。
 
@@ -43,4 +43,4 @@
 - 完成必须有真实已登记的产物/审查证据与专业复验确认；只读任务以独立既有审查交付留证，不改被审对象。源修订必须更新实际版本并审阅 affected，不能把版本变化或机械成功当内容验收。完成后清理该在途上下文并返回发起任务位置，不推动 `storyboard-development` 阶段 accepted。
 - 既有 `shot-prompt-design` 摄影 handoff/resume 使用其原专项上下文，不另建一般横向实例；两个恢复上下文不能同时存在。不得通过普通整状态替换绕过两类恢复保护。
 
-横向专业任务中，T02 `diagnosis` 模式的独立只读诊断与 T03 `review` 模式的专业审查须在既有 `storyboard-development` 输出路径登记独立 `professional_review` artifact（phase_anchor=`N2D-P11`），每工作线每场使用 reviews/SC000001.md 及独立 JSON 对，同一文件按 instance_id 保存各次正式审查记录。T02 `revision` 模式执行获授权修订时，不登记为独立诊断证据。记录包含 id、kind、instance_id、task_id、definition_version、mode、range、locator、script_revision、script_sha256、source_refs（artifact_id/revision/sha256）、findings（每项 locator/criterion/evidence/finding/responsibility，可空列表）、conclusion。项目及工作线由登记提供。使用 `project query --kind professional_review` 查询；完成时提交该证据 artifact 的版本及哈希，必须匹配当前任务及源稿。不得写回被审对象、建立生产构建依赖或将专业结论等同阶段验收。历史证据保留，不阻塞生产索引。
+正式诊断与独审须在既有 `storyboard-development` 输出路径登记独立 `professional_review` artifact（phase_anchor=`N2D-P11`）。每工作线每场使用 `reviews/<场号>.md` 及独立 JSON 对，按 instance_id 保留历次审查。记录包含 id、kind、instance_id、task_id、definition_version、mode、range、locator、script_revision、script_sha256、source_refs（artifact_id/revision/sha256）、findings（每项 locator/criterion/evidence/finding/responsibility，可空列表）、conclusion。项目及工作线由登记提供。使用 `project query --kind professional_review` 查询；完成时提交该证据 artifact 的版本及哈希，必须匹配当前任务及源稿。不得写回被审对象、建立生产构建依赖或将专业结论等同阶段验收。历史证据保留，不阻塞生产索引。

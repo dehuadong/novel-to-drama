@@ -47,13 +47,14 @@ class ProductionNaturalLanguageRoutingContractTests(unittest.TestCase):
     def test_controller_and_shared_routing_define_scope_and_clarification(self):
         controller = (SKILLS / "storyboard-director/SKILL.md").read_text(encoding="utf-8")
         routing = (SKILLS / "storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
-        self.assertIn("**从结果描述定位修改层。**", controller)
-        self.assertIn("对象或修改层歧义", controller)
+        self.assertIn("references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING", controller)
+        self.assertRegex(controller, r"状态.*交付.*同版.*对象")
+        self.assertRegex(controller, r"歧义.*归属.*授权.*澄清")
         self.assertIn("不要求内部编号", controller)
-        self.assertIn("**请求定位与修改层。**", routing)
+        self.assertRegex(routing, r"只诊断.*只读.*不写回")
+        self.assertRegex(routing, r"表达.*所属阶段.*授权修订")
         self.assertIn("N2D-P12-T04", routing)
         self.assertIn("N2D-P11-CAM-T02", routing)
-        self.assertIn("只诊断、问原因或“先看看”只读", routing)
         self.assertIn("只复核实际受影响下游", routing)
         self.assertIn("专业入口直接受理", routing)
 

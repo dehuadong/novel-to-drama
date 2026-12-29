@@ -2,7 +2,7 @@ import json
 import re
 import unittest
 from pathlib import Path
-from anchor_utils import anchor_count, has_anchor, location_count, mapped_headings
+from anchor_utils import anchor_count, has_anchor, location_count, mapped_headings, section_by_anchor
 
 ROOT = Path(__file__).resolve().parents[1]
 SCREENPLAY_CONTROLLER = ROOT / ".agents/skills/drama-director/SKILL.md"
@@ -256,7 +256,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
 
     def test_p11_controller_routes_all_intents_to_registered_sources(self):
         routing = (SKILL_ROOT / "storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
-        section = routing.split("### P11横向专业调用", 1)[1].split("## 资源装配与授权", 1)[0]
+        section = section_by_anchor(routing, "N2D-P11-HORIZONTAL-ROUTING")
         rows = [line.strip("|").replace(chr(96), "").split("|") for line in section.splitlines()
                 if line.startswith("|") and "N2D-ENTRY-P11-" in line]
         routed_packs = set(P11_HORIZONTAL_SKILLS)
@@ -265,15 +265,14 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         refs = SKILL_ROOT / "storyboard-director/references"
         tasks = {x["id"]: x for x in json.loads((refs / "task-definitions.json").read_text(encoding="utf-8"))["tasks"]}
         resources = {x["id"]: x for x in json.loads((refs / "resource-registry.json").read_text(encoding="utf-8"))["resources"]}
-        examples = {"ACT": "听到名字", "CAM": "跟拍方向", "BLOCK": "让出通道", "EDIT": "反应镜",
-                    "FIGHT": "失衡", "VFX": "护符",
-                    "DIR": "观众信息"}
+        responsibilities = {"ACT": "表演", "CAM": "摄影机", "BLOCK": "站位", "EDIT": "切点",
+                            "FIGHT": "交锋", "VFX": "特效", "DIR": "叙事"}
         seen = set()
         for row in rows:
             example, slug, entry, design, diagnose, review = [x.strip() for x in row]
             pack = entry.removeprefix("N2D-ENTRY-P11-")
             self.assertEqual(slug, P11_HORIZONTAL_SKILLS[pack])
-            self.assertIn(examples[pack], example)
+            self.assertIn(responsibilities[pack], example)
             for n, tid in enumerate((design, diagnose, review), 1):
                 self.assertEqual(tid, f"N2D-P11-{pack}-T{n:02d}")
                 self.assertEqual(tasks[tid]["entry"], entry)
@@ -339,8 +338,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         director = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
         routing = (SKILL_ROOT / "storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
         workflow = (SKILL_ROOT / "storyboard-director/references/production-workflow-anchors.md").read_text(encoding="utf-8")
-        self.assertIn("P11横向专业调用", routing)
-        self.assertIn("P11横向调用契约", workflow)
+        routing = section_by_anchor(routing, "N2D-P11-HORIZONTAL-ROUTING")
         self.assertIn("storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING", director)
         self.assertIn("不能用概括方法替代专业调用", director)
         self.assertIn("不要求先运行整场链", routing)
@@ -348,18 +346,19 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("调整导演源镜与续接许可归`storyboard-development`", routing)
         self.assertIn("调整实际生成段边界与模型时间映射归`shot-prompt-design`", routing)
         self.assertNotIn("调整实际生成段边界归`storyboard-development`", routing)
-        self.assertIn("配音归`audio-editing-design`", routing)
+        self.assertRegex(routing, r"段内同步.*shot-prompt-design.*后期.*配音.*audio-editing-design")
         self.assertIn("只为未解决的独立问题", routing)
-        self.assertIn("摄影机从哪里拍看摄影", routing)
-        self.assertIn("观众跟谁知道真相看叙事", routing)
+        self.assertRegex(routing, r"摄影机.*观察位置.*cinematography-design")
+        self.assertRegex(routing, r"观众信息.*director-narrative-design")
         self.assertIn("局部叙事问题直接交 `director-narrative-design`", routing)
         mapping = (ROOT / "docs/implementation/p11-dir-method-source-mapping.md").read_text(encoding="utf-8")
         self.assertIn("DIR-I03 已完成 storyboard-director 横向路由与 P11 T01/T05 协调接线", mapping)
         self.assertNotIn("未提前接线，DIR-I02", mapping)
-        mixed = next(line for line in routing.splitlines() if "护盾光纹" in line)
-        self.assertIn("一次完成", mixed)
-        self.assertIn("独立委托", mixed)
-        contract = workflow.split("## N2D-P11-HORIZONTAL-CALL-CONTRACT｜P11横向调用契约", 1)[1]
+        self.assertRegex(routing, r"fight-scene-director.*一次完成.*摄影.*动作特效")
+        self.assertRegex(routing, r"独立.*visual-effects-design.*独立委托")
+        contract = section_by_anchor(workflow, "N2D-P11-HORIZONTAL-CALL-CONTRACT")
+        for owner, role in (("scene-blocking-design", "BLOCK"), ("cinematography-design", "CAM")):
+            self.assertIn(f"{owner}/SKILL.md#N2D-P11-{role}-T02", contract)
         for term in ("纯诊断与审查", "professional-review-contract.md", "N2D-P11-BLOCK-T02",
                      "N2D-P11-CAM-T02", "仅编译错误留在`shot-prompt-design`", "project affected", "恢复原任务及原位置"):
             self.assertIn(term, contract)
