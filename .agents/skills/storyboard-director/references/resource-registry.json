@@ -853,7 +853,7 @@
       "id": "n2d-p11-act-m01",
       "path": "acting-performance-design/references/core.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P11-ACT-M01",
       "heading": "人物表演核心方法"
     },
@@ -861,7 +861,7 @@
       "id": "n2d-p11-act-m02",
       "path": "acting-performance-design/references/character-performance.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "dependencies": [
         "n2d-p11-act-m01"
       ]
@@ -870,7 +870,7 @@
       "id": "n2d-p11-act-m03",
       "path": "acting-performance-design/references/dialogue-and-reaction.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P11-ACT-M03",
       "dependencies": [
         "n2d-p11-act-m01"
@@ -881,7 +881,7 @@
       "id": "n2d-p11-act-m04",
       "path": "acting-performance-design/references/emotion-and-choreography.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P11-ACT-M04",
       "dependencies": [
         "n2d-p11-act-m01"
