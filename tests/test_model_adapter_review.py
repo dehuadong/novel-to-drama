@@ -64,8 +64,16 @@ class InstalledAdapterTests(unittest.TestCase):
                     self.assertEqual(check["evidence"], caps["capability_evidence"][check["field"]])
                 resources = {r["id"]: r["content"] for r in result["resources"]}
                 self.assertIn(model_capacity_table(self.root), resources["n2d-p12-m01"])
-                self.assertIn("新增 [0,2)", resources["n2d-p12-m01"])
-                self.assertIn("新增 [6,8)", resources["n2d-p12-m01"])
+                adapter = resources["n2d-p12-m01"]
+                self.assertRegex(
+                    adapter,
+                    r"源片本地时间.*合成时轴.*左闭右开[\s\S]*?前插.*新增段末帧接源片首帧.*新增 \[0,(\d+)\).*原片 \[\1,\d+\)",
+                )
+                self.assertRegex(
+                    adapter,
+                    r"后延.*源片尾帧接新增段首帧.*原片 \[0,(\d+)\).*新增 \[\1,\d+\)"
+                    r"[\s\S]*返回范围.*各只拼一次.*完整输出不得再贴原片",
+                )
                 self.assertIn("接续方式", resources["n2d-p12-m02"])
         policy = caps["extension_review"]
         bounds = policy["fill_sources"]

@@ -1950,7 +1950,12 @@ class WhiteBlockContractTests(unittest.TestCase):
         mapping = methods["N2D-P12-M03"]
         for fact in ("静态白模站位图", "初始位置", "朝向", "遮挡", "entry_white_ref", "identity_ref"):
             self.assertIn(fact, mapping)
-        self.assertIn("@图片6 西窗旁的青色坐姿人偶", methods["N2D-P12-M05"])
+        self.assertRegex(
+            methods["N2D-P12-M05"],
+            r"逐入口逐人.*同一行肯定(?=[^。]*角色名)(?=[^。]*身份图)(?=[^。]*站位图)"
+            r"[^。]*颜色与载体[^。]*不跨行拼接.*融合图[^。]*同一句(?=[^。]*原位替换)"
+            r"(?=[^。]*双地标)(?=[^。]*载体)[^。]*姿态",
+        )
         self.assertIn("按新机位重算", methods["N2D-P12-M06"])
         self.assertIn("图1 不等于图10", methods["N2D-P12-M08"])
 
