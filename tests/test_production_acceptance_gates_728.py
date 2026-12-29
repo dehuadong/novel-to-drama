@@ -357,8 +357,11 @@ class AcceptanceTransitionTests(unittest.TestCase):
             self.assertEqual(json.loads(run.stdout)['diagnostics'][0]['code'], 'OUTPUT_OVERWRITES_PROJECT_SOURCE')
             self.assertEqual(path.read_bytes(), before)
         self.assertNotRegex(expected, r'管理头|覆盖声明|逐格写|同上|[{}]|source_refs|panel_id|N2D-|(?:SH|PH|PN)-[0-9]')
-        self.assertRegex(expected, r'左格.+[手掌]')
-        self.assertRegex(expected, r'右格.+[手掌]')
+        frames = [line.partition('：') for line in expected.splitlines() if line.startswith('第')]
+        self.assertEqual([label for label, _, _ in frames],
+                         [f'第{cell["data"]["cell"]}格' for cell in cells])
+        for label, _, picture in frames:
+            self.assertRegex(picture, r'[\u4e00-\u9fff]', label)
 
     def test_panel_relations_block_publication_and_allow_corrected_retry(self):
         from test_p11_panel_delivery_files import board_record, coverage, panel
