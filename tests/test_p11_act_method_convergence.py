@@ -97,7 +97,7 @@ class P11ActMethodConvergenceTests(unittest.TestCase):
 
     def test_act_methods_preserve_authority_recovery_and_visibility(self):
         core = (SKILL / "references/core.md").read_text()
-        for pattern in ("同时听令.*同时静止.*先后听见不能无因齐动", "焦点移来前.*移来后",
+        for pattern in ("同时理解且行动条件(?:相同|一致)可同步回应.*先后听见不能无因齐动", "焦点移来前.*移来后",
                         "摄影机移动.*被挡.*重现.*不.*重演", "背拍.*肩背.*不重置"):
             self.assertRegex(core, pattern)
         for path in SKILL.rglob("*.md"):

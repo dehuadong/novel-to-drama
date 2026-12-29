@@ -2512,7 +2512,7 @@ class ActM01ObjectiveActionContractTests(unittest.TestCase):
 
     def test_act_m01_low_pressure_and_listener_alternatives(self):
         text = "".join(resource("n2d-p11-act-m01")["content"].split())
-        for pattern in (r"独处抄[书写].{0,16}不补对手", r"延期.{0,18}遭拒.{0,16}仍可坚持",
+        for pattern in (r"独处.{0,8}可只求完成.{0,10}不补对手或危机", r"手段(?:受阻|失效).{0,4}仍可(?:坚持|保留)原目标",
                         r"静候.{0,12}不添小动作.{0,10}不.{0,10}恐惧",
                         r"听到声响可先转头.*未辨清不能先认人",
                         r"已有知情依据可提前准备.{0,6}不能预演未知结局",
