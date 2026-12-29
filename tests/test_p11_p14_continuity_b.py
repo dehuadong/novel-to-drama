@@ -211,6 +211,36 @@ class BoundaryReviewTests(unittest.TestCase):
         data = boundary_setup(); edit=next(e for e in data["source_catalog"] if e.get("record_id")=="EDIT-B1"); edit["payload"]["to_span"]="SEG000103"
         self.assertIn("BOUNDARY_SOUND_BRIDGE_BROKEN", {d["code"] for d in validate_package(data)["diagnostics"]})
 
+    def test_required_bridge_rejects_optional_edits_and_recovers(self):
+        for optional in ({}, {"sound_bridge": "底声延续"}, {"bridge": {"mode": "hard_cut"}}):
+            with self.subTest(optional=optional):
+                data = boundary_setup()
+                edit = next(row for row in data["source_catalog"] if row.get("record_id") == "EDIT-B1")
+                original = edit["payload"]
+                without_bridge = original.copy()
+                del without_bridge["bridge"]
+                without_bridge.update(optional)
+                edit["payload"] = without_bridge
+                errors = validate_package(data)["diagnostics"]
+                self.assertIn(("BOUNDARY_SOUND_BRIDGE_BROKEN", "continuity_review.pairs[0].sound_bridge.edit_link_ref"),
+                              [(d["code"], d["location"]) for d in errors])
+                edit["payload"] = original
+                self.assertEqual(compile_package(data)["acceptance_status"], "NOT_ACCEPTED")
+                edit["payload"] = without_bridge
+                data["continuity_review"]["pairs"][0]["sound_bridge"] = {"required": False}
+                self.assertEqual(validate_package(data)["status"], "OK")
+
+    def test_required_bridge_accepts_all_structured_transitions(self):
+        data = boundary_setup()
+        edit = next(row["payload"] for row in data["source_catalog"] if row.get("record_id") == "EDIT-B1")
+        bridge = edit["bridge"]
+        endpoints = {key: bridge[key] for key in ("from", "to", "owner")}
+        for transition in (dict(mode="j_cut", lead_ms=320), dict(mode="l_cut", tail_ms=640),
+                           dict(mode="continuous_bed", continuity=dict(soundfield="室内", loudness="等响", join="切点"))):
+            with self.subTest(mode=transition["mode"]):
+                edit["bridge"] = {**endpoints, **transition}
+                self.assertEqual(compile_package(data)["semantic_status"], "NEEDS_REVIEW")
+
     def test_ambiguity_is_a_review_state_not_auto_keyword_pass(self):
         data = boundary_setup(); data["continuity_review"]["pairs"][0]["judgment"]="needs_review"
         self.assertEqual(validate_package(data)["status"], "OK")
