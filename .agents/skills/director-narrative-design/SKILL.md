@@ -19,7 +19,7 @@ description: 解读剧本或场面片段，独立设计可拍的镜头叙事。�
 
 ## 选择方法
 
-先读 [导演读本](references/script-interpretation.md) 和 [成果交回](references/output-templates-and-artifact-mapping.md)，只处理本次范围。诊断、独审和获准修订再读 [专业复核](references/narrative-review-and-cases.md)，仅在辨别知情误判时参考封包例。
+先读 [导演读本](references/script-interpretation.md) 和 [成果交回](references/output-templates-and-artifact-mapping.md)，只处理本次范围。诊断、独审和获准修订再读 [专业复核](references/narrative-review-and-cases.md)，涉及知情误判时，按观察者分别核对证据、可作的判断和未证实的内容。
 
 按下面的判断追加方法。正式任务按括号内条件逐项据实判定，未知先补查，发现新事实再补读。直接咨询不要求用户填写条件。
 

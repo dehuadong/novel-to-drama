@@ -1031,16 +1031,16 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
     def test_dir_method_modules_have_positive_negative_cases_and_decision_oracles(self):
         # These are authored-method coverage contracts, not model execution.
         cases = {
-            1: ("四层读本", "钥匙", "待证推断", "反证"),
-            2: ("限制性聚焦", "轻咳", "首次", "转换"),
-            3: ("事实命题", "账册", "误信", "回收"),
-            4: ("行动入口、过程、有效结果和出口", "继续收拾", "新条件", "原文定位"),
+            1: ("四层读本", "必要前提", "待证推断", "反证"),
+            2: ("限制性聚焦", "感知渠道", "首次", "转换"),
+            3: ("事实命题", "证据", "误信", "回收"),
+            4: ("行动入口、过程、有效结果和出口", "策略", "障碍", "原文定位"),
             5: ("人物情绪", "等待", "低压", "未验证"),
             6: ("时序", "回忆", "未知时距", "退出依据"),
             7: ("母题", "变奏", "连续性错误", "字面事实"),
             8: ("类型混合", "平静收束", "漂移", "兑现"),
             9: ("可听范围", "呼唤", "误判", "合读"),
-            10: ("顺读与反读", "封包", "擅加拆包", "非缺陷反证"),
+            10: ("顺读与反读", "判据", "首因", "非缺陷反证"),
         }
         self.assertEqual(set(cases), set(range(1, 11)))
         for number, (concept, positive, negative, oracle) in cases.items():
@@ -1055,16 +1055,14 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
 
     def test_dir_review_distinguishes_access_to_contents_from_purpose(self):
         review = re.sub(r"\s+", "", resource("n2d-p11-dir-m10")["content"])
-        header = "|前场可见证据|观众对内物的认识|信使对内物的认识|"
-        self.assertIn(header, review)
-        cases = review.split(header, 1)[1].split("##", 1)[0]
-        self.assertRegex(cases, r"\|仅见封包[^|]*均未见装包\|未知\|未知\|")
-        self.assertRegex(cases, r"\|仅观众[^|]*装入[^|]*同一包[^|]*信使随后才到\|已知\|未知\|")
-        self.assertRegex(cases, r"用途[^。]*(?:不能|不得|不可)反推内物未知")
-        self.assertRegex(cases, r"伙计没有读条依据[^。]*(?:不能|不得|不可)认定他知道条件")
-        self.assertRegex(review, r"辨认[^。]*印记后交付")
-        self.assertRegex(review, r"不可提前易手")
-        self.assertRegex(review, r"画外呼唤[^。]*听者有反应")
+        # Check the scope and direction of each constraint, independent of the illustration.
+        self.assertRegex(review, r"观众[^。]*人物[^。]*分别[^。]*(?:证实|推知)")
+        self.assertRegex(review, r"内容[^。]*不(?:等于|代表|能证明)[^。]*用途")
+        self.assertRegex(review, r"用途[^。]*(?:不能|不可|不得)[^。]*(?:反推|推断)[^。]*内容")
+        self.assertRegex(review, r"(?:未|没有|缺)[^。]*(?:证据|依据)[^。]*(?:不能|不可|不得)[^。]*(?:条件|要求)")
+        self.assertRegex(review, r"(?:条件|前提)[^。]*(?:满足|成立)[^。]*(?:生效|完成)")
+        self.assertRegex(review, r"(?:不可|不能|不得)提前[^。]*(?:易手|交接|转移)")
+        self.assertRegex(review, r"画外[^。]*(?:可闻|听见|听到)[^。]*听者[^。]*可反应")
 
     def test_dir_review_keeps_readonly_evidence_and_repair_separate(self):
         review = resource("n2d-p11-dir-m10")["content"]
@@ -1082,11 +1080,11 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         focus, info, tension = (re.sub(r"\s+", "", resource(f"n2d-p11-dir-m{n:02d}")["content"])
                                 for n in (2, 3, 5))
         self.assertRegex(focus, r"第一人称[^。]*(?:不强制|不要求|不等于)主观镜头")
-        self.assertRegex(focus, r"轻咳[^。]*。?[^。]*(?:不能|不足以|不可)(?:确认|确定|证实)[^。]*身份")
-        self.assertRegex(focus, r"前场[^。]*观众[^。]*先知[^。]*听者[^。]*(?:依据|证据)")
-        self.assertRegex(info, r"信封[^。]*(?:不能|不足以|不可)[^。]*文字")
+        self.assertRegex(focus, r"(?:声响|声音|听见)[^。]*(?:不能|不足以|不可)[^。]*(?:身份|是谁)")
+        self.assertRegex(focus, r"观众[^。]*(?:先知|先获知|先知道)[^。]*人物[^。]*(?:依据|证据)")
+        self.assertRegex(info, r"(?:看见|看到|可见)[^。]*(?:不能|不足以|不可)[^。]*(?:内容|信息)")
         self.assertRegex(info, r"最早可推知[^。]*正式证实[^。]*人物获知")
-        self.assertRegex(info, r"搜寻者未见[^。]*(?:不能|不得|不可)[^。]*直奔")
+        self.assertRegex(info, r"(?:没有|未|缺)[^。]*(?:位置|方位)[^。]*(?:不能|不得|不可)[^。]*(?:行动|反应)")
         self.assertRegex(info, r"(?:不要求|不必|无需)每场反转")
         self.assertRegex(tension, r"观众已知危险[^。]*人物平静[^。]*观众[^。]*(?:担忧|担心)")
         self.assertRegex(tension, r"低压[^。]*(?:不强加|不要求|无需)[^。]*反转")
@@ -1099,7 +1097,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertRegex(voice, r"呼唤[^。]*听见[^。]*听者可[^。]*听到后反应")
         self.assertRegex(voice, r"忆述[^。]*(?:不能|不得|不可)[^。]*预知")
         self.assertRegex(voice, r"无声空镜(?:不增|不添|不得新增)话者")
-        self.assertRegex(voice, r"空盒[^。]*(?:不能|不得|不可)补独白")
+        self.assertRegex(voice, r"(?:不能|不得|不可|禁止)[^。]*(?:独白|内心声)[^。]*(?:未证实|未经证实|无据|缺乏依据)")
         self.assertRegex(voice, r"(?:不得|不能|禁止)擅改原词")
         self.assertRegex(voice, r"先听见呼声再转头.*依据安排反应")
 
@@ -1108,7 +1106,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertRegex(body, r"(?:没有|缺少)同步证据(?:不得|不能)认定同时")
         self.assertRegex(body, r"(?:不能|不得|不可)(?:略去|省略|跳过)唯一交接证据")
         self.assertRegex(body, r"重述[^。]*不重复结算")
-        self.assertRegex(body, r"回切(?:不再|不得重复)登记[^。]*交付")
+        self.assertRegex(body, r"(?:回切|返回|回到)[^。]*(?:不能|不得|不可|不再)(?=[^。]*(?:易手|位移|交接|状态))[^。]*(?:再算|重复|再次)")
         self.assertRegex(body, r"遮挡(?:不能|不足以)证明易手[^。]*不能[^。]*未变")
         self.assertIn("回切动作提出切点方案", body)
         self.assertRegex(body, r"建议(?:不等于|不能代替|不代表)批准")
@@ -1165,11 +1163,11 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
     def test_dir_reading_and_action_keep_evidence_limits(self):
         reading, action = (re.sub(r"\s+", "", resource(f"n2d-p11-dir-m{n}")["content"])
                            for n in ("01", "04"))
-        self.assertRegex(reading, r"钥匙[^。]*开门")
+        self.assertRegex(reading, r"(?:后续|后场|结果)[^。]*(?:反查|倒查|反推)[^。]*(?:前提|依据)")
         self.assertRegex(reading, r"(不能|不得|不可)[^。]*动机[^。]*知情")
-        self.assertRegex(action, r"继续收拾[^。]*(一拍|同拍)")
-        self.assertRegex(action, r"新条件[^。]*(选择|可选方案)[^。]*划")
-        self.assertRegex(action, r"未写[^。]*(不可|不得|不能)[^。]*补")
+        self.assertRegex(action, r"策略[^。]*(?:未变|不变)[^。]*(?:一拍|同拍)")
+        self.assertRegex(action, r"(?:反馈|信息|条件)[^。]*(?:可选|选择)[^。]*(?:划|分拍)")
+        self.assertRegex(action, r"(?:未写|未给|没有)[^。]*(?:不可|不得|不能)[^。]*补")
         self.assertRegex(action, r"未经授权不自行改镜序")
 
     def test_dir_vertical_coordination_and_direct_local_routing_are_distinct(self):
