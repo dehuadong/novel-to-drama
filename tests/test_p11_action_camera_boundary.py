@@ -10,8 +10,8 @@ class P11ActionCameraBoundaryTests(unittest.TestCase):
         return (ROOT / relative_path).read_text(encoding="utf-8")
 
     def test_real_camera_method_keeps_action_visibility_and_defers_general_photography(self):
-        guide = self.read("standalone-skills/realistic-combat-design/references/camera.md")
-        skill = self.read("standalone-skills/realistic-combat-design/SKILL.md")
+        guide = self.read(".agents/skills/realistic-combat-design/references/camera.md")
+        skill = self.read(".agents/skills/realistic-combat-design/SKILL.md")
         self.assertIn("N2D-P11-REAL-M03", guide)
         self.assertIn("写实动作可见性决策", guide)
         self.assertIn("接触与反馈因果不清", guide)
@@ -22,8 +22,8 @@ class P11ActionCameraBoundaryTests(unittest.TestCase):
             self.assertNotIn(duplicated_topic, guide)
 
     def test_martial_camera_method_keeps_martial_visual_goals_not_camera_lock_catalogues(self):
-        guide = self.read("standalone-skills/martial-combat-design/references/camera-and-impact.md")
-        skill = self.read("standalone-skills/martial-combat-design/SKILL.md")
+        guide = self.read(".agents/skills/martial-combat-design/references/camera-and-impact.md")
+        skill = self.read(".agents/skills/martial-combat-design/SKILL.md")
         self.assertIn("N2D-P11-MARTIAL-M03", guide)
         self.assertIn("武侠动作摄影专项与视觉冲击", guide)
         self.assertIn("冲击视觉权重", guide)
@@ -32,8 +32,8 @@ class P11ActionCameraBoundaryTests(unittest.TestCase):
             self.assertNotIn(duplicated_topic, guide)
 
     def test_fantasy_camera_method_preserves_registered_specialist_anchors(self):
-        guide = self.read("standalone-skills/fantasy-combat-design/references/camera-and-close-action.md")
-        skill = self.read("standalone-skills/fantasy-combat-design/SKILL.md")
+        guide = self.read(".agents/skills/fantasy-combat-design/references/camera-and-close-action.md")
+        skill = self.read(".agents/skills/fantasy-combat-design/SKILL.md")
         for anchor in ("N2D-P11-FANTASY-M03", "N2D-P11-FANTASY-CAMERA-CLOSE",
                        "N2D-P11-FANTASY-CAMERA-FEEDBACK", "N2D-P11-FANTASY-CAMERA-STATE",
                        "N2D-P11-FANTASY-CAMERA-EXAMPLES"):

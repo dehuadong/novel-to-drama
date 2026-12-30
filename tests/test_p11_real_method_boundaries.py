@@ -3,7 +3,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REAL = ROOT / "standalone-skills" / "realistic-combat-design"
+REAL = ROOT / ".agents/skills" / "realistic-combat-design"
 
 
 class RealMethodBoundaryTests(unittest.TestCase):
