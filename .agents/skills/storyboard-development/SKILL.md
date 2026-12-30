@@ -1,6 +1,6 @@
 ---
 name: storyboard-development
-description: 依据获准剧本与视觉资产做整场协调、场次节拍、镜头表现与取舍、站位与逐镜设计，核世界状态连续性，交付导演源镜、续接许可、生产故事板与获准专项。承接整场与分镜诊断、导演层专业审查、获授权的局部修订和修订后复验。独立请求直达导演叙事、人物表演、摄影、场面调度、剪辑、完整动作分镜或独立视觉特效专业。静态资产归 P10，视频生成段编译与终稿人工预演归 P12。
+description: 依据获准剧本与视觉资产做整场协调、场次节拍、镜头表现与取舍、站位与逐镜设计，核世界状态连续性，交付导演源镜、续接许可、导演生成段、导演人工预演与获准专项。承接整场与分镜诊断、导演层专业审查、获授权的局部修订和修订后复验。独立请求直达导演叙事、人物表演、摄影、场面调度、剪辑、完整动作分镜或独立视觉特效专业。静态资产归 P10，视频生成段编译、新版生产故事板与终稿人工预演归 P12。
 ---
 
 # 导演分镜与故事板设计
@@ -105,7 +105,11 @@ description: 依据获准剧本与视觉资产做整场协调、场次节拍、�
 
 按 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE` 核风格继承，读 N2D-P11-M09 及 `references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。完整契约含证据段。单专业只读诊断或独审按同文件 N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE 登记。汇总九域证据。空间任务必须明确填写 complex_space，摄影任务必须明确填写 style_fit，复核各项触发依据及必读资源。逐类核文件、selection_kind 与 panel_coverage.scope_refs，逐格核 source_refs 的源镜、节拍、相位，以文件内并集核整类覆盖。旧结论、越界、缺件或未决不能放行。
 
-审查只读，获准返修后才按横向调用契约转责任包诊改，导演叙事修订调用 `director-narrative-design`（`director-narrative-design/SKILL.md#N2D-P11-DIR-T02`）。复验跨镜冲突并恢复原任务。验收后交 `shot-prompt-design` 按续接许可组段。下游依实际出现位置和切入时点取分离 entry_white_ref 或融合 entry_layout_ref，互斥，不写入源镜。
+审查只读，获准返修后才按横向调用契约转责任包诊改，导演叙事修订调用 `director-narrative-design`（`director-narrative-design/SKILL.md#N2D-P11-DIR-T02`）。复验跨镜冲突并恢复原任务。新版复核通过后转 N2D-P11-T06。仅旧版验收后交 `shot-prompt-design` 按续接许可组段。下游依实际出现位置和切入时点取分离 entry_white_ref 或融合 entry_layout_ref，互斥，不写入源镜。
+
+### 导演生成段规划与交接
+
+director_segments_v1 下，“给这一场分段”进 N2D-P11-T06。先核授权 UNIT、N2D-P11-T05 同版只读复核及按场人工预演。必读 N2D-P11-M07、N2D-P11-WORLD-STATE-CONTRACT、references/director-segment-planning.md#N2D-P11-M10。需要重核整场时用 scene_review 读 N2D-P11-M09。仅本任务可在原场稿末节及配对记录写导演段。缺许可或相位回 N2D-P11-T04，缺专业依据回原任务，局部诊断不写源。复读全部出现项、两侧交接和实际正文，再核阶段门。
 
 ## 归档、查找与恢复
 

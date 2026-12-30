@@ -88,7 +88,8 @@ def evidence(data, state, wl):
         original = next(d for d in decisions if d["decision_id"] == ident)
         basis.append(dict(original, value=fields))
     model = {}
-    if data["production_spec"].get("video_model") is not None:
+    from production_decisions import director_contract
+    if not director_contract(data) and data["production_spec"].get("video_model") is not None:
         model = resolve_execution_model(data, decisions, state, wl)
         model_id = data["production_spec"]["video_model"].get("decision_id")
         basis.extend(d for d in decisions if d["decision_id"] == model_id)
@@ -164,7 +165,8 @@ def unit_page(wl, item, refs, limit, phases, boards=None):
     return document(f'{wl} / {item["id"]} · {cell(item.get("title", ""))}', [
         "[全片正本](../../00_立项包.md) · 适用决定 " + "、".join(map(cell, refs)),
         cell(item["range"]) + " · [跨集共用](../跨集共用/资产与承接.md) · [总索引](../../总索引.md)",
-        segment_plan(item, limit), "待核，尚未估算。",
+        ("按完整源镜在 N2D-P11-T06 规划导演生成段，待核许可与段缝。"
+         if boards and boards.get("director_previs") else segment_plan(item, limit)), "待核，尚未估算。",
         table(["阶段", "义务", "核销"], rows), "仅已建档，专业检查未执行。",
         "开工前先核预算与任务，未核不得宣布完成。"])
 
@@ -575,7 +577,10 @@ def replay(report, text, rows, scenes, ctx):
     from slice_context import assemble, estimate
     data, state, root, source, units = ctx
     wl, uid = report["workline"], report["unit"]
+    from production_decisions import director_contract
     tasks = definitions(report["due"])
+    if not director_contract(data):
+        tasks.pop("N2D-P11-T06", None)
     requests = replay_requests(text, tasks)
     actual = {(r["id"], r["kind"]) for r in rows}
     for tid, (phase, kinds) in tasks.items():
@@ -589,7 +594,7 @@ def replay(report, text, rows, scenes, ctx):
         targets = list(outputs_for(tid, kinds, rows, {}))
         if not jobs:
             from production_state import HORIZONTAL_ID
-            required = (expected or tid == f"N2D-{phase}-{RELEASE.get(phase)}" or
+            required = (expected or tid == "N2D-P11-T06" or tid == f"N2D-{phase}-{RELEASE.get(phase)}" or
                         (targets and not HORIZONTAL_ID.fullmatch(tid)) or
                         any(r["kind"] == "professional_review" for r in targets))
             if required:

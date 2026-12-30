@@ -584,6 +584,25 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                                          [body] if ctx.get("prop_interaction") else [])
                         self.assertNotIn("n2d-p11-block-m07", {r["id"] for r in rows})
 
+    def test_director_boundaries_and_actual_mapping(self):
+        cfg = {"production_spec":{"planning_contract":"director_segments_v1"}}
+        def load(tid, **kwargs):
+            return [r["id"] for r in task(tid,context=kwargs,project_config=cfg)["resources"]]
+        for owner in ("BLOCK","EDIT"):
+            for n in range(1,4):
+                tid = f"N2D-P11-{owner}-T0{n}"
+                self.assertNotIn("n2d-p11-m10-boundary",load(tid))
+                source = load(tid,segment_boundary=True)
+                self.assertEqual(source.count("n2d-p11-m10-boundary"),1)
+                self.assertNotIn("n2d-p12-m06",source)
+                if owner == "EDIT":
+                    self.assertIn("n2d-p12-m07",load(tid,segment_audio=True))
+                    self.assertNotIn("n2d-p12-m07",load(tid,segment_boundary=True,downstream_mapping=True))
+                self.assertNotIn("n2d-p11-m10",source)
+                self.assertIn("n2d-p12-m06",load(tid,segment_boundary=True,downstream_mapping=True))
+        with self.assertRaisesRegex(ValueError,"segment_boundary"):
+            load("N2D-P11-CAM-T02",segment_boundary=True)
+
     def test_spatial_continuity_body_and_boundary_consumers(self):
         from itertools import product
 

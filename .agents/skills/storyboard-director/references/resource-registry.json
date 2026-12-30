@@ -403,12 +403,39 @@
       "id": "n2d-p11-t05",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "11",
+      "version": "12",
       "anchor": "N2D-P11-T05",
       "dependencies": [
         "production-delivery-contract"
       ],
       "heading": "专业审查与交接"
+    },
+    {
+      "id": "n2d-p11-t06",
+      "path": "storyboard-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-T06",
+      "heading": "导演生成段规划与交接",
+      "dependencies": []
+    },
+    {
+      "id": "n2d-p11-m10",
+      "path": "storyboard-development/references/director-segment-planning.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M10",
+      "heading": "按单元规划导演生成段",
+      "dependencies": []
+    },
+    {
+      "id": "n2d-p11-m10-boundary",
+      "path": "storyboard-development/references/director-segment-planning.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M10-BOUNDARY",
+      "heading": "核对源段邻缝",
+      "dependencies": []
     },
     {
       "id": "n2d-p11-m01",

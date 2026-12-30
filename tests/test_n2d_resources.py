@@ -1311,7 +1311,7 @@ class ResourceTests(unittest.TestCase):
         tasks = index(root, "task-definitions.json", "tasks")
         for phase in ("P0B", "P10", "P11", "P12", "P13", "P14"):
             ids = sorted(tid for tid in tasks if re.fullmatch(rf"N2D-{phase}-T[0-9]{{2}}", tid))
-            self.assertEqual(ids, [f"N2D-{phase}-T{n:02d}" for n in range(1, 5 if phase == "P13" else 6)])
+            self.assertEqual(ids, [f"N2D-{phase}-T{n:02d}" for n in range(1, {"P11":7,"P13":5}.get(phase,6))])
             if phase == "P0B":
                 source = (refs / "p0-production-contract.md").read_text(encoding="utf-8")
             else:
@@ -1581,7 +1581,7 @@ class ResourceTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         vertical = index(root, "task-definitions.json", "tasks")
         vertical_p11 = [key for key in vertical if re.fullmatch(r"N2D-P11-T\d{2}", key)]
-        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 6)], vertical_p11)
+        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 7)], vertical_p11)
         self.assertTrue(all(f"N2D-P11-ACT-T{i:02d}" in vertical for i in range(1, 4)))
 
     def test_act_resource_fail_closed_for_missing_or_invalid_dependencies_and_anchors(self):
@@ -1855,7 +1855,7 @@ class ResourceTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         vertical = index(root, "task-definitions.json", "tasks")
         vertical_p11 = [key for key in vertical if re.fullmatch(r"N2D-P11-T\d{2}", key)]
-        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 6)], vertical_p11)
+        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 7)], vertical_p11)
         self.assertTrue(all(f"N2D-P11-CAM-T{i:02d}" in vertical for i in range(1, 4)))
 
     def test_cam_resource_fail_closed_for_missing_or_invalid_dependencies_and_anchors(self):
@@ -2100,7 +2100,7 @@ class ResourceTests(unittest.TestCase):
                     self.assertEqual(sum(r["content"].count(evidence) for r in result["resources"]), 1)
                     self.assertEqual(collaboration_id in ids, context.get("cross_professional_review") is True)
                     self.assertEqual(ids.count(collaboration_id), int(context.get("cross_professional_review") is True))
-                    self.assertEqual(result["definition_version"], "4")
+                    self.assertEqual(result["definition_version"], "5")
 
         design_off = {item["id"] for item in task("N2D-P11-BLOCK-T01")["resources"]}
         design_on = {item["id"] for item in task(
@@ -2124,7 +2124,7 @@ class ResourceTests(unittest.TestCase):
             self.assertEqual(rows[tid.lower()], route)
             definition = tasks[tid]
             self.assertEqual(set(re.findall(r"[a-z]+(?:_[a-z]+)+", route)),
-                             set(definition["optional_context_choices"]))
+                             set(definition["optional_context_choices"]) | {"downstream_mapping"})
             for item in definition["conditional_resources"]:
                 key = item["condition"]["key"]
                 target = registry[item["resource_id"]]
@@ -2149,7 +2149,7 @@ class ResourceTests(unittest.TestCase):
     def test_block_vertical_and_existing_professional_regression(self):
         root = Path(__file__).resolve().parents[1]
         registry = index(root, "task-definitions.json", "tasks")
-        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 6)],
+        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 7)],
                          [k for k in registry if re.fullmatch(r"N2D-P11-T\d{2}", k)])
         for package in ("ACT", "CAM", "BLOCK"):
             for n in range(1, 4):
@@ -2287,7 +2287,7 @@ class ResourceTests(unittest.TestCase):
             entry = resource(tid.lower())["content"]
             routes = {r["condition"]["key"] for r in definition["conditional_resources"]}
             self.assertEqual(routes, set(definition["optional_context_choices"]))
-            self.assertEqual(routes, set(re.findall(r"[a-z]+(?:_[a-z]+)+", entry)))
+            self.assertEqual(routes | {"downstream_mapping"}, set(re.findall(r"[a-z]+(?:_[a-z]+)+", entry)))
             for flags in itertools.product((False, True), repeat=4):
                 with self.subTest(task=tid, flags=flags):
                     rows = task(tid, context=dict(zip(keys, flags)))["resources"]
@@ -2345,7 +2345,7 @@ class ResourceTests(unittest.TestCase):
     def test_edit_preserves_existing_p11_task_chains(self):
         root = Path(__file__).resolve().parents[1]
         registry = index(root, "task-definitions.json", "tasks")
-        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 6)],
+        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 7)],
                          [k for k in registry if re.fullmatch(r"N2D-P11-T\d{2}", k)])
         for pack in ("ACT", "CAM", "BLOCK", "EDIT"):
             for n in range(1, 4):

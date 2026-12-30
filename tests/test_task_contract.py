@@ -85,11 +85,63 @@ class TaskContract(unittest.TestCase):
         self.assertIn("extra",result["decisions"])
         self.assertIn("N2D-P11-M08-DIRECTOR",self.ledger.read_text(encoding="utf-8"))
 
+    def test_director_review_then_plan_then_reread(self):
+        from test_p11_panel_delivery_files import PlannedPanels
+        from production_storyboard import DIRECTOR_HEADING, director_footer
+        sample = PlannedPanels()
+        sample.setUp()
+        self.addCleanup(sample.doCleanups)
+        data = sample.director_fixture()
+        scene = "SC000001"
+        self.args = sample.fixture.config, WL, scene
+        domain = dict(project="demo",workline=WL)
+        sample.state["decisions"].extend([
+            user_decision("none","storyboard_extras",[],dict(domain,phase="P11",revision="r2")),
+            user_decision("units","delivery_units",dict(scope="all",units=[dict(id=scene,range="all")]),
+                          dict(domain,revision=data["script_input"]["revision"]))])
+        sample.save()
+        audit.initialize(*self.args,True,audit.initialize(*self.args)["preview_id"])
+        job = dict(self.job,review="核过全场镜序、逐镜与视点",speakers=[])
+        tid = "N2D-P11-T06"
+        self.assertIn("REVIEW_REQUIRED:N2D-P11-T05",self.run_task(tid,job,estimate=True)["pending"])
+        self.assertEqual(self.run_task("N2D-P11-T05",job,save=True)["phase_status"],"NOT_DUE")
+        estimate = self.run_task(tid,job,estimate=True)
+        self.assertFalse(any(m["id"].startswith("n2d-p12") for m in estimate["methods"]))
+        plan = estimate["director_plan"]
+        out = plan["scenes"][scene]
+        seg, = out["director_segments"]
+        self.assertEqual(len(seg["ordered_spans"]),26)
+        seg["review"] = dict(reason="全场在预算内",inherit="原场入口",change="按镜序推进",interface="场末结束",risk="核对末镜")
+        body = (sample.root/sample.source["path"]).read_text(encoding="utf-8").rstrip()
+        def submit():
+            text = body+"\n\n"+DIRECTOR_HEADING+"\n"+director_footer(out)+"\n"
+            sample.change(sample.source,lambda obj: obj["records"][0]["data"].update(out),text)
+            return self.run_task(tid,job)
+        self.assertEqual(submit()["phase_status"],"CHECKED")
+        first = seg["ordered_spans"].pop(0)
+        bad = submit()
+        self.assertEqual(bad["diagnostic"]["gate_id"],"BOARD-PLAN")
+        seg["ordered_spans"].insert(0,first)
+        seg["ordered_spans"][1]["phase_refs"].append("wrong")
+        self.assertTrue(submit()["failures"])
+        seg["ordered_spans"][1]["phase_refs"].pop()
+        seg["ordered_spans"].append(first)
+        self.assertTrue(submit()["failures"])
+        seg["ordered_spans"].pop()
+        tail = seg["ordered_spans"].pop()
+        self.assertTrue(submit()["failures"])
+        seg["ordered_spans"].append(tail)
+        out["director_revision"] = "stale"
+        self.assertTrue(submit()["failures"])
+        out["director_revision"] = plan["director_revision"]
+        self.assertEqual(submit()["status"],"OBJECTS_CHECKED")
+        self.assertEqual(self.run_task(tid,job,save=True)["director_plan"]["director_revision"],plan["director_revision"])
+
     def test_every_definition_assembles_its_actual_body(self):
         config, state = st.read(self.args[0]), st.read(self.path)
         parents = pc.definitions(config["scope"]["enabled_phases"])
         entries = pc.index(pc.ROOT, "task-definitions.json", "tasks")
-        self.assertEqual(len(parents), 50)
+        self.assertEqual(len(parents), 51)
         self.assertEqual(set(parents), set(entries))
         for tid, entry in entries.items():
             with self.subTest(task=tid):

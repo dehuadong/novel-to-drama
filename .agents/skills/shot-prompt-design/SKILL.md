@@ -33,6 +33,7 @@ description: 将已验收的P11导演设计与分镜编译为视频生成提示�
 各任务（含局部诊改）均按 `references/model-adapters.md#N2D-P12-M01` 核模型。项目用 task --config 继承已登记选择或获授权的 default_execution_path，独立任务可传 context.model_adapter。无有效引用时按 NEEDS_DECISION 回查 production_spec.video_model 来源和授权，不要求重选，不先规划。显式 segment.model_key 冲突报 VIDEO_MODEL_CONFLICT，未指定则继承。规划、编译和审查沿用同一有效引用。
 
 ### N2D-P12-T01｜输入与模型契约、生成段规划
+director_segments_v1 只读 storyboard-development/SKILL.md#N2D-P11-T06 冻结段，不重选导演边界。执行细分不可行时带限制和已试位置回源。下述自主选界仅限旧契约。
 
 开工和签收前必读 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT。用 project context 列原稿义务，漏项回补后重跑本阶段 check 及受影响下游。
 

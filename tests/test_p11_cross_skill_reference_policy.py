@@ -425,6 +425,21 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                 self.assertNotRegex(text, r"(?<![a-zA-Z0-9_-])(?:DIR|ACT|BLOCK|CAM|EDIT|FIGHT|VFX|[TM]\d\d|TPL-[A-Z]+)(?![a-zA-Z0-9_])")
                 self.assertNotRegex(text, r"(?<![#a-zA-Z0-9_-])N2D-(?:P11-[A-Z]+-[TM]\d\d|P1[0234]-|STYLE-TRANSLATE)")
 
+    def test_director_seam_is_a_slice_and_specialist_returns_are_resolvable(self):
+        import sys
+        sys.path.insert(0, str(SKILL_ROOT / "storyboard-director/scripts"))
+        from production_resources import task, resource
+        full = resource("n2d-p11-m10")["content"]
+        seam = resource("n2d-p11-m10-boundary")["content"]
+        self.assertIn(seam,full)
+        self.assertLess(len(seam),len(full))
+        for code in ("DIR","BLOCK","CAM","ACT","FIGHT","VFX","EDIT"):
+            anchor = f"N2D-P11-{code}-T02"
+            route = resource(anchor.lower())
+            self.assertIn(route["path"]+"#"+anchor,full)
+            self.assertNotIn(route["path"]+"#"+anchor,seam)
+        self.assertEqual(task("N2D-P11-T06")["dependencies"],["N2D-P11-T05"])
+
     def test_every_p11_task_resource_resolves_to_its_registered_file_and_anchor(self):
         import json
         task_path = SKILL_ROOT / "storyboard-director/references/task-definitions.json"

@@ -3,7 +3,7 @@
 从原稿每次发言查到镜、生成段及该段引用的声音事件。拆句须连续读回同一人原句，跨镜延续同一事件只核一次。核对时长和动作同步，再由事件回查原文。漏句修回最早缺失的镜或事件，复核关联段及后期去向。
 
 ## 职责
-必读 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`，按已确认场序读取源镜。N2D-P12-T01 估算返回 generation_plan 候选。满足约束时保留现行方案。需要重排时先保整镜，再减少调用，优先场界和有动机的剪辑点，避免短尾。keep_next 禁止镜末拆分。镜内只可选 resume_ms 中不切断 speech、protected 的续接点。不得破坏接触因果、揭示顺序与表演意图。
+必读 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`，按已确认场序读取源镜。director_segments_v1 按 storyboard-development/SKILL.md#N2D-P11-T06 读取导演段与许可，缺失回源，不改选界。仅旧契约的 N2D-P12-T01 估算返回 generation_plan 候选。满足约束时保留现行方案。需要重排时先保整镜，再减少调用，优先场界和有动机的剪辑点，避免短尾。keep_next 禁止镜末拆分。镜内只可选 resume_ms 中不切断 speech、protected 的续接点。不得破坏接触因果、揭示顺序与表演意图。
 
 先按工作线、单元、段和当前修订核实开工决定。缺决定、撤回或范围不明退回总控核定，不能凭缺图免板。逐段按实际区间展开，按次序在 ordered_spans 给每次出现唯一 span_id，核源镜号、镜内起止毫秒、相位顺序、入口出口与段缝。跨场逐场取源格，逐镜仍回所属场。镜内拆分、获准重叠与复用保留各自区间和目的，本地时窗另算。再由 shot_map 对照实际镜号、连续时码及景别。不得以镜号集合或镜数相等代替逐次核对。
 

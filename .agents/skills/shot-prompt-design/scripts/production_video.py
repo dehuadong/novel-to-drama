@@ -3106,6 +3106,8 @@ def plan_revision(boards, model, groups):
 def plan_generation(boards, model, limit_ms):
     """T01 suggestion. Minimize in-shot seams first, then calls, then short tails."""
     from production_storyboard import director_sources
+    if any("planning_contract" in b["payload"] or "director_segments" in b["payload"] for b in boards):
+        raise ConfigError("BOARD_PLAN_MISMATCH", "导演段只能由 N2D-P11-T06 选界")
     director_sources(boards)
     if not boards or not model or not limit_ms:
         raise ConfigError("BOARD_PLAN_UNKNOWN", "未核模型或容量")

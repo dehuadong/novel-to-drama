@@ -1,5 +1,7 @@
 # N2D-P12-M06｜跨段连续性与剪辑意图映射
 
+director_segments_v1 逐次比对源段和执行区间，按 storyboard-development/references/director-segment-planning.md#N2D-P11-M10-BOUNDARY 反查状态。执行拆分不增加真实切镜。
+
 ## 三账分离
 - 世界状态：谁在场、人物位置/朝向/姿态、道具实例持有与位置、伤损/服装形态、持续术法、环境及声音状态；事实源为`storyboard-development`。
 - 镜头投影：谁可见、屏幕左右、遮挡、景别与机位；由 `storyboard-development` 镜头设计确定，反打重新投影。
