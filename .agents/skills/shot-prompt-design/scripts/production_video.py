@@ -147,7 +147,7 @@ def segment_model_requirements(segment, *, prompt_characters=None):
             item.get("media_type") in ("image", "video", "audio", "text") for item in references):
         # The optional production sheet is consumed as text unless actually mounted.
         counts = {kind: sum(item["media_type"] == kind and
-                            (item.get("representation") != "CLEAN_GRID" or item.get("status") == "mounted")
+                            (bool(segment.get("director_segment_ref")) or item.get("representation") != "CLEAN_GRID" or item.get("status") == "mounted")
                             for item in references)
                   for kind in ("image", "video", "audio")}
     return {"planned_generation_duration_ms": duration if type(duration) is int and duration > 0 else None,
@@ -875,6 +875,13 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
                     propagate_index_diagnostics(row, "P11 trajectory drawing")
                 continue
             grid = item.get("representation") == "CLEAN_GRID"
+            if grid and segment.get("director_segment_ref"):
+                page = item.get("ref",{})
+                row = resolve(page, f"reference_plan[{index}].ref", {"reference_plan"})
+                if (not row or not page.get("page") or not _same_ref_target(page,segment.get("reference_plan_ref"))
+                        or page.get("plan_revision")!=segment["plan_revision"]):
+                    diagnostics.append(_diag("P12_PANEL_FEED_INVALID","须指向本段接线生产页"))
+                continue
             kinds = {"panel"} if grid else {"asset", "variant", "image_target"}
             row = resolve(item.get("ref"), f"reference_plan[{index}].ref", kinds, allow_shared=not grid)
             if grid and row is not None:
@@ -2338,6 +2345,132 @@ CLEAN_GRID_RULES = ("#FFFFFF", "纯黑极细线", "从左到右", "从上到下"
                     "无箭头", "无标签", "无水印")
 
 
+def _board_canvas(payload):
+    overrides = payload.get("page_ratios", {})
+    if not isinstance(overrides,dict) or any(not re.fullmatch(r"[1-9][0-9]{0,5}",k) for k in overrides):
+        raise ConfigError("BOARD_LAYOUT_INVALID","page_ratios")
+    return dict(canvas_ratio=payload.get("canvas_ratio"),workline_ratio=payload.get("workline_ratio"),
+                page_ratios={int(k):v for k,v in overrides.items()})
+
+
+def _production_cells(sid, segment, wiring, boards, rows, scope, text, ratio):
+    """Expand occurrences in execution order. Only a shared seam can repeat a cell."""
+    from production_storyboard import _phase_windows
+    from production_contract import board_layouts
+    spans = segment["ordered_spans"]
+    mapping = wiring.get("panel_map", [])
+    def check(ok, field, actual, expected):
+        _panel_check(ok, sid, field, actual, expected)
+    check(wiring.get("plan_revision") == segment["plan_revision"], "plan_revision",
+          wiring.get("plan_revision"), segment["plan_revision"])
+    check(len(mapping) == len(spans), "panel_map", len(mapping), len(spans))
+    shots = {s["shot_id"]: (b,s) for b in boards for s in b["payload"]["ordered_shots"]}
+    panels = {r["id"]:r for r in rows if r["scope"] == scope and r["kind"]=="panel"
+              and r["payload"].get("selection_kind")=="director_previs"}
+    ids, trace, hashes = [], [], []
+    capacity = len(board_layouts())
+    for local, (span,link) in enumerate(zip(spans,mapping),1):
+        key = span["shot_ref"]
+        board, shot = shots[key]
+        cells = link.get("cells")
+        check(cells and link["span_id"] == span["span_id"] and link["local_shot_number"] == local,
+              "出现项",link,[local,span["span_id"]])
+        a,b = (span["source_interval"][k] for k in ("start_ms","end_ms"))
+        prior = a-1
+        windows = _phase_windows(shot)
+        for cell in cells:
+            pid, ms, phases = cell["panel_id"],cell["key_ms"],cell["phase_refs"]
+            check(cell["shot_ref"] == key and prior < ms < b and phases and set(phases) <= set(span["phase_refs"]),
+                  "key_ms", [key,ms,phases], [a,b,span["phase_refs"]])
+            prior = ms
+            active = {k for k,x,y in windows if x <= ms < y}
+            ref = cell.get("panel_ref")
+            if ref:
+                row = panels.get(ref["record_id"])
+                check(row and _ref_points_to(ref,row) and ref["scope"] == scope and any(
+                    o["shot_ref"] == key and o.get("key_ms")==ms and o["phase_refs"]==phases
+                    for o in row["payload"]["occurrences"]), "源格",ref,[key,ms,phases])
+            else:
+                ref = cell["board_ref"]
+                check(active and ref["scope"] == scope and _ref_points_to(ref,board),
+                      "镜相位依据",ref,[key,ms])
+            check(not windows or set(phases) <= active, "相位", phases, sorted(active))
+            if ids and pid == ids[-1]:
+                prev = trace[-1]
+                before = spans[local-2]
+                changed = (any(e["local_ms"] > prev["local_ms"] for e in before["events"])
+                           or any(e["local_ms"] <= span["local_interval"]["start_ms"]+ms-a for e in span["events"]))
+                check(prev["local"]+1 == local and cell.get("merge_reason","").strip()
+                      and prev["projection"] == cell["projection"] and not changed
+                      and prev["state"] == cell["state"] and hashes[-1] == cell["line_sha256"],
+                      "合格",pid,"相邻、视点与状态连续、有合格依据")
+            else:
+                check(pid not in ids,"重复格",pid,"有序唯一")
+                ids.append(pid)
+                hashes.append(cell["line_sha256"])
+            check((cell["page"],cell["cell"]) == ((len(ids)-1)//capacity+1,len(ids)),
+                  "页格",cell,[len(ids),pid])
+            trace.append(dict(cell,local=local,local_ms=span["local_interval"]["start_ms"]+ms-a))
+    prompts = read_production_pages(text,wiring.get("pages"),ids,segment_id=sid,
+                                   revision=segment["plan_revision"],frame_ratio=ratio,
+                                   **_board_canvas(wiring))
+    lines = [s.strip() for prompt in prompts for s in re.findall(r"(?m)^第[0-9]+格[：:]([^\n]+)$",prompt)]
+    actual = [hashlib.sha256(line.encode()).hexdigest() for line in lines]
+    check(actual==hashes,"生产格正文",actual,hashes)
+    expected = [f"逐格承接｜{sid}｜第{x['page']:02}页｜第{x['cell']}格｜镜头{x['local']}｜{x['duty']}" for x in trace]
+    check([s.strip() for s in text.splitlines() if s.strip().startswith("逐格承接｜")]==expected,
+          "逐格承接","顺序或职责不符",expected)
+    return dict(sheet=dict(segment_id=sid,panels=ids,pages=wiring["pages"],revision=segment["plan_revision"]),
+                trace=trace,semantic_status="NEEDS_REVIEW")
+
+
+def production_feed(root, config, state, rows, boards, video, wiring, text, table):
+    from production_preview import director_delivery
+    from production_validation import board_plan, read_storyboard_body
+    from production_state import inside
+    sid, scope, segment = video["id"],video["scope"],video["payload"]
+    _, source = board_plan(config,state,rows,boards[0])
+    director_delivery(root,config,state,rows,boards,source,segment["director_segment_ref"]["unit"])
+    body = inside(root,boards[0]["source_locator"]["path"]).read_text(encoding="utf-8")
+    read_storyboard_body(root,config,state,rows,boards[0],body)
+    feed = _production_cells(sid,segment,wiring,boards,rows,scope,text,config["production_spec"]["aspect_ratio"])
+    pages = wiring["pages"]
+    mounted = {}
+    controls = ["构图","人物关系","动作节拍","镜序"]
+    excludes = ["线稿风格","分格线","拼贴","身份","首尾帧"]
+    validate_wiring_rows(table,wiring["reference_plan"],
+                         {i["figure_number"] for i in wiring["reference_plan"] if "figure_number" in i})
+    for item in wiring["reference_plan"]:
+        if item.get("representation") != "CLEAN_GRID":
+            continue
+        ref = item["ref"]
+        number = ref.get("page")
+        _panel_check(type(number) is int and 1 <= number <= len(pages) and number not in mounted
+                     and ref["scope"] == scope and ref["record_id"]==wiring["id"]
+                     and any(r["kind"]=="reference_plan" and _ref_points_to(ref,r) and r["payload"]==wiring
+                             for r in rows),sid,"生产页",ref,"同版接线页")
+        page = pages[number-1]
+        human = next((r for r in table if r["稳定参考号"] == f'图{item["figure_number"]}'),{})
+        figure = next((f for row in rows if row["scope"]==scope and row["kind"]=="inventory"
+                       for f in row["payload"]["image_figures"] if f["figure_number"]==item["figure_number"]),{})
+        labels = {"planned": ("待制作","待生成","计划"), "provided_unverified": ("待核验","已提供未核验","外部已提供未核验"),
+                  "verified": ("已核验",), "mounted": ("已挂载",)}
+        _panel_check(human.get("状态") in labels.get(item["status"],()) and human.get("素材中文名称")=="本段生产故事板"
+                     and figure.get("state")=="active" and figure["image_target_ref"]==ref
+                     and ref.get("plan_revision")==page["revision"] and ref.get("panels")==page["panels"]
+                     and item["media_type"]=="image" and item["necessity"]=="optional"
+                     and item["roles"]==[dict(target="本段生产故事板",controls=controls,excludes=excludes)]
+                     and item["excluded_roles"]==excludes and "continuity_mode" not in item
+                     and human.get("实际来源/目标标题")==page["locator"]["heading"]
+                     and human.get("只控制什么")=="、".join(controls) and human.get("不控制什么")=="、".join(excludes)
+                     and human.get("实际平台绑定")==item.get("actual_slot","未挂载"),sid,"清图接线",item,page)
+        _media(root,sid,ref,item,wiring["reference_bindings"],segment["model_key"],panel=True)
+        mounted[number] = item["status"]
+    _panel_check(mounted or not re.search(r"生产故事板.{0,15}(已挂载|已上传|已核验|已看图)",text),
+                 sid,"media","无图声称已核图","无图")
+    return dict(feed,media=mounted,exemption=None)
+
+
 def _execution_sheet(root, sid, segment, wiring, cells, text):
     """Validate the actual assembly against selected source instants and visible lines."""
     from production_records import locator_text
@@ -2394,6 +2527,14 @@ def validate_panel_feed(root, config, state, rows, boards, plan, video, wiring, 
     unit, _ = plan_boards(rows, scope, boards[0]["payload"]["scene_id"])
     filename = video["source_locator"]["path"].rsplit("/", 1)[-1]
     _panel_check(filename == unit + "-video.md", sid, "unit", filename, unit)
+    if plan.get("director"):
+        _panel_check(len(segment["ordered_spans"])==len(segment["shot_map"])==len(timeline),
+                     sid,"执行镜行",len(timeline),len(segment["ordered_spans"]))
+        for index,(span,shot,line) in enumerate(zip(segment["ordered_spans"],segment["shot_map"],timeline),1):
+            _panel_check(shot["shot_ref"]==span["shot_ref"] and line["number"]==index
+                         and shot["local_interval"]==span["local_interval"]
+                         and shot["phase_refs"]==span["phase_refs"],sid,"执行镜行",shot,span)
+        return production_feed(root,config,state,rows,boards,video,wiring,text,table)
     duties = {key: board_duties(config, state,
                                scope["workline"], unit, seg, boards)
               for key, seg in plan["segments"].items()}
@@ -2490,6 +2631,10 @@ def validate_panel_feed(root, config, state, rows, boards, plan, video, wiring, 
                 semantic_status="NEEDS_REVIEW")
 
 
+def reading_digest(source_lines, drawing):
+    return hashlib.sha256("\n".join([*source_lines,drawing.strip()]).encode()).hexdigest()
+
+
 def check_final_previs(root, rows, path, previs_path, duties, segment_id, prompt):
     """Read the entire planned unit, even when invoked on its first attachment."""
     from production_records import locator_text, markdown_index
@@ -2514,7 +2659,7 @@ def check_final_previs(root, rows, path, previs_path, duties, segment_id, prompt
             mismatch("headings", headings, ids)
     by_segment = dict(zip(expected, attachments))
     evidence = {}
-    for video in videos:
+    for video in reversed(videos) if any(v["payload"].get("director_segment_ref") for v in videos) else videos:
         sid = video["id"]
         locator = video["source_locator"]["locator"]
         section, _ = locator_text(source, dict(locator, block=0))
@@ -2534,6 +2679,9 @@ def check_final_previs(root, rows, path, previs_path, duties, segment_id, prompt
         item = by_segment[sid]
         payload = item["payload"]
         revision = video["payload"].get("plan_revision", "")
+        if video["payload"].get("director_segment_ref") and (not isinstance(payload.get("panels"),list)
+                or not payload.get("pages")):
+            _p12("P12_PREVIS_PANELS_MISSING",sid)
         if str(revision).startswith("exec-") and payload.get("plan_revision") != revision:
             _p12("P12_PREVIS_STALE", sid)
         if not _same_ref_target(payload.get("style_ref"), video["payload"].get("style_ref")):
@@ -2548,7 +2696,25 @@ def check_final_previs(root, rows, path, previs_path, duties, segment_id, prompt
         lines = parse_timeline_section(parse_prompt_sections(block)["时间轴分镜"],
                                        _dialogue_original_texts(video["payload"], rows))
         try:
-            summary = validate_previs_document(section, payload, sid, lines, video["payload"]["shot_map"])
+            context = None
+            if video["payload"].get("director_segment_ref"):
+                context = dict(frame_ratio=duties[sid]["frame_ratio"],revision=digest,**_board_canvas(payload))
+                drawings = re.findall(r"(?m)^第[0-9]+格[：:]([^\n]+)$",section)
+                if len(drawings) != len(payload["panels"]):
+                    _p12("P12_PREVIS_PANELS_MISSING",sid)
+                for panel, drawing in zip(payload["panels"],drawings):
+                    if not isinstance(panel,dict):
+                        _p12("P12_PREVIS_INVALID",sid)
+                    numbers = panel.get("local_shot_numbers",[panel.get("local_shot_number")])
+                    if not isinstance(numbers,list) or not all(type(n) is int and 1<=n<=len(lines) for n in numbers):
+                        _p12("P12_PREVIS_SHOT_COVERAGE",sid)
+                    source_lines = [lines[n-1]["raw"] for n in numbers]
+                    if panel.get("reading_sha256") != reading_digest(source_lines,drawing):
+                        _p12("P12_PREVIS_STALE",f"{sid} 镜行或格文变化，须重新盲读")
+                if "#FFFFFF" in section and "纯黑极细线" in section:
+                    _p12("P12_PREVIS_INVALID","生产板不可抵交终稿预演")
+            summary = validate_previs_document(section, payload, sid, lines, video["payload"]["shot_map"],
+                                               page_context=context)
         except ConfigError as exc:
             raise ConfigError(exc.code, f"{sid} {exc}", diagnostic=dict(
                 field="panels", actual=str(exc), limit=[line["size"] for line in lines],
@@ -2589,7 +2755,8 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
     artifacts = [a for a in state.get("artifacts", []) if a.get("workline") == workline]
     from production_decisions import board_duties
     boards, plan = board_context
-    duties = {sid: board_duties(config_data, state, workline, unit, seg, boards)
+    duties = {sid: (dict(final_previs=True,decision_id=None,frame_ratio=config_data["production_spec"]["aspect_ratio"])
+                    if plan.get("director") else board_duties(config_data,state,workline,unit,seg,boards))
               for sid, seg in plan["segments"].items()}
     for sid, duty in duties.items():
         duty["basis"] = [item for item in plan["segments"][sid].get("exemptions", [])
@@ -2826,7 +2993,8 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
             if conflict and not _NEGATIVE.search(conflict.group()) and not _NEGATIVE.search(
                     re.split("[，,]", clause[:conflict.start()])[-1]):
                 _reference_check(False, segment_id, title, clause, "截图仅核前段末态，复查当前入口")
-    return {"status": "OK", "reference_usage": usage, "panel_feed": feed, "frame": frame, "sections": len(sections), "style_slots": len(STYLE_SLOTS),
+    return {"status": "OK", "feed_sha256": hashlib.sha256(prompt.strip().encode()).hexdigest(),
+            "reference_usage": usage, "panel_feed": feed, "frame": frame, "sections": len(sections), "style_slots": len(STYLE_SLOTS),
             "performance_slots": len(PERFORMANCE_SLOTS), "lighting_baselines": len(lighting),
             "shots": len(timeline), "anchors": len(anchors), "figure_numbers": anchor_figures,
             "voice_locks": lock_count, "wiring_rows": len(table_rows),

@@ -81,6 +81,26 @@
 
 ## 逐格承接与生产板图片
 
+### director_segments_v1 生产板模板
+
+从 storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07 的镜头、相位、状态和同版 director_previs 的 panel、occurrences 取依据。按导演段原序，在 UNIT-wiring.md 每个实际执行段二级标题下写八列表、逐格对应和生产页。每页独立三级标题与一个 text 块，页号按段从 01 开始，格号段内连续。先按 storyboard-director/references/p0-production-contract.md#N2D-BOARD-LAYOUT 算页和逐行格数。
+
+逐格承接｜<执行段号>｜第<两位页号>页｜第<格号>格｜镜头<局部镜号>｜<可见职责>
+
+### <执行段号>｜第<两位页号>页
+
+```text
+恰好<本页格数>格，逐行<行格数>，画布<画布比例>，成片<成片比例>
+白底 #FFFFFF，纯黑极细线，从左到右、从上到下阅读。无灰洗、无色彩、无排线阴影、无渐变、无泛黄纹理、无对话框、无文字、无数字、无箭头、无标签、无水印。格号只供编排，禁止画入图中。
+第<连续格号>格：<景别和视点，主体方位与朝向，手、物件和遮挡关系，此刻唯一可见的动作结果>
+```
+
+同一动作先看起势、遮挡和反应能否读清，再选必要瞬间。保留构图和因果，把色光转成轮廓与负空间，不照抄沟通板。按 ordered_spans 每次出现写一项 panel_map，登记 span_id、local_shot_number 与有序 cells。每格含 panel_id、page、cell、shot_ref、phase_refs、key_ms、projection、state、duty 和 line_sha256（格行冒号后画面文字去首尾空白的 UTF-8 SHA-256）。优先用同版 panel_ref，未画时用 board_ref 指场稿并核确切相位、投影及状态。源镜毫秒满足 start_ms ≤ key_ms < end_ms。合格只允许相邻出现项复指同格，后项写 merge_reason，依次展开。状态翻转、视点变化、需要独立读清的动作或反应分格。页记录 pages 的 revision 绑定 plan_revision。先修误绑和顺序，仍超限回 N2D-P12-T01 查同段合法细分，源依据确缺才回导演。
+
+图片可选。每张 CLEAN_GRID 图片对应本次执行的一页 text 块。图号登记和接线 ref 指本段 reference_plan 记录，附 page、plan_revision 和 panels。逐页核图号、范围、版本、正文别名和容量。只控制构图、人物关系、动作节拍、镜序，排除线稿风格、分格线、拼贴、身份、首尾帧。两类人工预演都不占槽。挂载证据与实际槽按下方媒体状态规则核对。
+
+### 旧契约单块与历史源格
+
 1. 必须对读同版 production.md 场标题下纯图块、配对 panel_coverage、panel 与正式场稿。沿每格 occurrences 取镜号、key_ms 和相位，只选位于本次源区间且相位相符的瞬间，依次接入 reference_plan.panel_map。每出现一次写一项，panel_ref 是本格完整 Ref，span_id 指本段 ordered_spans，local_shot_number 指 shot_map 的实际镜号，duty 只写可见画面职责。合并格重复本格引用，分别对准两次出现。由 UNIT-video.md 时间轴倒查源镜、站位、视线、光源、占手和出口，缺格、孤格、错序或过版均退回原处。不得复制镜行到 JSON。
 2. UNIT-wiring.md 每段八列表后空一行，按 occurrences 出现顺序逐项核 span_id 与 shot_map，格式为 `逐格承接｜段号｜生产故事板｜第N格｜镜头N｜本次画面事实｜无图`。标题用段号加“｜生产故事板”，格号指本段组板格，panel_ref 追溯源格。另写唯一 text 块，沿用源板纯图规格，按实际顺序把源格画面原文重新从第1格编号，相邻合格只写一次，版式按实际格数核对。引用图片时末项换成图号、空格和状态，如 `图6 planned`。默认无图，仍须写全镜行。只有构图、交接遮挡或节拍难靠已有素材稳定表达，才另考虑整板纯图。
 3. 确需引用时必读 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-FIGURE-REGISTER`。沿同线 inventory.image_figures 增量登记，image_target_ref 指同版本段生产板第一格完整 Ref，以图号登记与接线项的 plan_revision 和 panels（本次源格 ID 顺序）核实组合，旧图不得改号复用。不得另立图库、重编号、列为静态出图任务或使源板依赖自己的派生图。只接当前段 CLEAN_GRID，拒绝标注版、剧情格、诊断图和终稿预演。人物图定身份，场景图定拓扑。错板先撤线重出，禁止反改分镜。

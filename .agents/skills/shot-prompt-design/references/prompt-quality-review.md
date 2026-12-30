@@ -1,5 +1,7 @@
 # N2D-P12-M08｜视频提示词质量审查
 
+director_segments_v1 正式复核同时开启 model_capacity、reference_mapping、segment_boundaries、seven_section_body、audio_dialogue_sync。邻缝、细分、反打、入口变化、接续素材或跨场须另开 cross_segment_continuity，实际读取 references/segment-continuity-and-editing.md#N2D-P12-M06。局部诊改先定位实际段和影响范围，不能代签整段。独审从末段向前运行 compile video，按 PREVIS-FEED 从实际格、镜行、页与接线回到源相位。只改正文重做终稿板，换模型或区间重新组生产页并复查入口、容量与邻缝。
+
 本模块是 `shot-prompt-design` 的唯一质量审查路由，由 `storyboard-director` 复用。模型不足时补读对应判据，不提前索要尚未到期的终稿或预演。局部诊断按实际对象取证；只读独审和终审只报差异、责任源和恢复位置，不改稿。以下六步用于实际成稿复核。
 
 ## N2D-P12-CHECK-INPUT｜六步检查

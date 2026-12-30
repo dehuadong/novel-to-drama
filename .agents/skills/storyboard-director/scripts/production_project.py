@@ -466,8 +466,27 @@ def build_refs(row):
         refs.extend(item["identity_ref"] for item in white.get("occupants", [])
                     if isinstance(item, dict) and isinstance(item.get("identity_ref"), dict))
     if row["kind"] == "reference_plan":
-        refs.extend(link["panel_ref"] for link in payload.get("panel_map", []))
-        refs.extend(item["ref"] for item in payload.get("reference_plan",[]) if isinstance(item,dict) and isinstance(item.get("ref"),dict))
+        for link in payload.get("panel_map", []):
+            if "cells" in link:
+                refs.extend(cell.get("panel_ref") or cell["board_ref"] for cell in link["cells"])
+            else:
+                refs.append(link["panel_ref"])
+        for item in payload.get("reference_plan", []):
+            ref = item.get("ref")
+            if not isinstance(ref,dict):
+                continue
+            # A local page is a locator inside this wiring record, never an external dependency.
+            n = ref.get("page")
+            pages = payload.get("pages",[])
+            if (item.get("representation")=="CLEAN_GRID" and type(n) is int
+                    and isinstance(pages,list) and 1 <= n <= len(pages) and isinstance(pages[n-1],dict)
+                    and ref["scope"]==row["scope"] and ref["record_id"]==row["id"]
+                    and ref["artifact_id"]==row["source_locator"]["artifact_id"]
+                    and ref["revision"]==row["version"]["revision"] and pages[n-1].get("page")==n
+                    and ref.get("plan_revision")==payload.get("plan_revision")==pages[n-1].get("revision")
+                    and ref.get("panels")==pages[n-1].get("panels") and ref.get("panels")):
+                continue
+            refs.append(ref)
     if row["kind"] == "generation_segment":
         segment = payload.get("segment", payload)
         if "director_segment_ref" in payload:
