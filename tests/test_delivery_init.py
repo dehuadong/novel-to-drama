@@ -64,6 +64,24 @@ class DeliveryInit(unittest.TestCase):
         plan = self.preview(uid, wl)
         return audit.initialize(self.config, wl, uid, True, plan["preview_id"])
 
+    def test_director_init_does_not_invent_user_answers(self):
+        data = state.read(self.config)
+        data["production_spec"] = dict(planning_contract="director_segments_v1")
+        answers = [d for d in state.read(self.root/"production-state.json")["decisions"] if d["key"] != "video_model"]
+        root = self.root/"isolated"
+        root.mkdir()
+        shutil.copy(self.script, root/self.script.name)
+        path = root/self.config.name
+        preview = state.initialize(path, data, decisions=answers)
+        self.assertEqual(preview["readiness"]["status"], "READY")
+        self.assertEqual(preview["initial_state"]["open_questions"], [])
+        self.assertEqual(preview["initial_state"]["decisions"], answers)
+        state.initialize(path, data, True, decisions=answers, preview_id=preview["preview_id"])
+        self.assertEqual(state.read(path)["production_spec"]["planning_contract"], "director_segments_v1")
+        result = audit.initialize(path, "main", "EP0001")
+        self.assertIn("逐场导演人工预演", result["documents"]["main/分集登记/EP0001.md"])
+        self.assertNotIn("NEEDS_DECISION", result["documents"]["main/分集登记/EP0001.md"])
+
     def test_two_units_keep_receipts_and_rebuild(self):
         plan = self.preview()
         self.assertFalse(self.delivery.exists())

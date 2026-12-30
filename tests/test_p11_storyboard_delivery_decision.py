@@ -50,7 +50,7 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
         pending = next(line for line in content.splitlines() if "NEEDS_DECISION" in line)
         self.assertIn("不得传默认值", pending)
         self.assertIn("open_questions", pending)
-        self.assertLess(content.index(pending), content.index("storyboard-and-previs.md#"))
+        self.assertLess(content.index(pending), content.index("storyboard-and-previs.md#N2D-P11-M08", content.index("旧契约必读")))
         for selected in (True, False):
             with self.subTest(selected=selected), self.assertRaises(ConfigError) as error:
                 task("N2D-P11-T04", context={"storyboard_artifact": selected}, decisions=[])
@@ -215,6 +215,73 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
     def test_p12_default_manual_previs_is_still_independent(self):
         self.assertIn("`shot-prompt-design` 默认人工预演", read(SKILLS / "storyboard-development/SKILL.md"))
         self.assertIn("人工预演", read(SKILLS / "shot-prompt-design/SKILL.md"))
+
+
+class DirectorExtras(unittest.TestCase):
+    def setUp(self):
+        self.data = dict(production_project_id="demo", production_spec=dict(planning_contract="director_segments_v1"))
+        self.scope = dict(project="demo", phase="P11", workline="main", unit="EP0001", scene="SC000001", revision="v1")
+        self.answers = []
+        self.story = dict(selection_kind="story_deduction", scope_refs=[dict(kind="beat", id="B1")])
+        self.line = dict(selection_kind="line_art", scope_refs=[dict(kind="shot", id="SC000001-SH000"+i) for i in "12"])
+        self.move = dict(selection_kind="action_previs", scope_refs=[dict(kind="phase", id="P2")],
+                         interval=dict(shot_ref="SC000001-SH0002", start_ms=100, end_ms=800))
+
+    def answer(self, value, evidence, **scope):
+        from test_production_acceptance_gates_728 import user_decision
+        n = len(self.answers)
+        record = user_decision(str(n), "storyboard_extras", value, dict(self.scope, **scope),
+                               f"2026-12-20T00:00:{n:02}Z")
+        self.answers.append(dict(record, evidence=evidence))
+
+    def read_task(self, expected, status="READY", scene="SC000001"):
+        for tid in ("N2D-P11-T04", "N2D-P11-T05"):
+            result = task(tid, project_config=self.data, decisions=self.answers,
+                          state=dict(phases=[dict(phase="P11", revision="v1")]),
+                          decision_scope=dict(workline="main", unit="EP0001"), context=dict(scene=scene))
+            self.assertEqual(result["storyboard_extras"]["status"], status)
+            methods = {r["id"]: r["content"] for r in result["resources"]}
+            self.assertEqual(len(methods), len(result["resources"]))
+            self.assertTrue({"n2d-p11-m07", "n2d-p11-world-state-contract", "n2d-board-layout"} <= methods.keys())
+            self.assertEqual("n2d-p11-m09" in methods, tid.endswith("05"))
+            self.assertNotIn("n2d-p11-board-scope", methods)
+            self.assertEqual({k for k in methods if k.startswith("n2d-p11-m08")},
+                             {"n2d-p11-m08-"+k for k in ["director", *expected]})
+            self.assertIn("occurrences", methods["n2d-p11-m08-director"])
+            for k, term in (("action","支撑脚"), ("story","信息差"), ("line","视平线")):
+                if k in expected:
+                    self.assertIn(term, methods["n2d-p11-m08-"+k])
+
+    def test_only_named_scopes_and_replacements(self):
+        self.read_task([], "NEEDS_DECISION")
+        self.answer([self.move], "只看这一招")
+        self.read_task(["action"])
+        self.read_task([], "NEEDS_DECISION", "SC000002")
+        self.answer([self.story, self.line, self.move], "这一场加剧情格和头两镜线稿")
+        self.read_task(["action", "story", "line"])
+        self.answer([self.line], "只留两镜线稿")
+        self.answer([], "其他集全不选", unit="EP0002")
+        self.answer([], "旧版撤回", revision="v0")
+        self.read_task(["line"])
+        self.answer([], "这场专项都不要")
+        self.read_task([])
+        self.answer(None, "先撤回决定")
+        self.read_task([], "NEEDS_DECISION")
+
+    def test_invalid_authority_and_stale_evidence(self):
+        for choice in ([dict(self.move, interval=dict(self.move["interval"], end_ms=10))],
+                       [dict(self.line, scope_refs=[])], True):
+            self.answer(choice, "只要专项")
+            self.read_task([], "NEEDS_DECISION")
+        self.answer([], "继续")
+        self.read_task([], "NEEDS_DECISION")
+        self.answer([self.story], "只要剧情格")
+        self.read_task(["story"])
+        with self.assertRaises(ConfigError):
+            task("N2D-P11-T04", project_config=self.data, context={"storyboard_artifact": False})
+        self.answers[-1]["source"] = "agent"
+        with self.assertRaises(ConfigError):
+            self.read_task(["story"])
 
 
 if __name__ == "__main__":

@@ -655,14 +655,38 @@ def _selected_task(task_id, root, context, *, project_config, decisions, decisio
         if isinstance(rule, dict) and rule.get("op") == "all":
             return {key for child in rule.get("rules", []) for key in rule_keys(child)}
         return {rule.get("key")} if isinstance(rule, dict) and isinstance(rule.get("key"), str) else set()
+    from production_decisions import director_contract, storyboard_extras
+    director = entry.get("director_previs_resources") and director_contract(project_config)
+    if director:
+        scope = decision_scope or {}
+        unit = scope.get("unit") or context.get("unit")
+        scene = context.get("scene")
+        if (scope.get("unit") and context.get("unit", unit) != unit) or (scene and not unit):
+            raise ConfigError("INVALID_TASK_CONTEXT", "unit/scene")
+        from production_records import UNIT, SCENE
+        for axis, pattern in (("unit", UNIT), ("scene", SCENE)):
+            if axis in context and (not isinstance(context[axis], str) or not re.fullmatch(pattern, context[axis])):
+                raise ConfigError("INVALID_TASK_CONTEXT", axis)
+        current = dict(state or {})
+        if decisions is not None:
+            current["decisions"] = decisions
+        extras = storyboard_extras(project_config, current, scope.get("workline"), unit, scene)
+        kinds = {k for grant in extras["grants"] for k in grant["selections"]}
+        required = [key for key in entry["required_resources"] if key != "n2d-p11-board-scope"]
+        required.extend(resource for k, resource in entry["director_previs_resources"].items() if k == "default" or k in kinds)
+        entry = dict(entry, required_resources=required, context_choices={}, storyboard_extras=extras,
+                     conditional_resources=[r for r in entry["conditional_resources"]
+                                            if r["resource_id"] != "n2d-p11-m08"])
     known_context = (set(entry.get("context_choices", {})) | set(entry.get("optional_context_choices", {}))
                      | {"model_adapter", "video_requirements"})
     for item in entry.get("conditional_resources", []):
         known_context |= rule_keys(item.get("condition"))
+    if director:
+        known_context.update(("unit", "scene"))
     unknown_context = sorted(set(context) - known_context)
     if unknown_context:
         raise ConfigError("INVALID_TASK_CONTEXT", ", ".join(unknown_context))
-    if task_id in ("N2D-P11-T04", "N2D-P11-T05") and "storyboard_artifact" not in context and project_config:
+    if not director and task_id in ("N2D-P11-T04", "N2D-P11-T05") and "storyboard_artifact" not in context and project_config:
         from production_decisions import board_scope
         scope = decision_scope or {}
         choice = board_scope(project_config, dict(state or {}, decisions=decisions or []),
@@ -694,7 +718,7 @@ def _selected_task(task_id, root, context, *, project_config, decisions, decisio
     # The CLI always supplies a decision list (possibly empty), so this also
     # covers invocations without a project config: a direct boolean in
     # --context is never sufficient user-confirmation evidence.
-    if task_id == "N2D-P11-T04" and (project_config is not None or decisions is not None or decision_scope is not None):
+    if not director and task_id == "N2D-P11-T04" and (project_config is not None or decisions is not None or decision_scope is not None):
         from production_decisions import decision_for, panel_methods, phase_scope, standalone_storyboard_scope
         if project_config is not None:
             scope_filter = phase_scope(project_config, state or {}, "P11", (decision_scope or {}).get("workline"))
@@ -776,6 +800,10 @@ def authority_method(tasks, registry, owner, tid, path, anchor, *, root, context
     if tid not in tasks:
         raise ConfigError("TASK_NOT_FOUND", "unknown task " + tid)
     entry = tasks[tid]
+    from production_decisions import director_contract
+    if entry.get("director_previs_resources") and director_contract(project):
+        entry = _selected_task(tid, root, {}, project_config=project, state=state,
+                               decisions=(state or {}).get("decisions", []), decision_scope={"workline": workline})
     required = entry["required_resources"]
     origins = [key for key in required if registry[key].get("anchor") == tid]
     if len(origins) != 1 or registry[origins[0]]["path"] != owner + "/SKILL.md":

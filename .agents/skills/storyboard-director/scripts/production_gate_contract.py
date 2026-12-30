@@ -30,7 +30,7 @@ def metadata_for_diag(diag):
         return matches[0]
     if diag["code"] == "NEEDS_DECISION":
         message = str(diag.get("message") or diag.get("detail") or diag.get("reason") or "")
-        if "storyboard_artifact" in message:
+        if "storyboard_artifact" in message or "storyboard_extras" in message:
             wanted = "P11-STORYBOARD-DECISION"
         elif "video_model" in message or "model_adapter" in message:
             wanted = "P12-PROJECT-MODEL"

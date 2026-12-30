@@ -122,3 +122,27 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile preview 
 **按用途核对同镜多格。** 生产板对照 occurrences 回查各格所属镜、镜内时点和相位，按镜序核全场覆盖。两镜合一格仍须列全来源和合并依据。动作专项按已选相位逐格核 source_refs 和相位所属镜，只引源镜不能代替所选相位。两类各自核销，格界不增加源镜、切点或生成段。
 
 **从画面反查来源。** 取文成功后仍要核同版依据能否支持该格的可见结果。受阻就从实际停点续接，已完成的动作不重演，状态只在事件生效后改变。漏引或错引按授权修正映射，保留正确源稿。重取原格，核相邻格的动作与状态，再复验实际使用该格的下游并回原任务。
+
+## 导演人工预演与专项范围
+
+director_segments_v1 的 N2D-P11-T04 在文字分镜后按场交 director_previs，N2D-P11-T05 查同版实物。按 N2D-P11-M07、N2D-P11-WORLD-STATE-CONTRACT 复核演员知情、持物、入口与相位。沿 N2D-BOARD-LAYOUT 分页，不按生成段拆源镜，不新增切点，不将沟通稿直接接入投喂。
+
+只在进入专项范围时集中问一次，剧情推演格、线稿分镜、动作预演需要哪些，可多选、全不选或点名集场、镜头、动作区间。先查有效决定，点名直接做。“只看这一招”限定该动作的镜内时窗和相位。复杂剧情、多人或打斗只推荐。未答保留 NEEDS_DECISION 与恢复位置，继续文字、默认板和独立专业工作，不建空件。无权、局部委托或明确拒交默认板时列未覆盖范围、差异与影响，不得记整场通过。
+
+state.decisions 中 storyboard_extras 用 source=user、原话 evidence、decision_id、decided_at、revision。scope 写 project、phase=P11、workline、revision（当前阶段版本，未定版用获准剧本版），点名加 unit、scene。按集选时按实有场镜展开并保留原授权。value 为该域完整数组，只有明确全不选才写 []。每项 selection_kind 和 scope_refs，按剧情、线稿、动作分别列同场 beat、shot、phase 的 kind/id。动作可加 interval（shot_ref、start_ms、end_ms，左闭右开）。追加合并同域原选，撤回仅删指定范围后留新版与原凭证，撤销确认用 null。局部优先，冲突回问。任务上下文可限 unit、scene，不能传旧开关代选。
+
+取同版造型、光色和成片构图，逐镜挑使因果可辨的瞬间，一镜可多格。每页标题及唯一 text 块按版式正本，格行写主体、位置、视线、动作、遮挡与所见结果。块外逐格列镜号、镜内时间、对白或静默、机位、沟通问题。先静音查方向、触发与结果，再带声核重音、气口和听者反应。若人物先于可感知信号反应，回查原节拍、遮挡与听觉依据，修后复看前后镜。
+
+每文件一条 panel_coverage 指向首页首块，写 pages、selection_kind、scope_refs。默认板 basis=default，不写 decision_ref，按完整镜序列 shot。专项 basis=user_confirmed，decision_ref 指向生效决定，连续未改范围可沿用原凭证。每格 uses 写同版场稿 Ref。每格 panel 按页定位，写连续 cell、panel_id、shot_size、purpose（选格理由）、shot_ref、phase_refs、source_refs、creates_cut=false。默认板另写 beat_ref、occurrences（shot_ref、镜内 key_ms、phase_refs），合格须写 merge_reason，保留有序源镜引用与必要相位。核原文、页、格、时点与引用后交导演及下游查源。历史 production、manual_previs 不抵交。
+
+## 剧情格因果复核
+
+只展开点名节拍，source_refs 对应 beat。按已知事实、触发、人物所见、选择和后果画出信息差。遮去解释再看，若结果可见而动因不明，回原节拍补可见线索，不能给人物补知情。
+
+## 线稿投影复核
+
+只画选镜，source_refs 对应 shot。沿用机位、视平线、透视和画幅，先标近远遮挡和出入边，再以轮廓核手眼落点、留白与轴线。若接触点被挡，查投影与站位，不擅挪演员。
+
+## 动作区间预演复核
+
+只取授权相位，source_refs 对应 phase，逐格写镜内 key_ms。按支撑脚、重心转移、接触面、受力方向和反馈查进出姿态。接触前已失衡须有独立原因，缺证回动作设计，纠正后复核相邻格。专项不替代导演人工预演或专业设计。

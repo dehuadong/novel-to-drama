@@ -212,7 +212,7 @@ def require_video_model_decision(project_config, decisions, *, workline=None, st
 
 VISUAL_FIELDS = ("aspect_ratio", "medium")
 # Retain historical values on disk, but exclude them from creative decisions.
-NON_CREATIVE = {"video_model", "platform", "target_platform", "release_platform", "publishing_platform",
+NON_CREATIVE = {"planning_contract", "video_model", "platform", "target_platform", "release_platform", "publishing_platform",
                 "duration", "target_duration", "duration_seconds", "target_duration_seconds",
                 "episode_duration", "shot_duration", "segment_duration", "max_duration_seconds",
                 "episode_duration_seconds", "shot_duration_seconds", "segment_duration_seconds",
@@ -295,8 +295,101 @@ def panel_methods(value):
     return enabled
 
 
+def director_contract(data):
+    version = (data or {}).get("production_spec", {}).get("planning_contract")
+    if "planning_contract" in (data or {}).get("production_spec", {}) and version != "director_segments_v1":
+        raise Error("BOARD_PLAN_INVALID", "planning_contract")
+    return version == "director_segments_v1"
+
+
+EXTRA_REFS = {"story_deduction": "beat", "line_art": "shot", "action_previs": "phase"}
+
+
+def _extra_snapshot(item):
+    """Complete replacement for one scope. Invalid amendments grant nothing."""
+    selections = item.get("value")
+    if (not isinstance(selections, list)
+            or item["evidence"].strip().rstrip("。！.!") in ("继续", "可以", "确认", "同意")):
+        return None
+    selected = {}
+    for selection in selections:
+        if not isinstance(selection, dict):
+            return None
+        kind, refs = selection.get("selection_kind"), selection.get("scope_refs")
+        if (not isinstance(kind, str) or kind not in EXTRA_REFS or kind in selected
+                or not isinstance(refs, list) or not refs or not item["scope"].get("scene")):
+            return None
+        seen = set()
+        for ref in refs:
+            if (not isinstance(ref, dict) or set(ref) != {"kind", "id"} or ref["kind"] != EXTRA_REFS[kind]
+                    or not isinstance(ref["id"], str) or not ref["id"].strip() or ref["id"] in seen):
+                return None
+            seen.add(ref["id"])
+        allowed = {"selection_kind", "scope_refs"}
+        if kind == "action_previs" and "interval" in selection:
+            allowed.add("interval")
+            span = selection["interval"]
+            if (not isinstance(span, dict) or set(span) != {"shot_ref", "start_ms", "end_ms"}
+                    or not isinstance(span["shot_ref"], str) or not span["shot_ref"].strip()
+                    or any(type(span[k]) is not int for k in ("start_ms", "end_ms"))
+                    or not 0 <= span["start_ms"] < span["end_ms"]):
+                return None
+        if set(selection) != allowed:
+            return None
+        selected[kind] = selection
+    return selected
+
+
+def storyboard_extras(data, state, wl, unit=None, scene=None):
+    """Select by consuming revision. A local request never authorizes another scene."""
+    target = phase_scope(data, state, "P11", wl)
+    target["revision"] = target["revision"] or data.get("script_input", {}).get("revision")
+    from production_records import UNIT, SCENE
+    import re
+    domains = {}
+    for item in validate_decisions(state.get("decisions", []), target["project"]):
+        if item["key"] != "storyboard_extras":
+            continue
+        scope = item["scope"]
+        if (not target.keys() <= scope.keys() or ("scene" in scope and "unit" not in scope)
+                or any(axis in scope and (not isinstance(scope[axis], str) or not re.fullmatch(pattern, scope[axis]))
+                       for axis, pattern in (("unit", UNIT), ("scene", SCENE)))
+                or not _covers(item["key"], scope, dict(target, unit=unit or scope.get("unit"),
+                                                        scene=scene or scope.get("scene")))):
+            continue
+        domain = (scope.get("unit"), scope.get("scene"))
+        when = datetime.fromisoformat(item["decided_at"].replace("Z", "+00:00"))
+        domains.setdefault(domain, {}).setdefault(when, []).append(item)
+    if scene:
+        for key in ((unit, scene), (unit, None), (None, None)):
+            if key in domains:
+                domains = {key: domains[key]}
+                break
+    grants = []
+    pending = not domains
+    for history in domains.values():
+        # A retained attachment keeps its evidence across unrelated amendments.
+        # A withdrawal, ambiguity or changed range breaks that chain.
+        refs, previous = {}, {}
+        for when in sorted(history):
+            items = history[when]
+            choices = _extra_snapshot(items[0]) if len(items) == 1 else None
+            refs = {k: (refs[k] if previous.get(k) == v else []) + [items[0]["decision_id"]]
+                    for k, v in (choices or {}).items()}
+            previous = choices or {}
+        if choices is None:
+            pending = True
+            continue
+        item = items[0]
+        grants.append(dict(scope=item["scope"], decision_id=item["decision_id"], selections=choices,
+                           decision_refs=refs))
+    return dict(status="NEEDS_DECISION" if pending else "READY", grants=grants)
+
+
 def board_scope(data, state, wl, unit=None, segment=None):
     """Resolve one existing user choice. Legacy false only waives the P11 panel."""
+    if director_contract(data):
+        return dict(status="READY", director_previs=True, decision_id=None)
     target = phase_scope(data, state, "P11", wl)
     if unit:
         target["unit"] = unit
@@ -335,6 +428,8 @@ def board_duties(data, state, wl, unit, segment, scenes):
     sid = segment["id"]
     # Before compilation the key is a scene, so a segment grant cannot waive source cells.
     choice = board_scope(data, state, wl, unit, sid if sid.startswith("SEG") else None)
+    if choice.get("director_previs"):
+        raise Error("BOARD_SCOPE_PENDING", f"{unit}/{sid} 尚未开放新版下游组板")
     if choice["status"] != "READY":
         raise Error("BOARD_SCOPE_PENDING", f"{unit}/{sid} storyboard_artifact NEEDS_DECISION")
     decision = next(d for d in state["decisions"] if d["decision_id"] == choice["decision_id"])

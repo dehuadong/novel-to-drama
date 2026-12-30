@@ -1071,9 +1071,15 @@
     },
     {
       "id": "N2D-P11-T04",
+      "director_previs_resources": {
+        "default": "n2d-p11-m08-director",
+        "story_deduction": "n2d-p11-m08-story",
+        "line_art": "n2d-p11-m08-line",
+        "action_previs": "n2d-p11-m08-action"
+      },
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "3",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p11-world-state-contract",
         "n2d-p11-t04",
@@ -1103,9 +1109,15 @@
     },
     {
       "id": "N2D-P11-T05",
+      "director_previs_resources": {
+        "default": "n2d-p11-m08-director",
+        "story_deduction": "n2d-p11-m08-story",
+        "line_art": "n2d-p11-m08-line",
+        "action_previs": "n2d-p11-m08-action"
+      },
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "4",
+      "definition_version": "5",
       "required_resources": [
         "n2d-p11-world-state-contract",
         "n2d-p11-t05",

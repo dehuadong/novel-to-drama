@@ -19,11 +19,11 @@ CATEGORIES = ("protagonists", "recurring-supporting", "episodic-characters", "en
 SCENE = r"SC(?!000000)[0-9]{6}"
 UNIT = rf"(?:EP(?!0000)[0-9]{{4}}|{SCENE})"
 TRAJECTORY_IMAGES = ("INITIAL_PANORAMA", "PERSON_TRAJECTORY", "DUAL_TRAJECTORY")
-PANEL_SELECTION_KINDS = ("production", "story_deduction", "manual_previs", "line_art", "action_previs")
+PANEL_SELECTION_KINDS = ("director_previs", "production", "story_deduction", "manual_previs", "line_art", "action_previs")
 
 def panel_selection_kind(path):
     """Return the typed panel kind for the split P11 layout, or None otherwise."""
-    match = re.search(r"(?:^|/)panels/" + SCENE + r"/(production|story_deduction|manual_previs|line_art|action_previs)\.md$",
+    match = re.search(r"(?:^|/)panels/" + SCENE + r"/(director_previs|production|story_deduction|manual_previs|line_art|action_previs)\.md$",
                       str(path).replace("\\", "/"))
     return match.group(1) if match else None
 
@@ -58,7 +58,7 @@ REQUIRED = {
     "trajectory_prompt": "scene_id representation shot_refs video_reference",
     "storyboard": "scene_id ordered_shots entry_state state_events exit_state style_ref white_block_check",
     "panel": "panel_id shot_ref phase_refs purpose shot_size",
-    "panel_coverage": "selection_kind scope_refs basis decision_ref",
+    "panel_coverage": "selection_kind scope_refs basis",
     "professional_review": "instance_id task_id definition_version mode range target_locator script_revision script_sha256 conclusion source_refs findings",
     "generation_segment": "model_key planned_generation_duration_ms entry_state_ref exit_state_ref reference_plan_ref ordered_spans sound_refs white_block_checks style_ref voice_refs shot_map",
     "reference_plan": "segment_ref reference_plan reference_bindings",
@@ -534,7 +534,10 @@ def validate_data(kind, data, record_id=None):
     if kind == "panel_coverage":
         if data["selection_kind"] not in PANEL_SELECTION_KINDS:
             fail("INVALID_PANEL_KIND", data["selection_kind"])
-        for field in ("basis", "decision_ref"):
+        default = data["selection_kind"] == "director_previs"
+        if default and (data["basis"] != "default" or "decision_ref" in data):
+            fail("INVALID_PANEL_COVERAGE", "director_previs")
+        for field in (() if default else ("basis", "decision_ref")):
             if not isinstance(data[field], str) or not data[field].strip():
                 fail("INVALID_PANEL_COVERAGE", field)
         _panel_ref_list(data["scope_refs"], record_id or "panel_coverage")
