@@ -691,5 +691,103 @@ class PlannedPanels(unittest.TestCase):
         self.exercise_story_grid()
 
 
+# Fixed acceptance oracle, independent of the runtime rule parser.
+LAYOUTS = ((1,), (2,), (3,), (2, 2), (3, 2), (3, 3), (4, 3), (4, 4),
+           (3, 3, 3), (4, 4, 2), (4, 4, 3), (4, 4, 4))
+PAGE_COUNTS = (*range(1, 13), 13, 22, 24, 26, 35)
+
+
+def page_pair(owner, count, *, first=1, ratios=None, instructions="", draw=None):
+    pages, ids, lines = [], [], []
+    for offset in range(0, count, 12):
+        page = len(pages) + 1
+        n = min(12, count - offset)
+        rows = list(LAYOUTS[n-1])
+        canvas = (ratios or {}).get(page, "16:9")
+        heading = f"{owner}｜第{page:02}页"
+        begin = offset + first
+        cells = [f"C{i}" for i in range(begin, begin + n)]
+        ids.extend(cells)
+        pages.append(dict(page=page, revision="v1", first_cell=begin, last_cell=begin+n-1,
+                          panels=cells, locator=dict(heading=heading, block=1),
+                          row_counts=rows, canvas_ratio=canvas, frame_ratio="9:16"))
+        lines.extend([f"### {heading}", "```text",
+                      f"恰好{n}格，逐行{'/'.join(map(str, rows))}，画布{canvas}，成片9:16", instructions])
+        for i in range(begin, begin+n):
+            action = f"甲右手持信，沿廊向前走到第{i}根柱旁"
+            lines.append(f"第{i}格：" + (draw(i, action) if draw else action))
+        lines.append("```")
+    return "\n".join(lines) + "\n", pages, ids
+
+
+class AttachmentPages(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from production_runtime import load_registered_modules
+        load_registered_modules()
+
+    def read(self, kind, text, pages, ids, **options):
+        from production_preview import read_panel_pages
+        cells = [dict(id=key, version={"revision": "v1"},
+                      payload=dict(selection_kind=kind, cell=i+1),
+                      source_locator={"locator": {"heading": f"SC000001｜{kind}｜第{i//12+1:02}页", "block": 1}})
+                 for i, key in enumerate(ids)]
+        return read_panel_pages(text, dict(selection_kind=kind, pages=pages), cells,
+                                scene="SC000001", kind=kind, revision="v1", frame_ratio="9:16", **options)
+
+    def test_four_p11_readers_use_actual_cells(self):
+        for kind in ("director_previs", "story_deduction", "line_art", "action_previs"):
+            for count in PAGE_COUNTS:
+                with self.subTest(kind=kind, count=count):
+                    pair = page_pair("SC000001｜"+kind, count)
+                    prompts = self.read(kind, *pair)
+                    self.assertEqual(len(prompts), (count+11)//12)
+                    self.assertIn(f"第{count}格：甲右手持信", prompts[-1])
+                    if count == 22:
+                        self.assertIn("逐行4/4/2", prompts[1])
+                        self.assertIn("第13格：甲右手持信", prompts[1])
+
+    def test_attachment_page_faults_and_recovery(self):
+        from copy import deepcopy
+        from production_preview import _grid
+        kind = "director_previs"
+        text, pages, ids = page_pair("SC000001｜"+kind, 22)
+        for field, bad in (("page", 1), ("first_cell", 12), ("last_cell", 23),
+                           ("revision", "v0"), ("panels", ids[12:][::-1]),
+                           ("locator", pages[0]["locator"]), ("canvas_ratio", "3:4"),
+                           ("frame_ratio", "16:9"), ("row_counts", [5, 5]),
+                           ("row_counts", [4, 4, 2, 0])):
+            changed = deepcopy(pages)
+            changed[1][field] = bad
+            with self.subTest(field=field), self.assertRaises(ConfigError):
+                self.read(kind, text, changed, ids)
+        for bad in (text.replace("4/4/2", "2×5"), text.replace("第02页", "第01页"),
+                    text.replace("第13格", "第12格"), text.replace("第21格", "第23格"),
+                    text.replace("第17格：", "第17格：\n"), text.replace("```text", "```json"),
+                    text.replace("第22格：", "第23格：占位\n第22格："),
+                    text+"\n```text\n额外块\n```"):
+            with self.assertRaises(ConfigError):
+                self.read(kind, bad, pages, ids)
+        for bad in (pages[:1], pages + [pages[-1]], None, []):
+            with self.assertRaises(ConfigError):
+                self.read(kind, text, bad, ids)
+        with self.assertRaises(ConfigError):
+            _grid(text, [], dict(pages=pages), "SC000001", False)
+        self.assertEqual(len(self.read(kind, text, pages, ids)), 2)
+
+    def test_canvas_precedence_and_safety_frame(self):
+        for kind in ("director_previs", "story_deduction", "line_art", "action_previs"):
+            for raw, normalized in (("9:16","9:16"), ("4:3","4:3"), ("3:4","3:4"),
+                                    ("21:9","7:3"), ("32:18","16:9")):
+                pair = page_pair("SC000001｜"+kind, 13, ratios={1:normalized, 2:"3:4"})
+                for options in (dict(workline_ratio=raw), dict(canvas_ratio=raw, workline_ratio="1:1")):
+                    prompts = self.read(kind, *pair, **options, page_ratios={2:"3:4"})
+                    self.assertIn("逐行4/4/4", prompts[0])
+                    self.assertIn("成片9:16", prompts[1])
+        for bad in ("0:3", "-1:2", "1:0", "1.5:2", "x", False):
+            with self.assertRaises(ConfigError):
+                self.read(kind, *pair, canvas_ratio=bad, page_ratios={2:"3:4"})
+
+
 if __name__ == "__main__":
     unittest.main()

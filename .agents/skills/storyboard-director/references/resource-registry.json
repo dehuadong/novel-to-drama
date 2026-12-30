@@ -44,6 +44,13 @@
       "anchor": "N2D-PRODUCTION-DELIVERY-CONTRACT"
     },
     {
+      "id": "n2d-board-layout",
+      "path": "storyboard-director/references/p0-production-contract.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-BOARD-LAYOUT"
+    },
+    {
       "id": "video-model-reference",
       "path": "storyboard-director/references/p0-production-contract.md",
       "kind": "markdown",
@@ -441,7 +448,10 @@
       "kind": "markdown",
       "version": "6",
       "anchor": "N2D-P11-M08",
-      "heading": "从源镜制作故事板与预演"
+      "heading": "从源镜制作故事板与预演",
+      "dependencies": [
+        "n2d-board-layout"
+      ]
     },
     {
       "id": "n2d-p11-m09",
@@ -588,8 +598,11 @@
       "id": "n2d-p12-m04",
       "path": "shot-prompt-design/references/storyboard-previsualization.md",
       "kind": "markdown",
-      "version": "3",
-      "anchor": "N2D-P12-M04"
+      "version": "4",
+      "anchor": "N2D-P12-M04",
+      "dependencies": [
+        "n2d-board-layout"
+      ]
     },
     {
       "id": "n2d-p12-m05",

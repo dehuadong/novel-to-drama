@@ -161,6 +161,32 @@ class P0BAssemblyTests(unittest.TestCase):
 
 
 class ResourceTests(unittest.TestCase):
+    def test_board_layout_is_a_single_scoped_dependency(self):
+        from production_contract import board_layouts
+        key = "n2d-board-layout"
+        body = resource(key)["content"]
+        self.assertTrue(body.startswith("## N2D-BOARD-LAYOUT"))
+        self.assertNotIn("N2D-PRODUCTION-DELIVERY-CONTRACT", body)
+        self.assertNotIn("N2D-BOARD-LAYOUT", resource("production-delivery-contract")["content"])
+        for tid, context in (("N2D-P11-T04", {"storyboard_artifact": True}),
+                             ("N2D-P11-T05", {"storyboard_artifact": True}),
+                             ("N2D-P12-T02", {}), ("N2D-P12-T05", {})):
+            rows = task_with_context(tid, context)["resources"]
+            self.assertEqual([r["content"] for r in rows if r["id"] == key], [body])
+            self.assertEqual(sum("## N2D-BOARD-LAYOUT" in r["content"] for r in rows), 1)
+        off = task_with_context("N2D-P11-T04", {"storyboard_artifact": False})
+        self.assertNotIn(key, [r["id"] for r in off["resources"]])
+        board_layouts.cache_clear()
+        self.addCleanup(board_layouts.cache_clear)
+        with patch("production_resources.resource", wraps=resource) as read:
+            self.assertEqual(board_layouts()[9], (4, 4, 2))
+            self.assertEqual(board_layouts()[-1], (4, 4, 4))
+            read.assert_called_once_with(key)
+        board_layouts.cache_clear()
+        with patch("production_resources.resource", return_value={"content": body.replace("4/4/2", "4/4/1")}):
+            with self.assertRaises(ConfigError):
+                board_layouts()
+
     def test_figure_supplement_and_video_handoff_resources(self):
         def bodies(key, **context):
             return {item["id"]: item["content"] for item in task_with_context(key, context)["resources"]}
@@ -1952,7 +1978,7 @@ class ResourceTests(unittest.TestCase):
             "director_review": {"n2d-p11-m09"},
             "beat_template": {"n2d-p11-tpl-beat"},
             "shot_template": {"n2d-p11-tpl-shot"},
-            "storyboard_previsualization": {"n2d-p11-m08", "n2d-p11-tpl-panel"},
+            "storyboard_previsualization": {"n2d-p11-m08", "n2d-p11-tpl-panel", "n2d-board-layout"},
             "segment_boundary": {"n2d-p11-block-m06", "n2d-p12-m06"},
         }
         folder = Path(__file__).resolve().parents[1] / ".agents/skills/scene-blocking-design/references"
