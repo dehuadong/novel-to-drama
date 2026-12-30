@@ -721,6 +721,11 @@ def page_pair(owner, count, *, first=1, ratios=None, instructions="", draw=None)
 
 
 class AttachmentPages(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from production_runtime import load_registered_modules
+        load_registered_modules()
+
     def read(self, kind, text, pages, ids, **options):
         from production_preview import read_panel_pages
         cells = [dict(id=key, version={"revision": "v1"},
