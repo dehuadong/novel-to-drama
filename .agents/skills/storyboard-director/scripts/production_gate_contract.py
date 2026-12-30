@@ -115,6 +115,11 @@ def error_diagnostic(operation, exc, data):
     owner = "visual-asset-prompt-design"
     refs = owner + "/references/"
     facts = getattr(exc, "diagnostic", {})
+    if code == "BOARD_LAYOUT_INVALID" and operation in ("compile.storyboard", "compile.preview"):
+        result = {**diag, **facts, "gate_id": "P11-PANEL-DELIVERY", "responsible_owner": "storyboard-development",
+                  "required_method": "按 N2D-BOARD-LAYOUT 复核原页行数、画幅、定位与连续格号，修后复读。"}
+        _decorate(result)
+        return result
     if code.startswith("P12_PREVIS_") or code in ("AUDIO_SOURCE_INVALID", "P13_UTTERANCE_BODY_INVALID", "P12_REFERENCE_INVALID", "P12_PANEL_FEED_INVALID", "PANEL_DELIVERY_INVALID", "PANEL_HISTORY_ONLY", "WHITE_BLOCK_ENTRY_STATE_MISMATCH", "WHITE_BLOCK_REQUIRED", "WHITE_STATE_ENTRY_UNVERIFIED", "IMAGE_BODY_INVALID", "STORYBOARD_BODY_INVALID", "STORYBOARD_RETURN_PENDING",
                 "BOARD_PLAN_INVALID", "BOARD_PLAN_MISMATCH", "BOARD_PLAN_UNKNOWN", "BOARD_SCOPE_INVALID", "BOARD_SCOPE_PENDING"):
         result = {**diag, **facts}

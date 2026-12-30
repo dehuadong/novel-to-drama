@@ -399,7 +399,10 @@ class PlannedPanels(unittest.TestCase):
         self.assertFalse([c for c in self.checks() if c["status"]!="PASS"])
         self.state["artifacts"].remove(self.board)
         self.save()
-        self.assertIn("PANEL_DELIVERY_INVALID",[c.get("diagnostic",{}).get("code") for c in self.checks()])
+        failure = next(c["diagnostic"] for c in self.checks() if c["id"] == "P11-STORYBOARD-BODY")
+        self.assertEqual(failure["code"], "PANEL_DELIVERY_INVALID")
+        self.assertEqual((failure["actual"], failure["limit"]), ([], ["director_previs"]))
+        self.assertTrue(failure["requirement_source"].endswith("#N2D-P11-M08-DIRECTOR"))
 
     def test_director_registered_single_fault_and_restore(self):
         import json

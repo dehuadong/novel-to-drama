@@ -133,7 +133,7 @@ state.decisions 中 storyboard_extras 用 source=user、原话 evidence、decisi
 
 取同版造型、光色和成片构图，逐镜挑使因果可辨的瞬间，一镜可多格。每页标题及唯一 text 块按版式正本，格行写主体、位置、视线、动作、遮挡与所见结果。块外逐格列镜号、镜内时间、对白或静默、机位、沟通问题。先静音查方向、触发与结果，再带声核重音、气口和听者反应。若人物先于可感知信号反应，回查原节拍、遮挡与听觉依据，修后复看前后镜。
 
-每文件一条 panel_coverage 指向首页首块，写 pages、selection_kind、scope_refs。默认板 basis=default，不写 decision_ref，按完整镜序列 shot。专项 basis=user_confirmed，decision_ref 指向生效决定，连续未改范围可沿用原凭证。每格 uses 写同版场稿 Ref。每格 panel 按页定位，写连续 cell、panel_id、shot_size、purpose（选格理由）、shot_ref、phase_refs、source_refs、creates_cut=false。默认板另写 beat_ref、occurrences（shot_ref、镜内 key_ms、phase_refs），合格须写 merge_reason，保留有序源镜引用与必要相位。核原文、页、格、时点与引用后交导演及下游查源。历史 production、manual_previs 不抵交。
+每文件一条 panel_coverage 指向首页首块，写 pages、selection_kind、scope_refs。有画布指定才记 workline_ratio、canvas_ratio 或 page_ratios（页号字符串对应比例），依版式正本逐页核。默认板 basis=default，不写 decision_ref，按完整镜序列 shot。专项 basis=user_confirmed，decision_ref 指向生效决定，连续未改范围可沿用原凭证。每格 uses 写同版场稿 Ref。每格 panel 按页定位，写连续 cell、panel_id、shot_size、purpose（选格理由）、shot_ref、phase_refs、source_refs、creates_cut=false。默认板另写 beat_ref、occurrences（shot_ref、镜内 key_ms、phase_refs），合格须写 merge_reason，保留有序源镜引用与必要相位。核原文、页、格、时点与引用后交导演及下游查源。历史 production、manual_previs 不抵交。
 
 ## 剧情格因果复核
 
