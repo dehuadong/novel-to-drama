@@ -44,6 +44,8 @@ def validate_decisions(decisions, project_id=None):
             raise Error("DECISION_TIME_INVALID", decision_id)
         if not isinstance(decision.get("revision"), str) or not decision["revision"].strip():
             raise Error("DECISION_REVISION_REQUIRED", decision_id)
+    if any(d["key"] in BATCH_KEYS for d in decisions) and project_id:
+        batch_history(dict(production_project_id=project_id, decisions=decisions))
     return decisions
 
 
@@ -503,3 +505,73 @@ def board_duties(data, state, wl, unit, segment, scenes):
             raise Error("BOARD_SCOPE_INVALID", f"{unit}/{sid} {kind} 不满足逐段例外")
         choice[kind] = False
     return choice
+
+
+BATCH_KEYS = ("batch_scope", "batch_accept", "batch_reopen")
+
+
+def batch_history(state):
+    """Replay append-only user decisions. Local receipts never change phase flags."""
+    grants, active = {}, {}
+    for d in state.get("decisions", []):
+        if d["key"] not in BATCH_KEYS:
+            continue
+        key, ident, scope, value = d["key"], d["decision_id"], d["scope"], d["value"]
+        if (not isinstance(value, dict) or scope.get("project") != state["production_project_id"]
+                or not all(isinstance(scope.get(k), str) and scope[k].strip()
+                           for k in ("workline", "revision", "phase"))):
+            raise Error("INVALID_BATCH", ident)
+        if key == "batch_scope":
+            if (value.get("purpose") not in ("produce", "review", "accept")
+                    or not isinstance(value.get("unit_ids"), list) or not value["unit_ids"]
+                    or not all(isinstance(u, str) and u for u in value["unit_ids"])
+                    or not isinstance(value.get("task"), str)
+                    or not value["task"].startswith("N2D-" + scope["phase"] + "-")
+                    or not value.get("scenes") or not value.get("script_sha256")):
+                raise Error("INVALID_BATCH", ident)
+            grants[ident] = d
+            continue
+        if key == "batch_accept":
+            if not isinstance(value.get("scope_id"), str):
+                raise Error("INVALID_BATCH", ident)
+            parent = grants.get(value.get("scope_id"))
+            if (not parent or parent["scope"] != scope or parent["value"]["purpose"] != "accept"
+                    or parent["value"].get("scene") or not isinstance(value.get("units"), dict)
+                    or set(value["units"]) != set(parent["value"]["unit_ids"])
+                    or not isinstance(value.get("pins"), list) or not value["pins"]
+                    or not isinstance(value.get("edges"), list)
+                    or any(r["value"]["scope_id"] == value["scope_id"] for r in active.values())
+                    or not isinstance(value.get("review"), str) or not value["review"].strip()
+                    or value.get("grant") != parent["value"]):
+                raise Error("BATCH_AUTHORIZATION_REQUIRED", ident)
+            active[ident] = d
+        else:
+            if not isinstance(value.get("receipt_id"), str):
+                raise Error("INVALID_BATCH", ident)
+            receipt = active.get(value.get("receipt_id"))
+            if not receipt or receipt["scope"] != scope or value.get("before") != receipt["value"]:
+                raise Error("BATCH_REOPEN_MISMATCH", ident)
+            del active[value["receipt_id"]]
+            del grants[receipt["value"]["scope_id"]]
+    return grants, active
+
+
+def protect_batches(old, new):
+    from production_state import _snapshot
+    def history(s):
+        return [d for d in s.get("decisions", []) if d["key"] in BATCH_KEYS]
+    if history(old) != history(new):
+        raise Error("BATCH_COMMAND_REQUIRED", "project batch")
+    _, active = batch_history(old)
+    if not active:
+        return
+    artifacts = {(a["workline"], a["artifact_id"]): a for a in new["artifacts"]}
+    previous = {p["phase"]: p for p in old["phases"]}
+    for receipt in active.values():
+        phase = receipt["scope"]["phase"]
+        if any(p["phase"] == phase and p["lifecycle"] == "accepted"
+               and previous[phase]["lifecycle"] != "accepted" for p in new["phases"]):
+            raise Error("LOCAL_RECEIPT_NOT_GLOBAL", phase)
+        for wl, aid, digest in receipt["value"]["pins"]:
+            if _snapshot(artifacts.get((wl, aid))) != digest:
+                raise Error("BATCH_REOPEN_REQUIRED", receipt["decision_id"])
