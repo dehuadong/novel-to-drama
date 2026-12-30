@@ -1,100 +1,149 @@
+"""Follow the standalone entry, including its local section selectors."""
 import re
+import shutil
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
+SKILLS = Path(__file__).resolve().parents[1] / ".agents/skills"
+sys.path.insert(0, str(SKILLS / "storyboard-director/scripts"))
+from production_runtime import resolve_skill_resource
 
-ROOT = Path(__file__).resolve().parents[1]
-MARTIAL = ROOT / ".agents/skills" / "martial-combat-design"
-BARE_MODULE = re.compile(r"(?<![A-Za-z0-9_-])M[0-9]{2}(?![A-Za-z0-9_-])")
+NAME = "martial-combat-design"
+
+
+def section(text, title):
+    lines = text.splitlines(keepends=True)
+    start, = (i for i, line in enumerate(lines) if line.strip() == "## " + title)
+    stop = next((i for i in range(start + 1, len(lines))
+                 if re.match(r"^#{1,2} ", lines[i])), len(lines))
+    return "".join(lines[start:stop])
+
+
+def tables(text):
+    return [[row.split("|")[1].strip() for row in table.splitlines()[2:]]
+            for table in re.findall(r"(?:^\|.*\n){3,}", text, re.M)]
 
 
 class MartialMethodConvergenceTests(unittest.TestCase):
-    def read(self, relative):
-        return (MARTIAL / relative).read_text(encoding="utf-8")
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        shutil.copytree(SKILLS / NAME, self.root / NAME)
+        self.entry = self.read("SKILL.md")
+        self.paths = set(re.findall(r"`(references/[\w-]+\.md)`", self.entry))
 
-    def test_core_keeps_martial_decision_method_and_consumes_shared_method(self):
-        core = self.read("references/core.md")
-        for required in (
-            "战斗构思四件套", "五段式起承危破收", "五类节奏曲线",
-            "六种节奏零件", "激烈度不足诊断", "渲染过载诊断",
-            "节拍",
-            "N2D-P11-MARTIAL-M02", "N2D-P11-MARTIAL-M03",
-        ):
-            self.assertIn(required, core)
-        self.assertNotIn("来源编号 | 主题 | 本项目处置", core)
-        self.assertNotIn("### 12.2", core)
-        self.assertNotIn("每击爆点/爆炸", core)
+    def read(self, path):
+        file = resolve_skill_resource(f"{NAME}/{path}", collection=self.root)
+        return file.read_text(encoding="utf-8")
 
-    def test_movement_method_keeps_weapon_identity_continuity_and_non_operational_boundary(self):
-        movement = self.read("references/movement-and-weapon-choreography.md")
-        for required in (
-            "身体运动的非操作性视觉语汇", "兵器类别索引", "兵器画面连续性",
-            "身体—肢体—兵器的视觉协调", "动作运动与物件反馈",
-            "前后态", "持有",
-            "空间", "摄影",
-        ):
-            self.assertIn(required, movement)
-        self.assertNotIn("来源库全量覆盖与分流裁决", movement)
-        self.assertNotIn("基础库50项与大型法阵10种", movement)
-        self.assertIn("不提供现实武术训练", movement)
+    def method(self, trigger):
+        line, = [s for s in self.entry.splitlines() if trigger in s and "references/" in s]
+        path = re.findall(r"`(references/[\w-]+\.md)`", line)[0]
+        return self.read(path)
 
-    def test_martial_camera_keeps_specialist_visual_intent_not_general_camera_method(self):
-        camera = self.read("references/camera-and-impact.md")
-        for required in (
-            "专项视觉目标", "视觉高潮与事件阶段", "冲击视觉权重",
-            "R2不等于默认高燃", "摄影",
-            "剪辑",
-        ):
-            self.assertIn(required, camera)
-        self.assertNotIn("通用运镜库", camera)
-        self.assertNotIn("焦段选择表", camera)
-        self.assertIn("冲击视觉权重", camera)
+    def candidates(self, trigger):
+        index = self.method("招式类别")
+        block, = [s for s in re.split("^## ", index, flags=re.M) if trigger in s]
+        path = "references/" + re.search(r"`([\w-]+\.md)`", block)[1]
+        self.assertIn(path, self.paths)
+        row, = [s for s in block.splitlines() if s.startswith("- ") and trigger in s]
+        title = re.findall("「([^」]+)」", row.split(trigger, 1)[1])[0]
+        return section(self.read(path), title)
 
-    def test_group_action_consumes_m01_beats_and_cam_owns_shot_techniques(self):
-        group = self.read("references/group-action.md")
-        for required in (
-            "复杂度判断与组织策略", "主行动线与观众注意力",
-            "重要人物状态与群体节奏", "多人场面的节拍消费",
-            "群像信息需求与摄影交接", "空间",
-            "摄影", "剪辑",
-        ):
-            self.assertIn(required, group)
-        self.assertNotIn("多人戏剧节拍弧", group)
-        for camera_method in ("过肩", "景深分层", "Eye-Trace"):
-            self.assertNotIn(camera_method, group)
-        self.assertIn("均由摄影决定", group)
+    def test_independent_entry_and_core(self):
+        self.assertIn(f"name: {NAME}\n", self.entry)
+        self.assertIn("明确点名", self.entry)
+        self.assertEqual(self.entry.count("N2D-ENTRY-P11-MARTIAL"), 1)
+        self.assertEqual(self.paths, {p.relative_to(SKILLS / NAME).as_posix()
+                                     for p in (SKILLS / NAME / "references").glob("*.md")})
+        for path in self.paths:
+            self.assertNotRegex(self.read(path), r"N2D-P11-MARTIAL|\bM\d\d\b|production\.py|\.\./")
+        core = self.method("先读")
+        self.assertEqual([len(t) for t in tables(core)], [4, 5, 5, 6, 6])
+        for term in ("能力", "风险", "环境", "省略", "过载", "强度", "超自然"):
+            self.assertIn(term, core)
 
-    def test_style_and_scene_resources_remain_available_through_m04_index(self):
-        index = self.read("references/martial-combat-index.md")
-        styles = self.read("references/character-martial-styles.md")
-        presets = self.read("references/scene-and-visual-style-presets.md")
-        for required in ("R1", "R2", "R3", "角色武学风格", "招式资源选择入口"):
-            self.assertIn(required, index)
-        for required in ("角色动作签名", "招式类别选择索引", "九类角色动作签名候选"):
-            self.assertIn(required, styles)
-        for required in ("场景候选选择步骤", "二十类场景氛围候选索引",
-                         "五类视觉风格候选", "造型"):
-            self.assertIn(required, presets)
+    def test_choreography_and_group_continuity(self):
+        movement = self.method("支点")
+        for term in ("支点", "落点", "高差", "承重", "余势", "未接触", "未完成",
+                     "交接", "持有", "遮挡", "左右手", "收纳", "不提供现实"):
+            self.assertIn(term, movement)
+        self.assertEqual([len(t) for t in tables(movement)], [6, 6])
+        group = self.method("多线")
+        for term in ("主行动", "焦点", "多轴", "未完", "同步", "等待", "兵器", "重复"):
+            self.assertIn(term, group)
+        self.assertNotRegex(group, "过肩|景深分层|Eye-Trace")
 
-    def test_review_template_keeps_authorization_recovery_and_media_limits(self):
-        review = self.read("references/templates-and-review.md")
-        for required in (
-            "设计", "诊断",
-            "审查", "授权修订", "恢复与复验",
-            "文本与媒体验收边界", "术法",
-        ):
-            self.assertIn(required, review)
-        self.assertNotIn("N2D-P11-TPL-VFX#N2D-P11-TPL-VFX", review)
-        self.assertIn("纯诊断/审查只输出", review)
+    def test_select_categories_without_signature_or_choreography(self):
+        moves = self.candidates("查询招式")
+        labels, = tables(moves)
+        self.assertEqual(len(set(labels)), 7)
+        for name in ("剑", "刀", "长兵器", "徒手", "伞", "居合", "复合"):
+            self.assertTrue(any(name in label for label in labels))
+        self.assertNotIn("借势化解型", moves)
+        self.assertNotIn("动作短语", self.method("招式类别"))
+        self.assertNotIn("movement-and-weapon-choreography.md", self.method("招式类别"))
 
-    def test_all_martial_skill_documents_use_phase_qualified_module_anchors(self):
-        violations = []
-        for path in sorted(MARTIAL.rglob("*.md")):
-            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                if BARE_MODULE.search(line):
-                    violations.append(f"{path.relative_to(ROOT)}:{number}: {line.strip()}")
-        self.assertEqual(violations, [])
+    def test_character_and_scene_inventory(self):
+        for trigger, count in (("建立或调整", 9), ("比较类型", 9), ("查询门类", 12),
+                               ("寻找地点", 20), ("确认支点", 6)):
+            rows, = tables(self.candidates(trigger))
+            self.assertEqual(len(set(rows)), count)
+        self.assertIn("借势化解型", self.candidates("比较类型"))
+        self.assertIn("能力边界", self.candidates("建立或调整"))
+        self.assertIn("承载力", self.candidates("确认支点"))
+        self.assertIn("漂移", self.candidates("角色趋同"))
+        styles = self.candidates("选择视觉媒介")
+        self.assertEqual(len(re.findall("^### ", styles, re.M)), 5)
+        self.assertFalse(tables(styles))
 
+    def test_delivery_modes_recovery_and_media(self):
+        path, = [p for p in self.paths if "templates" in p]
+        text = self.read(path)
+        for mode, checks in [("设计", ("目标",)), ("诊断", ("原稿", "授权", "相邻")),
+                             ("审查", ("媒体",)), ("复查", ("残余",))]:
+            line, = [s for s in self.entry.splitlines() if s.startswith("- " + mode)]
+            blocks = [section(text, key) for key in re.findall("「([^」]+)」", line)]
+            self.assertEqual(len(blocks), len(checks))
+            for block, term in zip(blocks, checks):
+                self.assertIn(term, block)
+            if mode in ("设计", "审查"):
+                rows, = tables(blocks[0])
+                self.assertEqual(len(rows), 7 if mode == "设计" else 10)
+        self.assertNotIn("视频制作建立生成段", text)
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_wrong_section_and_ambiguous_heading(self):
+        name = "martial-combat-index.md"
+        file = self.root / NAME / "references" / name
+        original = file.read_text(encoding="utf-8")
+        def target(trigger):
+            row, = [s for s in original.splitlines() if trigger in s]
+            return re.findall("「[^」]+」", row.split(trigger, 1)[1])[0]
+
+        misplaced = original.replace(target("查询招式"), target("比较类型"))
+        file.write_text(misplaced, encoding="utf-8")
+        self.assertNotIn("居合", self.candidates("查询招式"))
+        file.write_text(original, encoding="utf-8")
+        self.assertIn("居合", self.candidates("查询招式"))
+        with self.assertRaises(ValueError):
+            section("## 方法\n正文\n## 方法\n", "方法")
+        with self.assertRaises(ValueError):
+            section("示例 ## 方法\n", "方法")
+
+    def test_missing_files_wrong_owner_and_restore(self):
+        for path in sorted(self.paths):
+            file = self.root / NAME / path
+            file.unlink()
+            with self.assertRaisesRegex(RuntimeError, "SKILL_RESOURCE_NOT_FOUND"):
+                self.read(path)
+            shutil.copyfile(SKILLS / NAME / path, file)
+            self.assertEqual(self.read(path), (SKILLS / NAME / path).read_text(encoding="utf-8"))
+        entry = self.root / NAME / "SKILL.md"
+        entry.write_text(self.entry.replace(NAME, "wrong-owner"), encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "SKILL_ID_MISMATCH"):
+            self.read("references/core.md")
+        entry.write_text(self.entry, encoding="utf-8")
+        self.assertIn("居合", self.candidates("查询招式"))
