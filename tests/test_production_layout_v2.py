@@ -294,6 +294,160 @@ class LayoutTests(unittest.TestCase):
         row["payload"]["ordered_shots"].pop()
         self.assertIn("空镜无人", storyboard_body(quiet, row))
 
+    def snapshot(self):
+        return {str(p.relative_to(self.root)): digest(p) if p.is_file() else None
+                for p in self.root.rglob("*")}
+
+    def test_external_relative_publish_uses_single_authorized_input(self):
+        script = self.base.parent / (self.base.name + "-script.md")
+        self.addCleanup(script.unlink, missing_ok=True)
+        (self.root / "script.md").rename(script)
+        for file in (self.config, self.state):
+            data = json.loads(file.read_text())
+            data["script_input"]["path"] = "../../" + script.name
+            if file == self.config:
+                data["script_input"]["external_read_only"] = True
+            dump(file, data)
+        before = self.snapshot()
+        dry = self.publish([], apply=False)["result"]
+        self.assertFalse(dry["applied"])
+        self.assertEqual(dry["changed_artifacts"], [])
+        self.assertEqual(before, self.snapshot())
+        script.write_text("庭外。")
+        self.assertEqual(self.publish([], False, 1)["code"], "SCRIPT_CHANGED")
+        self.assertEqual(before, self.snapshot())
+        script.write_text("庭院。")
+        self.publish(self.fixtures())
+        self.assertEqual(self.run_cli("recover", "--config", self.config)["result"]["state"]
+                         ["script_input"]["path"], "../../" + script.name)
+        data = json.loads(self.config.read_text())
+        data["script_input"]["external_read_only"] = False
+        dump(self.config, data)
+        before = self.snapshot()
+        self.assertEqual(self.publish([], False, 1)["code"], "EXTERNAL_INPUT_NOT_AUTHORIZED")
+        self.assertEqual(before, self.snapshot())
+
+    def test_publish_rechecks_source_link_and_concurrent_state(self):
+        from unittest.mock import patch
+        import production_records as records
+        from production_state import Error
+        script = self.root / "script.md"
+        alternate = self.root / "another.md"
+        alternate.write_bytes(script.read_bytes())
+        new = dict(json.loads(self.state.read_text()), artifacts=self.fixtures())
+        original = records.verify_figure_history
+
+        def race(*args):
+            original(*args)
+            if change == "state":
+                self.state.write_bytes(state_bytes + b" ")
+            else:
+                script.unlink()
+                script.symlink_to(alternate)
+
+        state_bytes = self.state.read_bytes()
+        for change in ("state", "link"):
+            with self.subTest(change=change), patch.object(records, "verify_figure_history", race):
+                with self.assertRaises(Error) as caught:
+                    records.publish_pairs(self.config, new, self.staging, True)
+                self.assertEqual(caught.exception.code, "PUBLICATION_CONFLICT")
+                self.assertFalse((self.root / new["artifacts"][0]["path"]).exists())
+                if change == "state":
+                    self.assertEqual(self.state.read_bytes(), state_bytes + b" ")
+                    self.state.write_bytes(state_bytes)
+
+    def test_publish_missing_record_and_protected_source(self):
+        artifacts = self.fixtures()
+        before = self.snapshot()
+        (self.staging / artifacts[0]["record_path"]).unlink()
+        self.assertEqual(self.publish(artifacts, expected=1)["code"], "SOURCE_MISSING")
+        self.assertEqual(before, self.snapshot())
+        artifacts = self.fixtures()
+        protected = self.root / artifacts[0]["path"]
+        protected.parent.mkdir(parents=True)
+        (self.root / "script.md").rename(protected)
+        for file in (self.config, self.state):
+            data = json.loads(file.read_text())
+            data["script_input"]["path"] = artifacts[0]["path"]
+            dump(file, data)
+        before = self.snapshot()
+        self.assertEqual(self.publish(artifacts, expected=1)["code"], "UNREGISTERED_TARGET_EXISTS")
+        self.assertEqual(before, self.snapshot())
+
+    def test_failed_first_publication_removes_only_new_outputs(self):
+        from unittest.mock import patch
+        from production_records import publish_pairs
+        new = dict(json.loads(self.state.read_text()), artifacts=self.fixtures())
+        (self.root / "records").mkdir()
+        before = self.snapshot()
+        replace = os.replace
+
+        def interrupt(src, dst):
+            if Path(dst) == self.state:
+                raise OSError("state switch failed")
+            return replace(src, dst)
+
+        with patch.object(os, "replace", interrupt), self.assertRaisesRegex(OSError, "state switch"):
+            publish_pairs(self.config, new, self.staging, True)
+        self.assertEqual(before, self.snapshot())
+
+    def test_process_death_blocks_reads_then_restores_prior_pair(self):
+        fixtures = self.fixtures()
+        self.publish(fixtures)
+        before = self.snapshot()
+        inv = fixtures[0]
+        doc = self.staging / inv["path"]
+        doc.write_bytes(doc.read_bytes() + b"\n")
+        inv.update(revision="r2", sha256=digest(doc))
+        record = self.staging / inv["record_path"]
+        obj = json.loads(record.read_text())
+        obj["revision"] = inv["revision"]
+        obj["document"]["sha256"] = inv["sha256"]
+        dump(record, obj)
+        inv["record_sha256"] = digest(record)
+        self.publish(fixtures, apply=False)
+        # Kill the actual writer without Python finally/exception cleanup.
+        program = """
+import os, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import production
+real = os.replace
+target = Path(sys.argv[2])
+def interrupt(src, dst):
+    if Path(dst) == target:
+        if target.name != "production-state.json":
+            real(src, dst)
+        os._exit(72)
+    real(src, dst)
+os.replace = interrupt
+sys.exit(production.main(sys.argv[3:]))
+"""
+        for target in (self.root / inv["path"], self.state):
+            with self.subTest(target=target):
+                proc = subprocess.run([sys.executable, "-c", program, CLI.parent, target,
+                                       "update-state", "--config", self.config, "--input", self.input,
+                                       "--staging-dir", self.staging, "--apply"], capture_output=True)
+                self.assertEqual(proc.returncode, 72, proc.stderr + proc.stdout[:300])
+                self.assertEqual(digest(self.root / inv["path"]), inv["sha256"])
+                self.assertEqual(digest(self.state), before[self.state.name])
+                self.assertEqual(self.run_cli("recover", "--config", self.config, expected=1)["code"],
+                                 "PUBLICATION_INTERRUPTED")
+                if target == self.state:
+                    backup = self.root / ".production-rollback" / "old" / inv["path"]
+                    saved = backup.read_bytes()
+                    backup.write_bytes(b"changed")
+                    failed = self.run_cli("recover", "--config", self.config,
+                                          "--rollback-publication", expected=1)
+                    self.assertEqual(failed["code"], "PUBLICATION_BACKUP_CHANGED")
+                    self.assertTrue(backup.exists())
+                    backup.write_bytes(saved)
+                self.run_cli("recover", "--config", self.config, "--rollback-publication")
+                self.assertEqual(before, self.snapshot())
+        self.publish(fixtures)
+        self.assertEqual(digest(self.root / inv["record_path"]), inv["record_sha256"])
+        self.run_cli("recover", "--config", self.config)
+
     def test_publish_dry_run_query_compile_and_tamper(self):
         fixtures=self.fixtures()
         self.publish(fixtures,False)
