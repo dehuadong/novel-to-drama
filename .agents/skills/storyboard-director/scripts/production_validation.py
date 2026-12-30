@@ -430,12 +430,14 @@ def board_plan(data, state, rows, board, *, execution=False):
     return boards, plan
 
 
-def storyboard_body_checks(root, data, state, wl, rows):
+def storyboard_body_checks(root, data, state, wl, rows, *, only_scene=None):
     from production_gate_contract import error_diagnostic
     from production_state import ConfigError, inside
     checks = []
     for row in rows:
         if row["kind"] != "storyboard" or row["scope"]["workline"] != wl:
+            continue
+        if only_scene and row["payload"]["scene_id"] != only_scene:
             continue
         loc = row["source_locator"]
         check = dict(id="P11-STORYBOARD-BODY", record_id=row["id"], status="PASS", evidence=loc)
@@ -1116,8 +1118,25 @@ def source_checks(root, data, phase, source, rows, *, only_scene=None):
                                          phases=due, professional_evidence=notes))]
 
 
+def check_selection(path, selection):
+    """Run the existing gates per authorized unit without reusing another unit's cache."""
+    from production_state import ConfigError
+    wl, phase = selection.report["workline"], selection.report["phase"]
+    checks = [dict(id="SCOPE_DEPENDENCY", status="UNVERIFIED" if issue.get("severity") == "warning" else "FAIL",
+                   diagnostic=issue) for issue in selection.issues]
+    for unit, view in selection.views.items():
+        try:
+            report = validate_configured(path, "production", phase, wl, state_override=view,
+                                         audit_unit=unit, only_scene=selection.report["selected"]["scene"])
+            checks.extend(dict(c, unit=unit) for c in report["checks"])
+        except (ValueError, OSError) as exc:
+            checks.append(dict(id="UNIT_REVIEW", unit=unit, status="FAIL", diagnostic=dict(
+                code=getattr(exc, "code", "UNREADABLE"), detail=str(exc))))
+    return dict(phase=phase, workline=wl, checks=checks, projection=selection.report)
+
+
 def validate_configured(config_path, part, phase, workline=None, *, project_manifest=None, paired_artifacts=None,
-                        state_override=None, audit_unit=None, _audit_cache=None):
+                        state_override=None, audit_unit=None, _audit_cache=None, only_scene=None):
     from production_state import ConfigError, inside, load_config, read_json, script_path, checked_state
     if _audit_cache is not None and phase in _audit_cache:
         return _audit_cache[phase]
@@ -1173,7 +1192,7 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
             from production_project import records as read_records
             _, _, indexed, diagnostics = read_records(config_path, workline, state_override=state,
                                                       check_panels=phase == "P11")
-            checks.extend(source_checks(root, data, phase, source, indexed))
+            checks.extend(source_checks(root, data, phase, source, indexed, only_scene=only_scene))
             scoped = indexed
             if phase == "P11" and any(a["kind"] == "professional_review" and a["workline"] == workline
                                       for a in state["artifacts"]):
@@ -1207,7 +1226,7 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
                     continue
                 # The state flag is not evidence. Recompute the full gate set
                 # for the upstream phase from its actual registered records.
-                sub = validate_configured(config_path, part, upstream, workline, state_override=state, audit_unit=audit_unit, _audit_cache=_audit_cache)
+                sub = validate_configured(config_path, part, upstream, workline, state_override=state, audit_unit=audit_unit, _audit_cache=_audit_cache, only_scene=only_scene)
                 failed = [item for item in sub["checks"] if item["status"] != "PASS"]
                 if not failed:
                     checks.append({"id": "INPUT_" + upstream, "status": "PASS",
@@ -1240,8 +1259,9 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
             if phase == "P10":
                 checks.extend(visual_release_checks(root, workline, indexed, readiness))
             if phase == "P11":
-                checks.extend(storyboard_body_checks(root, data, state, workline, scoped))
-                checks.extend(storyboard_acceptance_checks(data, state, workline, indexed))
+                checks.extend(storyboard_body_checks(root, data, state, workline, scoped, only_scene=only_scene))
+                checks.extend(c for c in storyboard_acceptance_checks(data, state, workline, indexed)
+                              if not only_scene or c.get("scene", only_scene) == only_scene)
             if phase not in ("P10", "P11"):
                 checks.extend(video_release_checks(config_path, data, workline, phase, state=state))
             if int(phase[1:]) >= 13:
@@ -1249,7 +1269,7 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
     if part == "production" and workline:
         from production_provenance import artifact_header_checks
         checks.extend(artifact_header_checks(root, state, workline, phase, data=data,
-                                             rows=scoped, unit=audit_unit))
+                                             rows=scoped, unit=audit_unit, only_scene=only_scene))
     result = {"project_id": data["production_project_id"], "part": part, "phase": phase, "checks": checks}
     if _audit_cache is not None:
         _audit_cache[phase] = result
