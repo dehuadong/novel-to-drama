@@ -170,6 +170,15 @@ def belongs(row, uid, scenes, single):
     return path.parts[2] == uid or (single and len(path.parts) == 3)
 
 
+def registered_units(rows, units, wl, unit):
+    """Look up existing artifact consumers only. Obligations still come from catalog."""
+    if unit:
+        return [unit] if unit in units else []
+    inventory = next((r["payload"] for r in rows if r["kind"] == "inventory"
+                      and r["scope"]["workline"] == wl), None)
+    return [u for u in units if inventory is None or u in inventory["unit_ids"]]
+
+
 def select(rows, uid, wl, single):
     local = [r for r in rows if r["scope"]["workline"] == wl]
     scenes = set()
