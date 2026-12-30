@@ -86,6 +86,9 @@ def main(argv=None):
     check = sub.add_parser("check")
     check.add_argument("--config", required=True)
 
+    for reader in (check, project):
+        reader.add_argument("--units")
+        reader.add_argument("--scene")
     check.add_argument("--phase", required=True)
     check.add_argument("--workline")
     check.add_argument("--project-manifest", help="Project-relative manifest for explicit paired checks")
@@ -100,6 +103,14 @@ def main(argv=None):
     try:
         args = parser.parse_args(argv)
         envelope["operation"] = f"compile.{args.compile_kind}" if args.operation == "compile" else args.operation
+        selection = None
+        if getattr(args, "units", None) is not None or getattr(args, "scene", None) is not None:
+            from production_project import ReadScope
+            if (not args.units or not args.workline or
+                    (args.operation == "project" and (args.action not in ("context", "affected") or args.apply))
+                    or (args.operation == "check" and (args.project_manifest or args.paired_artifact))):
+                raise ConfigError("INVALID_ARGUMENTS", "read-only --units requires --workline")
+            selection = ReadScope(args.config, args.workline, args.units, args.scene, getattr(args, "phase", None))
         def load_input(path):
             raw = sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8")
             def unique(pairs):
@@ -607,7 +618,7 @@ def main(argv=None):
                     raise ConfigError("MISSING_FIELD", "kind")
                 result = query(args.config, args.workline, args.kind, args.id, args.at)
             elif args.action == "context":
-                result = context(args.config, args.workline)
+                result = context(args.config, args.workline, selection=selection)
             elif args.action == "affected":
                 if not args.input:
                     raise ConfigError("MISSING_FIELD", "input")
@@ -619,7 +630,7 @@ def main(argv=None):
                         raise ConfigError("REFERENCE_SCOPE_MISMATCH", str(scope))
                 result = affected(args.config, args.workline, change["artifact_id"],
                                   change["revision"], change["sha256"], change.get("record_id"),
-                                  change.get("scope", {}).get("workline"), change.get("package"), change.get("selector"))
+                                  change.get("scope", {}).get("workline"), change.get("package"), change.get("selector"), selection=selection)
             elif args.action == "handoff":
                 if not args.input:
                     raise ConfigError("MISSING_FIELD", "input")
@@ -667,8 +678,8 @@ def main(argv=None):
                 if result["diagnostics"]:
                     envelope["status"], code = "PARTIAL", 2
         elif args.operation == "check":
-            from production_validation import validate_configured
-            envelope["result"] = validate_configured(
+            from production_validation import validate_configured, check_selection
+            envelope["result"] = check_selection(args.config, selection) if selection else validate_configured(
                 args.config, "production", args.phase, args.workline,
                 project_manifest=args.project_manifest, paired_artifacts=args.paired_artifact)
             data, root = load_config(args.config)
