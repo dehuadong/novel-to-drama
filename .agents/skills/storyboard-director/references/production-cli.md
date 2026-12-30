@@ -92,7 +92,7 @@ Agent 按上述责任方法和已有版本/记录机制形成经专业判断的�
 
 ## 初始化与状态命令
 
-`init/config/state/update-state/recover` 的 JSON 结果使用 status、result 或 code/message；成功 0，失败 1。初始化和状态更新默认 dry-run，显式 --apply 才写入；recover 只读取配置与状态。其他制作命令保留 scope、input_versions、diagnostics 和 coverage 封套；0 成功、1 错误、2 未决或部分完成。
+`init/config/state/update-state/recover` 的 JSON 结果使用 status、result 或 code/message；成功 0，失败 1。初始化和状态更新默认 dry-run，显式 --apply 才写入；recover 默认只读取配置与状态。其他制作命令保留 scope、input_versions、diagnostics 和 coverage 封套；0 成功、1 错误、2 未决或部分完成。
 
 首次建项把已取得的决定按 production-state.schema.json 的 decisions 数组写入临时输入 ANSWERS。每条保留 decision_id、key、value、scope、source=user、evidence、decided_at、revision。scope 中 project 必须匹配，局部授权不能扩大。先预览，展示实际差异，用户确认后将返回的 preview_id 原样替换 TOKEN 并提交。
 
@@ -112,6 +112,10 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" update-state --c
 ```
 
 readiness.scope 标识项目、阶段、工作线与阶段修订，resume 记录当前任务与剧本修订。按当前范围核决策与待问键，不能用历史 open_questions 替代重核。
+
+暂存发布先在项目外准备成对正文、记录和候选状态。用 `update-state --config FILE --input STATE --staging-dir STAGE` 试运行，核对变更清单与授权后加 `--apply`。剧本始终按原配置所在项目解析，根外输入必须已获只读授权。保持原路径、修订及摘要，不把剧本复制到暂存目录。提交前输入、旧状态或目标变化时，保留现场，按原版本核对冲突后重新试运行。
+
+正式发布先核备份与候选，替换变更文件，最后切换状态。若进程中断并返回 `PUBLICATION_INTERRUPTED`，停止读取或继续写入，保留项目内的 `.production-rollback`。确认恢复原版后用 `recover --config FILE --rollback-publication` 在项目锁内回退此次发布，再以普通 recover、project context 和原阶段检查复核工作线、工件双摘要、返回位置及未决项。备份损坏或已切换文件又被改动时保留标记，核实冲突来源，禁止手删标记强行放行。未完成的本地发布不得作为仓库提交或用户签收依据。
 
 状态中的 accepted 阶段是冻结的验收记录，普通 update-state 不能修改。若用户明确授权撤回或重开，提交的新 state.decisions 必须增加一条 source=user、key=reopen_<PHASE>、scope 含 project 与 phase、value 精确为 `{phase,from:原phase对象,to:新phase对象}` 的决策记录（新 decision_id、evidence 写明用户依据）；update-state 与 staged publish 仅在精确授权时允许该阶段变更，否则返回 ACCEPTED_STATE_CHANGED。
 
