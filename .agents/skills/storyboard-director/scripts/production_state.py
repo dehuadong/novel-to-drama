@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 import tempfile
 from contextlib import contextmanager
-
+from contextvars import ContextVar
 
 class Error(ValueError):
     def __init__(self, code, detail, *, diagnostic=None):
@@ -88,6 +88,38 @@ def inside(root, value):
     return target
 
 
+# A candidate has its own outputs but never its own script authority.
+_candidate = ContextVar("candidate_script", default=None)
+ROLLBACK = ".production-rollback"
+
+
+@contextmanager
+def staged_script(stage, source, data, raw):
+    token = _candidate.set((stage, data["script_input"].copy(), source, raw))
+    try:
+        yield
+    finally:
+        _candidate.reset(token)
+
+
+def _input(root, data):
+    ref = data["script_input"]
+    candidate = _candidate.get()
+    if candidate and root == candidate[0]:
+        if ref != candidate[1]:
+            raise Error("STATE_SCOPE_MISMATCH", "script")
+        return candidate[2:]
+    src = (root / ref["path"]).resolve()
+    if not src.is_relative_to(root) and ref.get("external_read_only") is not True:
+        raise Error("EXTERNAL_INPUT_NOT_AUTHORIZED", str(src))
+    return src, None
+
+
+def _available(root):
+    if (root / ROLLBACK).exists() or (root / ROLLBACK).is_symlink():
+        raise Error("PUBLICATION_INTERRUPTED", "recover --rollback-publication")
+
+
 def config(path, data):
     path = Path(path).absolute()
     schema(data, "project")
@@ -107,12 +139,11 @@ def config(path, data):
     if "workline" in data["scope"]:
         workline(data["scope"]["workline"])
     ref = data["script_input"]
-    src = (root / ref["path"]).resolve()
-    if not src.is_relative_to(root) and ref.get("external_read_only") is not True:
-        raise Error("EXTERNAL_INPUT_NOT_AUTHORIZED", str(src))
+    _available(root)
+    src, snapshot = _input(root, data)
     if src in (path, state) or not src.is_file():
         raise Error("INPUT_INVALID", str(src))
-    raw = src.read_bytes()
+    raw = snapshot if snapshot is not None else src.read_bytes()
     if not raw.decode("utf-8").strip():
         raise Error("SCRIPT_EMPTY", str(src))
     if ref.get("sha256") and hashlib.sha256(raw).hexdigest() != ref["sha256"].lower():
@@ -126,16 +157,21 @@ def config(path, data):
 def lock(path):
     digest = hashlib.sha256(os.fsencode(path.resolve())).hexdigest()
     file = Path(tempfile.gettempdir()) / ("storyboard-director-" + digest + ".lock")
-    try:
-        stream = file.open("x")
-    except FileExistsError as exc:
-        raise Error("LOCKED", str(file)) from exc
-    try:
-        with stream:
-            stream.write(str(os.getpid()))
+    # Keep the inode stable. The OS releases the lock even on process death.
+    with file.open("a+b") as stream:
+        stream.seek(0)
+        if stream.read(1):  # legacy exclusive-create writer
+            raise Error("LOCKED", str(file))
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise Error("LOCKED", str(file)) from exc
         yield
-    finally:
-        file.unlink()
 
 
 def atomic(path, data, *, replace=False, markdown=False):
@@ -342,15 +378,14 @@ def checked_state(data, state, root=None, requested_workline=None):
     if data["scope"].get("workline") and state.get("workline") != data["scope"]["workline"]:
         raise Error("STATE_SCOPE_MISMATCH", "workline")
     if root is not None:
+        _available(root)
+        actual_script, snapshot = _input(root, data)
         recorded_script_sha = state["script_input"].get("sha256")
         if recorded_script_sha:
-            actual_script = Path(data["script_input"]["path"])
-            if not actual_script.is_absolute():
-                actual_script = (root / actual_script).resolve()
-            if actual_script.is_file() and hashlib.sha256(actual_script.read_bytes()).hexdigest() != recorded_script_sha:
+            raw = snapshot if snapshot is not None else actual_script.read_bytes()
+            if hashlib.sha256(raw).hexdigest() != recorded_script_sha:
                 raise Error("SCRIPT_CHANGED", str(actual_script))
-        protected = {root / "production-project.json", root / "production-state.json",
-                     (root / data["script_input"]["path"]).resolve()}
+        protected = {root / "production-project.json", root / "production-state.json", actual_script}
         for artifact in state["artifacts"]:
             for field in ("path","record_path"):
                 target = inside(root, artifact[field])
@@ -420,9 +455,7 @@ def script_path(root, data):
     if any(not isinstance(ref.get(k), str) or not ref[k].strip() for k in ("path", "revision")):
         raise Error("SCRIPT_REQUIRED", "path and revision")
     root = Path(root).resolve()
-    path = (root / ref["path"]).resolve()
-    if not path.is_relative_to(root) and ref.get("external_read_only") is not True:
-        raise Error("EXTERNAL_INPUT_NOT_AUTHORIZED", str(path))
+    path, _ = _input(root, data)
     if not path.is_file():
         raise Error("SCRIPT_NOT_FOUND", str(path))
     return path
@@ -430,8 +463,9 @@ def script_path(root, data):
 
 def read_script(root, data):
     path = script_path(root, data)
+    _, snapshot = _input(Path(root).resolve(), data)
     try:
-        raw = path.read_bytes()
+        raw = snapshot if snapshot is not None else path.read_bytes()
         content = raw.decode("utf-8")
     except (OSError, UnicodeError) as exc:
         raise Error("SCRIPT_UNREADABLE", str(path)) from exc
@@ -766,6 +800,7 @@ def main(argv=None):
         if name == "recover":
             cmd.add_argument("--workline")
             cmd.add_argument("--unit")
+            cmd.add_argument("--rollback-publication", action="store_true")
         if name in ("init", "update-state"):
             cmd.add_argument("--input", required=True)
             cmd.add_argument("--apply", action="store_true")
@@ -791,6 +826,10 @@ def main(argv=None):
             print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
             return 0
         path = Path(args.config).absolute()
+        if getattr(args, "rollback_publication", False):
+            from production_records import rollback_publication
+            with lock(path):
+                rollback_publication(path)
         if getattr(args, "migrate_planning", False) and (not args.staging_dir or args.complete_spec):
             raise Error("INVALID_ARGUMENTS", "--migrate-planning requires staged pairs")
         if args.operation == "init":
