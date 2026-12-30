@@ -502,6 +502,29 @@ def _validate_layout(data, w):
 
 
 def validate_data(kind, data, record_id=None):
+    if kind == "generation_segment":
+        marked = any(k in data for k in ("planning_contract","director_segment_ref","execution_order",
+                                          "director_interval","execution_draft","video_model"))
+        if marked:
+            require(data, "planning_contract director_segment_ref execution_order director_interval video_model "
+                          "model_key plan_revision order planned_generation_duration_ms ordered_spans",kind)
+            parent = data["director_segment_ref"]
+            ref(parent)
+            require(parent,"director_revision storyboard_id unit phase kind",kind)
+            window = data["director_interval"]
+            if (not isinstance(window,list) or len(window) != 2 or any(type(i) is not int for i in window)
+                    or not 0 <= window[0] < window[1] or type(data["execution_order"]) is not int
+                    or data["execution_order"] < 1 or data["planned_generation_duration_ms"] != window[1]-window[0]
+                    or data["planning_contract"] != "director_segments_v1" or parent["phase"] != "P11"
+                    or parent["kind"] != "director_segment" or "segment_plan" in data or "spans" in data
+                    or type(data.get("execution_draft",False)) is not bool
+                    or not isinstance(data["ordered_spans"],list) or not data["ordered_spans"]
+                    or not all(isinstance(x,dict) for x in data["ordered_spans"])):
+                fail("BOARD_PLAN_MISMATCH",record_id)
+            if data.get("execution_draft"):
+                if set(data) & {"id","kind","uses","locator","prompt","markdown"}:
+                    fail("DUPLICATED_RECORD_PAYLOAD",kind)
+                return
     require(data, REQUIRED[kind], kind)
     if set(data) & {"id", "kind", "uses", "locator", "prompt", "markdown"}:
         fail("DUPLICATED_RECORD_PAYLOAD", kind)
@@ -845,12 +868,16 @@ def read_pair(root, artifact):
                 fail("INVALID_RECORD_DELIVERY_PATH", item["id"])
         if item["kind"] == "generation_segment" and not re.fullmatch(r"SEG(?!000000)[0-9]{6}", item["id"]):
             fail("INVALID_SEGMENT_ID", item["id"])
-        locator_text(source, item["locator"])
+        located, _ = locator_text(source, item["locator"])
         if not isinstance(item["uses"], list):
             fail("INVALID_REFERENCE", item["id"])
         for r in item["uses"]:
             ref(r)
         validate_data(item["kind"], item["data"], item["id"])
+        if item["kind"] == "generation_segment" and item["data"].get("execution_draft"):
+            start, end = item["data"]["director_interval"]
+            if item["locator"]["block"] or located.partition("\n")[2].strip() != f"仅执行映射草稿 [{start},{end})":
+                fail("BOARD_PLAN_MISMATCH", item["id"] + " 执行映射草稿时窗")
     if artifact["kind"] == "storyboard":
         drawings = [i for i in obj["records"] if i["kind"] == "trajectory_prompt"]
         if drawings:
@@ -1538,6 +1565,8 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                     if entry_colors.setdefault(color,ident) != ident:
                         fail("WHITE_BLOCK_COLOR_COLLISION", color)
         elif owner["kind"] == "generation_segment":
+            if p.get("execution_draft"):
+                continue
             boards = {r["payload"]["scene_id"]:r for r in rows if r["kind"]=="storyboard" and r["scope"]==owner["scope"]}
             plan = resolve(p["reference_plan_ref"],owner,{"reference_plan"})
             expected = []

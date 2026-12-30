@@ -1,9 +1,17 @@
 # N2D-P12-M02｜生成段规划与时间预算
 
+## 导演段到实际请求（director_segments_v1）
+
+按单元原序逐段试一对一，不跨父段拼余量。先压等义表达、去重复素材，保留身份、镜序、动作、声音与九标题职责。时长仍超限或复算仍超容量才细分。素材或正文超限时在任务上下文 capacity_reviews 以导演段 ID 为键，写 optimization、after_optimization（优化后整段实测需求）、windows（每项 start_ms、end_ms、requirements）。按 N2D-P12-M01 逐窗重算完整 prompt_characters 和 reference_counts 的 image、video、audio，不能按时长均摊。缺项、部分满足或超限都不能交付。
+
+只取父段内许可位置，先保整镜与有动机的切点，再少拆、均衡尾段。依次取源出现项与执行窗的有序交集，保留授权复用、相位、入口出口与事件。每次请求从零计时，事件本地时刻为出现项本地起点加源时刻减截取源起点。窗口左闭右开，切点事件归后窗。不可截断发声、接触或保护区。假设单次上限 15 秒，27 秒长镜仅第 14 秒遮挡处许可续接，则取 14 秒和 13 秒，第 16 秒的亮灯在第二次第 2 秒。换足额容量恢复一次，导演版本不动。
+
+沿用 video 与配对 generation_segment，order 和实际 SEG 按单元请求顺序，execution_order 在各父段从 1 计。director_interval 为父段内毫秒区间。director_segment_ref 带 scope、unit、phase=P11、kind=director_segment、artifact_id、storyboard_id、record_id、revision、director_revision。同号不互代，下游 segment_id 只指 P12。照返回 titles 如“SEG000002｜导演段 SEG000001 · 执行 2/2”定位，草稿正文单行“仅执行映射草稿 [14000,27000)”，配对保存返回的 segments 对应值加 execution_draft=true。草稿不可编译或签收。plan_revision 绑定导演版本、决定、模型模式、适配版及实际区间与相位。正文摘要另核，误绑只修接线。
+
 从原稿每次发言查到镜、生成段及该段引用的声音事件。拆句须连续读回同一人原句，跨镜延续同一事件只核一次。核对时长和动作同步，再由事件回查原文。漏句修回最早缺失的镜或事件，复核关联段及后期去向。
 
 ## 职责
-必读 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`，按已确认场序读取源镜。director_segments_v1 按 storyboard-development/SKILL.md#N2D-P11-T06 读取导演段与许可，缺失回源，不改选界。仅旧契约的 N2D-P12-T01 估算返回 generation_plan 候选。满足约束时保留现行方案。需要重排时先保整镜，再减少调用，优先场界和有动机的剪辑点，避免短尾。keep_next 禁止镜末拆分。镜内只可选 resume_ms 中不切断 speech、protected 的续接点。不得破坏接触因果、揭示顺序与表演意图。
+必读 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`，按已确认场序读取源镜。director_segments_v1 按 storyboard-development/SKILL.md#N2D-P11-T06 读取导演段与许可，缺失回源，不改选界。新版 N2D-P12-T01 估算返回 generation_plan，按下节交执行映射。以下自主选界仅适用旧契约。满足约束时保留现行方案。需要重排时先保整镜，再减少调用，优先场界和有动机的剪辑点，避免短尾。keep_next 禁止镜末拆分。镜内只可选 resume_ms 中不切断 speech、protected 的续接点。不得破坏接触因果、揭示顺序与表演意图。
 
 先按工作线、单元、段和当前修订核实开工决定。缺决定、撤回或范围不明退回总控核定，不能凭缺图免板。逐段按实际区间展开，按次序在 ordered_spans 给每次出现唯一 span_id，核源镜号、镜内起止毫秒、相位顺序、入口出口与段缝。跨场逐场取源格，逐镜仍回所属场。镜内拆分、获准重叠与复用保留各自区间和目的，本地时窗另算。再由 shot_map 对照实际镜号、连续时码及景别。不得以镜号集合或镜数相等代替逐次核对。
 

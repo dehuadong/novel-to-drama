@@ -270,6 +270,13 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *,
     from production_resources import resolve_execution_model
     from production_video import validate_segment, validate_segment_sources, segment_capacity_match, VideoCapacityError, capacity_failure_code, capacity_gate
     p = row["payload"]
+    unit = row["source_locator"]["path"].split("/")[-1].split("-")[0]
+    from production_decisions import director_contract
+    if director_contract(data):
+        from production_video import validate_execution_reference
+        selection = resolve_execution_model(data,decisions,state,row["scope"]["workline"],unit=unit,
+                                            explicit_key=p.get("model_key"))
+        validate_execution_reference(p,selection)
     wiring, error = reference_targets(p["reference_plan_ref"], data["production_project_id"], rows)
     if error or len(wiring) != 1 or wiring[0]["kind"] != "reference_plan":
         raise ConfigError("REFERENCE_PLAN_UNRESOLVED", row["id"])
@@ -277,8 +284,11 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *,
     if plan["segment_ref"]["record_id"] != row["id"] or plan["segment_ref"]["artifact_id"] != row["source_locator"]["artifact_id"]:
         raise ConfigError("REFERENCE_PLAN_SEGMENT_MISMATCH", row["id"])
     segment = {**p, "reference_plan": plan["reference_plan"], "reference_bindings": plan["reference_bindings"]}
-    selection = resolve_execution_model(data, decisions, state, row["scope"].get("workline"),
-                                        explicit_key=segment.get("model_key"), explicit_source="segment_explicit")
+    if director_contract(data):
+        validate_execution_reference(segment,selection)
+    else:
+        selection = resolve_execution_model(data, decisions, state, row["scope"].get("workline"),
+                                            explicit_key=segment.get("model_key"), explicit_source="segment_explicit")
     if selection["key"] is not None:
         segment["model_key"] = selection["key"]
     elif segment.get("model_key") is None:
@@ -481,6 +491,16 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
              "package": {"delivery_manifest"}}
     if row["kind"] not in kinds[kind]:
         raise ConfigError("COMPILE_KIND_MISMATCH", record)
+    if kind == "video":
+        from production_decisions import director_contract
+        if director_contract(data):
+            from production_resources import resolve_execution_model
+            from production_video import validate_execution_reference
+            from production_state import read
+            active = state_override or read(root/data["state_file"])
+            uid = row["source_locator"]["path"].split("/")[-1].split("-")[0]
+            confirmed = resolve_execution_model(data,active.get("decisions",[]),active,workline,unit=uid)
+            validate_execution_reference(row["payload"],confirmed)
     graph = build_graph(rows,data["production_project_id"],[])
     closure={(workline,row["id"])}
     pending=list(closure)

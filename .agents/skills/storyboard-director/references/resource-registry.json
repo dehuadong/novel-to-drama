@@ -1608,6 +1608,16 @@
   "model_capabilities": [
     {
       "model_key": "seedance25",
+      "execution_modes": {
+        "全能参考": {
+          "version": "1",
+          "aspect_ratios": ["9:16", "16:9"],
+          "sound": true,
+          "first_frame": null,
+          "last_frame": null,
+          "extension": null
+        }
+      },
       "model": "Seedance 2.5",
       "extension_review": {
         "entry": "reference_plan.extension",

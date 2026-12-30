@@ -3081,6 +3081,14 @@ def compare_plan(segment, sid, plan):
                     diagnostic=dict(field=field, evidence=sid, actual=actual, limit=limit))
     if not expected:
         mismatch("segment", sid, list(plan["segments"]))
+    if plan.get("director"):
+        from production_state import _snapshot
+        if segment.get("execution_draft") or expected.get("execution_draft"):
+            mismatch("execution_draft",True,False)
+        for key in ("video_model","director_segment_ref","order","execution_order","director_interval",
+                    "planned_generation_duration_ms","entry","exit","ordered_spans"):
+            if _snapshot(segment.get(key)) != _snapshot(expected[key]):
+                mismatch(key,segment.get(key),expected[key])
     if len(spans) != len(expected["spans"]):
         mismatch("ordered_spans", len(spans), len(expected["spans"]))
     for i, (item, source) in enumerate(zip(spans, expected["spans"]), 1):
@@ -3168,6 +3176,216 @@ def plan_generation(boards, model, limit_ms):
     complete = all(s["phase_refs"] for g in groups for s in g)
     return dict(plan_revision=plan_revision(boards, model, groups) if complete else None,
                 model_key=model, groups=groups)
+
+
+def validate_execution_reference(segment, selection):
+    from production_resources import check_execution_features
+    if (segment.get("planning_contract") != "director_segments_v1"
+            or segment.get("video_model") != selection["video_model"]
+            or segment.get("model_key") != selection["key"]):
+        raise ConfigError("BOARD_PLAN_MISMATCH", "执行段须引用当前范围的模型、模式与决定")
+    check_execution_features(selection,segment.get("execution_features", {}))
+    features = dict(segment.get("execution_features", {}))
+    if segment.get("sound_refs"):
+        features["sound"] = True
+    for item in segment.get("reference_plan", []):
+        if isinstance(item, dict):
+            for key in ("extension","first_frame","last_frame"):
+                if item.get(key) or key in (item.get("role"),item.get("continuity_mode")):
+                    features[key] = True
+    check_execution_features(selection, features)
+    if segment.get("execution_draft"):
+        raise ConfigError("BOARD_PLAN_UNKNOWN", "执行映射草稿不可编译或交付", diagnostic=dict(
+            field="execution_draft", actual=True, limit=False, evidence=segment.get("director_segment_ref"),
+            reason="尚未完成接线与正式正文",responsible_owner="shot-prompt-design",
+            required_method="按 N2D-P12-T02 核素材后复验正文及编译"))
+
+
+def _execution_error(parent, field, actual, limit, reason, task="N2D-P12-T01"):
+    raise ConfigError("BOARD_PLAN_MISMATCH", f"{parent} {field} · {reason} → {task}", diagnostic=dict(
+        field=field, actual=actual, limit=limit, evidence=parent, reason=reason,
+        requirement_source="shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02",
+        responsible_owner="storyboard-development" if "P11" in task else "shot-prompt-design",
+        required_method=f"回 {task} 复核受阻时窗，保留源镜，复验相邻缝"))
+
+
+def _execution_cuts(parent, occurrences, limit, review, caps):
+    """Shortest feasible path inside one frozen parent, never across two parents."""
+    from production_resources import match_video_requirements
+    total = parent["cost_ms"]
+    if total <= limit and review is None:
+        return [0, total]
+    points, blocked = {0:"start", total:"end"}, []
+    for offset, span, shot, _ in occurrences:
+        a,b = span["start_ms"],span["end_ms"]
+        end = offset+b-a
+        if end < total and not shot.get("keep_next"):
+            points[end] = "preferred" if shot.get("cut_after") and shot.get("cut_basis") else "end"
+        for moment in shot.get("resume_ms", []):
+            if not a < moment < b:
+                continue
+            locks = [w for w in shot["speech"] + shot.get("protected", []) if w["start_ms"] < moment < w["end_ms"]]
+            if locks or moment < a+span.get("reuse", {}).get("duration_ms",0):
+                blocked.append([shot["shot_id"],moment,locks])
+            else:
+                points[offset+moment-a] = "inner"
+    intervals = None
+    if review is not None:
+        # Only a measured residual deficit may force extra executions.
+        if (not isinstance(review,dict) or not isinstance(review.get("optimization"),str)
+                or not review["optimization"].strip() or not isinstance(review.get("windows"),list)):
+            _execution_error(parent["id"],"capacity_review",review,"优化依据与实测窗口","缺少等义优化复核")
+        prior = match_video_requirements(review.get("after_optimization"),caps)
+        if not any(r["field"] != "max_duration_seconds" and r["status"]=="exceeded" for r in prior["checks"]):
+            _execution_error(parent["id"],"capacity_review",prior["status"],"实际超限","不得无因拆段")
+        intervals = set()
+        for w in review["windows"]:
+            if not isinstance(w,dict):
+                _execution_error(parent["id"],"windows",w,"起止和需求","窗口格式")
+            a,b = w.get("start_ms"),w.get("end_ms")
+            if type(a) is not int or type(b) is not int or a not in points or b not in points or a>=b:
+                _execution_error(parent["id"],"windows",w,sorted(points),"非许可窗口")
+            if not isinstance(w.get("requirements"),dict):
+                _execution_error(parent["id"],"requirements",w,"完整实测需求","缺窗口需求")
+            req = dict(w["requirements"], planned_generation_duration_ms=b-a)
+            if match_video_requirements(req,caps)["status"]=="satisfied":
+                intervals.add((a,b))
+    best = {0:(0,0,0,0,(0,))}
+    times = sorted(points)
+    for j,end in enumerate(times[1:],1):
+        for i in range(j-1,-1,-1):
+            start = times[i]
+            if end-start > limit:
+                break
+            if start not in best or intervals is not None and (start,end) not in intervals:
+                continue
+            inner,ordinary,count,waste,path = best[start]
+            score = (inner+(points[end]=="inner"),ordinary+(points[end]=="end"),
+                     count+1,waste+(limit-end+start)**2,path+(end,))
+            if end not in best or score < best[end]:
+                best[end] = score
+    if total not in best:
+        _execution_error(parent["id"],"director_interval",dict(tried=times,blocked=blocked,from_ms=max(best)),
+                         limit,"无完整合法路径，核实际容量与已试位置，缺许可回 N2D-P11-T04",
+                         "N2D-P12-T01" if intervals is not None else "N2D-P11-T06")
+    return best[total][-1]
+
+
+def director_execution(boards, unit, selection, *, reviews=None):
+    """Project each authorized occurrence independently. Source clocks never reset."""
+    from production_storyboard import _phase_windows, _director_states
+    from production_state import _snapshot
+    caps = selection["capabilities"]
+    limit = caps["max_duration_seconds"]*1000
+    shots, windows, states, events, parents = {}, {}, {}, {}, []
+    revision = boards[0]["payload"].get("director_revision")
+    for board in boards:
+        data = board["payload"]
+        if (not revision or data.get("director_revision") != revision or "segment_plan" in data
+                or data.get("planning_contract") != "director_segments_v1"):
+            _execution_error(unit,"director_revision",data.get("director_revision"),revision,"导演段未冻结或混版","N2D-P11-T06")
+        for shot in data["ordered_shots"]:
+            key = shot["shot_id"]
+            shots[key] = shot
+            windows[key] = _phase_windows(shot)
+        snapshots, changes = _director_states(data,windows)
+        states.update(snapshots)
+        events.update(changes)
+        parents.extend((board,seg) for seg in data["director_segments"])
+    reviews = {} if reviews is None else reviews
+    if not parents or not isinstance(reviews,dict) or set(reviews)-{p["id"] for _,p in parents}:
+        _execution_error(unit,"capacity_review",reviews,"当前导演段","缺段或错误范围")
+    result = {}
+    for index,(owner,parent) in enumerate(parents,1):
+        pid = parent["id"]
+        if parent["order"] != index or pid != f"SEG{index:06}":
+            _execution_error(unit,"order",pid,index,"导演段乱序","N2D-P11-T06")
+        ref = dict(scope=owner["scope"], unit=unit, phase="P11", kind="director_segment",
+                   artifact_id=owner["source_locator"]["artifact_id"], record_id=pid,
+                   revision=owner["version"]["revision"], director_revision=revision, storyboard_id=owner["id"])
+        occurrences,clock = [],0
+        for span in parent["ordered_spans"]:
+            occurrences.append((clock,span,shots[span["shot_ref"]],span["shot_ref"]))
+            clock += span["end_ms"]-span["start_ms"]
+        if clock != parent["cost_ms"]:
+            _execution_error(pid,"cost_ms",clock,parent["cost_ms"],"父段占用不符","N2D-P11-T06")
+        cuts = _execution_cuts(parent,occurrences,limit,reviews.get(pid),caps)
+        for number,(start,end) in enumerate(zip(cuts,cuts[1:]),1):
+            group = []
+            for offset,span,shot,key in occurrences:
+                a = span["start_ms"]+max(0,start-offset)
+                b = min(span["end_ms"],span["start_ms"]+end-offset)
+                if a>=b:
+                    continue
+                local = offset+a-span["start_ms"]-start
+                phases = [k for k,x,y in windows[key] if x<b and a<y]
+                if not phases and a==span["start_ms"] and b==span["end_ms"]:
+                    phases = span["phase_refs"]
+                if not phases:
+                    _execution_error(pid,"phase_refs",[a,b],key,"分取相位未定位","N2D-P11-T04")
+                domain = "shot:"+key
+                item = dict(span_id=f"SP{len(group)+1}",shot_ref=key,source_domain=domain,
+                            source_interval=dict(domain=domain,start_ms=a,end_ms=b),
+                            local_interval=dict(domain="segment",start_ms=local,end_ms=local+b-a),
+                            phase_refs=phases, director_span_id=span["span_id"],
+                            events=[dict(id=e["id"],local_ms=local+e["at_ms"]-a) for e in events.get(key,[])
+                                    if e["id"] in span["event_refs"] and a<=e["at_ms"]<b])
+                if "reuse" in span and a==span["start_ms"]:
+                    item["reuse"] = span["reuse"]
+                if a:
+                    note = shot["resume_evidence"][str(a)]
+                    item["handoff"] = "，".join(note[k] for k in ("basis","action","focus","motion","sound","constraint"))
+                group.append(item)
+            order = len(result)+1
+            sid = f"SEG{order:06}"
+            first,last = group[0],group[-1]
+            record = dict(planning_contract="director_segments_v1",director_segment_ref=ref,execution_order=number,
+                          director_interval=[start,end],order=order,model_key=selection["key"],
+                          video_model=selection["video_model"],ordered_spans=group,planned_generation_duration_ms=end-start,
+                          entry=states[first["shot_ref"],first["source_interval"]["start_ms"]],
+                          exit=states[last["shot_ref"],last["source_interval"]["end_ms"]])
+            if number==1 and pid in reviews:
+                record["capacity_review"] = reviews[pid]
+            result[sid] = record
+    version = "exec-"+_snapshot([revision,selection["adapter_revision"],selection["decision_revision"],
+                                 [{k:v for k,v in row.items() if k!="capacity_review"} for row in result.values()]])
+    for record in result.values():
+        record["plan_revision"] = version
+    totals = {}
+    for record in result.values():
+        totals[record["director_segment_ref"]["record_id"]] = record["execution_order"]
+    titles = {}
+    for sid, record in result.items():
+        pid = record["director_segment_ref"]["record_id"]
+        titles[sid] = f'{sid}｜导演段 {pid} · 执行 {record["execution_order"]}/{totals[pid]}'
+    return dict(plan_revision=version,segments=result,titles=titles,model_key=selection["key"])
+
+
+def verified_execution(boards, unit, selection, videos):
+    from production_state import _snapshot
+    reviews = {r["payload"]["director_segment_ref"]["record_id"]:r["payload"]["capacity_review"]
+               for r in videos if "capacity_review" in r["payload"] and "director_segment_ref" in r["payload"]}
+    expected = director_execution(boards,unit,selection,reviews=reviews)
+    if [r["id"] for r in videos] != list(expected["segments"]):
+        _execution_error(unit,"execution_order",[r["id"] for r in videos],list(expected["segments"]),"漏交、拼并或乱序")
+    for row in videos:
+        sid = row["id"]
+        body = row["payload"]
+        wanted = expected["segments"][sid]
+        for key in (*wanted,"capacity_review"):
+            if _snapshot(body.get(key)) != _snapshot(wanted.get(key)):
+                _execution_error(sid,key,body.get(key),wanted.get(key),"与同版导演段投影不符")
+        locator = row.get("source_locator",{}).get("locator")
+        if locator and locator["heading"] != expected["titles"][sid]:
+            _execution_error(sid,"heading",locator["heading"],expected["titles"][sid],"执行标题与定位不符")
+        wanted["execution_draft"] = body.get("execution_draft",False)
+        first_scene = wanted["ordered_spans"][0]["shot_ref"].split("-SH")[0]
+        intents = next(b["payload"]["source_intents"] for b in boards if b["payload"]["scene_id"]==first_scene)
+        wanted.update(id=sid,revision=expected["plan_revision"],intents=intents,spans=[
+            dict(shot_ref=s["shot_ref"],phase_refs=s["phase_refs"],start_ms=s["source_interval"]["start_ms"],
+                 end_ms=s["source_interval"]["end_ms"]) for s in wanted["ordered_spans"]])
+    expected.update(execution=True,director=True,entries=[],notices=[])
+    return expected
 
 
 def execution_plan(boards, videos, model, limit_ms, decisions, unit):

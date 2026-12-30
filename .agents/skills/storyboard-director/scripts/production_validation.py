@@ -120,7 +120,24 @@ def video_release_checks(config_path, data, workline, phase, *, state=None):
     from production_state import ConfigError
     checks = []
     reference = data.get("production_spec", {}).get("video_model")
-    if not isinstance(reference, dict):
+    from production_decisions import director_contract
+    if director_contract(data):
+        from production_resources import resolve_execution_model
+        from production_project import records
+        from production_state import read
+        from pathlib import Path
+        state = state or read(Path(config_path).parent / data["state_file"])
+        _, _, inventory_rows, _ = records(config_path, workline, state_override=state)
+        units = {uid for row in inventory_rows if row["kind"]=="inventory" and row["scope"]["workline"]==workline
+                 for uid in row["payload"]["unit_ids"]}
+        for uid in sorted(units) or [None]:
+            try:
+                model = resolve_execution_model(data,state.get("decisions",[]),state,workline,unit=uid)
+                checks.append(dict(id="VIDEO_MODEL_CONFIRMED",unit=uid,status="PASS",video_model=model["video_model"]))
+            except ConfigError as exc:
+                checks.append(dict(id="VIDEO_MODEL_CONFIRMED",unit=uid,status="FAIL",
+                                   diagnostic=dict(code=exc.code,detail=str(exc),**exc.diagnostic)))
+    elif not isinstance(reference, dict):
         checks.append({"id": "VIDEO_MODEL_CONFIRMED", "status": "FAIL",
                        "diagnostic": {"code": "VIDEO_MODEL_CONFIRMATION_REQUIRED",
                                       "detail": "production_spec.video_model must record user confirmation or an explicit default execution path"}})
@@ -138,7 +155,10 @@ def video_release_checks(config_path, data, workline, phase, *, state=None):
                            "sources": selection["sources"]})
     from production_project import records as read_records
     from production_compile import compile_registered
-    _, _, rows, _ = read_records(config_path, workline, state_override=state)
+    if director_contract(data):
+        rows = inventory_rows
+    else:
+        _, _, rows, _ = read_records(config_path, workline, state_override=state)
     segments = [r for r in rows if r["kind"] == "generation_segment"
                 and r["scope"].get("workline") == workline]
     from production_records import plan_boards
@@ -347,6 +367,24 @@ def require_entries(plan):
             field="ordered_shots" if plan.get("source_only") else "segment_plan.spans", evidence=missing, actual="missing", limit="同版入口图号"))
 
 
+def require_director_inputs(boards, rows, unit):
+    from production_state import ConfigError
+    first = boards[0]
+    revision = first.get("verified_director_revision")
+    if not revision or revision != first["payload"].get("director_revision"):
+        raise ConfigError("BOARD_PLAN_UNKNOWN", f"{unit} 需同版已验收 N2D-P11-T06")
+    from production_video import _speaker_identities
+    voices = _speaker_identities([r for r in rows if r["scope"] == first["scope"]])
+    known = set().union(*voices.values())
+    for board in boards:
+        for shot in board["payload"]["ordered_shots"]:
+            for utterance in shot["speech"]:
+                speaker = utterance.get("speaker_id") or utterance.get("speaker")
+                required = {speaker} if speaker else board.get("director_speakers",{}).get(shot["shot_id"])
+                if not required or not required <= known:
+                    raise ConfigError("BOARD_PLAN_UNKNOWN", f'{shot["shot_id"]} 缺 N2D-P13-T01 同版声线')
+
+
 def board_plan(data, state, rows, board, *, execution=False):
     from production_records import match_entries, plan_boards
     from production_resources import model_capability
@@ -371,7 +409,15 @@ def board_plan(data, state, rows, board, *, execution=False):
     model = reference.get("model_key") or board["payload"].get("model_key")
     videos = [r for r in rows if r["kind"] == "generation_segment" and r["scope"] == board["scope"]
               and r["source_locator"]["path"].endswith("/"+unit+"-video.md")] if execution else []
-    if not legacy or any(str(r["payload"].get("plan_revision")).startswith("exec-") for r in videos):
+    if director_contract(data):
+        from production_resources import resolve_execution_model
+        from production_video import verified_execution
+        selection = resolve_execution_model(data,state.get("decisions",[]),state,board["scope"]["workline"],unit=unit)
+        require_director_inputs(boards,rows,unit)
+        plan = verified_execution(boards,unit,selection,videos)
+    elif any("director_segment_ref" in r["payload"] for r in videos):
+        raise ConfigError("BOARD_PLAN_MISMATCH","新版执行记录不能走旧版读法")
+    elif not legacy or any(str(r["payload"].get("plan_revision")).startswith("exec-") for r in videos):
         from production_video import execution_plan
         from production_resources import resolve_execution_model
         model = resolve_execution_model(data, state.get("decisions", []), state, board["scope"]["workline"])["key"]
@@ -608,6 +654,8 @@ def delivery_check(phase, workline, state, rows):
                   for r in rows if r["kind"] == "storyboard"}
         videos = [(r["source_locator"]["path"],r["id"],r["payload"]) for r in rows
                   if r["kind"] == "generation_segment" and r["scope"]["workline"] == workline]
+        if phase == "P12" and any(p.get("execution_draft") for _,_,p in videos):
+            raise ConfigError("BOARD_PLAN_UNKNOWN","执行映射草稿不可作为已编译交付")
         require_phase_delivery(phase, workline, owned, inventory, state=state, boards=boards, videos=videos)
     except ConfigError as exc:
         return {"id": gate, "status": "UNVERIFIED", "diagnostic": {
@@ -881,7 +929,7 @@ def _segment_sources(rows):
     events = {r["id"]:r for r in rows if r["kind"] == "sound_event"}
     covered, spoken, seen = {}, {}, set()
     for segment in rows:
-        if segment["kind"] != "generation_segment":
+        if segment["kind"] != "generation_segment" or segment["payload"].get("execution_draft"):
             continue
         data = segment["payload"]
         unit = segment["source_locator"]["path"].split("/")[-1].split("-")[0]

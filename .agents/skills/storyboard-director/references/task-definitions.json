@@ -1191,7 +1191,9 @@
       "id": "N2D-P12-T01",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "8",
+      "definition_version": "9",
+      "confirmation_resource": "n2d-p12-t01",
+      "execution_boundary_resource": "n2d-p12-m06",
       "required_resources": [
         "n2d-p12-t01",
         "n2d-p11-m07",

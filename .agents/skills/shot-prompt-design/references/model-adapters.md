@@ -8,11 +8,13 @@
 
 ## 能力配置
 
-有制作项目时必须通过 storyboard-director 的 `task --config FILE` 读取当前项目已有视频模型引用；独立任务可传 `context.model_adapter`。生成段通过 `compile video`、`video-check` 的同一项目配置和工作线继承，或在独立输入中显式提供 `segment.model_key`。项目配置契约见 `storyboard-director/references/p0-production-contract.md#N2D-VIDEO-MODEL-REFERENCE`，命令见 `storyboard-director/references/production-cli.md#N2D-VIDEO-MODEL-CLI`。显式引用与项目引用一致时保留各来源，冲突即停止该次模型解析，不能自动换模型。
+director_segments_v1 按 storyboard-director/references/p0-production-contract.md#N2D-VIDEO-MODEL-REFERENCE 先核决定，再从当前模式 execution_modes 读版号和适用画幅。登记的 9:16 与 16:9 是本项目适配范围，故事板页面比例不能推定视频能力。逐项核正文、时长、各类素材与合计。把实际依赖的声音、首帧、尾帧、延长分别列入 execution_features 的 sound、first_frame、last_frame、extension；未用项不要求，未知项不得承诺。白模、融合图做普通参考不能视作首帧。必要能力未核时列限制及可替代做法，用户决定变化后回原门再核。无实测正文或素材时只可估算与复核执行映射。
+
+旧契约有制作项目时必须通过 storyboard-director 的 `task --config FILE` 读取当前项目已有视频模型引用；独立任务可传 `context.model_adapter`。生成段通过 `compile video`、`video-check` 的同一项目配置和工作线继承，或在独立输入中显式提供 `segment.model_key`。项目配置契约见 `storyboard-director/references/p0-production-contract.md#N2D-VIDEO-MODEL-REFERENCE`，命令见 `storyboard-director/references/production-cli.md#N2D-VIDEO-MODEL-CLI`。显式引用与项目引用一致时保留各来源，冲突即停止该次模型解析，不能自动换模型。
 
 从 task 返回的 adapter_selection.capabilities 读取统一模型注册记录中的模型及版本、reference_types、max_reference_counts、max_duration_seconds、max_total_references、max_text_characters 及字段证据。registered 表示存在对应注册记录，不等于全部字段已确认；unspecified 表示没有引用，unregistered 表示有引用但没有对应记录。缺少有效引用或未注册时 task 返回 NEEDS_DECISION；未知能力不猜测，不得按模型登记顺序代选。新增能力事实必须有对应证据并维护在统一注册表，不复制进项目配置。
 
-有效的 default_execution_path 与项目授权相符时直接沿用，不要求重选。缺引用先查项目决定，未注册回登记处，冲突回原决定核实。只有确需用户决定时才询问。下表由 storyboard-director 的 model_capabilities 生成。vendor_published 为厂商公布，derived sum 为分类求和，user_confirmed 为用户确认，user_provided_unverified 为用户提供、未独立核验。日期是相应字段的记录日。表与登记不符时停止使用错表，核准登记后重生成、重跑匹配。
+仅旧契约的有效 default_execution_path 与项目授权相符时直接沿用，不要求重选。缺引用先查项目决定，未注册回登记处，冲突回原决定核实。只有确需用户决定时才询问。下表由 storyboard-director 的 model_capabilities 生成。vendor_published 为厂商公布，derived sum 为分类求和，user_confirmed 为用户确认，user_provided_unverified 为用户提供、未独立核验。日期是相应字段的记录日。表与登记不符时停止使用错表，核准登记后重生成、重跑匹配。
 
 |模型键与名称|参考类型|分类上限（份）|综合（份）|单段（秒 / 毫秒）|完整正文（字符）|
 |---|---|---|---|---|---|

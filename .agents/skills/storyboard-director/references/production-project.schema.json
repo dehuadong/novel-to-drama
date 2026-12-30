@@ -114,6 +114,7 @@
             "source"
           ],
           "properties": {
+            "mode": {"type": "string", "pattern": "\\S"},
             "model_key": {
               "type": "string",
               "pattern": "\\S"

@@ -760,6 +760,9 @@ def main(argv=None):
     for name in ("init", "config", "state", "update-state", "recover"):
         cmd = sub.add_parser(name)
         cmd.add_argument("--config", required=True)
+        if name == "recover":
+            cmd.add_argument("--workline")
+            cmd.add_argument("--unit")
         if name in ("init", "update-state"):
             cmd.add_argument("--input", required=True)
             cmd.add_argument("--apply", action="store_true")
@@ -850,6 +853,34 @@ def main(argv=None):
                 if args.operation == "recover":
                     from production_decisions import project_readiness
                     result["readiness"] = project_readiness(data, state, state["current_phase"])
+                    from production_decisions import director_contract
+                    if state["current_phase"] == "P12" and director_contract(data):
+                        from production_resources import resolve_execution_model
+                        from audit_contract import catalog
+                        from production_project import records
+                        from production_validation import board_plan
+                        wl = args.workline or data["scope"].get("workline") or state.get("workline")
+                        result["readiness"] = project_readiness(data,state,"P12",wl)
+                        result["readiness"]["scope"]["unit"] = args.unit
+                        try:
+                            if not wl or data["scope"].get("workline") not in (None,wl):
+                                raise Error("NEEDS_DECISION","指定当前项目工作线")
+                            if not args.unit or args.unit not in catalog(data,state,wl)[0]:
+                                raise Error("NEEDS_DECISION","指定当前工作线的有效单元")
+                            model = resolve_execution_model(data,state["decisions"],state,wl,unit=args.unit)
+                            result["video_model"] = model["video_model"]
+                            _, _, rows, problems = records(path,wl,state_override=state)
+                            if any(a["kind"] == "generation_segments" and a["workline"] == wl
+                                   and a["path"].endswith("/"+args.unit+"-video.md") for a in state["artifacts"]):
+                                board = next((r for r in rows if r["kind"] == "storyboard"
+                                              and r["scope"]["workline"] == wl and r.get("verified_director_revision")
+                                              and r.get("director_unit") == args.unit),None)
+                                if not board:
+                                    raise Error("BOARD_PLAN_UNKNOWN",args.unit)
+                                _, plan = board_plan(data,state,rows,board,execution=True)
+                                result["plan_revision"] = plan["plan_revision"]
+                        except Error as exc:
+                            result["readiness"].update(status=exc.code, reason=str(exc))
                     managed = _managed(state)
                     if HORIZONTAL_KIND in managed:
                         item = managed[HORIZONTAL_KIND][1]
