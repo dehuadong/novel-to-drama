@@ -12,11 +12,12 @@ class P11ActionCameraBoundaryTests(unittest.TestCase):
     def test_real_camera_method_keeps_action_visibility_and_defers_general_photography(self):
         guide = self.read(".agents/skills/realistic-combat-design/references/camera.md")
         skill = self.read(".agents/skills/realistic-combat-design/SKILL.md")
-        self.assertIn("N2D-P11-REAL-M03", guide)
-        self.assertIn("写实动作可见性决策", guide)
-        self.assertIn("接触与反馈因果不清", guide)
-        self.assertIn("可见性", guide)
-        self.assertIn("camera.md", skill)
+        route = next(line for line in skill.splitlines() if "`references/camera.md`" in line)
+        self.assertIn("`references/motion-and-feedback.md`", route)
+        self.assertRegex(route, "摄影|可见性")
+        for evidence in ("方向", "接触", "反馈", "遮挡", "切点", "前后态"):
+            self.assertIn(evidence, guide)
+        self.assertRegex(guide, "不.*(自行|擅自).*(切镜|增加镜头)")
         for duplicated_topic in ("五维设计检查", "景别阶梯", "画幅适配：横屏、竖屏与宽幕",
                                  "机位语义：先理解画面任务", "六类镜间匹配"):
             self.assertNotIn(duplicated_topic, guide)
