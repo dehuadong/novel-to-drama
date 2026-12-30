@@ -48,9 +48,12 @@ class FantasyMethodConvergenceTests(unittest.TestCase):
             for term in terms:
                 self.assertIn(term, route)
         for body in self.guides.values():
+            for section in re.split(r"(?m)^## ", body)[1:]:
+                self.assertTrue(section.partition("\n")[2].strip(), section)
             self.assertNotRegex(body, r"必读.*\.md|N2D-P11-|第\d+节|虚构.*案例\s*\n")
         for body in [self.entry, *self.guides.values()]:
-            self.assertNotRegex(body, r"(?<![A-Za-z0-9_-])[MT]\d\d(?![A-Za-z0-9_-])|\bFANTASY\b(?!｜)|production\.py")
+            self.assertNotRegex(body, r"(?<![A-Za-z0-9_-])[MT]\d\d(?![A-Za-z0-9_-])|production\.py")
+            self.assertNotIn("FANTASY", body.replace("N2D-ENTRY-P11-FANTASY", ""))
             self.assertNotIn("combat-construction-and-load.md", body)
 
     def test_isolated_missing_repaired_and_wrong_owner(self):
