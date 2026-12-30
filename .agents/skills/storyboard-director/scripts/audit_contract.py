@@ -145,6 +145,8 @@ def brief(data, locks, models):
         "按已知时长与单段上限向上取整。跨段保持动作与声画衔接，逐集记录边界。\n\n" +
         table(["工作线", "执行路径", "单段上限"], models),
         "按实装资源和切片估算，超限切批。未执行，待核。",
+        "P11 按场交导演人工预演，专项依授权范围。P12 逐段核生产板与终稿预演。建档不代表完成。"
+        if data["production_spec"].get("planning_contract") == "director_segments_v1" else
         "逐段核生产板与镜行，逐场核剧情格，投喂逐格消费，终稿核预演。关闭仍交文字、段计划和依据。见[总索引](总索引.md)。建档不代表完成。",
         "仅核建档输入、决定适用域与文件结构。专业机检未执行。",
         "仅在授权范围、预算可用且当前门满足时续跑。遇缺项回补，遇待决保留断点。"])
@@ -152,7 +154,9 @@ def brief(data, locks, models):
 
 def unit_page(wl, item, refs, limit, phases, boards=None):
     obligations = {}
-    if boards:
+    if boards and boards.get("director_previs"):
+        obligations.update(P11="逐场导演人工预演，专项按决定范围", P12="逐段生产板与终稿预演")
+    elif boards:
         for phase, key, name in (("P11", "production", "生产板"), ("P12", "final_previs", "终稿预演板")):
             status = {None: "待用户决定", True: "逐段核应交与例外", False: "已明确关闭"}[boards[key]]
             obligations[phase] = name + " · " + status + " · " + (boards["decision_id"] or "NEEDS_DECISION")

@@ -395,10 +395,16 @@ def storyboard_body_checks(root, data, state, wl, rows):
                 from production_decisions import board_duties
                 from production_records import plan_boards
                 unit, _ = plan_boards(rows, row["scope"], row["payload"]["scene_id"])
-                duties = {sid: board_duties(data, state, wl, unit, seg, boards)
-                          for sid,seg in plan["segments"].items()}
-                from production_preview import panel_delivery
-                manifest = panel_delivery(root, boards, plan, duties, rows, state.get("decisions", []))
+                from production_decisions import director_contract
+                if director_contract(data):
+                    from production_preview import director_delivery
+                    duties = {sc: dict(director_previs=True) for sc in plan["segments"]}
+                    manifest = director_delivery(root, data, state, rows, boards, plan, unit)
+                else:
+                    duties = {sid: board_duties(data, state, wl, unit, seg, boards)
+                              for sid,seg in plan["segments"].items()}
+                    from production_preview import panel_delivery
+                    manifest = panel_delivery(root, boards, plan, duties, rows, state.get("decisions", []))
                 checks.append(dict(id="BOARD-PLAN", status="PASS", duties=duties, segments=list(plan["segments"]),
                                    unit=unit, manifest=manifest,
                                    narrative_ms=plan["narrative_ms"], entries=plan["entries"]))
@@ -413,8 +419,21 @@ def storyboard_body_checks(root, data, state, wl, rows):
 
 def storyboard_acceptance_checks(data, state, workline, rows):
     """Check the recorded P11 delivery decision and per-kind panel scope coverage."""
-    from production_decisions import decision_for, phase_scope
-    from production_decisions import board_scope
+    from production_decisions import board_scope, decision_for, phase_scope, director_contract, storyboard_extras
+    if director_contract(data):
+        from production_records import plan_boards
+        checks = []
+        for row in [r for r in rows if r["kind"] == "storyboard" and r["scope"]["workline"] == workline]:
+            scene = row["payload"]["scene_id"]
+            unit, _ = plan_boards(rows, row["scope"], scene)
+            choice = storyboard_extras(data, state, workline, unit, scene)
+            check = dict(id="P11-STORYBOARD-DECISION", status="PASS", scene=scene, evidence=choice)
+            if choice["status"] != "READY":
+                check.update(status="UNVERIFIED", diagnostic=dict(code="NEEDS_DECISION",
+                    field="storyboard_extras", actual=None, limit="用户点名或明确全不选",
+                    evidence=dict(scene=scene, unit=unit), reason="storyboard_extras 未决，继续独立工作"))
+            checks.append(check)
+        return checks
     target = phase_scope(data, state, "P11", workline)
     decisions = state.get("decisions", [])
     decision = decision_for(decisions, "storyboard_artifact", target)

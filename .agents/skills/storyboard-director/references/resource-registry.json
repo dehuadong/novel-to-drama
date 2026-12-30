@@ -29,7 +29,7 @@
       "id": "n2d-p0b-t02",
       "path": "storyboard-director/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P0B-T02",
       "dependencies": [
         "production-delivery-contract",
@@ -40,7 +40,7 @@
       "id": "production-delivery-contract",
       "path": "storyboard-director/references/p0-production-contract.md",
       "kind": "markdown",
-      "version": "5",
+      "version": "6",
       "anchor": "N2D-PRODUCTION-DELIVERY-CONTRACT"
     },
     {
@@ -392,7 +392,7 @@
       "id": "n2d-p11-t04",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "7",
+      "version": "8",
       "anchor": "N2D-P11-T04",
       "dependencies": [
         "production-delivery-contract"
@@ -403,7 +403,7 @@
       "id": "n2d-p11-t05",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "10",
+      "version": "11",
       "anchor": "N2D-P11-T05",
       "dependencies": [
         "production-delivery-contract"
@@ -452,6 +452,44 @@
       "dependencies": [
         "n2d-board-layout"
       ]
+    },
+    {
+      "id": "n2d-p11-m08-director",
+      "path": "storyboard-development/references/storyboard-and-previs.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M08-DIRECTOR",
+      "heading": "导演人工预演与专项范围",
+      "dependencies": [
+        "n2d-board-layout"
+      ]
+    },
+    {
+      "id": "n2d-p11-m08-story",
+      "path": "storyboard-development/references/storyboard-and-previs.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M08-STORY",
+      "heading": "剧情格因果复核",
+      "dependencies": []
+    },
+    {
+      "id": "n2d-p11-m08-line",
+      "path": "storyboard-development/references/storyboard-and-previs.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M08-LINE",
+      "heading": "线稿投影复核",
+      "dependencies": []
+    },
+    {
+      "id": "n2d-p11-m08-action",
+      "path": "storyboard-development/references/storyboard-and-previs.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M08-ACTION",
+      "heading": "动作区间预演复核",
+      "dependencies": []
     },
     {
       "id": "n2d-p11-m09",

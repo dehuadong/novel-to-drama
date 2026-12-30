@@ -148,31 +148,54 @@ def _source_grid(source, cells, layout, scene):
     _need(layout.get("revision") == scene["revision"] and layout.get("panels") == [r["id"] for r in cells]
           and "segment_id" not in layout, sid, "源格顺序或场稿修订")
     result = _grid(source, cells, layout, sid, True)
+    _source_moments(cells, scene)
+    return dict(result, scene_id=sid, shots=len(scene["spans"]))
+
+
+def _director_check(ok, where, detail, actual, limit, field="panel_coverage"):
+    if not ok:
+        raise ConfigError("PANEL_DELIVERY_INVALID", f"{where} · {detail}",
+                          diagnostic=dict(field=field, actual=actual, limit=limit, evidence=where, reason=detail,
+                              requirement_source="storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08-DIRECTOR",
+                              required_method="先核同版源镜与有效专项决定，只修受影响的场、页和格，复读原格与邻格。"))
+
+
+def _source_moments(cells, scene, *, director=False):
+    def check(ok, where, detail, actual, limit, field="occurrences"):
+        if director:
+            _director_check(ok, where, detail, actual, limit, field)
+        else:
+            _need(ok, where, detail)
+
+    sid = scene["id"]
     expected = {s["shot_ref"]: s for s in scene["spans"]}
     seen, last = {}, {}
     for row in cells:
         p = row["payload"]
         items = p.get("occurrences")
-        _need("segment_id" not in p and isinstance(items, list) and 1 <= len(items) <= 2,
-              sid, "源格须定位镜内瞬间")
+        check("segment_id" not in p and isinstance(items, list) and 1 <= len(items) <= 2,
+              row["id"], "源格须定位镜内瞬间", items, "1–2 个源镜瞬间")
         keys, phases = [], []
         for item in items:
-            _need(isinstance(item, dict), row["id"], "源格瞬间")
+            check(isinstance(item, dict), row["id"], "源格瞬间", item, "镜号、时间、相位")
             key, t = item.get("shot_ref"), item.get("key_ms")
             refs = item.get("phase_refs")
-            _need(key in expected and type(t) is int and last.get(key, -1) < t < expected[key]["end_ms"]
-                  and (key not in seen or key == next(reversed(seen))) and isinstance(refs, list) and refs
-                  and all(x in expected[key]["phase_refs"] for x in refs), row["id"], "瞬间越界或相位错序")
+            span = expected.get(key) if isinstance(key, str) else None
+            valid = (span and type(t) is int and last.get(key, -1) < t < span["end_ms"]
+                     and (key not in seen or key == next(reversed(seen))) and isinstance(refs, list) and refs
+                     and all(x in span["phase_refs"] for x in refs))
+            check(valid, row["id"], "瞬间越界或相位错序", item, span or list(expected))
             keys.append(key)
             phases.extend(refs)
             seen.setdefault(key, []).extend(refs)
             last[key] = t
-        _need(p["shot_ref"] == keys[0] and p["phase_refs"] == list(dict.fromkeys(phases))
+        check(p["shot_ref"] == keys[0] and p["phase_refs"] == list(dict.fromkeys(phases))
               and p["source_refs"] == [dict(kind="shot", id=k) for k in dict.fromkeys(keys)]
-              and (len(items) == 1 or _text(p.get("merge_reason"))), row["id"], "源格引用或合格依据")
-    _need(list(seen) == list(expected) and all(list(dict.fromkeys(seen[k])) == s["phase_refs"]
-          for k, s in expected.items()), sid, "漏镜、漏相位或顺序错误")
-    return dict(result, scene_id=sid, shots=len(expected))
+              and (len(items) == 1 or _text(p.get("merge_reason"))), row["id"], "源格引用或合格依据",
+              p["source_refs"], keys, "source_refs")
+    complete = list(seen) == list(expected) and all(list(dict.fromkeys(seen[k])) == s["phase_refs"]
+                                                    for k, s in expected.items())
+    check(complete, sid, "漏镜、漏相位或顺序错误", seen, scene["spans"], "phase_refs")
 
 
 def _production(source, cells, layout, segment):
@@ -334,11 +357,137 @@ def panel_delivery(root, boards, plan, duties, rows, decisions):
     return summary
 
 
+def _check_extra(cells, selection, scene):
+    refs = selection["scope_refs"]
+    kind = selection["selection_kind"]
+    shots = {s["shot_ref"]: s for s in scene["spans"]}
+    seen = []
+    last = {}
+    for row in cells:
+        p = row["payload"]
+        shot = shots.get(p["shot_ref"])
+        targets = p["source_refs"]
+        _director_check(shot and targets and all(ref in refs for ref in targets)
+              and all(x in shot["phase_refs"] for x in p["phase_refs"]), row["id"], "专项越出所选范围",
+                        targets, refs)
+        seen.extend(targets)
+        if kind == "line_art":
+            _director_check(targets == [dict(kind="shot", id=p["shot_ref"])], row["id"], "线稿投影镜不符",
+                            targets, p["shot_ref"])
+        if kind == "action_previs":
+            span = selection.get("interval", shot)
+            t = p.get("key_ms")
+            _director_check([ref["id"] for ref in targets] == p["phase_refs"]
+                            and span["shot_ref"] == p["shot_ref"] and type(t) is int
+                            and last.get(p["shot_ref"], -1) < t
+                            and span["start_ms"] <= t < span["end_ms"] <= shot["end_ms"], row["id"], "动作相位或区间不符",
+                            dict(key_ms=t, phase_refs=p["phase_refs"]), span, "key_ms")
+            last[p["shot_ref"]] = t
+    _director_check(all(ref in seen for ref in refs), scene["id"], "漏交专项范围",
+                    seen, refs)
+
+
+def director_delivery(root, data, state, rows, boards, plan, unit):
+    """Read paired scene attachments against the current text, never a P12 plan."""
+    from production_decisions import storyboard_extras
+    from production_records import digest, panel_selection_kind
+    from production_state import inside
+    scope = boards[0]["scope"]
+    wl = scope["workline"]
+    _director_check(plan.get("source_only"), unit, "人工预演必须查导演源镜",
+                    plan.get("source_only"), True)
+    groups = {}
+    for row in rows:
+        if row["scope"] != scope or row["kind"] not in ("panel", "panel_coverage"):
+            continue
+        path = row["source_locator"]["path"]
+        scene = path.split("/")[-2]
+        kind = panel_selection_kind(path)
+        if scene in plan["segments"] and kind not in ("manual_previs", "production"):
+            groups.setdefault(scene, {}).setdefault(kind, []).append(row)
+    manifest = {}
+    for board in boards:
+        scene = board["payload"]["scene_id"]
+        source = plan["segments"][scene]
+        revision = source["revision"]
+        choice = storyboard_extras(data, state, wl, unit, scene)
+        grant = next(iter(choice["grants"]), {})
+        selected = grant.get("selections", {})
+        files = groups.get(scene, {})
+        due = {"director_previs", *selected}
+        _director_check(set(files) == due, scene, f"应交 {sorted(due)}，实交 {sorted(files)}",
+                        sorted(files), sorted(due), "selection_kind")
+        manifest[scene] = {}
+        for kind, group in files.items():
+            where = f"{scene}｜{kind}"
+            declarations = [r for r in group if r["kind"] == "panel_coverage"]
+            cells = [r for r in group if r["kind"] == "panel"]
+            _director_check(len(declarations) == 1 and cells, where, "每类一份非空附件与覆盖声明",
+                            [len(declarations), len(cells)], "1 声明且至少 1 格")
+            record = declarations[0]
+            cover = record["payload"]
+            path = record["source_locator"]["path"]
+            raw = inside(root, path).read_bytes()
+            _director_check(record["version"] == dict(revision=revision, sha256=digest(raw))
+                  and all(r["version"] == record["version"] and r["source_locator"]["path"] == path
+                          for r in cells), where, "源稿、附件版次或摘要不符",
+                        record["version"], dict(revision=revision, sha256=digest(raw)), "version")
+            ratios = cover.get("page_ratios", {})
+            _director_check(isinstance(ratios, dict) and all(isinstance(k, str) and k.isascii() and k.isdigit()
+                  and len(k) <= len(str(len(cells))) and not k.startswith("0") for k in ratios), where, "画布页号",
+                        ratios, "正整数页号")
+            pages = read_panel_pages(raw.decode("utf-8"), cover, cells, scene=scene, kind=kind,
+                                     revision=revision, frame_ratio=data["production_spec"].get("aspect_ratio"),
+                                     canvas_ratio=cover.get("canvas_ratio"),
+                                     workline_ratio=cover.get("workline_ratio"),
+                                     page_ratios={int(k): v for k, v in ratios.items()})
+            _director_check(record["source_locator"]["locator"] == cover["pages"][0]["locator"],
+                            where, "首块定位", record["source_locator"]["locator"], cover["pages"][0]["locator"])
+            for row in cells:
+                payload = row["payload"]
+                _director_check(payload.get("creates_cut") is False, row["id"], "不得新增切点",
+                                payload.get("creates_cut"), False, "creates_cut")
+                uses = payload.get("uses", [])
+                bound = any(ref.get("scope") == scope and ref.get("record_id") == board["id"]
+                            and ref.get("artifact_id") == board["source_locator"]["artifact_id"]
+                            and ref.get("revision") == revision for ref in uses)
+                _director_check(bound, row["id"], "缺少同版场稿 Ref", uses, board["id"], "uses")
+            if kind == "director_previs":
+                _director_check(cover["basis"] == "default" and "decision_ref" not in cover
+                                and cover["scope_refs"] == [dict(kind="shot", id=s["shot_ref"]) for s in source["spans"]],
+                                where, "默认人工预演按场覆盖完整镜序",
+                                cover["scope_refs"], [s["shot_ref"] for s in source["spans"]])
+                beats = [b["id"] if isinstance(b, dict) else b for b in board["payload"].get("beats", [])]
+                for row in cells:
+                    p = row["payload"]
+                    _director_check(_text(p.get("purpose")), row["id"], "缺选格理由",
+                                    p.get("purpose"), "有效理由", "purpose")
+                    _director_check(_text(p.get("beat_ref")) and p["beat_ref"] in beats,
+                                    row["id"], "核同场节拍", p.get("beat_ref"), beats, "beat_ref")
+                _source_moments(cells, source, director=True)
+            else:
+                _director_check(cover["basis"] == "user_confirmed" and cover.get("decision_ref") in grant["decision_refs"][kind]
+                                and cover["scope_refs"] == selected[kind]["scope_refs"], where, "专项决定或范围不符",
+                                [cover.get("decision_ref"), cover["scope_refs"]], [grant["decision_refs"][kind], selected[kind]["scope_refs"]])
+                _check_extra(cells, selected[kind], source)
+            manifest[scene][kind] = dict(panels=[r["id"] for r in cells], pages=len(pages), revision=revision)
+    return manifest
+
+
 def registered_grid(root, project, state, rows, row):
     from production_decisions import board_duties
     from production_records import plan_boards
     from production_validation import board_plan, require_entries
     kind = row["payload"].get("selection_kind")
+    from production_decisions import director_contract
+    if director_contract(project):
+        if kind in ("production", "manual_previs"):
+            return dict(status="HISTORY_ONLY")
+        scene = row["source_locator"]["path"].split("/")[-2]
+        unit, boards = plan_boards(rows, row["scope"], scene)
+        _, plan = board_plan(project, state, rows, boards[0])
+        require_entries(plan)
+        return director_delivery(root, project, state, rows, boards, plan, unit)
     if kind == "manual_previs":
         return dict(status="HISTORY_ONLY")
     if kind not in ("production", "story_deduction"):

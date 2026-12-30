@@ -73,7 +73,9 @@
 | P13-audio-prompts/WL | voice-profiles.md、UNIT-audio.md |
 | P14-delivery/WL | delivery.md、review.md |
 
-`storyboard-development` 面板五类按 `selection_kind` 各成独立 MD/JSON 对：`P11-storyboards/<WL>/panels/<SC>/<selection_kind>.md` 与 `records/<WL>/P11/panels/<SC>/<selection_kind>.json`，`<selection_kind>` 仅取 `production`、`story_deduction`、`manual_previs`、`line_art`、`action_previs`；人工预演附件仅查历史，其他按有效选择和应交范围建立。旧 `panels/<SC>.md` 不再作为正式或兼容输入，不自动迁移；需继续生产时按类型布局重建。每格一条 panel 记录；每文件恰一条 `panel_coverage`（同 artifact 的 JSON records，非新文件），`selection_kind` 与文件一致，`scope_refs` 为已确认必须覆盖的精确目标，同文件 `panel.source_refs` 并集须覆盖全部 `scope_refs`。`scope_refs` 按类型自身单位（镜头、节拍或相位），生产板覆盖本场全部源镜，剧情格逐场核销，专项可按确认范围局部交付。
+`storyboard-development` 按 production_spec.planning_contract 分流。director_segments_v1 默认按场交 director_previs，专项依据 storyboard_extras。按下述同根同名路径配对，启用 scene_unit_map 时在两侧 panels 前同加 UNIT。详见 storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08-DIRECTOR。以下五类与两板决定仅适用旧契约。
+
+旧契约面板五类按 `selection_kind` 各成独立 MD/JSON 对：`P11-storyboards/<WL>/panels/<SC>/<selection_kind>.md` 与 `records/<WL>/P11/panels/<SC>/<selection_kind>.json`，`<selection_kind>` 仅取 `production`、`story_deduction`、`manual_previs`、`line_art`、`action_previs`；人工预演附件仅查历史，其他按有效选择和应交范围建立。旧 `panels/<SC>.md` 不再作为正式或兼容输入，不自动迁移；需继续生产时按类型布局重建。每格一条 panel 记录；每文件恰一条 `panel_coverage`（同 artifact 的 JSON records，非新文件），`selection_kind` 与文件一致，`scope_refs` 为已确认必须覆盖的精确目标，同文件 `panel.source_refs` 并集须覆盖全部 `scope_refs`。`scope_refs` 按类型自身单位（镜头、节拍或相位），生产板覆盖本场全部源镜，剧情格逐场核销，专项可按确认范围局部交付。
 
 `panel_coverage.decision_ref` 必须指向当前 P11 的 `storyboard_artifact` 用户决策 `decision_id`；`basis` 必须等于确认记录中的 `user_confirmed` 或 `user_delegated`。线稿和动作专项的 `selection_kind` 与 `scope_refs` 精确对应委托。源格按本场完整镜序，投喂组板按视频实际计划，剧情格按场登记。关闭生产板仍保留同一决定中另行委托的专项及依据。复用同版同范围的 storyboard_artifact 决定，旧 false 只免 P11。两板关闭须明确 storyboard_artifact 与 final_previs 均为 false。缺证或决定冲突须补问，逐段例外在定段后按 `shot-prompt-design/SKILL.md#N2D-P12-T01` 核对，不扩至全线。只写文字时 `value=false` 且不得存在已确认范围之外的面板文件；`true` 却缺已确认范围文件、引用假 decision_id、范围不一致或 revision 已失效均不通过。
 

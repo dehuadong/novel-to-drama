@@ -344,6 +344,146 @@ class PlannedPanels(unittest.TestCase):
         from production_validation import validate_configured
         return validate_configured(self.fixture.config, "production", "P11", "line-a")["checks"]
 
+    def director_fixture(self):
+        import json
+        from test_production_layout_v2 import ref
+        data = json.loads(self.fixture.config.read_text(encoding="utf-8"))
+        data["production_spec"]["planning_contract"] = "director_segments_v1"
+        self.fixture.config.write_text(json.dumps(data), encoding="utf-8")
+        self.state["decisions"] = [d for d in self.state["decisions"] if d["key"] != "storyboard_artifact"]
+        self.state["artifacts"].remove(self.board)
+
+        def convert(obj):
+            p = obj["records"][0]["data"]
+            p["source_intents"] = p.pop("segment_plan")[0]["intents"]
+            p.pop("model_key", None)
+        text = (self.root/self.source["path"]).read_text(encoding="utf-8")
+        self.change(self.source, convert, "\n".join(line for line in text.splitlines()
+                    if not line.startswith(("段意图 ", "段落镜 ")))+"\n")
+        kind = "director_previs"
+        body, pages, ids = page_pair("SC000001｜"+kind, 26, draw=lambda n, _: self.images[n-1],
+                                    instructions="固定平视中景，甲居桌左，侧窗冷光，杯沿反暖色，手指无遮挡。")
+        cells, refs = [], []
+        for i, ident in enumerate(ids, 1):
+            shot = f"SC000001-SH{i:04}"
+            phases = [f"PHASE-{i}"]
+            refs.append(dict(kind="shot", id=shot))
+            cell = panel(ident, kind, refs[-1:], shot=shot, phases=phases)
+            page = pages[(i-1)//12]
+            page["revision"] = "story-r2"
+            cell.update(locator=page["locator"], uses=[ref("p11-storyboard", "BOARD-001", "story-r2")])
+            cell["data"].update(cell=i, creates_cut=False, purpose="确认触桌与松手先后", beat_ref="BEAT-1" if i<=8 else "BEAT-2",
+                                occurrences=[dict(shot_ref=shot, key_ms=500, phase_refs=phases)])
+            cells.append(cell)
+        declaration = rec("COVER", "panel_coverage", dict(selection_kind=kind, scope_refs=refs,
+                                                         basis="default", pages=pages))
+        declaration["locator"] = pages[0]["locator"]
+        self.board = pair(self.root, "P11", "storyboard_panels", "grids", "panels/SC000001/director_previs.md",
+                          [declaration, *cells], revision="story-r2")
+        header = (self.root/self.board["path"]).read_text(encoding="utf-8").split("## ")[0]
+        notes = [f"{r['data']['shot_ref']}｜500ms｜无对白｜平视固定｜接触与松手的先后是否可辨？" for r in cells]
+        self.state["artifacts"].append(self.board)
+        self.change(self.board, text=header+body+"\n".join(notes)+"\n")
+        return data
+
+    def test_director_scene_before_and_after_extras(self):
+        from test_production_acceptance_gates_728 import user_decision
+        self.director_fixture()
+        manifest = self.compile("C26")["panel_delivery"]["SC000001"]["director_previs"]
+        self.assertEqual((manifest["pages"],len(manifest["panels"])), (3,26))
+        checks = self.checks()
+        self.assertEqual([c["diagnostic"]["code"] for c in checks if c["status"]!="PASS"], ["NEEDS_DECISION"])
+        self.state["decisions"].append(user_decision("none","storyboard_extras",[],
+            dict(project="demo", workline="line-a", phase="P11", revision="r2")))
+        self.save()
+        self.assertFalse([c for c in self.checks() if c["status"]!="PASS"])
+        self.state["artifacts"].remove(self.board)
+        self.save()
+        failure = next(c["diagnostic"] for c in self.checks() if c["id"] == "P11-STORYBOARD-BODY")
+        self.assertEqual(failure["code"], "PANEL_DELIVERY_INVALID")
+        self.assertEqual((failure["actual"], failure["limit"]), ([], ["director_previs"]))
+        self.assertTrue(failure["requirement_source"].endswith("#N2D-P11-M08-DIRECTOR"))
+
+    def test_director_registered_single_fault_and_restore(self):
+        import json
+        from copy import deepcopy
+        self.director_fixture()
+        original = json.loads((self.root/self.board["record_path"]).read_text())["records"]
+        for fault in ("window", "phase", "beat", "cut", "revision", "missing", "locator"):
+            with self.subTest(fault=fault):
+                bad = deepcopy(original)
+                moment = bad[8]["data"]["occurrences"][0]
+                if fault == "window":
+                    moment["key_ms"] = 1000
+                elif fault == "phase":
+                    moment["phase_refs"] = ["PHASE-7"]
+                elif fault == "beat":
+                    bad[8]["data"]["beat_ref"] = "other"
+                elif fault == "cut":
+                    bad[8]["data"]["creates_cut"] = True
+                elif fault == "revision":
+                    bad[0]["data"]["pages"][1]["revision"] = "stale"
+                elif fault == "missing":
+                    bad.pop(8)
+                else:
+                    bad[8]["locator"] = bad[-1]["locator"]
+                self.change(self.board, lambda obj: obj.update(records=bad))
+                with self.assertRaises(ConfigError):
+                    self.compile("C26")
+                self.change(self.board, lambda obj: obj.update(records=original))
+                self.assertIn("SC000001", self.compile("C26")["panel_delivery"])
+
+    def test_named_attachments_and_withdrawal(self):
+        from test_production_layout_v2 import ref
+        from test_production_acceptance_gates_728 import user_decision
+        self.director_fixture()
+        scope = dict(project="demo", workline="line-a", phase="P11", revision="r2",
+                     unit="SC000001", scene="SC000001")
+        choice = user_decision("picked", "storyboard_extras", [], scope)
+        self.state["decisions"].append(choice)
+        for kind, axis, numbers in (("story_deduction", "beat", [8]), ("line_art","shot",[7,8]),
+                                    ("action_previs","phase",[8])):
+            text, pages, _ = page_pair("SC000001｜"+kind,len(numbers),draw=lambda i, _: self.images[numbers[i-1]-1])
+            pages[0].update(revision="story-r2", panels=[])
+            targets, cells = [], []
+            for i,n in enumerate(numbers,1):
+                shot = f"SC000001-SH{n:04}"
+                phase = f"PHASE-{n}"
+                targets.append(dict(kind=axis, id=dict(beat="BEAT-1",shot=shot,phase=phase)[axis]))
+                key = kind+str(i)
+                pages[0]["panels"].append(key)
+                item = panel(key,kind,targets[-1:],shot=shot,phases=[phase])
+                item.update(locator=pages[0]["locator"],uses=[ref("p11-storyboard","BOARD-001","story-r2")])
+                item["data"].update(cell=i,creates_cut=False,key_ms=500)
+                cells.append(item)
+            selection = dict(selection_kind=kind,scope_refs=targets)
+            if kind=="action_previs":
+                selection.update(interval=dict(shot_ref=shot,start_ms=400,end_ms=600))
+            choice["value"].append(selection)
+            cover = rec(kind+"-cover","panel_coverage",dict(selection, basis="user_confirmed",
+                                                          decision_ref="picked",pages=pages))
+            cover.update(locator=pages[0]["locator"])
+            art = pair(self.root,"P11","storyboard_panels",kind,f"panels/SC000001/{kind}.md",
+                       [cover,*cells],revision="story-r2")
+            header = (self.root/art["path"]).read_text(encoding="utf-8").split("## ")[0]
+            self.state["artifacts"].append(art)
+            self.change(art,text=header+text)
+        self.assertEqual(len(self.compile("C1")["panel_delivery"]["SC000001"]),4)
+        self.change(art,lambda obj: obj["records"][1]["data"].update(key_ms=600))
+        with self.assertRaisesRegex(ConfigError,"区间"):
+            self.compile("C1")
+        self.change(art,lambda obj: obj["records"][1]["data"].update(key_ms=500))
+        self.assertIn("action_previs",self.compile("C1")["panel_delivery"]["SC000001"])
+        self.state["decisions"].append(user_decision("revised","storyboard_extras",choice["value"][:2],
+                                                   scope,"2026-12-21T00:00:00Z"))
+        self.save()
+        with self.assertRaisesRegex(ConfigError,"应交"):
+            self.compile("C1")
+        self.state["artifacts"].remove(art)
+        self.save()
+        self.assertEqual(set(self.compile("C1")["panel_delivery"]["SC000001"]),
+                         {"director_previs", "story_deduction", "line_art"})
+
     def test_three_sheets(self):
         from production_compile import consume_plan
         from production_project import records

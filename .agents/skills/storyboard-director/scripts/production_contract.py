@@ -285,6 +285,8 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
     tid, phase, wl = result["task"], result["phase"], result["workline"]
     context = request.get("context", {})
     targets = list(outputs_for(tid, result["kinds"], rows, context))
+    if result.get("boards", {}).get("director_previs"):
+        targets = [r for r in targets if r["payload"].get("selection_kind") != "production"]
     expected = dict(previous)
     if "trajectory_prompt" in result["kinds"]:
         retired = {f["image_target_ref"]["record_id"] for r in rows if r["kind"] == "inventory"
@@ -330,7 +332,10 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
             if kind in ("reference_plan", "generation_segment") and not any(row["kind"] == kind for row in targets):
                 result["pending"].append("UNEXPANDED:" + kind)
     for r in targets:
-        expected.setdefault(r["id"], (r["kind"], "已登记对象，源侧覆盖另核"))
+        basis = "已登记对象，源侧覆盖另核"
+        if result.get("boards", {}).get("director_previs") and r["kind"] in ("panel", "panel_coverage"):
+            basis = "按当前场稿与专项决定复算 " + r["source_locator"]["path"]
+        expected.setdefault(r["id"], (r["kind"], basis))
     if HORIZONTAL_ID.fullmatch(tid) and not result["estimate"]:
         if not any(t["kind"] == "professional_review" for t in targets) and not request.get("review"):
             result["pending"].append("HORIZONTAL_RETURN_REQUIRED:" + tid)
@@ -400,6 +405,11 @@ def previous_objects(text, tid, context=None, *, rows=()):
             if (revision and str(active).startswith("exec-") and revision != active
                     and cols[3] in ("generation_segment","reference_plan","previs_prompt")):
                 continue
+            # Generated cells are re-expanded by director_delivery from the live
+            # source and grant. Keep explicitly planned objects and old receipts.
+            if (tid == "N2D-P11-T04" and cols[3] in ("panel", "panel_coverage")
+                    and cols[4].startswith("按当前场稿与专项决定复算 P11-storyboards/")):
+                continue
             result[cols[2]] = (cols[3], cols[4])
     return result
 
@@ -419,6 +429,10 @@ def report(result, parents, old):
     if result.get("plan_revision"):
         lines.append("执行计划版本 · " + result["plan_revision"])
     for manifest in result.get("panel_manifest", []):
+        if result.get("boards", {}).get("director_previs"):
+            for scene, sheets in manifest.items():
+                lines.append(f"- {scene} · {cell(sheets)}")
+            continue
         for key, label in (("production","生产板"), ("story_deduction","剧情格"), ("exemptions","免交依据")):
             for entry in manifest[key]:
                 lines.append(f"- {label} · {cell(entry)}")
@@ -553,12 +567,21 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
               "speakers": request.get("speakers"), "context": request.get("context", {}), "review": request.get("review", ""),
               "inputs_version": _snapshot([data, state, request, old])}
     try:
-        if tid == "N2D-P11-T05" and boards and boards["status"] == "READY":
+        if tid in ("N2D-P11-T04", "N2D-P11-T05") and boards and boards.get("director_previs"):
+            from production_decisions import storyboard_extras
+            extras = storyboard_extras(data, state, wl, uid, result["context"].get("scene"))
+            result["boards"] = dict(boards, storyboard_extras=extras)
+            result["decisions"].extend(g["decision_id"] for g in extras["grants"])
+            if extras["status"] != "READY":
+                result["pending"].append("NEEDS_DECISION:storyboard_extras")
+        elif tid == "N2D-P11-T05" and boards and boards["status"] == "READY":
             result["context"] = dict(result["context"], storyboard_artifact=boards["panel_methods"])
             request = dict(request, context=result["context"])
-        if tid in ("N2D-P11-T04","N2D-P12-T01"):
+        elif tid in ("N2D-P11-T04","N2D-P12-T01"):
             choice = boards or board_scope(data, state, wl, uid)
             result["boards"] = choice
+            if choice.get("director_previs"):
+                raise Error("BOARD_SCOPE_PENDING", "director_segments_v1 暂不开放下游执行")
             if choice["status"] != "READY":
                 raise Error("NEEDS_DECISION", "storyboard_artifact")
             if tid == "N2D-P11-T04" and "storyboard_artifact" not in result["context"]:
@@ -634,7 +657,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                                                 if c.get("unit") == uid and "manifest" in c]
                     for c in checks:
                         diag = c.get("diagnostic") or {}
-                        if c["id"] == "P11-STORYBOARD-BODY" and diag.get("code") == "PANEL_DELIVERY_INVALID":
+                        if c["id"] == "P11-STORYBOARD-BODY" and diag.get("code") in ("PANEL_DELIVERY_INVALID", "BOARD_LAYOUT_INVALID"):
                             if c.get("record_id") in {r["id"] for r in rows}:
                                 result["failures"].append(diag["code"] + ": " + str(diag.get("message")))
                 if phase == "P14":

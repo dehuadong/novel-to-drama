@@ -71,7 +71,9 @@ description: 依据获准剧本与视觉资产做整场协调、场次节拍、�
 
 定源镜时必读 `world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`。从同版入口和已确认生效事件逐镜推导，跨场和再入重核。入口事实不清回 N2D-P11-T02，投影不清回 N2D-P11-T03。错绑只修引用。确缺匹配目标按权限调用 `visual-asset-prompt-design`（`visual-asset-prompt-design/SKILL.md#N2D-P10-T04`）增补，按 `visual-asset-prompt-design/SKILL.md#N2D-P10-T05` 验收，查影响后回原镜原位，不另写出图稿。
 
-**交付范围先确认。** 必读 N2D-P11-BOARD-SCOPE。先查同项目、工作线、单元、场段、版本与凭证，复用有效决定。P0-B 只继承用户明确提出的要求，纯诊断不重开交付选择。改选、overrides、例外、撤回或冲突只重核受影响范围。
+**交付范围先确认。** director_segments_v1 必读 references/storyboard-and-previs.md#N2D-P11-M08-DIRECTOR 和 N2D-BOARD-LAYOUT。文字后默认按场交 director_previs，专项按 storyboard_extras 实际点名范围装配，未答继续独立工作。附件选择不减专业设计。以下三项只适用旧契约。
+
+旧契约必读 N2D-P11-BOARD-SCOPE。先查同项目、工作线、单元、场段、版本与凭证，复用有效决定。P0-B 只继承用户明确提出的要求，纯诊断不重开交付选择。改选、overrides、例外、撤回或冲突只重核受影响范围。
 
 1. 无有效选择时请用户确认，按节拍、空间和动作风险说明用途并推荐。用户可只要文字、采纳推荐、自定组合或明确授权代选。未答或暂缓时不得传默认值，维持 NEEDS_DECISION，在 open_questions 留对象、建议、范围与恢复条件。沉默、“继续”、缺件或上下文布尔值不能代选。继续无关工作，相关交付不放行。
 2. 用户决定按上述契约记入 state.decisions。旧 false 仅免生产板。明确关闭两板才在同一对象同时关闭，单免终稿预演保留生产选择。终稿人工预演由 `shot-prompt-design` 依同版终稿逐段核实，manual_previs 仅历史只读，不新增、不抵扣。
@@ -83,14 +85,14 @@ description: 依据获准剧本与视觉资产做整场协调、场次节拍、�
 
 已有切点且组接成立时直接采用，跨镜交物核对接触、唯一持有、视线与出口，不重复交接。确需独立组接设计或用户明确委托时调用 `editing-and-transition-design`（`editing-and-transition-design/SKILL.md#N2D-P11-EDIT-T01`），局部诊改调用 `editing-and-transition-design`（`editing-and-transition-design/SKILL.md#N2D-P11-EDIT-T02`）。按相邻镜视线、方向和状态核留切、转场与声画衔接，镜序由导演确认。纯状态登记回 N2D-P11-M07。纯诊断不写回，获准修订按横向调用契约复验并恢复原任务。
 
-选附件才读 `references/storyboard-and-previs.md#N2D-P11-M08` 内适用方法、模板及验收要求，按 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE` 核风格。按制作交付契约分类归档，启用 scene_unit_map 时归入所属集。核对决定、文件内来源并集与实际范围，缺件或越界不得交付。
+旧契约选附件才读 `references/storyboard-and-previs.md#N2D-P11-M08` 内适用方法、模板及验收要求，按 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE` 核风格。按制作交付契约分类归档，启用 scene_unit_map 时归入所属集。核对决定、文件内来源并集与实际范围，缺件或越界不得交付。
 
 ### 专业审查与交接
 
 按 N2D-P11-WORLD-STATE-CONTRACT 从前后入口反查同版场稿、图号和实际提示词。核轴线、遮挡、头肩、占手与道具唯一性。按 N2D-P11-TPL-SHOT 核触发、获准方案和入口，复用须说明相同事实，缺证回 N2D-P11-T04。
 
 按 N2D-P11-T01 核场头来源。必读 N2D-P11-M07 核场镜顺序、必要相位、五项意图与关系镜告警。只变画幅也逐镜核起幅、关键相位和终幅的站位、视线、运动、遮挡、构图与邻镜连续性。保留合法横版人物板、图号和旧稿，标明受影响镜号与相位，复核前不交接。
-按 N2D-P11-T04 核当前 revision 与决定。生产板、剧情格或专项启用时必读 N2D-P11-M08。按场核剧情格依据，逐格查画面说明、接触与结果。集档列场、源镜、应交与实交格数、版式、版次、引用或免交依据。未分段可独审，无需段号或下游文件。
+按 N2D-P11-T04 核当前 revision 与决定。director_segments_v1 按 N2D-P11-M08-DIRECTOR 复核默认人工预演和已选专项，逐格反查原镜。旧契约生产板、剧情格或专项启用时必读 N2D-P11-M08。按场核剧情格依据，逐格查画面说明、接触与结果。集档列场、源镜、应交与实交格数、版式、版次、引用或免交依据。未分段可独审，无需段号或下游文件。
 
 逐场按 N2D-P11-TPL-SHOT 用 compile storyboard 回读，再做 P11 阶段 check。逐镜核画面、原句、听者反应与回传效果，附件分验。失败按场镜栏回源，修后重读本场，复核邻镜并标明、复核受影响的已有段映射。不得借复验修改独审或替用户改选。
 

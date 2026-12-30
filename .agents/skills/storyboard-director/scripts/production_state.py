@@ -210,7 +210,7 @@ def initialize(path, data, apply=False, *, decisions=None, preview_id=None):
     from production_decisions import NON_CREATIVE
     # Do not carry retired planning fields into a new project or change the caller's object.
     if isinstance(data, dict) and isinstance(data.get("production_spec"), dict):
-        spec = {k: v for k, v in data["production_spec"].items() if k == "video_model" or k not in NON_CREATIVE}
+        spec = {k: v for k, v in data["production_spec"].items() if k in ("video_model", "planning_contract") or k not in NON_CREATIVE}
         if spec.get("medium") == "live-action":
             spec["medium"] = "live_action"
         data = dict(data, production_spec=spec)

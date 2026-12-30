@@ -20,11 +20,13 @@ import production_contract as pc
 from slice_context import parts, pack
 
 
-def fixture(root):
+def fixture(root, *, director=False):
     state = build(root)
     augment(root, state)
     path = root / "production-project.json"
     cfg = st.read(path)
+    if director:
+        cfg["production_spec"]["planning_contract"] = "director_segments_v1"
     cfg["scope"]["authorization_note"] = "approved"
     model = {"model_key": "seedance25", "source": "confirmed"}
     cfg["production_spec"]["video_model"] = dict(model, decision_id="video_model")
@@ -59,6 +61,29 @@ class TaskContract(unittest.TestCase):
         if save:
             return pc.execute(*args, True, result["preview_id"])
         return result
+
+    def test_director_assembly_and_decision_receipts(self):
+        self.root = self.root/"director"
+        self.root.mkdir()
+        self.args = fixture(self.root, director=True)
+        self.ledger = self.root/"交付"/WL/"分集登记/SC000001.md"
+        self.path = self.root/"production-state.json"
+        data = st.read(self.args[0])
+        for tid in ("N2D-P11-T04", "N2D-P11-T05"):
+            result = self.run_task(tid, self.job, estimate=True)
+            self.assertIn("NEEDS_DECISION:storyboard_extras", result["pending"])
+            self.assertIn("n2d-p11-m08-director", [m["id"] for m in result["methods"]])
+            self.assertTrue(result["budget"]["resource_count"])
+            self.assertNotIn("storyboard_artifact", result["context"])
+        state = st.read(self.path)
+        version = next(p for p in state["phases"] if p["phase"] == "P11").get("revision") or data["script_input"]["revision"]
+        state["decisions"].append(user_decision("extra","storyboard_extras",[],
+            dict(project=PROJECT, phase="P11", workline=WL, revision=version)))
+        st.atomic(self.path, state, replace=True)
+        result = self.run_task("N2D-P11-T04", self.job, estimate=True, save=True)
+        self.assertNotIn("NEEDS_DECISION:storyboard_extras", result["pending"])
+        self.assertIn("extra",result["decisions"])
+        self.assertIn("N2D-P11-M08-DIRECTOR",self.ledger.read_text(encoding="utf-8"))
 
     def test_every_definition_assembles_its_actual_body(self):
         config, state = st.read(self.args[0]), st.read(self.path)

@@ -247,7 +247,7 @@ def validate(payload):
                 diagnostics.append(_diag("INVALID_PROJECTION_REF", "projection_ref requires kind and id", panel["id"]))
             elif projection["id"] not in (shots if projection["kind"] == "shot" else phases):
                 diagnostics.append(_diag("UNRESOLVED_PROJECTION_REF", "projection_ref", panel["id"]))
-        if panel.get("selection_kind") not in {"production", "story_deduction", "manual_previs", "line_art", "action_previs"}:
+        if panel.get("selection_kind") not in {"director_previs", "production", "story_deduction", "manual_previs", "line_art", "action_previs"}:
             diagnostics.append(_diag("INVALID_PANEL_KIND", "unknown selection_kind", panel["id"]))
         # A panel is a visual view, not an edit point.
         if panel.get("creates_cut") is True:
