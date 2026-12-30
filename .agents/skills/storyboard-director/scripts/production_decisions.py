@@ -158,6 +158,54 @@ def _default_path_problem(config, reference, decisions, target):
     return None
 
 
+def execution_decision(config, decisions, state, workline, unit):
+    """Select one applicable confirmation. A local withdrawal masks a wider grant."""
+    target = phase_scope(config, state or {}, "P12", workline)
+    target["revision"] = target["revision"] or config["script_input"]["revision"]
+    target["unit"] = unit
+
+    def missing(reason, field="video_model"):
+        raise Error("NEEDS_DECISION", "video_model: " + reason, diagnostic=dict(
+            field=field, actual=None, limit="用户明确确认模型和模式", evidence=target, reason=reason,
+            responsible_owner="storyboard-director", required_method="只补问当前范围缺项，回 N2D-P12-T01 复核",
+            requirement_source="storyboard-director/references/p0-production-contract.md#N2D-VIDEO-MODEL-REFERENCE"))
+
+    if not target["workline"] or not unit:
+        missing("指定工作线和单元", "unit")
+    applicable = {}
+    for d in validate_decisions(decisions or [], target["project"]):
+        domain = d["scope"]
+        if (d["key"] != "video_model" or "project" not in domain or not domain.keys() <= target.keys()
+                or ("unit" in domain and "workline" not in domain)
+                or any(v != target[k] for k,v in domain.items() if k != "revision")):
+            continue
+        rank = ("unit" in domain, "workline" in domain, "phase" in domain)
+        applicable.setdefault(rank, []).append(d)
+    if not applicable:
+        missing("确认本次模型与模式")
+    candidates = applicable[max(applicable)]
+    newest = max(datetime.fromisoformat(d["decided_at"].replace("Z","+00:00")) for d in candidates)
+    current = [d for d in candidates if datetime.fromisoformat(d["decided_at"].replace("Z","+00:00")) == newest]
+    if len(current) != 1:
+        missing("同范围决定冲突")
+    decision, = current
+    if not _covers("video_model", decision["scope"], target):
+        missing("决定适用版本已过期")
+    value = decision["value"]
+    if (not isinstance(value, dict) or value.get("source") != "confirmed"
+            or not isinstance(value.get("model_key"), str) or not value["model_key"].strip()
+            or decision["evidence"].strip().rstrip("。！.!") in ("继续","确认","同意","可以","默认","按默认","沉默","未回复")):
+        missing("已撤回或缺用户明确指定依据")
+    if not isinstance(value.get("mode"), str) or not value["mode"].strip():
+        missing("已指定 " + value["model_key"] + "，仅确认模式", "mode")
+    if set(value) != {"source","model_key","mode"}:
+        missing("模型决定字段不符")
+    reference = dict(value, decision_id=decision["decision_id"])
+    if "workline" not in decision["scope"] and config["production_spec"].get("video_model") != reference:
+        missing("项目引用与最新决定不符")
+    return reference, decision
+
+
 def video_model_decision_problem(project_config, decisions, *, workline=None, state=None):
     """Check either a versioned project path or the original explicit decision binding."""
     reference = (project_config.get("production_spec") or {}).get("video_model")

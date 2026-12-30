@@ -72,7 +72,7 @@
       ],
       "requirement_source": "shot-prompt-design/references/model-adapters.md#N2D-P12-M01",
       "responsible_owner": "storyboard-director",
-      "required_method": "read N2D-P12-M01 and confirm production_spec.video_model",
+      "required_method": "read N2D-P12-M01 and confirm video_model for the active scope and mode",
       "judgement": "hard"
     },
     {

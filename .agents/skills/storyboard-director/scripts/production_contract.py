@@ -341,7 +341,7 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
     if HORIZONTAL_ID.fullmatch(tid) and not result["estimate"]:
         if not any(t["kind"] == "professional_review" for t in targets) and not request.get("review"):
             result["pending"].append("HORIZONTAL_RETURN_REQUIRED:" + tid)
-    if not expected and not (tid == "N2D-P11-T06" and result["estimate"] and result.get("director_plan")):
+    if not expected and not (result["estimate"] and (result.get("director_plan") or result.get("video_model"))):
         result["pending"].append("UNEXPANDED:" + tid)
     if phase == "P11" and "speakers" not in request:
         result["pending"].append("SPEAKERS_UNVERIFIED")
@@ -366,7 +366,9 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
             continue
         try:
             current = (result["unit"], tid, request) if HORIZONTAL_ID.fullmatch(tid) else None
-            if tid == "N2D-P12-T01":
+            if tid == "N2D-P12-T01" and result.get("video_model") and row["payload"].get("execution_draft"):
+                script, detail = "production_video.verified_execution", {"director_interval":row["payload"]["director_interval"]}
+            elif tid == "N2D-P12-T01":
                 from production_compile import consume_plan
                 config, _ = load_config(path)
                 consume_plan(row["payload"], key, row["scope"], config, state, rows)
@@ -606,6 +608,30 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
         elif tid == "N2D-P11-T05" and boards and boards["status"] == "READY":
             result["context"] = dict(result["context"], storyboard_artifact=boards["panel_methods"])
             request = dict(request, context=result["context"])
+        elif tid == "N2D-P12-T01" and director_contract(data):
+            from production_resources import resolve_execution_model
+            selection = resolve_execution_model(data,state["decisions"],state,wl,unit=uid,
+                                                explicit_key=result["context"].get("model_adapter"))
+            result["video_model"] = selection["video_model"]
+            result["decisions"].append(selection["video_model"]["decision_id"])
+            from production_records import plan_boards
+            from production_validation import require_director_inputs
+            _, _, all_rows, diagnostics = records(path,wl,include_reviews=True,state_override=state)
+            rows, scenes = select(all_rows,uid,wl,len(units)==1)
+            board = next((r for r in rows if r["kind"]=="storyboard"),None)
+            if not board:
+                raise Error("BOARD_PLAN_UNKNOWN", f"{uid} 缺导演场稿")
+            owner, sources = plan_boards(all_rows,board["scope"],board["payload"]["scene_id"])
+            if owner != uid:
+                raise Error("BOARD_PLAN_MISMATCH",uid)
+            require_director_inputs(sources,rows,uid)
+            parents_in_order = [p for b in sources for p in b["payload"]["director_segments"]]
+            if (len(sources)>1 or len(parents_in_order)>1 or result["context"].get("capacity_reviews")
+                    or any(p["cost_ms"]>selection["capabilities"]["max_duration_seconds"]*1000
+                           for p in parents_in_order)
+                    or board["payload"]["white_block_check"]["required"]):
+                result["context"] = dict(result["context"],execution_boundary=True)
+                request = dict(request,context=result["context"])
         elif tid in ("N2D-P11-T04","N2D-P12-T01"):
             choice = boards or board_scope(data, state, wl, uid)
             result["boards"] = choice
@@ -619,10 +645,12 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
         result["request"] = request
         methods, warnings, capacity = assemble(tid, result["context"], data, state, wl, uid)
         result.update(methods=methods, warnings=warnings)
-        if capacity and capacity != "satisfied":
+        if capacity and capacity != "satisfied" and not (
+                tid == "N2D-P12-T01" and director_contract(data) and capacity == "not_evaluated"):
             result["pending"].append("MODEL_CAPACITY:" + capacity)
-        _, _, all_rows, diagnostics = records(path, wl, include_reviews=True, state_override=state)
-        rows, scenes = select(all_rows, uid, wl, len(units) == 1)
+        if not (tid == "N2D-P12-T01" and director_contract(data)):
+            _, _, all_rows, diagnostics = records(path, wl, include_reviews=True, state_override=state)
+            rows, scenes = select(all_rows, uid, wl, len(units) == 1)
         if tid == "N2D-P11-T06" and not (boards and boards.get("director_previs")):
             raise Error("TASK_OUTSIDE_PHASE", "N2D-P11-T06 仅供新版导演段")
         if boards and boards.get("director_previs") and tid in ("N2D-P11-T05", "N2D-P11-T06"):
@@ -652,7 +680,12 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                     result["decisions"].extend(result["director_plan"]["decision_ids"])
                     if result["director_plan"]["pending"]:
                         result["pending"].append("REVIEW_REQUIRED:N2D-P11-T04")
-        if tid == "N2D-P12-T01" and planning:
+        if tid == "N2D-P12-T01" and director_contract(data):
+            from production_video import director_execution
+            result["generation_plan"] = director_execution(sources,uid,selection,
+                reviews=result["context"].get("capacity_reviews"))
+            result["plan_revision"] = result["generation_plan"]["plan_revision"]
+        elif tid == "N2D-P12-T01" and planning:
             from production_video import plan_generation
             from production_records import plan_boards
             from production_resources import model_capability
@@ -669,7 +702,10 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                 plan = board_plan(data, state, all_rows, board, execution=True)[1]
                 result["segments"] = list(plan["segments"])
                 if plan.get("execution"):
-                    result["plan_revision"] = next(iter(plan["segments"].values()))["revision"]
+                    actual_revision = next(iter(plan["segments"].values()))["revision"]
+                    if result.get("plan_revision",actual_revision) != actual_revision:
+                        raise Error("BOARD_PLAN_MISMATCH","执行草稿与当前复算不一致")
+                    result["plan_revision"] = actual_revision
                 for kind in ("reference_plan", "generation_segment"):
                     if kind not in kinds:
                         continue
@@ -745,10 +781,15 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                     result["pending"].append("REFRESH_INIT")
     except (ValueError, OSError) as exc:
         code = getattr(exc, "code", "INPUT_UNREADABLE")
-        if tid == "N2D-P11-T06":
+        if tid in ("N2D-P11-T06","N2D-P12-T01"):
             from production_gate_contract import error_diagnostic
-            result["diagnostic"] = error_diagnostic("compile.storyboard", exc, {})
-        key = "pending" if code in ("NEEDS_DECISION", "CONTEXT_REQUIRED", "BUDGET_REQUIRED", "LINES_REQUIRED") else "failures"
+            operation = "compile.video" if tid == "N2D-P12-T01" else "compile.storyboard"
+            result["diagnostic"] = error_diagnostic(operation, exc, {})
+            if tid == "N2D-P12-T01":
+                from production_gate_contract import _decorate
+                result["diagnostic"].update(getattr(exc, "diagnostic", {}), unit=uid, task=tid)
+                _decorate(result["diagnostic"])
+        key = "pending" if code in ("NEEDS_DECISION", "CONTEXT_REQUIRED", "BUDGET_REQUIRED", "LINES_REQUIRED", "BOARD_PLAN_UNKNOWN") else "failures"
         result[key].append(f"{code}: {exc}")
     if not planning and not request.get("review"):
         result["professional"] = "UNVERIFIED"

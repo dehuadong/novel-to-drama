@@ -34,7 +34,11 @@
 
 ## N2D-VIDEO-MODEL-REFERENCE｜已有视频模型引用
 
-进入 P12 前核 `production_spec.video_model` 与状态 decisions。已有合法路径直接沿用，建项不问选模，不把默认写成用户原话。
+director_segments_v1 在 P0-B 允许未绑定，P11 独立规划。进入 shot-prompt-design/SKILL.md#N2D-P12-T01 时，状态 decisions 沿用 decision_id、key=video_model、外层 source=user、scope、原话 evidence、decided_at 和 revision。明确选择的 value 例如 {"model_key":"seedance25","source":"confirmed","mode":"全能参考"}。项目级 production_spec.video_model 须为该值加 decision_id。局部仅在对应执行记录的 video_model 保存同样引用，未建记录先读决定，不改项目值。
+
+按单元（含工作线）、工作线、项目依次取最具体范围，同范围核最新时间、阶段及适用版本。撤回、同刻冲突、失效或缺证返回 NEEDS_DECISION。配置、默认、继续和沉默均不授权。恢复 P12 用 recover --config FILE --workline WORKLINE --unit UNIT 核原范围和现行版本，换模型须重算执行映射及受影响的接线、板与声音，保留导演段。下列默认路径及双字段值只适用旧契约。
+
+旧契约进入 P12 前核 `production_spec.video_model` 与状态 decisions。已有合法路径直接沿用，建项不问选模，不把默认写成用户原话。
 
 - 已授权的 Seedance 2.5 默认路径登记 `{"model_key":"seedance25","source":"default_execution_path","policy_ref":"seedance25-v1","authorization_id":"D-AUTH"}`。用实际项目授权 ID 替换示例。限定 P12 已启用、授权覆盖本次操作、授权值与 scope.authorization_note 一致。该版本只绑定此模型，不授予账号、费用或变更权限。
 - 用户明确选择用 confirmed 和 decision_id。旧 default_execution_path 已有 decision_id 也可沿用。两者均须绑定有效 video_model 用户记录，值精确为 {model_key,source}，不混用规则引用。

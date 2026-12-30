@@ -578,10 +578,53 @@ def match_video_requirements(requirements, capabilities, *, source="task_context
             "checks": checks, "diagnostics": diagnostics}
 
 
+def confirmed_adapter(project, decisions, state, workline, unit, root=ROOT, explicit_key=None):
+    from production_decisions import execution_decision
+    from production_state import _snapshot
+    ref, decision = execution_decision(project, decisions, state, workline, unit)
+    key = ref["model_key"]
+    if explicit_key is not None and key != explicit_key:
+        raise ConfigError("VIDEO_MODEL_CONFLICT", f"{unit}: {explicit_key} / {key}")
+    caps = model_capability(key, root)
+    mode = (caps or {}).get("execution_modes", {}).get(ref["mode"])
+    missing = []
+    if caps:
+        for field in _MODEL_CAPABILITY_FIELDS:
+            status = caps["capability_evidence"][field]["status"]
+            if caps.get(field) is None or status not in ("vendor_published", "user_confirmed", "derived"):
+                missing.append(field)
+        if any(v is None for v in (caps.get("max_reference_counts") or {}).values()):
+            missing.append("max_reference_counts")
+    if not mode or not mode.get("version"):
+        missing.append("mode")
+    elif project["production_spec"].get("aspect_ratio") not in mode.get("aspect_ratios", []):
+        missing.append("aspect_ratio")
+    if missing:
+        raise ConfigError("NEEDS_DECISION", "video_model: 未核 " + key + " / " + ", ".join(missing),
+                          diagnostic=dict(field="video_model", actual=ref, limit=missing, evidence=unit,
+                                          reason="必要能力未核，不自动改选模型"))
+    return dict(key=key, status="registered", capabilities=caps, video_model=ref, mode=ref["mode"],
+                adapter_revision=_snapshot([caps, mode]), decision_revision=decision["revision"],
+                sources=[dict(source="user", decision_id=ref["decision_id"], scope=decision["scope"])])
+
+
+def check_execution_features(selection, features):
+    mode = selection["capabilities"]["execution_modes"][selection["mode"]]
+    if not isinstance(features, dict) or any(k not in ("first_frame","last_frame","extension","sound")
+                                            or type(v) is not bool for k,v in features.items()):
+        raise ConfigError("INVALID_VIDEO_REQUIREMENTS", "execution_features")
+    for key, needed in features.items():
+        if needed and mode.get(key) is not True:
+            raise ConfigError("NEEDS_DECISION", "video_model: 未核 " + key,
+                              diagnostic=dict(field=key, actual=mode.get(key), limit=True, evidence=selection["video_model"]))
+
+
 def resolve_execution_model(project_config, decisions, state, workline, *, explicit_key=None,
-                            explicit_source="task_explicit", root=ROOT):
+                            explicit_source="task_explicit", root=ROOT, unit=None):
     """Bind project execution once for tasks, registered segments and stage checks."""
-    from production_decisions import require_video_model_decision
+    from production_decisions import require_video_model_decision, director_contract
+    if director_contract(project_config):
+        return confirmed_adapter(project_config, decisions, state, workline, unit, root, explicit_key)
     selection = resolve_video_model(explicit_key, explicit_source=explicit_source,
                                     project_config=project_config, root=root)
     if project_config is not None:
@@ -603,8 +646,17 @@ def resolve_video_payload(payload, *, project_config=None, decisions=None, state
         return payload, None  # The video validator owns malformed segment diagnostics.
     if "model_key" in segment and segment["model_key"] is None:
         raise ConfigError("INVALID_MODEL_KEY", "segment.model_key")
+    from production_decisions import director_contract
+    if not director_contract(project_config) and any(k in segment for k in ("director_segment_ref","planning_contract")):
+        raise ConfigError("NEEDS_DECISION", "video_model: 新版执行须配置工作线与决定")
+    if not isinstance(segment.get("director_segment_ref", {}), dict):
+        raise ConfigError("BOARD_PLAN_MISMATCH", "director_segment_ref")
     selection = resolve_execution_model(project_config, decisions, state, workline,
+                                        unit=(segment.get("director_segment_ref") or {}).get("unit"),
                                         explicit_key=segment.get("model_key"), explicit_source="segment_explicit")
+    if director_contract(project_config):
+        from production_video import validate_execution_reference
+        validate_execution_reference(segment, selection)
     if selection["key"] is not None:
         payload = {**payload, "segment": {**segment, "model_key": selection["key"]}}
     # Compiled/checked delivery metadata needs provenance, not a second stored capability record.
@@ -699,6 +751,18 @@ def _selected_task(task_id, root, context, *, project_config, decisions, decisio
         known_context |= rule_keys(item.get("condition"))
     if director:
         known_context.update(("unit", "scene"))
+    scoped_video = director_contract(project_config) and entry["phase"] == "P12"
+    unit = (decision_scope or {}).get("unit")
+    if scoped_video:
+        from production_records import UNIT
+        known_context.add("unit")
+        if task_id == "N2D-P12-T01":
+            known_context.update(("execution_boundary","execution_features","capacity_reviews"))
+        if unit and context.get("unit",unit) != unit:
+            raise ConfigError("INVALID_TASK_CONTEXT","unit")
+        unit = unit or context.get("unit")
+        if unit is not None and (not isinstance(unit,str) or not re.fullmatch(UNIT,unit)):
+            raise ConfigError("INVALID_TASK_CONTEXT","unit")
     unknown_context = sorted(set(context) - known_context)
     if unknown_context:
         raise ConfigError("INVALID_TASK_CONTEXT", ", ".join(unknown_context))
@@ -772,10 +836,29 @@ def _selected_task(task_id, root, context, *, project_config, decisions, decisio
     video_review = (task_id == "N2D-P14-T03" and context["review_target"] in ("video", "all")
                     and (project_config is not None and "P12" in project_config["scope"]["enabled_phases"]
                          or "model_adapter" in context or context["review_target"] == "video"))
-    if entry.get("resolve_model_adapter") or video_review:
+    if scoped_video and task_id == "N2D-P12-T01":
+        from production_decisions import execution_decision
+        try:
+            execution_decision(project_config,decisions,state,(decision_scope or {}).get("workline"),unit)
+        except ConfigError as exc:
+            if exc.code != "NEEDS_DECISION":
+                raise
+            guide = entry["confirmation_resource"]
+            return {**entry, "resolve_model_adapter":False, "status":"NEEDS_DECISION",
+                    "required_resources":[guide], "conditional_resources":[], "dependency_order":order[:-1],
+                    "warnings":context_warnings, "context_evaluations":context_evaluations,
+                    "confirmation":dict(exc.diagnostic, models=list(_video_models(root))),
+                    "resources":[_read_resource(guide,root,registry)]}
+        if type(context.get("execution_boundary", False)) is not bool:
+            raise ConfigError("INVALID_VIDEO_REQUIREMENTS", "execution_boundary")
+        if context.get("execution_boundary") or context.get("capacity_reviews"):
+            selected.append(entry["execution_boundary_resource"])
+    if entry.get("resolve_model_adapter") or video_review or scoped_video:
         selection = resolve_execution_model(project_config, decisions, state,
                                             (decision_scope or {}).get("workline"),
-                                            explicit_key=context.get("model_adapter"), root=root)
+                                            explicit_key=context.get("model_adapter"), root=root, unit=unit)
+        if scoped_video:
+            check_execution_features(selection,context.get("execution_features",{}))
         if selection["status"] != "registered":
             raise ConfigError("NEEDS_DECISION", "video_model: verify the authorized model and its registration")
         model_result["adapter_selection"] = selection

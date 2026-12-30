@@ -30,10 +30,12 @@ description: 将已验收的P11导演设计与分镜编译为视频生成提示�
 
 ## 任务入口
 
-各任务（含局部诊改）均按 `references/model-adapters.md#N2D-P12-M01` 核模型。项目用 task --config 继承已登记选择或获授权的 default_execution_path，独立任务可传 context.model_adapter。无有效引用时按 NEEDS_DECISION 回查 production_spec.video_model 来源和授权，不要求重选，不先规划。显式 segment.model_key 冲突报 VIDEO_MODEL_CONFLICT，未指定则继承。规划、编译和审查沿用同一有效引用。
+各任务（含局部诊改）均按 `references/model-adapters.md#N2D-P12-M01` 核模型。旧契约项目用 task --config 继承已登记选择或获授权的 default_execution_path，独立任务可传 context.model_adapter。无有效引用时按 NEEDS_DECISION 回查 production_spec.video_model 来源和授权，不要求重选，不先规划。显式 segment.model_key 冲突报 VIDEO_MODEL_CONFLICT，未指定则继承。规划、编译和审查沿用同一有效引用。
 
 ### N2D-P12-T01｜输入与模型契约、生成段规划
-director_segments_v1 只读 storyboard-development/SKILL.md#N2D-P11-T06 冻结段，不重选导演边界。执行细分不可行时带限制和已试位置回源。下述自主选界仅限旧契约。
+director_segments_v1 先定位工作线、单元和决定。已有本范围有效的明确指定，引用原话。否则问“本次采用 Seedance 2.5 全能参考，还是其他模型及模式？适用范围为当前工作线的指定单元。”列出返回的登记备选及其未核项，允许自选。只缺模式就只问模式。未确认仅查指引与能力，不能规划、接线、编译或交付。核准与恢复按 storyboard-director/references/p0-production-contract.md#N2D-VIDEO-MODEL-REFERENCE。
+
+确认后核 storyboard-development/SKILL.md#N2D-P11-T06 同版冻结段及 audio-editing-design/SKILL.md#N2D-P13-T01 前置声线。读 references/model-adapters.md#N2D-P12-M01、references/generation-segment-planning.md#N2D-P12-M02 和 storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07。细分、跨段继承或入口变化须在定区间前补读 references/segment-continuity-and-editing.md#N2D-P12-M06。只在父段内投影，复核草稿后交 N2D-P12-T02。下述自主选界及重排仅限旧契约。
 
 开工和签收前必读 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT。用 project context 列原稿义务，漏项回补后重跑本阶段 check 及受影响下游。
 

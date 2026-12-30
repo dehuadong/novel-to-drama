@@ -1,5 +1,7 @@
 # N2D-P12-M06｜跨段连续性与剪辑意图映射
 
+新版有继承或入口变化时在任务上下文标 execution_boundary=true。按 N2D-P12-M02 的父段和实际请求顺序，从前窗末态逐项对后窗首态。核人物与物件、受力和视线、相机方向、光效余量、声音进度及遮挡后的第一可辨帧。可见变化须有已批准事件，保留运行中的动作，不能重演起势。只误绑就修本段并复验邻缝。缺镜内许可回 storyboard-development/SKILL.md#N2D-P11-T04。区间无解带模型限制、已试区间和阻因回 storyboard-development/SKILL.md#N2D-P11-T06。触及冻结项先取用户决定，再从原位置复验。
+
 director_segments_v1 逐次比对源段和执行区间，按 storyboard-development/references/director-segment-planning.md#N2D-P11-M10-BOUNDARY 反查状态。执行拆分不增加真实切镜。
 
 ## 三账分离

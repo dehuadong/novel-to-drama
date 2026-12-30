@@ -18,6 +18,101 @@ from production_state import Error
 from production_video import compile_video, validate_segment_sources
 
 
+class DirectorModelDecisionTests(unittest.TestCase):
+    def setUp(self):
+        self.value = dict(model_key="seedance25",mode="全能参考",source="confirmed")
+        self.project = dict(production_project_id=PROJECT,script_input=dict(revision="script-1"),
+            production_spec=dict(planning_contract="director_segments_v1",aspect_ratio="9:16",
+                                 video_model=dict(self.value,decision_id="global")))
+        self.scope = dict(project=PROJECT,workline=WL,unit="EP0001",phase="P12",revision="r2")
+        self.state = dict(phases=[dict(phase="P12",revision="r2")])
+        self.ds = [user_decision("global","video_model",self.value,dict(project=PROJECT))]
+
+    def resolve(self, unit="EP0001"):
+        from production_resources import resolve_execution_model
+        return resolve_execution_model(self.project,self.ds,self.state,WL,unit=unit)
+
+    def test_select_local_without_changing_project_or_falling_back(self):
+        self.assertEqual(self.resolve()["video_model"]["decision_id"],"global")
+        original = deepcopy(self.project)
+        local = user_decision("local","video_model",self.value,self.scope)
+        self.ds.append(local)
+        self.assertEqual(self.resolve()["video_model"]["decision_id"],"local")
+        self.assertEqual(self.resolve("EP0002")["video_model"]["decision_id"],"global")
+        self.assertEqual(original,self.project)
+        for issue in (dict(value=None),dict(evidence="继续"),dict(evidence="默认"),
+                      dict(value=dict(self.value,mode="")),dict(value=dict(self.value,source="default_execution_path")),
+                      dict(scope=dict(self.scope,revision="r1")),dict(value=dict(self.value,model_key="happywan")),
+                      dict(value=dict(self.value,mode="其他模式"))):
+            self.ds[-1] = dict(local,**issue)
+            with self.subTest(issue=issue), self.assertRaises(Error):
+                self.resolve()
+        self.ds[-1]=local
+        self.ds.append(dict(local,decision_id="conflict"))
+        with self.assertRaises(Error):
+            self.resolve()
+        self.ds[-1].update(decided_at="2026-12-21T00:00:00Z",value=None)
+        with self.assertRaises(Error):
+            self.resolve()
+        self.ds[-1]["value"]=self.value
+        self.assertEqual(self.resolve()["video_model"]["decision_id"],"conflict")
+
+    def test_confirmed_limits_and_fixed_headings(self):
+        def match(**changes):
+            req = dict(planned_generation_duration_ms=30000, prompt_characters=15000,
+                       reference_counts=dict(image=30,video=10,audio=10))
+            req.update(changes)
+            return task("N2D-P12-T01",project_config=self.project,decisions=self.ds,state=self.state,
+                        decision_scope=self.scope,context=dict(video_requirements=req))["capacity_match"]
+        self.assertEqual(match()["status"],"satisfied")
+        for demand in (dict(prompt_characters=15001),dict(reference_counts=dict(image=31,video=0,audio=0)),
+                       dict(reference_counts=dict(image=30,video=11,audio=10))):
+            self.assertEqual(match(**demand)["status"],"unmet")
+        self.assertEqual(match(reference_counts=dict(image=1))["status"],"partial")
+        self.assertEqual(match()["status"],"satisfied")
+        for prefix in ("STYLE","PERFORMANCE"):
+            payload = integration.segment_payload()
+            payload["segment"]["model_key"] = self.resolve()["key"]
+            sections = payload["sections"]
+            heading = next(h for h in sections if h.startswith(prefix))
+            original = sections.pop(heading)
+            with self.assertRaises(Error):
+                compile_video(payload)
+            sections[heading] = original
+            self.assertIn(heading,compile_video(payload)["prompt"])
+
+    def test_preflight_and_direct_selection(self):
+        from unittest.mock import patch
+        from production_resources import resolve_video_payload
+        def assemble(**extra):
+            return task("N2D-P12-T01",project_config=self.project,context=dict(unit="EP0001",**extra),
+                        decision_scope=dict(workline=WL),decisions=self.ds,state=self.state)
+        self.ds.clear()
+        with patch("production_resources.resolve_execution_model",side_effect=AssertionError):
+            guide = assemble(model_adapter="seedance25")
+        self.assertEqual(guide["status"],"NEEDS_DECISION")
+        self.assertEqual([m["id"] for m in guide["resources"]],["n2d-p12-t01"])
+        self.assertNotIn("adapter_selection",guide)
+        self.ds.append(user_decision("unit","video_model",self.value,dict(self.scope,workline="other")))
+        self.assertEqual(assemble()["status"],"NEEDS_DECISION")
+        self.ds[-1]["scope"] = self.scope
+        self.ds[-1]["value"] = dict(model_key="seedance25",source="confirmed")
+        self.assertEqual(assemble()["confirmation"]["field"],"mode")
+        self.ds[-1]["value"] = self.value
+        result = assemble(execution_boundary=True)
+        self.assertEqual(result["dependencies"],["N2D-P11-T06","N2D-P13-T01"])
+        self.assertIn("n2d-p12-m06",[m["id"] for m in result["resources"]])
+        self.assertNotIn("n2d-p12-m06",[m["id"] for m in assemble()["resources"]])
+        for feature in ("extension","first_frame","last_frame"):
+            with self.assertRaises(Error):
+                assemble(execution_features={feature:True})
+        with self.assertRaises(Error):
+            resolve_video_payload(dict(segment=dict(model_key="seedance25")),project_config=self.project,
+                                  workline=WL,decisions=self.ds,state=self.state)
+        with self.assertRaises(Error):
+            assemble(model_adapter="happywan")
+
+
 class InstalledAdapterTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

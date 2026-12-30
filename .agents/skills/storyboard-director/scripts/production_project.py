@@ -119,6 +119,39 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
                                    "locator": item["locator"], "line": line},
                 "version": {"revision": artifact["revision"], "sha256": artifact["sha256"]},
                 "record_sha256": artifact["record_sha256"], "payload": payload})
+    from production_decisions import director_contract
+    if director_contract(data) and any(p["phase"]=="P11" and p["lifecycle"]=="accepted" for p in state["phases"]):
+        from production_records import plan_boards
+        from production_storyboard import registered_director_plan
+        from production_contract import director_review_key, has_director_review, safe, snapshot
+        for board in result:
+            if board["kind"] != "storyboard" or board["scope"]["workline"] != workline:
+                continue
+            try:
+                uid, sources = plan_boards(result,board["scope"],board["payload"]["scene_id"])
+                if sources[0] is not board:
+                    continue
+                frozen = registered_director_plan(root,data,state,uid,sources,verify=True)
+                ledger = snapshot(safe(root,f"交付/{workline}/分集登记/{uid}.md")) or ""
+                if not has_director_review(ledger,director_review_key(root,sources,result,state)):
+                    raise ConfigError("BOARD_PLAN_UNKNOWN","N2D-P11-T05")
+                receipts = [block for block in ledger.split("\n### ") if block.startswith("N2D-P11-T06 · 复验 · ")]
+                if (not receipts or not receipts[-1].startswith("N2D-P11-T06 · 复验 · OBJECTS_CHECKED · ")
+                        or "导演生成段版本 · " + frozen["director_revision"] not in receipts[-1].splitlines()):
+                    raise ConfigError("BOARD_PLAN_UNKNOWN","N2D-P11-T06")
+                board["director_unit"] = uid
+                board["verified_director_revision"] = frozen["director_revision"]
+                from production_validation import _board_speech
+                from production_video import _speaker_identities
+                names = _speaker_identities([r for r in result if r["scope"] == board["scope"]])
+                for source in sources:
+                    if any(shot["speech"] for shot in source["payload"]["ordered_shots"]):
+                        speakers = {}
+                        for line in _board_speech(root,source,set().union(*names.values())):
+                            speakers.setdefault(line["target"],set()).add(line["speaker"])
+                        source["director_speakers"] = speakers
+            except ConfigError as exc:
+                diagnostics.append(dict(code=exc.code,id=board["id"],detail=str(exc)))
     # Keep stale edges in impact traversal, but never use them as current evidence.
     current = {(r["scope"]["workline"], r["id"]): set() for r in result} if check_panels else None
     invalid = set()
@@ -437,6 +470,10 @@ def build_refs(row):
         refs.extend(item["ref"] for item in payload.get("reference_plan",[]) if isinstance(item,dict) and isinstance(item.get("ref"),dict))
     if row["kind"] == "generation_segment":
         segment = payload.get("segment", payload)
+        if "director_segment_ref" in payload:
+            parent = payload["director_segment_ref"]
+            refs.append(dict(scope=parent["scope"],artifact_id=parent["artifact_id"],
+                             record_id=parent["storyboard_id"],revision=parent["revision"]))
         if isinstance(segment, dict):
             refs.extend(segment[k] for k in ("entry_state_ref", "exit_state_ref", "reference_plan_ref")
                         if isinstance(segment.get(k), dict))

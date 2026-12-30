@@ -436,6 +436,189 @@ class BoardPlanTests(unittest.TestCase):
         with self.assertRaises(Error):
             solve()
 
+    def test_director_receipts_draft_and_withdrawal(self):
+        import audit_contract as audit
+        import production_contract as contract
+        from production_storyboard import DIRECTOR_HEADING, director_footer
+        from production_validation import video_release_checks
+        from test_p11_panel_delivery_files import PlannedPanels
+        from test_p12_deliverable_contract import _mutate_pair
+        t = PlannedPanels()
+        t.setUp()
+        self.addCleanup(t.doCleanups)
+        data = t.director_fixture()
+        uid, project = "SC000001", data["production_project_id"]
+        args = (t.fixture.config, WL, uid)
+        decisions = t.state["decisions"]
+        scope = dict(project=project, workline=WL)
+        decisions.append(user_decision("none", "storyboard_extras", [], dict(scope,phase="P11",revision="r2")))
+        for key,value in [("authorization",data["scope"]["authorization_note"]),("scope","all")]:
+            if not any(d["key"] == key for d in decisions):
+                decisions.append(user_decision(key,key,value,dict(project=project)))
+        decisions.append(user_decision("units","delivery_units",dict(scope="all",units=[dict(id=uid,range="all")]),
+                                       dict(scope,revision=data["script_input"]["revision"])))
+        t.save()
+        audit.initialize(*args,True,audit.initialize(*args)["preview_id"])
+        job = dict(budget=dict(limit=500000,reserve=100,output=100),review="核过视点和逐镜动作",speakers=[])
+
+        def run(task_id, estimate=False, save=False):
+            request = (*args,task_id,None,job,estimate)
+            result = contract.execute(*request)
+            if save:
+                self.assertEqual(result["status"], "OBJECTS_CHECKED", result["failures"])
+                contract.execute(*request,True,result["preview_id"])
+            return result
+
+        run("N2D-P11-T05",save=True)
+        scene = run("N2D-P11-T06",True)["director_plan"]["scenes"][uid]
+        scene["director_segments"][0]["review"] = dict(reason="全场在预算内",inherit="原场入口",change="按镜序推进",
+                                                        interface="场末结束",risk="核对末镜")
+        text = (t.root/t.source["path"]).read_text().rstrip()+"\n\n"+DIRECTOR_HEADING+"\n"+director_footer(scene)+"\n"
+        t.change(t.source,lambda obj: obj["records"][0]["data"].update(scene),text)
+        run("N2D-P11-T06",save=True)
+        t.state["phases"][1].update(lifecycle="accepted",review_status="accepted")
+        video = next(a for a in t.state["artifacts"] if a["kind"]=="generation_segments")
+        t.state["artifacts"] = [a for a in t.state["artifacts"] if a["phase_anchor"]!="N2D-P12"]
+        t.save()
+        tid = "N2D-P12-T01"
+        self.assertEqual(run(tid,True)["diagnostic"]["code"],"NEEDS_DECISION")
+        value = dict(model_key="seedance25",mode="全能参考",source="confirmed")
+        decisions.append(dict(user_decision("M","video_model",value,dict(scope,unit=uid)),
+                              evidence="本集确认 Seedance 2.5 全能参考"))
+        t.save()
+        estimate = run(tid,True)
+        plan = estimate["generation_plan"]
+        sid = "SEG000001"
+        t.state["artifacts"].append(video)
+        heading = plan["titles"][sid]
+        header = (t.root/video["path"]).read_text().split("## "+sid)[0].replace("N2D-P12-T05",tid)
+        header = header.replace("video-prompt-template.md#N2D-P12-M05","generation-segment-planning.md#N2D-P12-M02")
+        doc = header+"\n## "+heading+"\n仅执行映射草稿 [0,26000)\n"
+
+        def put(**changes):
+            payload = dict(plan["segments"][sid],execution_draft=True,**changes)
+            item = dict(id=sid,kind="generation_segment",uses=[],locator=dict(heading=heading,block=0),data=payload)
+            _mutate_pair(t.root,video,lambda obj: obj.update(records=[item]),doc)
+            t.save()
+
+        put()
+        self.assertEqual(run(tid)["status"],"OBJECTS_CHECKED")
+        for change in [dict(execution_order=2),dict(plan_revision="exec-stale")]:
+            put(**change)
+            self.assertEqual(run(tid)["status"],"FAIL")
+        put()
+        self.assertEqual(run(tid)["status"],"OBJECTS_CHECKED")
+        with self.assertRaisesRegex(Error,"草稿"):
+            compile_registered("video",args[0],WL,video["artifact_id"],sid)
+        checks = video_release_checks(args[0],data,WL,"P12",state=t.state)
+        self.assertEqual([c["status"] for c in checks[:2]],["PASS","FAIL"])
+        from production_validation import validate_configured
+        phase = validate_configured(args[0],"production","P12",WL)
+        self.assertTrue(any(c["id"]=="P12_DELIVERY_FILES" and c["status"]!="PASS" for c in phase["checks"]))
+        decisions[-1]["value"] = "withdrawn"
+        t.save()
+        with self.assertRaises(Error) as denied:
+            compile_registered("video",args[0],WL,video["artifact_id"],sid)
+        self.assertEqual(denied.exception.code,"NEEDS_DECISION")
+        self.assertEqual(video_release_checks(args[0],data,WL,"P12",state=t.state)[0]["status"],"FAIL")
+        decisions[-1]["value"] = value
+        t.save()
+        self.assertEqual(run(tid)["status"],"OBJECTS_CHECKED")
+
+    def test_director_projection_capacity_phase_event_and_resume(self):
+        from production_storyboard import director_plan
+        from production_video import director_execution, verified_execution, plan_generation
+        from production_resources import model_capability
+        board = self.source([27000])
+        p = board["payload"]
+        shot, = p["ordered_shots"]
+        shot.update(resume_ms=[14000],phase_ids=["追随","遮挡","出巷"],phase_windows=[
+            dict(phase_ref=k,start_ms=a,end_ms=b) for k,a,b in
+            [("追随",0,13000),("遮挡",12000,17000),("出巷",17000,27000)]],
+            resume_evidence={"14000":dict(basis="木柱遮挡",action="向前",focus="门框",
+                                        motion="继续右移",sound="脚步不断",constraint="不能回到起点")})
+        p.update(entry_state=dict(instances=dict(lamp=dict(lit=False))),state_events=[
+            dict(id="ignite",at_ms=16000,story_order=1,instance_ref="lamp",shot_or_phase_ref=dict(kind="phase",id="遮挡"),
+                 changes=dict(lit={"from":False,"to":True}))])
+        p.update(director_plan([board],self.unit,revision="r1")["scenes"][self.unit])
+        original = deepcopy(board)
+        def model(seconds):
+            from unittest.mock import patch
+            from production_resources import resolve_execution_model
+            value = dict(model_key="fixture",mode="跟随",source="confirmed")
+            scope = dict(project="demo",workline=WL,unit=self.unit)
+            grant = user_decision("grant","video_model",value,scope)
+            project = dict(production_project_id="demo",script_input=dict(revision="r1"),
+                           production_spec=dict(planning_contract="director_segments_v1",aspect_ratio="9:16"))
+            caps = model_capability("seedance25")
+            caps.update(model_key="fixture",max_duration_seconds=seconds,
+                        execution_modes={"跟随":dict(version="1",aspect_ratios=["9:16"])})
+            with patch("production_resources.model_capability",return_value=caps):
+                return resolve_execution_model(project,[grant],{},WL,unit=self.unit)
+        plan = director_execution([board],self.unit,model(15))
+        one,two = plan["segments"].values()
+        self.assertEqual([one["director_interval"],two["director_interval"]],[[0,14000],[14000,27000]])
+        self.assertEqual(one["ordered_spans"][0]["phase_refs"],["追随","遮挡"])
+        item, = two["ordered_spans"]
+        self.assertEqual(item["events"],[dict(id="ignite",local_ms=2000)])
+        self.assertEqual(item["phase_refs"],["遮挡","出巷"])
+        self.assertEqual(one["exit"],two["entry"])
+        self.assertTrue(two["exit"]["instances"]["lamp"]["lit"])
+        self.assertEqual(two["director_segment_ref"]["record_id"],"SEG000001")
+        long = director_execution([board],self.unit,model(30))
+        self.assertEqual(len(long["segments"]),1)
+        self.assertNotEqual(long["plan_revision"],plan["plan_revision"])
+        self.assertEqual(board,original)
+        with self.assertRaises(Error):
+            plan_generation([board],"fixture",15000)
+        rows = [dict(id=k,payload=v) for k,v in plan["segments"].items()]
+        def verify(values):
+            return verified_execution([board],self.unit,model(15),values)
+        self.assertTrue(verify(rows)["execution"])
+        for changed in (rows[:1],rows[::-1],[rows[0],rows[0]],rows[1:]):
+            with self.assertRaises(Error):
+                verify(changed)
+        for field,value in (("execution_order",1),("director_interval",[13000,27000]),
+                            ("director_segment_ref",dict(two["director_segment_ref"],phase="P12")),
+                            ("plan_revision","old"),("ordered_spans",one["ordered_spans"])):
+            bad = deepcopy(rows)
+            bad[1]["payload"][field]=value
+            with self.assertRaises(Error):
+                verify(bad)
+        self.assertTrue(verify(rows)["execution"])
+        for field in ("speech","protected"):
+            shot[field] = [dict(start_ms=13900,end_ms=14100)]
+            with self.assertRaisesRegex(Error,"N2D-P11-T06"):
+                director_execution([board],self.unit,model(15))
+            shot[field] = []
+        self.assertEqual(plan,director_execution([board],self.unit,model(15)))
+
+    def test_director_projection_no_merging_and_measured_refinement(self):
+        from production_storyboard import director_plan
+        from production_video import director_execution
+        from production_resources import model_capability
+        board = self.source([14000,13000,14000])
+        p = board["payload"]
+        p["ordered_shots"][1].update(cut_after=True,cut_basis="转场")
+        p.update(director_plan([board],self.unit,revision="r1")["scenes"][self.unit])
+        selection = dict(capabilities=dict(model_capability("seedance25"),max_duration_seconds=60),
+                         key="fixture",video_model=dict(model_key="fixture",mode="普通",decision_id="m"),
+                         adapter_revision="v1",decision_revision="d1")
+        def solve(reviews=None):
+            return director_execution([board],self.unit,selection,reviews=reviews)
+        full = solve()
+        self.assertEqual([s["execution_order"] for s in full["segments"].values()],[1,1])
+        demand = dict(prompt_characters=9500,reference_counts=dict(image=1,video=0,audio=0))
+        review = dict(optimization="合并同一地点的重复说明后仍超限",after_optimization=dict(prompt_characters=15001),
+                      windows=[dict(start_ms=a,end_ms=b,requirements=demand) for a,b in [(0,14000),(14000,27000)]])
+        split = solve({"SEG000001":review})
+        self.assertEqual([s["execution_order"] for s in split["segments"].values()],[1,2,1])
+        self.assertNotEqual(full["plan_revision"],split["plan_revision"])
+        review["after_optimization"]["prompt_characters"]=15000
+        with self.assertRaises(Error):
+            solve({"SEG000001":review})
+        self.assertEqual(full,solve())
+
     def test_model_change_preserves_director(self):
         from production_video import plan_generation
         from production_validation import board_plan
