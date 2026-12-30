@@ -80,10 +80,38 @@ def _text(value):
     return isinstance(value, str) and value.strip() not in ("", "待补", "未知", "待定", "无")
 
 
+def read_panel_pages(source, coverage, cells, *, scene, kind, revision, frame_ratio, **canvas):
+    """Page-level evidence for one P11 attachment, independent of selection or approval."""
+    from production_contract import read_board_pages
+    owner = f"{scene}｜{kind}"
+    _need(kind in ("director_previs", "story_deduction", "line_art", "action_previs")
+          and isinstance(coverage, dict) and coverage.get("selection_kind") == kind,
+          owner, "附件类型不符")
+    _need("first_cell" not in canvas and isinstance(cells, list)
+          and all(isinstance(row, dict) and isinstance(row.get("payload"), dict)
+                  and isinstance(row.get("version"), dict) and isinstance(row.get("source_locator"), dict)
+                  for row in cells), owner, "场级附件须从第一格开始并配对登记")
+    ids = [row.get("id") for row in cells]
+    pages = coverage.get("pages")
+    prompts = read_board_pages(source, pages, ids, owner=owner, revision=revision,
+                               frame_ratio=frame_ratio, **canvas)
+    for page in pages:
+        for number in range(page["first_cell"], page["last_cell"] + 1):
+            row = cells[number - 1]
+            data = row["payload"]
+            _need(data.get("selection_kind") == kind and row["version"].get("revision") == revision
+                  and row["source_locator"].get("locator") == page["locator"]
+                  and type(data.get("cell")) is int and data["cell"] == number
+                  and data.get("creates_cut", False) is False, owner, f"第{number}格引用、版次或顺序")
+    return prompts
+
+
 def _grid(source, cells, layout, where, production):
     """Bind each mapping to a numbered line inside one actual text block."""
     import re
     from production_records import locator_text, markdown_index
+    _need("pages" not in layout and not re.search(r"(?m)^恰好[0-9]+格，逐行", source),
+          where, "分页稿不可按旧版单块核验")
     height, width = layout.get("rows"), layout.get("columns")
     _need(cells and all(type(n) is int and n > 0 for n in (height, width))
           and (height-1)*width < len(cells) <= height*width, where, "行列与实际格数")

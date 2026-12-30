@@ -1558,7 +1558,8 @@ def _code_blocks(text):
     return blocks
 
 
-def _layout_ok(n, block):
+def _legacy_layout_ok(n, block):
+    """Read historical free-form declarations only. Paged records use the shared table."""
     compact = _compact(block)
     if n == 1:
         return any(word in compact for word in ("单格", "一格", "1格", "单图"))
@@ -1583,7 +1584,7 @@ def _layout_ok(n, block):
     return True
 
 
-def validate_previs_document(text, previs_payload, segment_id, timeline, shot_map):
+def validate_previs_document(text, previs_payload, segment_id, timeline, shot_map, *, page_context=None):
     """Check the registered previs prompt against per-shot manual previs rules."""
     if not isinstance(previs_payload, dict):
         _p12("P12_PREVIS_INVALID", "previs_prompt record must be an object")
@@ -1591,12 +1592,27 @@ def validate_previs_document(text, previs_payload, segment_id, timeline, shot_ma
     if not isinstance(panels, list) or not panels:
         _p12("P12_PREVIS_PANELS_MISSING", "previs_prompt.panels 必须逐镜登记")
     count = len(panels)
-    page_count = (count + 11) // 12
+    paged = (page_context is not None or "pages" in previs_payload
+             or any(isinstance(p, dict) and "panel_id" in p for p in panels)
+             or re.search(r"(?m)^恰好[0-9]+格，逐行", text))
+    if paged:
+        from production_contract import board_layouts, read_board_pages
+        if (not isinstance(page_context, dict) or not {"revision", "frame_ratio"} <= page_context.keys()
+                or page_context.keys() - {"revision", "frame_ratio", "first_cell", "canvas_ratio",
+                                          "workline_ratio", "page_ratios"}):
+            _p12("P12_PREVIS_LAYOUT", "分页稿缺独立版次或成片画幅")
+        ids = [p.get("panel_id") if isinstance(p, dict) else None for p in panels]
+        read_board_pages(text, previs_payload.get("pages"), ids, owner=segment_id, **page_context)
+        capacity = len(board_layouts())
+        first = page_context.get("first_cell", 1)
+    else:
+        capacity, first = 12, 1
+    page_count = (count + capacity - 1) // capacity
     labels, cursor = [], 0
     for index, panel in enumerate(panels):
-        if not isinstance(panel, dict) or type(panel.get("panel_number")) is not int or panel["panel_number"] != index + 1:
+        if not isinstance(panel, dict) or type(panel.get("panel_number")) is not int or panel["panel_number"] != index + first:
             _p12("P12_PREVIS_SHOT_COVERAGE", "格号按段连续")
-        if type(panel.get("page_number")) is not int or panel["page_number"] != index // 12 + 1:
+        if type(panel.get("page_number")) is not int or panel["page_number"] != index // capacity + 1:
             _p12("P12_PREVIS_PAGE_NUMBER", "每12格分页")
         merged = any(k in panel for k in ("local_shot_numbers", "shot_refs", "merge_reason"))
         if merged:
@@ -1626,7 +1642,7 @@ def validate_previs_document(text, previs_payload, segment_id, timeline, shot_ma
     heading = lines[0] if lines else ""
     if not heading.startswith("## " + segment_id + "｜"):
         _p12("P12_PREVIS_HEADING", "预演段标题需含 " + segment_id)
-    headings = list(re.finditer(r"^###\s+(?P<sid>[^\s｜]+)\s*｜\s*第\s*(?P<page>[0-9]{1,2})\s*页\s*$", text, re.M))
+    headings = list(re.finditer(r"^###\s+(?P<sid>[^\s｜]+)\s*｜\s*第\s*(?P<page>[0-9]+)\s*页\s*$", text, re.M))
     if len(headings) != page_count:
         _p12("P12_PREVIS_PAGE_HEADING", "按页唯一子标题数量须为 %d" % page_count)
     intro = text[:headings[0].start()]
@@ -1661,7 +1677,7 @@ def validate_previs_document(text, previs_payload, segment_id, timeline, shot_ma
         if len(blocks) != 1:
             _p12("P12_PREVIS_BLOCK_COUNT", "每页标题下恰一个预演纯文本块")
         block = blocks[0]
-        expected = panels[(page - 1) * 12: page * 12]
+        expected = panels[(page - 1) * capacity: page * capacity]
         cells = re.findall(r"第\s*([0-9]+)\s*格\s*[：:]\s*〔\s*镜\s*([0-9]+(?:\+[0-9]+)*)\s+([^〕]+?)\s*〕([^\n]*)", block)
         if len(cells) != len(expected):
             _p12("P12_PREVIS_CELL_COUNT", "第%d页格数须为 %d" % (page, len(expected)))
@@ -1669,17 +1685,19 @@ def validate_previs_document(text, previs_payload, segment_id, timeline, shot_ma
             _p12("P12_PREVIS_CELL_COUNT", "页内存在无法识别的格标题")
         for offset, (cell_number, shot_number, shot_size, body) in enumerate(cells):
             target = expected[offset]
-            if int(cell_number) != target["panel_number"] or shot_number != labels[(page-1)*12+offset]:
+            if int(cell_number) != target["panel_number"] or shot_number != labels[(page-1)*capacity+offset]:
                 _p12("P12_PREVIS_SHOT_MISMATCH", "格号/镜号需按生成段连续编号")
             if _compact(shot_size) != _compact(str(target["shot_size"])):
                 _p12("P12_PREVIS_SHOT_SIZE_MISMATCH", shot_number)
             if (not re.fullmatch(r"主体位置：[^；]+；朝向：[^；]+；视线：[^；]+；动作：[^；]+；机位：[^；]+；光源：[^；]+", _compact(body))
                     or re.search("同上|待补|TBD|CLEAN_GRID|SHOT_TEXT|action_phase", body)):
                 _p12("P12_PREVIS_SIX", shot_number)
+        if paged:
+            continue
         layout = re.split(r"第\s*\d+\s*格", block, 1)[0]
         declarations = re.findall(r"恰好\s*(\d+|一|两|二|三)\s*格", layout)
         names = {"一":"1", "两":"2", "二":"2", "三":"3"}
-        if not _layout_ok(len(expected), layout) or any(names.get(v,v) != str(len(expected)) for v in declarations):
+        if not _legacy_layout_ok(len(expected), layout) or any(names.get(v,v) != str(len(expected)) for v in declarations):
             _p12("P12_PREVIS_LAYOUT", "第%d页版式需符合 %d 格的固定行列" % (page, len(expected)))
     return {"pages": page_count, "cells": len(panels)}
 
@@ -2304,10 +2322,27 @@ def _media(root, sid, ref, item, bindings, model, *, panel=False):
                      sid, "mount_evidence", item["mount_evidence"], expected)
 
 
+def read_production_pages(text, pages, panel_ids, *, segment_id, revision, frame_ratio, **canvas):
+    """Check the pages of one execution interval against its ordered production cell IDs."""
+    from production_contract import read_board_pages
+    prompts = read_board_pages(text, pages, panel_ids, owner=segment_id, revision=revision,
+                               frame_ratio=frame_ratio, **canvas)
+    for page, prompt in enumerate(prompts, 1):
+        _panel_check(all(item in prompt for item in CLEAN_GRID_RULES), segment_id,
+                     f"第{page}页制图要求", "缺项", "CLEAN_GRID")
+    return prompts
+
+
+CLEAN_GRID_RULES = ("#FFFFFF", "纯黑极细线", "从左到右", "从上到下", "无灰洗", "无色彩",
+                    "无排线阴影", "无渐变", "无泛黄纹理", "无对话框", "无文字", "无数字",
+                    "无箭头", "无标签", "无水印")
+
+
 def _execution_sheet(root, sid, segment, wiring, cells, text):
     """Validate the actual assembly against selected source instants and visible lines."""
     from production_records import locator_text
     from production_state import inside
+    _panel_check("pages" not in wiring, sid, "分页稿", "旧单块", "独立分页核对")
     mapping = wiring.get("panel_map", [])
     spans = segment["ordered_spans"]
     _panel_check(len(mapping) == len(spans), sid, "panel_map", len(mapping), len(spans))
@@ -2340,9 +2375,8 @@ def _execution_sheet(root, sid, segment, wiring, cells, text):
     prompt = blocks[0]
     actual = re.findall(r"(?m)^第([0-9]+)格[：:][ \t]*(.*)$", prompt)
     layout = re.findall(r"([0-9]+)行([0-9]+)列", prompt)
-    _panel_check(actual == expected and len(layout) == 1 and all(k in prompt for k in (
-        "16:9", "#FFFFFF", "纯黑极细线", "从左到右", "从上到下", "无灰洗", "无色彩", "无排线阴影",
-        "无渐变", "无泛黄纹理", "无对话框", "无文字", "无数字", "无箭头", "无标签", "无水印")),
+    _panel_check(actual == expected and len(layout) == 1 and "16:9" in prompt
+                 and all(k in prompt for k in CLEAN_GRID_RULES),
         sid, "组板顺序或画面", actual, expected)
     height, width = map(int, layout[0])
     _panel_check((height-1)*width < len(selected) <= height*width, sid, "组板格数", layout, len(selected))

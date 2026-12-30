@@ -1,6 +1,9 @@
 """Task-level budget, evidence and recovery in the existing delivery register."""
 import json
+import re
 from datetime import datetime, timezone
+from functools import lru_cache
+from math import gcd
 from pathlib import Path
 
 from audit_contract import (Parser, INDEX, catalog, check_unit_decisions, evidence, cell,
@@ -10,6 +13,114 @@ from production_state import (Error, HORIZONTAL_ID, _refs, atomic, checked_state
 from production_resources import index, ROOT
 from production_records import CATEGORIES, workline, locator_text
 from slice_context import assemble, estimate
+
+
+@lru_cache(maxsize=1)
+def board_layouts():
+    """One installed contract per CLI process. Index by actual cell count minus one."""
+    from production_resources import resource
+    body = resource("n2d-board-layout")["content"]
+    counts = re.findall(r"^\|本页格数\|([0-9|]+)\|$", body, re.M)
+    rows = re.findall(r"^\|逐行格数\|([0-9/|]+)\|$", body, re.M)
+    try:
+        if len(counts) == len(rows) == 1:
+            layouts = tuple(tuple(map(int, col.split("/"))) for col in rows[0].split("|"))
+            if (list(map(int, counts[0].split("|"))) == list(range(1, 13))
+                    and len(layouts) == 12
+                    and all(min(row) > 0 and sum(row) == n for n, row in enumerate(layouts, 1))):
+                return layouts
+    except ValueError:
+        pass
+    raise Error("BOARD_LAYOUT_INVALID", "N2D-BOARD-LAYOUT 逐行表缺失或与格数不符")
+
+
+def _ratio(value, where):
+    if isinstance(value, str) and re.fullmatch(r"[1-9][0-9]*:[1-9][0-9]*", value):
+        try:
+            w, h = map(int, value.split(":"))
+            unit = gcd(w, h)
+            return f"{w//unit}:{h//unit}"
+        except ValueError:
+            pass
+    raise Error("BOARD_LAYOUT_INVALID", f"{where} 需要正整数宽高比，实际 {value!r}")
+
+
+def read_board_pages(source, pages, panel_ids, *, owner, revision, frame_ratio, first_cell=1,
+                     canvas_ratio=None, workline_ratio=None, page_ratios=None):
+    """Read one scoped attachment/interval. Expected order and settings come from its consumer."""
+    from production_records import markdown_index
+
+    def require(ok, where, field, actual, expected):
+        if not ok:
+            raise Error("BOARD_LAYOUT_INVALID", f"{where} {field} 应为 {expected}，实际 {actual}",
+                        diagnostic=dict(field=field, actual=actual, limit=expected, evidence=where,
+                                        requirement_source="N2D-BOARD-LAYOUT"))
+
+    layouts = board_layouts()
+    capacity = len(layouts)
+    require(isinstance(source, str) and isinstance(owner, str) and owner.strip()
+            and isinstance(revision, str) and revision.strip(), owner, "revision", revision, "有效对象与版本")
+    require(type(first_cell) is int and first_cell > 0, owner, "first_cell", first_cell, "正整数")
+    require(isinstance(panel_ids, list) and panel_ids
+            and all(isinstance(key, str) and key.strip() for key in panel_ids)
+            and len(set(panel_ids)) == len(panel_ids), owner, "panels", panel_ids, "有序唯一格引用")
+    count = (len(panel_ids) + capacity - 1) // capacity
+    require(isinstance(pages, list) and len(pages) == count, owner, "pages",
+            len(pages) if isinstance(pages, list) else None, count)
+    lines, headings, blocks = markdown_index(source, owner)
+    titles = [(i, title) for i, level, title in headings if level == 3]
+    # A second-level heading starts another attachment, even if that heading has no block.
+    require(all(level == 3 or (level < 3 and titles and i < titles[0][0])
+                for i, level, _ in headings) and len({h for _, _, h in headings}) == len(headings),
+            owner, "locator", "标题越界或重复", "同一对象内唯一页标题")
+    require(len(titles) == len(blocks) == count, owner, "标题及代码块", (len(titles), len(blocks)), count)
+    frame = _ratio(frame_ratio, owner)
+    ratios = {} if page_ratios is None else page_ratios
+    require(isinstance(ratios, dict) and all(type(i) is int and 1 <= i <= count for i in ratios),
+            owner, "page_ratios", ratios, "本板有效页号")
+    default = canvas_ratio if canvas_ratio is not None else workline_ratio
+    prompts = []
+    for index, page in enumerate(pages):
+        number = index + 1
+        offset = index * capacity
+        ids = panel_ids[offset:offset + capacity]
+        start = first_cell + offset
+        end = start + len(ids) - 1
+        rows = list(layouts[len(ids) - 1])
+        heading = f"{owner}｜第{number:02}页"
+        canvas = _ratio(ratios.get(number, default if default is not None else "16:9"), heading)
+        require(isinstance(page, dict), heading, "page", page, "页记录")
+        for field, expected in (("page", number), ("first_cell", start), ("last_cell", end)):
+            require(type(page.get(field)) is int and page[field] == expected,
+                    heading, field, page.get(field), expected)
+        require(page.get("row_counts") == rows and all(type(n) is int for n in page["row_counts"]),
+                heading, "row_counts", page.get("row_counts"), rows)
+        for field, expected in (("panels", ids), ("revision", revision)):
+            require(page.get(field) == expected, heading, field, page.get(field), expected)
+        for field, expected in (("canvas_ratio", canvas), ("frame_ratio", frame)):
+            require(_ratio(page.get(field), heading) == expected, heading, field, page.get(field), expected)
+        locator = page.get("locator")
+        require(locator == {"heading": heading, "block": 1} and type(locator["block"]) is int,
+                heading, "locator", locator, "本页标题首块")
+        pos, title = titles[index]
+        a, b, lang = blocks[index]
+        limit = titles[index + 1][0] if number < count else len(lines)
+        require(title == heading and pos < a < b < limit and lang == "text",
+                heading, "text", title, "本页唯一 text 块")
+        prompt = "".join(lines[a+1:b]).strip()
+        header = f"恰好{len(ids)}格，逐行{'/'.join(map(str, rows))}，画布{canvas}，成片{frame}"
+        declared, _, rest = prompt.partition("\n")
+        require(declared == header, heading, "版式声明", declared, header)
+        require(not re.search(r"(?m)^恰好[0-9]+格，逐行", rest),
+                heading, "版式声明", "重复", "只在首行声明")
+        cells = re.findall(r"^第([0-9]+)格[：:]([^\n]*)$", prompt, re.M)
+        require([n for n, _ in cells] == list(map(str, range(start, end + 1)))
+                and len(re.findall(r"第\s*\d+\s*格\s*[：:]", prompt)) == len(ids)
+                and all(body.strip() and body.strip() not in ("空格", "占位", "待补") for _, body in cells),
+                heading, "格行", [n for n, _ in cells], f"{start}—{end} 逐格非空")
+        prompts.append(prompt)
+    return prompts
+
 
 # Record kinds are the link to existing producers; conditions and methods stay in task().
 OUTPUTS = {

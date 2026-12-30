@@ -128,3 +128,81 @@ class FinalPrevis(unittest.TestCase):
         self.assertEqual(err.exception.code, "P12_PREVIS_SHOT_SIZE_MISMATCH")
         lines[-1]["size"] = "中景"
         self.assertEqual(check()["cells"], 13)
+
+
+class ExecutionPages(unittest.TestCase):
+    def test_production_uses_interval_and_director_numbering(self):
+        from production_video import read_production_pages, CLEAN_GRID_RULES
+        from test_p11_panel_delivery_files import page_pair, PAGE_COUNTS
+        for count in PAGE_COUNTS:
+            with self.subTest(count=count):
+                text, pages, ids = page_pair(SID, count, first=8, instructions=" ".join(CLEAN_GRID_RULES))
+                def read(source, refs=ids):
+                    return read_production_pages(source, pages, refs, segment_id=SID, revision="v1",
+                                                 frame_ratio="9:16", first_cell=8)
+                self.assertEqual(len(read(text)), (count+11)//12)
+                for bad in (text.replace(SID, "SEG000002"), text.replace("#FFFFFF", ""),
+                            text.replace("第8格", "第1格")):
+                    with self.assertRaises(Error):
+                        read(bad)
+                with self.assertRaises(Error):
+                    read(text, ["other"]+ids[1:])
+                self.assertIn("第8格", read(text)[0])
+
+    def test_canvas_does_not_change_frame_or_restart_previs(self):
+        from production_video import read_production_pages, CLEAN_GRID_RULES
+        from test_p11_panel_delivery_files import page_pair
+        for ratio in ("16:9", "9:16", "4:3", "3:4", "21:9"):
+            settings = dict(first_cell=13, revision="v1", frame_ratio="9:16", canvas_ratio=ratio)
+            pair = page_pair(SID, 1, first=13, ratios={1:"7:3" if ratio == "21:9" else ratio},
+                             instructions=" ".join(CLEAN_GRID_RULES))
+            prompts = read_production_pages(*pair, segment_id=SID, **settings)
+            self.assertIn("成片9:16", prompts[0])
+            text, pages, ids = page_pair(SID, 1, first=13, ratios={1:"7:3" if ratio == "21:9" else ratio},
+                draw=lambda i, action: "〔镜1 中景〕主体位置：甲在左；朝向：右；视线：前方；动作："+action+"；机位：侧面；光源：西窗。")
+            panel = dict(panel_id=ids[0], panel_number=13, page_number=1, local_shot_number=1,
+                         shot_ref="s1", shot_size="中景")
+            body = (f"## {SID}｜廊下\n本段要验什么：谁持信？\n风险提示：镜1手被遮挡。\n预演提示词：\n"
+                    + text + "看图先查三点：镜1甲在左；镜1信在右手；镜1光从西来。")
+            result = validate_previs_document(body, dict(panels=[panel], pages=pages), SID,
+                                              [dict(size="中景")], [dict(shot_ref="s1")], page_context=settings)
+            self.assertEqual(result, dict(pages=1, cells=1))
+
+    def test_final_pages_against_shot_lines(self):
+        from test_p11_panel_delivery_files import page_pair, PAGE_COUNTS
+        intro = f"## {SID}｜廊下\n本段要验什么：谁持信？\n风险提示：镜1手被遮挡。\n预演提示词：\n"
+        checks = "看图先查三点：镜1甲在左；镜1信在右手；镜1光从西来。"
+
+        def draw(i, action):
+            return f"〔镜{i} 中景〕主体位置：甲在左；朝向：右；视线：前方；动作：{action}；机位：侧面；光源：西窗。"
+
+        for count in PAGE_COUNTS:
+            with self.subTest(count=count):
+                text, pages, ids = page_pair(SID, count, draw=draw)
+                panels = [dict(panel_id=key, panel_number=i, page_number=(i-1)//12+1,
+                               local_shot_number=i, shot_ref=f"s{i}", shot_size="中景")
+                          for i, key in enumerate(ids, 1)]
+                payload = dict(panels=panels, pages=pages)
+                context = dict(frame_ratio="9:16", revision="v1")
+                def read(body, data=payload, settings=context):
+                    return validate_previs_document(intro+body+checks, data, SID, [{"size":"中景"}]*count,
+                                                    [dict(shot_ref=p["shot_ref"]) for p in panels],
+                                                    page_context=settings)
+                self.assertEqual(read(text), dict(pages=len(pages), cells=count))
+                with self.assertRaises(Error):
+                    read(text, dict(panels=panels))
+                with self.assertRaises(Error):
+                    read(text, settings=None)
+                with self.assertRaises(Error):
+                    read(text.replace("视线：", ""))
+                if count == 10:
+                    old = text.replace("逐行4/4/2", "2×5")
+                    with self.assertRaises(Error):
+                        read(old)
+                    legacy = [dict(p) for p in panels]
+                    for panel in legacy:
+                        del panel["panel_id"]
+                    self.assertEqual(read(old, dict(panels=legacy), None)["cells"], 10)
+                    with self.assertRaises(Error):
+                        read(text, dict(panels=legacy), None)
+                self.assertEqual(read(text)["cells"], count)
