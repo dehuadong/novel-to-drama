@@ -14,7 +14,7 @@ director_segments_v1 按 storyboard-director/references/p0-production-contract.m
 
 从 task 返回的 adapter_selection.capabilities 读取统一模型注册记录中的模型及版本、reference_types、max_reference_counts、max_duration_seconds、max_total_references、max_text_characters 及字段证据。registered 表示存在对应注册记录，不等于全部字段已确认；unspecified 表示没有引用，unregistered 表示有引用但没有对应记录。缺少有效引用或未注册时 task 返回 NEEDS_DECISION；未知能力不猜测，不得按模型登记顺序代选。新增能力事实必须有对应证据并维护在统一注册表，不复制进项目配置。
 
-有效的 default_execution_path 与项目授权相符时直接沿用，不要求重选。缺引用先查项目决定，未注册回登记处，冲突回原决定核实。只有确需用户决定时才询问。下表由 storyboard-director 的 model_capabilities 生成。vendor_published 为厂商公布，derived sum 为分类求和，user_confirmed 为用户确认，user_provided_unverified 为用户提供、未独立核验。日期是相应字段的记录日。表与登记不符时停止使用错表，核准登记后重生成、重跑匹配。
+仅旧契约的有效 default_execution_path 与项目授权相符时直接沿用，不要求重选。缺引用先查项目决定，未注册回登记处，冲突回原决定核实。只有确需用户决定时才询问。下表由 storyboard-director 的 model_capabilities 生成。vendor_published 为厂商公布，derived sum 为分类求和，user_confirmed 为用户确认，user_provided_unverified 为用户提供、未独立核验。日期是相应字段的记录日。表与登记不符时停止使用错表，核准登记后重生成、重跑匹配。
 
 |模型键与名称|参考类型|分类上限（份）|综合（份）|单段（秒 / 毫秒）|完整正文（字符）|
 |---|---|---|---|---|---|

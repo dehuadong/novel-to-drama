@@ -492,7 +492,7 @@ class BoardPlanTests(unittest.TestCase):
         t.state["artifacts"].append(video)
         heading = plan["titles"][sid]
         header = (t.root/video["path"]).read_text().split("## "+sid)[0].replace("N2D-P12-T05",tid)
-        header = header.replace("video-prompt-template.md#N2D-P12-M05","generation-segment-planning.md#N2D-P12-M02")
+        header = header.replace("video-prompt-template.md#N2D-P12-M05","segment-continuity-and-editing.md#N2D-P12-M06")
         doc = header+"\n## "+heading+"\n仅执行映射草稿 [0,26000)\n"
 
         def put(**changes):
@@ -502,7 +502,13 @@ class BoardPlanTests(unittest.TestCase):
             t.save()
 
         put()
-        self.assertEqual(run(tid)["status"],"OBJECTS_CHECKED")
+        self.assertIn("TASK_RESOURCE_MISMATCH",str(run(tid)["failures"]))
+        job["context"] = dict(execution_boundary=True,unit="SC000002")
+        self.assertIn("INVALID_TASK_CONTEXT",str(run(tid)["failures"]))
+        job["context"] = dict(execution_boundary=True)
+        verified = run(tid,save=True)
+        self.assertEqual(verified["context"]["unit"],uid)
+        self.assertIn("n2d-p12-m06",[m["id"] for m in verified["methods"]])
         for change in [dict(execution_order=2),dict(plan_revision="exec-stale")]:
             put(**change)
             self.assertEqual(run(tid)["status"],"FAIL")

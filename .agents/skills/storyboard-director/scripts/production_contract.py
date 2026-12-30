@@ -609,6 +609,11 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             result["context"] = dict(result["context"], storyboard_artifact=boards["panel_methods"])
             request = dict(request, context=result["context"])
         elif tid == "N2D-P12-T01" and director_contract(data):
+            # Method provenance replays the saved context without the CLI selector.
+            if result["context"].get("unit",uid) != uid:
+                raise Error("INVALID_TASK_CONTEXT","unit")
+            result["context"] = dict(result["context"],unit=uid)
+            request = dict(request,context=result["context"])
             from production_resources import resolve_execution_model
             selection = resolve_execution_model(data,state["decisions"],state,wl,unit=uid,
                                                 explicit_key=result["context"].get("model_adapter"))
