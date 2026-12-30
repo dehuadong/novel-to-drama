@@ -166,6 +166,8 @@ def episode_project(case, *, partial=False):
     decisions = state["decisions"][:-1]
     preview = init.state.initialize(project, cfg, decisions=decisions)
     init.state.initialize(project, cfg, True, decisions=decisions, preview_id=preview["preview_id"])
+    # Replay the archived configuration, including its historical model and board decisions.
+    save(project, cfg)
     args = project, WL, UNITS[0]
     audit.initialize(*args, True, audit.initialize(*args)["preview_id"])
     for item in state["artifacts"]:
@@ -185,6 +187,40 @@ class AuditTests(unittest.TestCase):
         self.root = self.path.parent
         self.line = self.root/"交付"/WL
         self.first, self.second = [self.line/"分集登记"/(u+".md") for u in UNITS]
+
+    def test_authorized_switch_rechecks_sources_before_replacing_any_file(self):
+        from production_records import publish_pairs, _migration_config, _migration_windows
+        from production_state import authorize_accepted_changes
+        state = read(self.root / "production-state.json")
+        config = read(self.path)
+        candidate = dict(config, production_spec=dict(config["production_spec"],
+                                                       planning_contract="director_segments_v1"))
+        before = {p:p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        self.assertEqual(len(_migration_windows(self.root, state["artifacts"])), 2)
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            save(stage / self.path.name, candidate)
+            with self.assertRaisesRegex(Error, "P11"):
+                publish_pairs(self.path, state, stage, True, migrate=True)
+            phases = [dict(p, revision="recompiled") if p["phase"] >= "P11"
+                      and p["lifecycle"] == "accepted" else p for p in state["phases"]]
+            updated = dict(state, phases=phases, decisions=list(state["decisions"]))
+            with self.assertRaises(Error):
+                authorize_accepted_changes(state, updated)
+            for old, new in zip(state["phases"], phases):
+                if old != new:
+                    phase = old["phase"]
+                    updated["decisions"].append(user_decision("open"+phase, "reopen_"+phase,
+                        dict(phase=phase, **{"from":old, "to":new}), dict(project="demo", phase=phase)))
+            authorize_accepted_changes(state, updated)
+            self.assertEqual(_migration_config(config, state, updated, candidate), candidate)
+            with self.assertRaises(Error):
+                _migration_config(config, state, updated, dict(candidate, production_project_id="other"))
+            # Reopening without a rebuilt register cannot release the historical pairs.
+            with self.assertRaises(Error) as error:
+                publish_pairs(self.path, updated, stage, True, migrate=True)
+            self.assertEqual(error.exception.code, "BOARD_PLAN_UNKNOWN", error.exception)
+        self.assertEqual(before, {p:p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
 
     def open_unit(self, uid):
         args = self.path, WL, uid

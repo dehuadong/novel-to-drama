@@ -5,7 +5,15 @@
 
 仅使用 Python 标准库，要求 Python 3.10+，无需安装第三方依赖。
 
+## 已验收旧项目授权重编
+
+先按原配置只读运行 project query、context 和 affected，核原授权、源镜时窗、续接许可、旧板与免板、声音及交付引用。旧段号仅供定位。未经授权只读。获准后用原有暂存发布流程，保持项目、工作线、剧本及源镜顺序、时长、相位不变。保留原决定，为每个受影响的已验收阶段增加与原版和目标版精确对应的用户 reopen 决定。先核 P11 人工预演、专项和导演段，再由 P12 确认模型与模式，按相同源时窗重建执行、接线和预演，复跑声音和终审。
+
+在项目外的暂存根准备新版 production-project.json、变更配对文件及同版交付立项包、总索引、共用登记与分集回放。配置仅更换规划契约及模型引用。用 update-state --config FILE --input STATE --staging-dir STAGE --migrate-planning 预检。核源时窗、受影响阶段与独立总审，确认后同参数加 --apply 重验并整体切换。旧生产板和 manual_previs 退出有效集合，保留历史文件。失败保留原配置、有效登记和返回位置，按首错补正再验，不逐文件覆盖。
+
 ## 独立入口
+
+init 新建自动写入 director_segments_v1。P11 在无视频模型时可独立交付，先核专项选择再复核全场，最后按 N2D-P11-T06 定段。进入 N2D-P12-T01 须核同版用户明确确认的视频模型和模式，默认候选不等于确认。
 
 以下命令使用实际技能安装目录（将 <SKILLS_DIR> 替换为实际目录），无需从技能仓库根目录运行，FILE、INPUT均替换为实际路径，配置为制作根下 production-project.json，状态为 production-state.json。
 
@@ -50,7 +58,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" video-check --co
 
 无配置的 `task N2D-P11-T04` 必须通过 `--decisions DECISIONS_JSON` 提供决策数组（或 `{decisions:[...]}`），仅 `--context` 的布尔值不是确认证据。编译与检查的 `--config`、`--workline` 必须成对提供，生成段 scope 必须属于该项目及工作线。只在本次内存输入中继承模型，再作容量与正文检查。独立任务和独立生成段保留显式 model_adapter、segment.model_key 接口。
 
-三入口共用 adapter_selection 的 key、status 与 sources。项目 confirmed 或旧默认引用核 decision_id。受控默认引用核 policy_ref 和 authorization_id，来源为 project_default_execution_path。详见 N2D-VIDEO-MODEL-REFERENCE。不重复选模。相同显式来源并列，不同返回 VIDEO_MODEL_CONFLICT。任务返回注册能力，编译及检查只带来源和容量结果。按 scope 和 input_versions.project_config_sha256 复核，不覆盖配置。
+旧契约只读核对时，三入口共用 adapter_selection 的 key、status 与 sources。项目 confirmed 或旧默认引用核 decision_id。受控默认引用核 policy_ref 和 authorization_id，来源为 project_default_execution_path。详见 N2D-VIDEO-MODEL-REFERENCE。不重复选模。相同显式来源并列，不同返回 VIDEO_MODEL_CONFLICT。任务返回注册能力，编译及检查只带来源和容量结果。按 scope 和 input_versions.project_config_sha256 复核，不覆盖配置。
 
 独立显式参数只供局部核查，不能替代项目授权或阶段签收。task 可返回未满足项供修正，容量 unknown/partial/not_evaluated 均不得投喂。复核原记录后重跑同片段 compile video、video-check 和阶段 check。
 
@@ -109,7 +117,7 @@ readiness.scope 标识项目、阶段、工作线与阶段修订，resume 记录
 
 任何新写成 accepted 的阶段都先按真实登记记录重算门禁：`update-state` 用候选状态重跑该阶段检查及其已 accepted 上游，staged publish 在临时发布副本中重跑同一入口；任何非 PASS 检查返回 `ACCEPTANCE_GATE_FAILED` 且不写状态。`state.decisions` 每条记录必须有 decision_id、key、value、scope、source=user、evidence、带时区的 decided_at 与 revision；同作用域同键按 decided_at 取最新（制作规格逐字段，同刻冲突待核），值变为空/`withdrawn` 即撤回。`video_model`、`scope/production_requirements/authorization` 与 `storyboard_artifact` 都从这些记录取值；证据字段不能由默认、推测或“继续”代填。
 
-`storyboard_artifact` 旧布尔 false 仅免生产板，不免终稿人工预演。明确关闭两板用同一 value 对象 `{storyboard_artifact:false, final_previs:false}`。单板选择、逐段例外及专项 selections 分别核授权范围和版本。启用时在对象中记 `storyboard_artifact:true`、`basis`（`user_confirmed` 或 `user_delegated`）和非空 `selections`，每项记录 selection_kind 和 scope_refs 中的 kind、id。未指定 final_previs 时仍须终稿预演。每个已登记分类型面板的 `panel_coverage.decision_ref` 必须等于该 decision_id，`basis` 必须等于已确认 basis，专项范围须逐项匹配。生产板从场稿完整源镜推导应交格，实际组板从视频执行计划推导，逐格复验正文，剧情格逐场核销，不能只交所选子集。决策 scope 可含 `revision`；它与当前 P11 阶段 revision 不符，或同 key 出现更晚的撤回记录时，旧确认失效。
+仅历史登记：`storyboard_artifact` 旧布尔 false 仅免生产板，不免终稿人工预演。明确关闭两板用同一 value 对象 `{storyboard_artifact:false, final_previs:false}`。单板选择、逐段例外及专项 selections 分别核授权范围和版本。启用时在对象中记 `storyboard_artifact:true`、`basis`（`user_confirmed` 或 `user_delegated`）和非空 `selections`，每项记录 selection_kind 和 scope_refs 中的 kind、id。未指定 final_previs 时仍须终稿预演。每个已登记分类型面板的 `panel_coverage.decision_ref` 必须等于该 decision_id，`basis` 必须等于已确认 basis，专项范围须逐项匹配。生产板从场稿完整源镜推导应交格，实际组板从视频执行计划推导，逐格复验正文，剧情格逐场核销，不能只交所选子集。决策 scope 可含 `revision`；它与当前 P11 阶段 revision 不符，或同 key 出现更晚的撤回记录时，旧确认失效。
 
 ### 分集建档
 

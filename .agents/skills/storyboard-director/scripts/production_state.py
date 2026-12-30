@@ -91,6 +91,8 @@ def inside(root, value):
 def config(path, data):
     path = Path(path).absolute()
     schema(data, "project")
+    from production_decisions import director_contract
+    director_contract(data)
     root = (path.parent / data["production_root"]).resolve()
     if path != root / "production-project.json" or path.is_symlink():
         raise Error("CONFIG_LOCATION", str(path))
@@ -211,6 +213,7 @@ def initialize(path, data, apply=False, *, decisions=None, preview_id=None):
     # Do not carry retired planning fields into a new project or change the caller's object.
     if isinstance(data, dict) and isinstance(data.get("production_spec"), dict):
         spec = {k: v for k, v in data["production_spec"].items() if k in ("video_model", "planning_contract") or k not in NON_CREATIVE}
+        spec.setdefault("planning_contract", "director_segments_v1")
         if spec.get("medium") == "live-action":
             spec["medium"] = "live_action"
         data = dict(data, production_spec=spec)
@@ -772,6 +775,7 @@ def main(argv=None):
         if name == "update-state":
             cmd.add_argument("--complete-spec", action="store_true")
             cmd.add_argument("--staging-dir")
+            cmd.add_argument("--migrate-planning", action="store_true")
             cmd.add_argument("--horizontal-action", choices=("start", "checkpoint", "pause", "repair", "resume", "complete"))
     resource_command = sub.add_parser("resource")
     resource_command.add_argument("id")
@@ -787,6 +791,8 @@ def main(argv=None):
             print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
             return 0
         path = Path(args.config).absolute()
+        if getattr(args, "migrate_planning", False) and (not args.staging_dir or args.complete_spec):
+            raise Error("INVALID_ARGUMENTS", "--migrate-planning requires staged pairs")
         if args.operation == "init":
             decisions = read(args.decisions) if args.decisions is not None else None
             if args.decisions is not None and not isinstance(decisions, list):
@@ -808,7 +814,7 @@ def main(argv=None):
                 if args.horizontal_action:
                     raise Error("INVALID_ARGUMENTS", "staged publish and horizontal transition must be separate")
                 from production_records import publish_pairs
-                result = publish_pairs(path, read(args.input), args.staging_dir, args.apply)
+                result = publish_pairs(path, read(args.input), args.staging_dir, args.apply, migrate=args.migrate_planning)
             elif args.operation == "update-state":
                 with lock(path):
                     old = checked_state(data, read(state_path), root)

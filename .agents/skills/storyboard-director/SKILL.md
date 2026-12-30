@@ -32,7 +32,7 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 ### N2D-P0B-T02：确认制作范围、规格与授权
 
-先查 production_spec.planning_contract。director_segments_v1 下，P11 文字分镜后按场交导演人工预演，专项仅到 P11 再问。P12 生产板与终稿预演为默认交付。P0-B 不问三板、专项、预算或模型，不代填决定。保留项目、剧本、画幅、表现、风格与场景方案确认。以下两板选择和到期点只适用旧契约。
+新建由 init 固定 production_spec.planning_contract 为 director_segments_v1。恢复先按登记版本分流，旧决定仅供原稿只读复核。director_segments_v1 下，P11 文字分镜后按场交导演人工预演，专项仅到 P11 再问。P12 生产板与终稿预演为默认交付。P0-B 不问三板、专项、预算或模型，不代填决定。保留项目、剧本、画幅、表现、风格与场景方案确认。以下两板选择和到期点只适用旧契约。
 
 旧契约启用分镜时分别推荐两板。生产板按全场源镜与相位推导应交格，逐场核剧情格。按镜头在真实生成段中的出现关系组板，默认逐段对照同版投喂终稿做人工预演。
 
@@ -66,11 +66,13 @@ director_segments_v1 按场交导演人工预演，整单元只读复核后由 s
 
 ## P10—P14 阶段路由
 
+按请求对象、目的及交付权限分流。给这一场分段或重排导演段，交 storyboard-development/SKILL.md#N2D-P11-T06；给已定段适配视频模型，交 shot-prompt-design/SKILL.md#N2D-P12-T01 核用户确认。只看这一招的动作预演，交 storyboard-development/SKILL.md#N2D-P11-T04，仅选所指动作；只诊断招式受力则按横向专业直达。混合请求先补缺失的镜相位、专项与整场复核，再定导演段，最后按已确认模型逐段组板。只读请求不触发重编。
+
 | 阶段 | 专业技能/责任方 | 入口 | 主要交付 |
 |---|---|---|---|
 | P10 | `visual-asset-prompt-design` | `N2D-ENTRY-P10` | 风格、人物身份、场景、道具及静态特效供分镜和视频引用 |
 | P11 | `storyboard-development`（唯一整场协调）+ `director-narrative-design`（横向叙事专业） | `N2D-ENTRY-P11` / `N2D-ENTRY-P11-DIR` | 整合专业成果，交付节拍、源镜、表演、切点、连续状态、续接许可、新版人工预演与导演生成段，旧版按决定交生产板 |
-| P12 | `shot-prompt-design` | `N2D-ENTRY-P12` | 按冻结段与续接许可排执行区间、模型时间轴、素材接线和段内同步对白与声音，交视频提示词及终稿人工预演 |
+| P12 | `shot-prompt-design` | `N2D-ENTRY-P12` | 按冻结段与续接许可排执行区间、生产故事板、模型时间轴、素材接线和段内同步对白与声音，交视频提示词及终稿人工预演 |
 | P13 | `audio-editing-design` | `N2D-ENTRY-P13` | 固定声线与声音身份供分镜和视频提前使用，按实际段设计后期配音、环境、拟音、音乐、声桥和混音 |
 | P14 | `ai-production-prompt-development` | `N2D-ENTRY-P14` | 只做覆盖、连续性、展开、冲突和交付审查，复核九项依据和六节交付，提交候选结论 |
 

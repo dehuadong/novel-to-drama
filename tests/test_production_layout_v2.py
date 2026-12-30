@@ -207,6 +207,25 @@ class LayoutTests(unittest.TestCase):
         state=json.loads(self.state.read_text());state["artifacts"]=artifacts;dump(self.input,state)
         args=["update-state","--config",self.config,"--input",self.input,"--staging-dir",self.staging]
         return self.run_cli(*args,*(["--apply"] if apply else []),expected=expected)
+    def test_planning_generations_are_not_interchangeable(self):
+        from production_records import check_planning_record
+        from production_state import Error, config
+        active = json.loads(self.config.read_text())
+        self.assertEqual(active["production_spec"]["planning_contract"], "director_segments_v1")
+        for marker in ("", "director_segments_v2", None):
+            with self.assertRaises(Error):
+                config(self.config, dict(active, production_spec={"planning_contract": marker}))
+        for historical in ({"source_intents": []}, {"segment_plan": []}):
+            check_planning_record(self.cfg, "storyboard", historical, "scene")
+        for cfg, kind, payload in (
+                (self.cfg, "storyboard", {"planning_contract": "director_segments_v1"}),
+                (active, "storyboard", {"segment_plan": []}),
+                (active, "generation_segment", {"ordered_spans": []}),
+                (self.cfg, "generation_segment", {"director_segment_ref": {}})):
+            with self.assertRaises(Error) as raised:
+                check_planning_record(cfg, kind, payload, "scene")
+            self.assertEqual(raised.exception.code, "BOARD_PLAN_MISMATCH")
+
     def test_trajectory_draft_without_fabricated_shots(self):
         from production_compile import compile_registered
         from production_records import validate_state_pairs

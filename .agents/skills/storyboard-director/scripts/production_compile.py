@@ -489,6 +489,8 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
              "storyboard": {"storyboard"}, "video": {"generation_segment"},
              "audio": {"soundscape", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"},
              "package": {"delivery_manifest"}}
+    from production_records import check_planning_record
+    check_planning_record(data, row["kind"], row["payload"], record)
     if row["kind"] not in kinds[kind]:
         raise ConfigError("COMPILE_KIND_MISMATCH", record)
     if kind == "video":
