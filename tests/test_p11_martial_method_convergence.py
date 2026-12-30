@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MARTIAL = ROOT / "standalone-skills" / "martial-combat-design"
+MARTIAL = ROOT / ".agents/skills" / "martial-combat-design"
 BARE_MODULE = re.compile(r"(?<![A-Za-z0-9_-])M[0-9]{2}(?![A-Za-z0-9_-])")
 
 

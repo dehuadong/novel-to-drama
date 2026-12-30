@@ -5,7 +5,7 @@ from anchor_utils import has_anchor
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / ".agents" / "skills"
-FANTASY = ROOT / "standalone-skills" / "fantasy-combat-design"
+FANTASY = ROOT / ".agents/skills" / "fantasy-combat-design"
 sys_path = SKILLS / "storyboard-director" / "scripts"
 import sys
 sys.path.insert(0, str(sys_path))
@@ -87,7 +87,7 @@ class FantasyMethodConvergenceTests(unittest.TestCase):
         for resource_id, (relative_path, anchor) in expected.items():
             with self.subTest(resource=resource_id):
                 self.assertNotIn(resource_id, registry)
-                source = (ROOT / "standalone-skills" / relative_path).read_text(encoding="utf-8")
+                source = (ROOT / ".agents/skills" / relative_path).read_text(encoding="utf-8")
                 self.assertTrue(has_anchor(source, anchor))
 
     def test_specialist_resources_keep_distinct_mechanism_space_battle_asset_and_review_roles(self):
