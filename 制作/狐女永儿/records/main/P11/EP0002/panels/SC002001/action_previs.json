@@ -1,0 +1,330 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-SC002001-action-previs",
+  "workline": "main",
+  "phase": "P11",
+  "kind": "storyboard_panels",
+  "revision": "1",
+  "document": {
+    "path": "P11-storyboards/main/EP0002/panels/SC002001/action_previs.md",
+    "sha256": "874266de8ad0d05b3b7bfb5c9f9a64c055d8a2466acf6d7b470cccca257ed459"
+  },
+  "records": [
+    {
+      "id": "HNY-SC002001-action-previs-COV",
+      "kind": "panel_coverage",
+      "locator": {
+        "heading": "SC002001｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002001",
+          "record_id": "SC002001",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "scope_refs": [
+          {
+            "kind": "phase",
+            "id": "SC002001-SH0003-A"
+          },
+          {
+            "kind": "phase",
+            "id": "SC002001-SH0003-B"
+          },
+          {
+            "kind": "phase",
+            "id": "SC002001-SH0003-C"
+          },
+          {
+            "kind": "phase",
+            "id": "SC002001-SH0005-A"
+          },
+          {
+            "kind": "phase",
+            "id": "SC002001-SH0005-B"
+          },
+          {
+            "kind": "phase",
+            "id": "SC002001-SH0005-C"
+          }
+        ],
+        "basis": "user_confirmed",
+        "pages": [
+          {
+            "page": 1,
+            "first_cell": 1,
+            "last_cell": 6,
+            "row_counts": [
+              3,
+              3
+            ],
+            "panels": [
+              "HNY-SC002001-action-previs-001",
+              "HNY-SC002001-action-previs-002",
+              "HNY-SC002001-action-previs-003",
+              "HNY-SC002001-action-previs-004",
+              "HNY-SC002001-action-previs-005",
+              "HNY-SC002001-action-previs-006"
+            ],
+            "revision": "1",
+            "canvas_ratio": "16:9",
+            "frame_ratio": "16:9",
+            "locator": {
+              "heading": "SC002001｜action_previs｜第01页",
+              "block": 1
+            }
+          }
+        ],
+        "decision_ref": "EX-SC002001"
+      }
+    },
+    {
+      "id": "HNY-SC002001-action-previs-001",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002001｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002001",
+          "record_id": "SC002001",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC002001-action-previs-001",
+        "cell": 1,
+        "page": 1,
+        "shot_ref": "SC002001-SH0003",
+        "phase_refs": [
+          "SC002001-SH0003-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC002001-SH0003-A"
+          }
+        ],
+        "key_ms": 500,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清等一拍",
+        "shot_size": "特写",
+        "beat_ref": "SC002001-SH0003-B1"
+      }
+    },
+    {
+      "id": "HNY-SC002001-action-previs-002",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002001｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002001",
+          "record_id": "SC002001",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC002001-action-previs-002",
+        "cell": 2,
+        "page": 1,
+        "shot_ref": "SC002001-SH0003",
+        "phase_refs": [
+          "SC002001-SH0003-B"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC002001-SH0003-B"
+          }
+        ],
+        "key_ms": 1500,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清等一拍",
+        "shot_size": "特写",
+        "beat_ref": "SC002001-SH0003-B1"
+      }
+    },
+    {
+      "id": "HNY-SC002001-action-previs-003",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002001｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002001",
+          "record_id": "SC002001",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC002001-action-previs-003",
+        "cell": 3,
+        "page": 1,
+        "shot_ref": "SC002001-SH0003",
+        "phase_refs": [
+          "SC002001-SH0003-C"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC002001-SH0003-C"
+          }
+        ],
+        "key_ms": 2500,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清等一拍",
+        "shot_size": "特写",
+        "beat_ref": "SC002001-SH0003-B1"
+      }
+    },
+    {
+      "id": "HNY-SC002001-action-previs-004",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002001｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002001",
+          "record_id": "SC002001",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC002001-action-previs-004",
+        "cell": 4,
+        "page": 1,
+        "shot_ref": "SC002001-SH0005",
+        "phase_refs": [
+          "SC002001-SH0005-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC002001-SH0005-A"
+          }
+        ],
+        "key_ms": 733,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清肩膝两处同时离草",
+        "shot_size": "中景",
+        "beat_ref": "SC002001-SH0005-B1"
+      }
+    },
+    {
+      "id": "HNY-SC002001-action-previs-005",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002001｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002001",
+          "record_id": "SC002001",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC002001-action-previs-005",
+        "cell": 5,
+        "page": 1,
+        "shot_ref": "SC002001-SH0005",
+        "phase_refs": [
+          "SC002001-SH0005-B"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC002001-SH0005-B"
+          }
+        ],
+        "key_ms": 2199,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清肩膝两处同时离草",
+        "shot_size": "中景",
+        "beat_ref": "SC002001-SH0005-B1"
+      }
+    },
+    {
+      "id": "HNY-SC002001-action-previs-006",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002001｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002001",
+          "record_id": "SC002001",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC002001-action-previs-006",
+        "cell": 6,
+        "page": 1,
+        "shot_ref": "SC002001-SH0005",
+        "phase_refs": [
+          "SC002001-SH0005-C"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC002001-SH0005-C"
+          }
+        ],
+        "key_ms": 3666,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清肩膝两处同时离草",
+        "shot_size": "中景",
+        "beat_ref": "SC002001-SH0005-B1"
+      }
+    }
+  ]
+}

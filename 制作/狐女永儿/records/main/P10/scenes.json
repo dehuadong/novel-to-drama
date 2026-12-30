@@ -1,0 +1,1518 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-SCENES",
+  "workline": "main",
+  "phase": "P10",
+  "kind": "asset_supplement",
+  "revision": "2",
+  "document": {
+    "path": "P10-assets/main/scenes.md",
+    "sha256": "a794b7dcfabb98a4cc737dbb3e45bfe8ed72ee88d1916b025f8ab2f8a5dc2bb5"
+  },
+  "records": [
+    {
+      "id": "L01",
+      "kind": "asset",
+      "locator": {
+        "heading": "永兴山道",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "L01",
+        "asset_name": "永兴山道",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "reference_roles": [
+          "场景外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0001"
+        ]
+      }
+    },
+    {
+      "id": "IMG-001",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图1｜永兴山道｜黄昏母版",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L01",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "L01",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L01",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "永兴山道的黄昏母版"
+        ],
+        "usage_units": [
+          "EP0001"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "geometry_revision": "1",
+        "geometry_anchors": [
+          "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+          "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+        ],
+        "environment": "outdoor"
+      }
+    },
+    {
+      "id": "IMG-002",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图2｜永兴山道｜黄昏五视图",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L01",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-001",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "L01",
+        "category": "scenes",
+        "template_id": "SCENE-5",
+        "creation_mode": "derivative",
+        "source_refs": [
+          {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-001",
+            "revision": "2"
+          }
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L01",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "继承地标、数量及材料，排除原机位，按新视点重算遮挡"
+        ],
+        "usage_units": [
+          "EP0001"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "geometry_revision": "1"
+      }
+    },
+    {
+      "id": "IMG-003",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图3｜永兴山道｜黑风前夜色",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L01",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-001",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "L01",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "creation_mode": "derivative",
+        "source_refs": [
+          {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-001",
+            "revision": "2"
+          }
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L01",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "继承空间和固定陈设，排除旧时段照明与影子"
+        ],
+        "usage_units": [
+          "EP0001"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "geometry_revision": "1"
+      }
+    },
+    {
+      "id": "L02",
+      "kind": "asset",
+      "locator": {
+        "heading": "幽宫门前",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "L02",
+        "asset_name": "幽宫门前",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "reference_roles": [
+          "场景外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0001"
+        ]
+      }
+    },
+    {
+      "id": "IMG-004",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图4｜幽宫门前｜紫灯夜阶母版",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L02",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "L02",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L02",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "幽宫门前的紫灯夜阶母版"
+        ],
+        "usage_units": [
+          "EP0001"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "geometry_revision": "1",
+        "geometry_anchors": [
+          "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+          "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+        ],
+        "environment": "outdoor"
+      }
+    },
+    {
+      "id": "IMG-005",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图5｜幽宫门前｜紫灯夜阶五视图",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L02",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-004",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "L02",
+        "category": "scenes",
+        "template_id": "SCENE-5",
+        "creation_mode": "derivative",
+        "source_refs": [
+          {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-004",
+            "revision": "2"
+          }
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L02",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "继承地标、数量及材料，排除原机位，按新视点重算遮挡"
+        ],
+        "usage_units": [
+          "EP0001"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "geometry_revision": "1"
+      }
+    },
+    {
+      "id": "L03",
+      "kind": "asset",
+      "locator": {
+        "heading": "淑景园外景",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "L03",
+        "asset_name": "淑景园外景",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "reference_roles": [
+          "场景外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0001",
+          "EP0002",
+          "EP0003"
+        ]
+      }
+    },
+    {
+      "id": "IMG-006",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图6｜淑景园外景｜月夜母版",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L03",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "L03",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L03",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "淑景园外景的月夜母版"
+        ],
+        "usage_units": [
+          "EP0001",
+          "EP0002",
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "geometry_revision": "1",
+        "geometry_anchors": [
+          "庭院南北长，南墙正中园门，北侧书房与后房相邻，西为书房南门，东为后房南门",
+          "西南一座小亭，东侧一丛假山，中央草地东缘有一块扁平卧石，北廊连通两扇房门，后房门至园门留直视空隙"
+        ],
+        "environment": "outdoor"
+      }
+    },
+    {
+      "id": "IMG-007",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图7｜淑景园外景｜月夜五视图",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L03",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-006",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "L03",
+        "category": "scenes",
+        "template_id": "SCENE-5",
+        "creation_mode": "derivative",
+        "source_refs": [
+          {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-006",
+            "revision": "2"
+          }
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L03",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "继承地标、数量及材料，排除原机位，按新视点重算遮挡"
+        ],
+        "usage_units": [
+          "EP0001",
+          "EP0002",
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "geometry_revision": "1"
+      }
+    },
+    {
+      "id": "L04",
+      "kind": "asset",
+      "locator": {
+        "heading": "园中书房",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "L04",
+        "asset_name": "园中书房",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "reference_roles": [
+          "场景外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0002",
+          "EP0003"
+        ]
+      }
+    },
+    {
+      "id": "IMG-008",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图8｜园中书房｜书房夜灯母版",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L04",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "L04",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L04",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "园中书房的书房夜灯母版"
+        ],
+        "usage_units": [
+          "EP0002",
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "geometry_revision": "1",
+        "geometry_anchors": [
+          "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+          "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+        ],
+        "environment": "indoor"
+      }
+    },
+    {
+      "id": "IMG-009",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图9｜园中书房｜书房夜灯五视图",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L04",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-008",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "L04",
+        "category": "scenes",
+        "template_id": "SCENE-5",
+        "creation_mode": "derivative",
+        "source_refs": [
+          {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-008",
+            "revision": "2"
+          }
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L04",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "继承地标、数量及材料，排除原机位，按新视点重算遮挡"
+        ],
+        "usage_units": [
+          "EP0002",
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "geometry_revision": "1"
+      }
+    },
+    {
+      "id": "IMG-010",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图10｜园中书房｜清晨窗外高墙",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L04",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-008",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "L04",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "creation_mode": "derivative",
+        "source_refs": [
+          {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-008",
+            "revision": "2"
+          }
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L04",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "继承空间和固定陈设，排除旧时段照明与影子"
+        ],
+        "usage_units": [
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "geometry_revision": "1"
+      }
+    },
+    {
+      "id": "IMG-011",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图11｜园中书房｜日间会客",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L04",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-008",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "L04",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "creation_mode": "derivative",
+        "source_refs": [
+          {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-008",
+            "revision": "2"
+          }
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L04",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "继承空间和固定陈设，排除旧时段照明与影子"
+        ],
+        "usage_units": [
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "geometry_revision": "1"
+      }
+    },
+    {
+      "id": "L05",
+      "kind": "asset",
+      "locator": {
+        "heading": "后房",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "L05",
+        "asset_name": "后房",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "reference_roles": [
+          "场景外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0002",
+          "EP0003"
+        ]
+      }
+    },
+    {
+      "id": "IMG-012",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图12｜后房｜留灯夜间母版",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L05",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "L05",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L05",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "后房的留灯夜间母版"
+        ],
+        "usage_units": [
+          "EP0002",
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "geometry_revision": "1",
+        "geometry_anchors": [
+          "面南窄间，南门半掩，西墙南端开通书房的侧门，东墙一扇小格窗",
+          "北墙下一张东西向矮榻，榻头靠东，东端外一只矮几置一盏小灯，榻前至南门空出纵深"
+        ],
+        "environment": "indoor"
+      }
+    },
+    {
+      "id": "IMG-013",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图13｜后房｜留灯夜间五视图",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L05",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-012",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "L05",
+        "category": "scenes",
+        "template_id": "SCENE-5",
+        "creation_mode": "derivative",
+        "source_refs": [
+          {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-012",
+            "revision": "2"
+          }
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L05",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "继承地标、数量及材料，排除原机位，按新视点重算遮挡"
+        ],
+        "usage_units": [
+          "EP0002",
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "geometry_revision": "1"
+      }
+    },
+    {
+      "id": "IMG-014",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图14｜后房｜清晨门缝",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L05",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-012",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "L05",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "creation_mode": "derivative",
+        "source_refs": [
+          {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-012",
+            "revision": "2"
+          }
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L05",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "继承空间和固定陈设，排除旧时段照明与影子"
+        ],
+        "usage_units": [
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "geometry_revision": "1"
+      }
+    },
+    {
+      "id": "L06",
+      "kind": "asset",
+      "locator": {
+        "heading": "雷府厅堂",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "L06",
+        "asset_name": "雷府厅堂",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "reference_roles": [
+          "场景外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0003"
+        ]
+      }
+    },
+    {
+      "id": "IMG-015",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图15｜雷府厅堂｜日间母版",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L06",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "L06",
+        "category": "scenes",
+        "template_id": "SCENE-MASTER",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "L06",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "雷府厅堂的日间母版"
+        ],
+        "usage_units": [
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "geometry_revision": "1"
+      }
+    }
+  ]
+}

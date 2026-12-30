@@ -1,0 +1,330 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-SC001004-action-previs",
+  "workline": "main",
+  "phase": "P11",
+  "kind": "storyboard_panels",
+  "revision": "1",
+  "document": {
+    "path": "P11-storyboards/main/EP0001/panels/SC001004/action_previs.md",
+    "sha256": "931574e282cf3104672a9c74b600a854dba1ebef4e665718f7ef6952e97f2bae"
+  },
+  "records": [
+    {
+      "id": "HNY-SC001004-action-previs-COV",
+      "kind": "panel_coverage",
+      "locator": {
+        "heading": "SC001004｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001004",
+          "record_id": "SC001004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "scope_refs": [
+          {
+            "kind": "phase",
+            "id": "SC001004-SH0004-A"
+          },
+          {
+            "kind": "phase",
+            "id": "SC001004-SH0004-B"
+          },
+          {
+            "kind": "phase",
+            "id": "SC001004-SH0004-C"
+          },
+          {
+            "kind": "phase",
+            "id": "SC001004-SH0006-A"
+          },
+          {
+            "kind": "phase",
+            "id": "SC001004-SH0006-B"
+          },
+          {
+            "kind": "phase",
+            "id": "SC001004-SH0006-C"
+          }
+        ],
+        "basis": "user_confirmed",
+        "pages": [
+          {
+            "page": 1,
+            "first_cell": 1,
+            "last_cell": 6,
+            "row_counts": [
+              3,
+              3
+            ],
+            "panels": [
+              "HNY-SC001004-action-previs-001",
+              "HNY-SC001004-action-previs-002",
+              "HNY-SC001004-action-previs-003",
+              "HNY-SC001004-action-previs-004",
+              "HNY-SC001004-action-previs-005",
+              "HNY-SC001004-action-previs-006"
+            ],
+            "revision": "1",
+            "canvas_ratio": "16:9",
+            "frame_ratio": "16:9",
+            "locator": {
+              "heading": "SC001004｜action_previs｜第01页",
+              "block": 1
+            }
+          }
+        ],
+        "decision_ref": "EX-SC001004"
+      }
+    },
+    {
+      "id": "HNY-SC001004-action-previs-001",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC001004｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001004",
+          "record_id": "SC001004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC001004-action-previs-001",
+        "cell": 1,
+        "page": 1,
+        "shot_ref": "SC001004-SH0004",
+        "phase_refs": [
+          "SC001004-SH0004-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC001004-SH0004-A"
+          }
+        ],
+        "key_ms": 583,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清前臂回兜包",
+        "shot_size": "中景",
+        "beat_ref": "SC001004-SH0004-B1"
+      }
+    },
+    {
+      "id": "HNY-SC001004-action-previs-002",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC001004｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001004",
+          "record_id": "SC001004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC001004-action-previs-002",
+        "cell": 2,
+        "page": 1,
+        "shot_ref": "SC001004-SH0004",
+        "phase_refs": [
+          "SC001004-SH0004-B"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC001004-SH0004-B"
+          }
+        ],
+        "key_ms": 1749,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清前臂回兜包",
+        "shot_size": "中景",
+        "beat_ref": "SC001004-SH0004-B1"
+      }
+    },
+    {
+      "id": "HNY-SC001004-action-previs-003",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC001004｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001004",
+          "record_id": "SC001004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC001004-action-previs-003",
+        "cell": 3,
+        "page": 1,
+        "shot_ref": "SC001004-SH0004",
+        "phase_refs": [
+          "SC001004-SH0004-C"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC001004-SH0004-C"
+          }
+        ],
+        "key_ms": 2916,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清前臂回兜包",
+        "shot_size": "中景",
+        "beat_ref": "SC001004-SH0004-B1"
+      }
+    },
+    {
+      "id": "HNY-SC001004-action-previs-004",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC001004｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001004",
+          "record_id": "SC001004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC001004-action-previs-004",
+        "cell": 4,
+        "page": 1,
+        "shot_ref": "SC001004-SH0006",
+        "phase_refs": [
+          "SC001004-SH0006-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC001004-SH0006-A"
+          }
+        ],
+        "key_ms": 500,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清反弹止住才用右肘支起",
+        "shot_size": "中景",
+        "beat_ref": "SC001004-SH0006-B1"
+      }
+    },
+    {
+      "id": "HNY-SC001004-action-previs-005",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC001004｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001004",
+          "record_id": "SC001004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC001004-action-previs-005",
+        "cell": 5,
+        "page": 1,
+        "shot_ref": "SC001004-SH0006",
+        "phase_refs": [
+          "SC001004-SH0006-B"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC001004-SH0006-B"
+          }
+        ],
+        "key_ms": 1500,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清反弹止住才用右肘支起",
+        "shot_size": "中景",
+        "beat_ref": "SC001004-SH0006-B1"
+      }
+    },
+    {
+      "id": "HNY-SC001004-action-previs-006",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC001004｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001004",
+          "record_id": "SC001004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC001004-action-previs-006",
+        "cell": 6,
+        "page": 1,
+        "shot_ref": "SC001004-SH0006",
+        "phase_refs": [
+          "SC001004-SH0006-C"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC001004-SH0006-C"
+          }
+        ],
+        "key_ms": 2500,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清反弹止住才用右肘支起",
+        "shot_size": "中景",
+        "beat_ref": "SC001004-SH0006-B1"
+      }
+    }
+  ]
+}

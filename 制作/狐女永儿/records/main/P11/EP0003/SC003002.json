@@ -1,0 +1,2165 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-SC003002",
+  "workline": "main",
+  "phase": "P11",
+  "kind": "storyboard",
+  "revision": "1",
+  "document": {
+    "path": "P11-storyboards/main/EP0003/SC003002.md",
+    "sha256": "58d4a9e4f60f5be185638dc6d055fea863b698142073023ab72b2a8be62cce94"
+  },
+  "records": [
+    {
+      "id": "SC003002",
+      "kind": "storyboard",
+      "locator": {
+        "heading": "SC003002｜茶递不出去",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-009",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-010",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "IMG-018",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "IMG-019",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-RECURRING-SUPPORTING",
+          "record_id": "IMG-021",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "IMG-031",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "IMG-033",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-WHITE-BLOCKS",
+          "record_id": "IMG-064",
+          "revision": "3"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-VOICES",
+          "record_id": "VOICE-C01",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-VOICES",
+          "record_id": "VOICE-C03",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "scene_id": "SC003002",
+        "unit": "EP0003",
+        "ordered_shots": [
+          {
+            "shot_id": "SC003002-SH0001",
+            "duration_budget_ms": 2500,
+            "phase_ids": [
+              "SC003002-SH0001-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003002-SH0001-A",
+                "start_ms": 0,
+                "end_ms": 2500,
+                "action": "张鸾听脚步把原来露出的纸角拢回袖中，女未察觉"
+              }
+            ],
+            "locator": {
+              "heading": "SC003002-SH0001｜镜头 01",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "中景",
+              "equivalent_focal_mm": 50,
+              "angle": "平视",
+              "movement": "横移",
+              "purpose": "女未察觉"
+            },
+            "sound_refs": [],
+            "speech": [],
+            "present": [
+              "媚儿",
+              "张鸾"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "盏进框",
+            "entry_white_ref": {
+              "scope": {
+                "project": "hny-60",
+                "workline": "main"
+              },
+              "artifact_id": "HNY-WHITE-BLOCKS",
+              "record_id": "IMG-064",
+              "revision": "3"
+            },
+            "blocking_entry": {
+              "state_key": "SC003002-SH0001",
+              "geometry_anchors": [
+                "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+              ],
+              "base_white_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-WHITE-BLOCKS",
+                "record_id": "IMG-041",
+                "revision": "3"
+              },
+              "prop_refs": [
+                {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-PROPS",
+                  "record_id": "IMG-031",
+                  "revision": "2"
+                },
+                {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-PROPS",
+                  "record_id": "IMG-033",
+                  "revision": "2"
+                }
+              ],
+              "prop_positions": [
+                {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-031",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-RECURRING-SUPPORTING",
+                    "record_id": "C03",
+                    "revision": "2"
+                  },
+                  "position": "袖口露角",
+                  "hand": "左袖"
+                },
+                {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-033",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "position": "腹前",
+                  "hand": "双手"
+                }
+              ],
+              "occupants": [
+                {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "marker_color": "蓝色",
+                  "location_anchors": [
+                    "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                    "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+                  ],
+                  "pose": "东侧门入内",
+                  "position": "东侧门入内",
+                  "facing": "西北",
+                  "head_facing": "案后",
+                  "gaze_target": "案后",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-033",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-RECURRING-SUPPORTING",
+                    "record_id": "C03",
+                    "revision": "2"
+                  },
+                  "marker_color": "绿色",
+                  "location_anchors": [
+                    "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                    "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+                  ],
+                  "pose": "北案后坐",
+                  "position": "北案后坐",
+                  "facing": "南",
+                  "head_facing": "露出的折角",
+                  "gaze_target": "露出的折角",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-031",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                }
+              ],
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-008",
+                "revision": "2"
+              },
+              "total_count": 2,
+              "region_counts": {
+                "主区": 2
+              }
+            }
+          },
+          {
+            "shot_id": "SC003002-SH0002",
+            "duration_budget_ms": 5400,
+            "phase_ids": [
+              "SC003002-SH0002-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003002-SH0002-A",
+                "start_ms": 0,
+                "end_ms": 5400,
+                "action": "媚儿站定问路，提到打听便微微前倾"
+              }
+            ],
+            "locator": {
+              "heading": "SC003002-SH0002｜镜头 02",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "中景",
+              "equivalent_focal_mm": 55,
+              "angle": "平视",
+              "movement": "固定",
+              "purpose": "提到打听便微微前倾"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 5147,
+                "quote": "叔父，永兴来的客商都在哪儿落脚？我想去打听打听。",
+                "spoken_text": "叔父，永兴来的客商都在哪儿落脚？我想去打听打听。",
+                "stress": "客商",
+                "reaction": "媚儿站定问路，提到打听便微微前倾",
+                "speaker": "媚儿",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C01",
+                  "revision": "1"
+                },
+                "source_line": 237
+              }
+            ],
+            "present": [
+              "媚儿",
+              "张鸾"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "留给对方"
+          },
+          {
+            "shot_id": "SC003002-SH0003",
+            "duration_budget_ms": 2600,
+            "phase_ids": [
+              "SC003002-SH0003-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003002-SH0003-A",
+                "start_ms": 0,
+                "end_ms": 2600,
+                "action": "张鸾只反问认路，媚儿立刻接气"
+              }
+            ],
+            "locator": {
+              "heading": "SC003002-SH0003｜镜头 03",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "近景",
+              "equivalent_focal_mm": 70,
+              "angle": "平视",
+              "movement": "固定",
+              "purpose": "媚儿立刻接气"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 2350,
+                "quote": "你初来东京，认得路么？",
+                "spoken_text": "你初来东京，认得路么？",
+                "stress": "认得",
+                "reaction": "张鸾只反问认路，媚儿立刻接气",
+                "speaker": "张鸾",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C03",
+                  "revision": "1"
+                },
+                "source_line": 239
+              }
+            ],
+            "present": [
+              "媚儿",
+              "张鸾"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "快切"
+          },
+          {
+            "shot_id": "SC003002-SH0004",
+            "duration_budget_ms": 1700,
+            "phase_ids": [
+              "SC003002-SH0004-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003002-SH0004-A",
+                "start_ms": 0,
+                "end_ms": 1700,
+                "action": "媚儿答得快，等他起身"
+              }
+            ],
+            "locator": {
+              "heading": "SC003002-SH0004｜镜头 04",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "近景",
+              "equivalent_focal_mm": 65,
+              "angle": "平视",
+              "movement": "缓推",
+              "purpose": "等他起身"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 1332,
+                "quote": "您带我去呀。",
+                "spoken_text": "您带我去呀。",
+                "stress": "带",
+                "reaction": "媚儿答得快，等他起身",
+                "speaker": "媚儿",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C01",
+                  "revision": "1"
+                },
+                "source_line": 241
+              }
+            ],
+            "present": [
+              "媚儿",
+              "张鸾"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": true,
+            "cut_basis": "坐者未动"
+          },
+          {
+            "shot_id": "SC003002-SH0005",
+            "duration_budget_ms": 3700,
+            "phase_ids": [
+              "SC003002-SH0005-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003002-SH0005-A",
+                "start_ms": 0,
+                "end_ms": 3700,
+                "action": "张鸾偏头指向园外，媚儿的笑收住"
+              }
+            ],
+            "locator": {
+              "heading": "SC003002-SH0005｜镜头 05",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "中景",
+              "equivalent_focal_mm": 45,
+              "angle": "平视",
+              "movement": "固定",
+              "purpose": "媚儿的笑收住"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 3462,
+                "quote": "这是雷太尉的园子，出入须他点头。",
+                "spoken_text": "这是雷太尉的园子，出入须他点头。",
+                "stress": "点头",
+                "reaction": "张鸾偏头指向园外，媚儿的笑收住",
+                "speaker": "张鸾",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C03",
+                  "revision": "1"
+                },
+                "source_line": 243
+              }
+            ],
+            "present": [
+              "媚儿",
+              "张鸾"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "回手"
+          },
+          {
+            "shot_id": "SC003002-SH0006",
+            "duration_budget_ms": 2800,
+            "phase_ids": [
+              "SC003002-SH0006-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003002-SH0006-A",
+                "start_ms": 0,
+                "end_ms": 2800,
+                "action": "媚儿再送半掌，张鸾双手却往衣领去"
+              }
+            ],
+            "locator": {
+              "heading": "SC003002-SH0006｜镜头 06",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "近景",
+              "equivalent_focal_mm": 65,
+              "angle": "侧视",
+              "movement": "横移",
+              "purpose": "张鸾双手却往衣领去"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 2443,
+                "quote": "那您帮我跟太尉说一声？",
+                "spoken_text": "那您帮我跟太尉说一声？",
+                "stress": "帮",
+                "reaction": "媚儿再送半掌，张鸾双手却往衣领去",
+                "speaker": "媚儿",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C01",
+                  "revision": "1"
+                },
+                "source_line": 247
+              }
+            ],
+            "present": [
+              "媚儿",
+              "张鸾"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "跟起身"
+          },
+          {
+            "shot_id": "SC003002-SH0007",
+            "duration_budget_ms": 3500,
+            "phase_ids": [
+              "SC003002-SH0007-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003002-SH0007-A",
+                "start_ms": 0,
+                "end_ms": 3500,
+                "action": "张鸾整袍绕开茶盏，媚儿转肩拦一句"
+              }
+            ],
+            "locator": {
+              "heading": "SC003002-SH0007｜镜头 07",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "中景",
+              "equivalent_focal_mm": 40,
+              "angle": "低机位",
+              "movement": "上升",
+              "purpose": "媚儿转肩拦一句"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 2795,
+                "quote": "宫里选妃，我正要去见太尉。",
+                "spoken_text": "宫里选妃，我正要去见太尉。",
+                "stress": "选妃",
+                "reaction": "张鸾整袍绕开茶盏，媚儿转肩拦一句",
+                "speaker": "张鸾",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C03",
+                  "revision": "1"
+                },
+                "source_line": 251
+              }
+            ],
+            "present": [
+              "媚儿",
+              "张鸾"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": true,
+            "cut_basis": "转肩切"
+          },
+          {
+            "shot_id": "SC003002-SH0008",
+            "duration_budget_ms": 3200,
+            "phase_ids": [
+              "SC003002-SH0008-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003002-SH0008-A",
+                "start_ms": 0,
+                "end_ms": 3200,
+                "action": "媚儿拔高半音，眼看他要越过自己"
+              }
+            ],
+            "locator": {
+              "heading": "SC003002-SH0008｜镜头 08",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "近景",
+              "equivalent_focal_mm": 70,
+              "angle": "平视",
+              "movement": "横摇",
+              "purpose": "眼看他要越过自己"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 2887,
+                "quote": "您昨晚可是答应帮我找娘的！",
+                "spoken_text": "您昨晚可是答应帮我找娘的！",
+                "stress": "答应",
+                "reaction": "媚儿拔高半音，眼看他要越过自己",
+                "speaker": "媚儿",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C01",
+                  "revision": "1"
+                },
+                "source_line": 253
+              }
+            ],
+            "present": [
+              "媚儿",
+              "张鸾"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "切背"
+          },
+          {
+            "shot_id": "SC003002-SH0009",
+            "duration_budget_ms": 2200,
+            "phase_ids": [
+              "SC003002-SH0009-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003002-SH0009-A",
+                "start_ms": 0,
+                "end_ms": 2200,
+                "action": "张鸾边摆手边走完最后几个字，没回头"
+              }
+            ],
+            "locator": {
+              "heading": "SC003002-SH0009｜镜头 09",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "全景",
+              "equivalent_focal_mm": 35,
+              "angle": "背向",
+              "movement": "跟拍",
+              "purpose": "没回头"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 1554,
+                "quote": "等我回来再说。",
+                "spoken_text": "等我回来再说。",
+                "stress": "回来",
+                "reaction": "张鸾边摆手边走完最后几个字，没回头",
+                "speaker": "张鸾",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C03",
+                  "revision": "1"
+                },
+                "source_line": 255
+              }
+            ],
+            "present": [
+              "媚儿",
+              "张鸾"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "人出框"
+          },
+          {
+            "shot_id": "SC003002-SH0010",
+            "duration_budget_ms": 4100,
+            "phase_ids": [
+              "SC003002-SH0010-A",
+              "SC003002-SH0010-B",
+              "SC003002-SH0010-C"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003002-SH0010-A",
+                "start_ms": 0,
+                "end_ms": 1366,
+                "action": "双手端茶停案东"
+              },
+              {
+                "phase_ref": "SC003002-SH0010-B",
+                "start_ms": 1366,
+                "end_ms": 2733,
+                "action": "盏底贴案，指腹松开"
+              },
+              {
+                "phase_ref": "SC003002-SH0010-C",
+                "start_ms": 2733,
+                "end_ms": 4100,
+                "action": "双手离盏，目光移向窗外"
+              }
+            ],
+            "locator": {
+              "heading": "SC003002-SH0010｜镜头 10",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "中景",
+              "equivalent_focal_mm": 55,
+              "angle": "平视",
+              "movement": "横摇",
+              "purpose": "只看见高墙一角"
+            },
+            "sound_refs": [],
+            "speech": [],
+            "present": [
+              "媚儿"
+            ],
+            "protected": [
+              {
+                "start_ms": 0,
+                "end_ms": 4100
+              }
+            ],
+            "resume_ms": [],
+            "cut_after": true,
+            "cut_basis": "硬切厅堂"
+          }
+        ],
+        "entry_state": {
+          "state_key": "SC003002-SH0001",
+          "geometry_anchors": [
+            "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+            "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+          ],
+          "base_white_ref": {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-WHITE-BLOCKS",
+            "record_id": "IMG-041",
+            "revision": "3"
+          },
+          "prop_refs": [
+            {
+              "scope": {
+                "project": "hny-60",
+                "workline": "main"
+              },
+              "artifact_id": "HNY-PROPS",
+              "record_id": "IMG-031",
+              "revision": "2"
+            },
+            {
+              "scope": {
+                "project": "hny-60",
+                "workline": "main"
+              },
+              "artifact_id": "HNY-PROPS",
+              "record_id": "IMG-033",
+              "revision": "2"
+            }
+          ],
+          "prop_positions": [
+            {
+              "prop_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-PROPS",
+                "record_id": "IMG-031",
+                "revision": "2"
+              },
+              "holder_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-RECURRING-SUPPORTING",
+                "record_id": "C03",
+                "revision": "2"
+              },
+              "position": "袖口露角",
+              "hand": "左袖"
+            },
+            {
+              "prop_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-PROPS",
+                "record_id": "IMG-033",
+                "revision": "2"
+              },
+              "holder_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-PROTAGONISTS",
+                "record_id": "C01",
+                "revision": "2"
+              },
+              "position": "腹前",
+              "hand": "双手"
+            }
+          ],
+          "occupants": [
+            {
+              "identity_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-PROTAGONISTS",
+                "record_id": "C01",
+                "revision": "2"
+              },
+              "marker_color": "蓝色",
+              "location_anchors": [
+                "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+              ],
+              "pose": "东侧门入内",
+              "position": "东侧门入内",
+              "facing": "西北",
+              "head_facing": "案后",
+              "gaze_target": "案后",
+              "held_prop_refs": [
+                {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-PROPS",
+                  "record_id": "IMG-033",
+                  "revision": "2"
+                }
+              ],
+              "region": "主区"
+            },
+            {
+              "identity_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-RECURRING-SUPPORTING",
+                "record_id": "C03",
+                "revision": "2"
+              },
+              "marker_color": "绿色",
+              "location_anchors": [
+                "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+              ],
+              "pose": "北案后坐",
+              "position": "北案后坐",
+              "facing": "南",
+              "head_facing": "露出的折角",
+              "gaze_target": "露出的折角",
+              "held_prop_refs": [
+                {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-PROPS",
+                  "record_id": "IMG-031",
+                  "revision": "2"
+                }
+              ],
+              "region": "主区"
+            }
+          ],
+          "scene_ref": {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-008",
+            "revision": "2"
+          },
+          "total_count": 2,
+          "region_counts": {
+            "主区": 2
+          }
+        },
+        "exit_state": {
+          "description": "茶落案东端，女望墙，张带文书离开"
+        },
+        "state_events": [],
+        "blocking_resets": [],
+        "continuity_notes": [
+          {
+            "from": "蓝色媚儿在东侧门入内，身体向西北，头眼朝案后。绿色张鸾在北案后坐，身体向南，头眼朝露出的折角。求封文书在张鸾左袖袖口露角，园中茶盏在媚儿双手腹前。",
+            "to": "张鸾听脚步把原来露出的纸角拢回袖中，女未察觉"
+          },
+          {
+            "from": "张鸾听脚步把原来露出的纸角拢回袖中，女未察觉",
+            "to": "媚儿站定问路，提到打听便微微前倾"
+          },
+          {
+            "from": "媚儿站定问路，提到打听便微微前倾",
+            "to": "张鸾只反问认路，媚儿立刻接气"
+          },
+          {
+            "from": "张鸾只反问认路，媚儿立刻接气",
+            "to": "媚儿答得快，等他起身"
+          },
+          {
+            "from": "媚儿答得快，等他起身",
+            "to": "张鸾偏头指向园外，媚儿的笑收住"
+          },
+          {
+            "from": "张鸾偏头指向园外，媚儿的笑收住",
+            "to": "媚儿再送半掌，张鸾双手却往衣领去"
+          },
+          {
+            "from": "媚儿再送半掌，张鸾双手却往衣领去",
+            "to": "张鸾整袍绕开茶盏，媚儿转肩拦一句"
+          },
+          {
+            "from": "张鸾整袍绕开茶盏，媚儿转肩拦一句",
+            "to": "媚儿拔高半音，眼看他要越过自己"
+          },
+          {
+            "from": "媚儿拔高半音，眼看他要越过自己",
+            "to": "张鸾边摆手边走完最后几个字，没回头"
+          },
+          {
+            "from": "张鸾边摆手边走完最后几个字，没回头",
+            "to": "茶落案东端，女望墙，张带文书离开"
+          }
+        ],
+        "beats": [
+          {
+            "id": "SC003002-SH0001-B1",
+            "shot_ref": "SC003002-SH0001",
+            "description": "女未察觉"
+          },
+          {
+            "id": "SC003002-SH0002-B1",
+            "shot_ref": "SC003002-SH0002",
+            "description": "提到打听便微微前倾"
+          },
+          {
+            "id": "SC003002-SH0003-B1",
+            "shot_ref": "SC003002-SH0003",
+            "description": "媚儿立刻接气"
+          },
+          {
+            "id": "SC003002-SH0004-B1",
+            "shot_ref": "SC003002-SH0004",
+            "description": "等他起身"
+          },
+          {
+            "id": "SC003002-SH0005-B1",
+            "shot_ref": "SC003002-SH0005",
+            "description": "媚儿的笑收住"
+          },
+          {
+            "id": "SC003002-SH0006-B1",
+            "shot_ref": "SC003002-SH0006",
+            "description": "张鸾双手却往衣领去"
+          },
+          {
+            "id": "SC003002-SH0007-B1",
+            "shot_ref": "SC003002-SH0007",
+            "description": "媚儿转肩拦一句"
+          },
+          {
+            "id": "SC003002-SH0008-B1",
+            "shot_ref": "SC003002-SH0008",
+            "description": "眼看他要越过自己"
+          },
+          {
+            "id": "SC003002-SH0009-B1",
+            "shot_ref": "SC003002-SH0009",
+            "description": "没回头"
+          },
+          {
+            "id": "SC003002-SH0010-B1",
+            "shot_ref": "SC003002-SH0010",
+            "description": "只看见高墙一角"
+          }
+        ],
+        "style_ref": {
+          "id": "52",
+          "version": "1",
+          "branch": "live_action",
+          "status": "confirmed",
+          "confirmation_source": "确认，采用52号风格卡 v1 作为《狐女永儿》全剧视觉基准，继续执行前三集 P10 制作。"
+        },
+        "white_block_check": {
+          "scene_id": "SC003002",
+          "trigger_codes": [
+            "WB03"
+          ],
+          "required": true,
+          "evidence_locator": "三集十二场 / EP03-SC002",
+          "decision_id": "D-scene_scheme",
+          "scene_scheme": "separate",
+          "geometry_revision": "1",
+          "selection_basis": "SC003002-SH0001 蓝色媚儿在东侧门入内，身体向西北，头眼朝案后。绿色张鸾在北案后坐，身体向南，头眼朝露出的折角。求封文书在张鸾左袖袖口露角，园中茶盏在媚儿双手腹前。",
+          "scene_ref": {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-009",
+            "revision": "2"
+          },
+          "entry_white_ref": {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-WHITE-BLOCKS",
+            "record_id": "IMG-064",
+            "revision": "3"
+          }
+        },
+        "source_intents": {
+          "视角": {
+            "field": "叙事任务",
+            "shot_ref": "SC003002-SH0001",
+            "reason": "让观众先看清他藏的东西，再看清她递的东西",
+            "excerpt": "让观众看清女未察觉"
+          },
+          "轴线": {
+            "field": "构图",
+            "shot_ref": "SC003002-SH0001",
+            "reason": "让观众先看清他藏的东西，再看清她递的东西",
+            "excerpt": "女从东门端盏，案后张左袖露折角。书房南偏东看案，张左女右，门走左后"
+          },
+          "核心动机": {
+            "field": "摄影",
+            "shot_ref": "SC003002-SH0006",
+            "reason": "媚儿再送半掌，张鸾双手却往衣领去",
+            "excerpt": "近景 · 65mm · 侧视 · 横移，落在张鸾双手却往衣领去"
+          },
+          "声画节奏": {
+            "field": "声音",
+            "shot_ref": "SC003002-SH0010",
+            "reason": "媚儿站住低看冷茶，放下后抬眼，只看见高墙一角",
+            "excerpt": "落盏后静"
+          },
+          "段缝": {
+            "field": "剪辑",
+            "shot_ref": "SC003002-SH0010",
+            "reason": "媚儿站住低看冷茶，放下后抬眼，只看见高墙一角",
+            "excerpt": "硬切厅堂"
+          }
+        },
+        "director_segments": [
+          {
+            "id": "SEG000002",
+            "order": 2,
+            "unit_interval": [
+              14000,
+              26200
+            ],
+            "cost_ms": 12200,
+            "ordered_spans": [
+              {
+                "span_id": "SP1",
+                "shot_ref": "SC003002-SH0001",
+                "start_ms": 0,
+                "end_ms": 2500,
+                "phase_refs": [
+                  "SC003002-SH0001-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP2",
+                "shot_ref": "SC003002-SH0002",
+                "start_ms": 0,
+                "end_ms": 5400,
+                "phase_refs": [
+                  "SC003002-SH0002-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP3",
+                "shot_ref": "SC003002-SH0003",
+                "start_ms": 0,
+                "end_ms": 2600,
+                "phase_refs": [
+                  "SC003002-SH0003-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP4",
+                "shot_ref": "SC003002-SH0004",
+                "start_ms": 0,
+                "end_ms": 1700,
+                "phase_refs": [
+                  "SC003002-SH0004-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              }
+            ],
+            "entry": {
+              "scene_id": "SC003002",
+              "instances": {
+                "C01": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "marker_color": "蓝色",
+                  "location_anchors": [
+                    "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                    "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+                  ],
+                  "pose": "东侧门入内",
+                  "position": "东侧门入内",
+                  "facing": "西北",
+                  "head_facing": "案后",
+                  "gaze_target": "案后",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-033",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "C03": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-RECURRING-SUPPORTING",
+                    "record_id": "C03",
+                    "revision": "2"
+                  },
+                  "marker_color": "绿色",
+                  "location_anchors": [
+                    "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                    "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+                  ],
+                  "pose": "北案后坐",
+                  "position": "北案后坐",
+                  "facing": "南",
+                  "head_facing": "露出的折角",
+                  "gaze_target": "露出的折角",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-031",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-031": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-031",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-RECURRING-SUPPORTING",
+                    "record_id": "C03",
+                    "revision": "2"
+                  },
+                  "position": "袖口露角",
+                  "hand": "左袖"
+                },
+                "IMG-033": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-033",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "position": "腹前",
+                  "hand": "双手"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-008",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+              ]
+            },
+            "exit": {
+              "scene_id": "SC003002",
+              "instances": {
+                "C01": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "marker_color": "蓝色",
+                  "location_anchors": [
+                    "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                    "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+                  ],
+                  "pose": "东侧门入内",
+                  "position": "东侧门入内",
+                  "facing": "西北",
+                  "head_facing": "案后",
+                  "gaze_target": "案后",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-033",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "C03": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-RECURRING-SUPPORTING",
+                    "record_id": "C03",
+                    "revision": "2"
+                  },
+                  "marker_color": "绿色",
+                  "location_anchors": [
+                    "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                    "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+                  ],
+                  "pose": "北案后坐",
+                  "position": "北案后坐",
+                  "facing": "南",
+                  "head_facing": "露出的折角",
+                  "gaze_target": "露出的折角",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-031",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-031": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-031",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-RECURRING-SUPPORTING",
+                    "record_id": "C03",
+                    "revision": "2"
+                  },
+                  "position": "袖口露角",
+                  "hand": "左袖"
+                },
+                "IMG-033": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-033",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "position": "腹前",
+                  "hand": "双手"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-008",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+              ]
+            },
+            "handoff": {
+              "from_segment": "SEG000001",
+              "at_ms": 14000,
+              "mode": "换场",
+              "evidence": null,
+              "source": {
+                "field": "剪辑",
+                "shot_ref": "SC003002-SH0010",
+                "reason": "媚儿站住低看冷茶，放下后抬眼，只看见高墙一角",
+                "excerpt": "硬切厅堂"
+              }
+            },
+            "review": {
+              "reason": "坐者未动",
+              "inherit": "女从东门端盏，案后张左袖露折角。书房南偏东看案，张左女右，门走左后",
+              "change": "媚儿答得快，等他起身",
+              "interface": "女双手往上一托。书房南偏东看案，张左女右，门走左后",
+              "risk": "复核瓷轻碰指与末动作先后"
+            }
+          },
+          {
+            "id": "SEG000003",
+            "order": 3,
+            "unit_interval": [
+              26200,
+              36200
+            ],
+            "cost_ms": 10000,
+            "ordered_spans": [
+              {
+                "span_id": "SP1",
+                "shot_ref": "SC003002-SH0005",
+                "start_ms": 0,
+                "end_ms": 3700,
+                "phase_refs": [
+                  "SC003002-SH0005-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP2",
+                "shot_ref": "SC003002-SH0006",
+                "start_ms": 0,
+                "end_ms": 2800,
+                "phase_refs": [
+                  "SC003002-SH0006-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP3",
+                "shot_ref": "SC003002-SH0007",
+                "start_ms": 0,
+                "end_ms": 3500,
+                "phase_refs": [
+                  "SC003002-SH0007-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              }
+            ],
+            "entry": {
+              "scene_id": "SC003002",
+              "instances": {
+                "C01": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "marker_color": "蓝色",
+                  "location_anchors": [
+                    "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                    "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+                  ],
+                  "pose": "东侧门入内",
+                  "position": "东侧门入内",
+                  "facing": "西北",
+                  "head_facing": "案后",
+                  "gaze_target": "案后",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-033",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "C03": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-RECURRING-SUPPORTING",
+                    "record_id": "C03",
+                    "revision": "2"
+                  },
+                  "marker_color": "绿色",
+                  "location_anchors": [
+                    "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                    "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+                  ],
+                  "pose": "北案后坐",
+                  "position": "北案后坐",
+                  "facing": "南",
+                  "head_facing": "露出的折角",
+                  "gaze_target": "露出的折角",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-031",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-031": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-031",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-RECURRING-SUPPORTING",
+                    "record_id": "C03",
+                    "revision": "2"
+                  },
+                  "position": "袖口露角",
+                  "hand": "左袖"
+                },
+                "IMG-033": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-033",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "position": "腹前",
+                  "hand": "双手"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-008",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+              ]
+            },
+            "exit": {
+              "scene_id": "SC003002",
+              "instances": {
+                "C01": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "marker_color": "蓝色",
+                  "location_anchors": [
+                    "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                    "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+                  ],
+                  "pose": "东侧门入内",
+                  "position": "东侧门入内",
+                  "facing": "西北",
+                  "head_facing": "案后",
+                  "gaze_target": "案后",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-033",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "C03": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-RECURRING-SUPPORTING",
+                    "record_id": "C03",
+                    "revision": "2"
+                  },
+                  "marker_color": "绿色",
+                  "location_anchors": [
+                    "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                    "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+                  ],
+                  "pose": "北案后坐",
+                  "position": "北案后坐",
+                  "facing": "南",
+                  "head_facing": "露出的折角",
+                  "gaze_target": "露出的折角",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-031",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-031": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-031",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-RECURRING-SUPPORTING",
+                    "record_id": "C03",
+                    "revision": "2"
+                  },
+                  "position": "袖口露角",
+                  "hand": "左袖"
+                },
+                "IMG-033": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-033",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "position": "腹前",
+                  "hand": "双手"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-008",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+              ]
+            },
+            "handoff": {
+              "from_segment": "SEG000002",
+              "at_ms": 26200,
+              "mode": "镜末",
+              "evidence": null,
+              "source": {
+                "field": "剪辑",
+                "shot_ref": "SC003002-SH0010",
+                "reason": "媚儿站住低看冷茶，放下后抬眼，只看见高墙一角",
+                "excerpt": "硬切厅堂"
+              }
+            },
+            "review": {
+              "reason": "转肩切",
+              "inherit": "张在案后不动，女手悬着。书房南偏东看案，张左女右，门走左后",
+              "change": "张鸾整袍绕开茶盏，媚儿转肩拦一句",
+              "interface": "道人起立占左高，盏被留在低处。书房南偏东看案，张左女右，门走左后",
+              "risk": "复核袍摆响与末动作先后"
+            }
+          },
+          {
+            "id": "SEG000004",
+            "order": 4,
+            "unit_interval": [
+              36200,
+              45700
+            ],
+            "cost_ms": 9500,
+            "ordered_spans": [
+              {
+                "span_id": "SP1",
+                "shot_ref": "SC003002-SH0008",
+                "start_ms": 0,
+                "end_ms": 3200,
+                "phase_refs": [
+                  "SC003002-SH0008-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP2",
+                "shot_ref": "SC003002-SH0009",
+                "start_ms": 0,
+                "end_ms": 2200,
+                "phase_refs": [
+                  "SC003002-SH0009-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP3",
+                "shot_ref": "SC003002-SH0010",
+                "start_ms": 0,
+                "end_ms": 4100,
+                "phase_refs": [
+                  "SC003002-SH0010-A",
+                  "SC003002-SH0010-B",
+                  "SC003002-SH0010-C"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              }
+            ],
+            "entry": {
+              "scene_id": "SC003002",
+              "instances": {
+                "C01": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "marker_color": "蓝色",
+                  "location_anchors": [
+                    "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                    "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+                  ],
+                  "pose": "东侧门入内",
+                  "position": "东侧门入内",
+                  "facing": "西北",
+                  "head_facing": "案后",
+                  "gaze_target": "案后",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-033",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "C03": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-RECURRING-SUPPORTING",
+                    "record_id": "C03",
+                    "revision": "2"
+                  },
+                  "marker_color": "绿色",
+                  "location_anchors": [
+                    "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                    "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+                  ],
+                  "pose": "北案后坐",
+                  "position": "北案后坐",
+                  "facing": "南",
+                  "head_facing": "露出的折角",
+                  "gaze_target": "露出的折角",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-031",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-031": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-031",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-RECURRING-SUPPORTING",
+                    "record_id": "C03",
+                    "revision": "2"
+                  },
+                  "position": "袖口露角",
+                  "hand": "左袖"
+                },
+                "IMG-033": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-033",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "position": "腹前",
+                  "hand": "双手"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-008",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+              ]
+            },
+            "exit": {
+              "scene_id": "SC003002",
+              "instances": {
+                "C01": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "marker_color": "蓝色",
+                  "location_anchors": [
+                    "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                    "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+                  ],
+                  "pose": "东侧门入内",
+                  "position": "东侧门入内",
+                  "facing": "西北",
+                  "head_facing": "案后",
+                  "gaze_target": "案后",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-033",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "C03": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-RECURRING-SUPPORTING",
+                    "record_id": "C03",
+                    "revision": "2"
+                  },
+                  "marker_color": "绿色",
+                  "location_anchors": [
+                    "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                    "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+                  ],
+                  "pose": "北案后坐",
+                  "position": "北案后坐",
+                  "facing": "南",
+                  "head_facing": "露出的折角",
+                  "gaze_target": "露出的折角",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-031",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-031": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-031",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-RECURRING-SUPPORTING",
+                    "record_id": "C03",
+                    "revision": "2"
+                  },
+                  "position": "袖口露角",
+                  "hand": "左袖"
+                },
+                "IMG-033": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-033",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "position": "腹前",
+                  "hand": "双手"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-008",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "面南单间，南墙偏西开门，西墙一扇格窗，东墙靠南有通后房的侧门，北墙为主面",
+                "北侧书案后置一椅，案西端留一盏灯和笔架，东壁北半靠一张卧榻，榻南端紧邻一张小几，中央留三人通道"
+              ]
+            },
+            "handoff": {
+              "from_segment": "SEG000003",
+              "at_ms": 36200,
+              "mode": "镜末",
+              "evidence": null,
+              "source": {
+                "field": "剪辑",
+                "shot_ref": "SC003002-SH0010",
+                "reason": "媚儿站住低看冷茶，放下后抬眼，只看见高墙一角",
+                "excerpt": "硬切厅堂"
+              }
+            },
+            "review": {
+              "reason": "硬切厅堂",
+              "inherit": "女肩追左，双手仍捧盏。书房南偏东看案，张左女右，门走左后",
+              "change": "媚儿站住低看冷茶，放下后抬眼，只看见高墙一角",
+              "interface": "茶落案东端，女望墙，张带文书离开",
+              "risk": "复核落盏后静与末动作先后"
+            }
+          }
+        ],
+        "director_refs": [],
+        "planning_contract": "director_segments_v1",
+        "director_revision": "director-6d1d2fd1f69acf9de7a20c8029b7781a31ef2b3a8013eb3ad71609f80cf1333d",
+        "budget_ms": 30000
+      }
+    }
+  ]
+}

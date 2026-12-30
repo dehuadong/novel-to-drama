@@ -1,0 +1,93 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-STYLE",
+  "workline": "main",
+  "phase": "P10",
+  "kind": "style_baseline",
+  "revision": "1",
+  "document": {
+    "path": "P10-assets/main/style.md",
+    "sha256": "1913b5665b3362359c970b0a00791f22eb9b7e98b5fa93e2d10d4d33902b0dc4"
+  },
+  "records": [
+    {
+      "id": "STYLE-HNY",
+      "kind": "style",
+      "locator": {
+        "heading": "确认风格来源与适用媒介",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        }
+      ],
+      "data": {
+        "style_ref": {
+          "id": "52",
+          "version": "1",
+          "branch": "live_action",
+          "status": "confirmed",
+          "confirmation_source": "确认，采用52号风格卡 v1 作为《狐女永儿》全剧视觉基准，继续执行前三集 P10 制作。"
+        },
+        "confirmation": {
+          "status": "confirmed",
+          "basis": "user_confirmed_recommendation",
+          "source": "确认，采用52号风格卡 v1 作为《狐女永儿》全剧视觉基准，继续执行前三集 P10 制作。"
+        },
+        "slot_decisions": [
+          {
+            "candidate_slot": "imaging",
+            "decision": "视觉一，保留亮部纹理与暗部层次"
+          },
+          {
+            "candidate_slot": "form",
+            "decision": "视觉一，按年龄与骨相辨人，舍弃固定头身比"
+          },
+          {
+            "candidate_slot": "tone",
+            "decision": "视觉二，按光源分配明暗，舍弃固定光比"
+          },
+          {
+            "candidate_slot": "color",
+            "decision": "视觉三，区分冷暖，肤色不染青"
+          },
+          {
+            "candidate_slot": "atmosphere",
+            "decision": "视觉四，依剧本显尘，不加无据烽烟"
+          },
+          {
+            "candidate_slot": "optics",
+            "decision": "视觉五，利用横幅纵深，不预定焦段"
+          },
+          {
+            "candidate_slot": "materials",
+            "decision": "视觉六，材质依真实受光区分"
+          },
+          {
+            "candidate_slot": "vfx",
+            "decision": "视觉七，保留风的受力证据，舍弃无据火把"
+          },
+          {
+            "candidate_slot": "reference_roles",
+            "decision": "视觉八，分开参考职责"
+          },
+          {
+            "candidate_slot": "negative_constraints",
+            "decision": "视觉八，保护时代与身份"
+          },
+          {
+            "candidate_slot": "performance",
+            "decision": "表演一至四，按重心、停顿和视线分配运动，舍弃固定帧率与推移距离"
+          }
+        ]
+      }
+    }
+  ]
+}

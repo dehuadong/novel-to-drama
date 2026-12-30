@@ -1,0 +1,420 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-PROTAGONISTS",
+  "workline": "main",
+  "phase": "P10",
+  "kind": "asset_supplement",
+  "revision": "2",
+  "document": {
+    "path": "P10-assets/main/characters/protagonists.md",
+    "sha256": "20310dc067aba5f55a871c50f13a11cf681281557f7038ff6f4377df4e739277"
+  },
+  "records": [
+    {
+      "id": "C02",
+      "kind": "asset",
+      "locator": {
+        "heading": "圣姑",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "C02",
+        "asset_name": "圣姑",
+        "category": "protagonists",
+        "template_id": "CHAR-4",
+        "reference_roles": [
+          "主角外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0001"
+        ]
+      }
+    },
+    {
+      "id": "IMG-016",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图16｜圣姑｜山行四格身份母版",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "C02",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "C02",
+        "category": "protagonists",
+        "template_id": "CHAR-4",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "C02",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "圣姑的山行四格身份母版"
+        ],
+        "usage_units": [
+          "EP0001"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "identity_id": "C02"
+      }
+    },
+    {
+      "id": "IMG-017",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图17｜圣姑｜眉眼与手部八格",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "C02",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "IMG-016",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "C02",
+        "category": "protagonists",
+        "template_id": "CHAR-8",
+        "creation_mode": "base",
+        "source_refs": [
+          {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-PROTAGONISTS",
+            "record_id": "IMG-016",
+            "revision": "2"
+          }
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "C02",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "继承骨相、年龄、发型和衣装，不继承表情、姿势与旧排版"
+        ],
+        "usage_units": [
+          "EP0001"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "identity_id": "C02"
+      }
+    },
+    {
+      "id": "C01",
+      "kind": "asset",
+      "locator": {
+        "heading": "媚儿",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "C01",
+        "asset_name": "媚儿",
+        "category": "protagonists",
+        "template_id": "CHAR-4",
+        "reference_roles": [
+          "主角外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0001",
+          "EP0002",
+          "EP0003"
+        ]
+      }
+    },
+    {
+      "id": "IMG-018",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图18｜媚儿｜山行四格身份母版",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "C01",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "C01",
+        "category": "protagonists",
+        "template_id": "CHAR-4",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "C01",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "媚儿的山行四格身份母版"
+        ],
+        "usage_units": [
+          "EP0001",
+          "EP0002",
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "identity_id": "C01"
+      }
+    },
+    {
+      "id": "IMG-019",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图19｜媚儿｜眉眼与手部八格",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "C01",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "IMG-018",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "C01",
+        "category": "protagonists",
+        "template_id": "CHAR-8",
+        "creation_mode": "base",
+        "source_refs": [
+          {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-PROTAGONISTS",
+            "record_id": "IMG-018",
+            "revision": "2"
+          }
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "C01",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "继承骨相、年龄、发型和衣装，不继承表情、姿势与旧排版"
+        ],
+        "usage_units": [
+          "EP0001",
+          "EP0002",
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "identity_id": "C01"
+      }
+    }
+  ]
+}

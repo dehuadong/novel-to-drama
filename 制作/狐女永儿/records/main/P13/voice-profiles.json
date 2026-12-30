@@ -1,0 +1,590 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-VOICES",
+  "workline": "main",
+  "phase": "P13",
+  "kind": "audio_editing_plan",
+  "revision": "1",
+  "document": {
+    "path": "P13-audio-prompts/main/voice-profiles.md",
+    "sha256": "3ad3adcfc1c551a7174e98e41187836feb94efa7d88487f5575e43c47da066ca"
+  },
+  "records": [
+    {
+      "id": "SOUND-HNY",
+      "kind": "soundscape",
+      "locator": {
+        "heading": "声景",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        }
+      ],
+      "data": {
+        "style_ref": {
+          "id": "52",
+          "version": "1",
+          "branch": "live_action",
+          "status": "confirmed",
+          "confirmation_source": "确认，采用52号风格卡 v1 作为《狐女永儿》全剧视觉基准，继续执行前三集 P10 制作。"
+        },
+        "palette_locator": {
+          "heading": "声景",
+          "block": 0
+        }
+      }
+    },
+    {
+      "id": "VOICE-C01",
+      "kind": "voice_profile",
+      "locator": {
+        "heading": "VOICE-C01｜媚儿",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "C01",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "speaker_id": "媚儿",
+        "speaker_kind": "character",
+        "character_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "C01",
+          "revision": "2"
+        },
+        "voice_state": "baseline",
+        "script_ref": {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        "description_locator": {
+          "heading": "VOICE-C01｜完整音色描述",
+          "block": 1
+        },
+        "lock_locator": {
+          "heading": "VOICE-C01｜固定声线锁",
+          "block": 1
+        },
+        "audio_refs": []
+      }
+    },
+    {
+      "id": "VOICE-C02",
+      "kind": "voice_profile",
+      "locator": {
+        "heading": "VOICE-C02｜圣姑",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "C02",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "speaker_id": "圣姑",
+        "speaker_kind": "character",
+        "character_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "C02",
+          "revision": "2"
+        },
+        "voice_state": "baseline",
+        "script_ref": {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        "description_locator": {
+          "heading": "VOICE-C02｜完整音色描述",
+          "block": 1
+        },
+        "lock_locator": {
+          "heading": "VOICE-C02｜固定声线锁",
+          "block": 1
+        },
+        "audio_refs": []
+      }
+    },
+    {
+      "id": "VOICE-C03",
+      "kind": "voice_profile",
+      "locator": {
+        "heading": "VOICE-C03｜张鸾",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-RECURRING-SUPPORTING",
+          "record_id": "C03",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "speaker_id": "张鸾",
+        "speaker_kind": "character",
+        "character_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-RECURRING-SUPPORTING",
+          "record_id": "C03",
+          "revision": "2"
+        },
+        "voice_state": "baseline",
+        "script_ref": {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        "description_locator": {
+          "heading": "VOICE-C03｜完整音色描述",
+          "block": 1
+        },
+        "lock_locator": {
+          "heading": "VOICE-C03｜固定声线锁",
+          "block": 1
+        },
+        "audio_refs": []
+      }
+    },
+    {
+      "id": "VOICE-C04",
+      "kind": "voice_profile",
+      "locator": {
+        "heading": "VOICE-C04｜雷允恭",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-RECURRING-SUPPORTING",
+          "record_id": "C04",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "speaker_id": "雷允恭",
+        "speaker_kind": "character",
+        "character_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-RECURRING-SUPPORTING",
+          "record_id": "C04",
+          "revision": "2"
+        },
+        "voice_state": "baseline",
+        "script_ref": {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        "description_locator": {
+          "heading": "VOICE-C04｜完整音色描述",
+          "block": 1
+        },
+        "lock_locator": {
+          "heading": "VOICE-C04｜固定声线锁",
+          "block": 1
+        },
+        "audio_refs": []
+      }
+    },
+    {
+      "id": "VOICE-C05",
+      "kind": "voice_profile",
+      "locator": {
+        "heading": "VOICE-C05｜力士甲",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-EPISODIC-CHARACTERS",
+          "record_id": "C05",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "speaker_id": "力士甲",
+        "speaker_kind": "character",
+        "character_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-EPISODIC-CHARACTERS",
+          "record_id": "C05",
+          "revision": "2"
+        },
+        "voice_state": "baseline",
+        "script_ref": {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        "description_locator": {
+          "heading": "VOICE-C05｜完整音色描述",
+          "block": 1
+        },
+        "lock_locator": {
+          "heading": "VOICE-C05｜固定声线锁",
+          "block": 1
+        },
+        "audio_refs": []
+      }
+    },
+    {
+      "id": "VOICE-C06",
+      "kind": "voice_profile",
+      "locator": {
+        "heading": "VOICE-C06｜力士乙",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-EPISODIC-CHARACTERS",
+          "record_id": "C06",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "speaker_id": "力士乙",
+        "speaker_kind": "character",
+        "character_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-EPISODIC-CHARACTERS",
+          "record_id": "C06",
+          "revision": "2"
+        },
+        "voice_state": "baseline",
+        "script_ref": {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        "description_locator": {
+          "heading": "VOICE-C06｜完整音色描述",
+          "block": 1
+        },
+        "lock_locator": {
+          "heading": "VOICE-C06｜固定声线锁",
+          "block": 1
+        },
+        "audio_refs": []
+      }
+    },
+    {
+      "id": "VOICE-C07",
+      "kind": "voice_profile",
+      "locator": {
+        "heading": "VOICE-C07｜侍女",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-EPISODIC-CHARACTERS",
+          "record_id": "C07",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "speaker_id": "侍女",
+        "speaker_kind": "character",
+        "character_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-EPISODIC-CHARACTERS",
+          "record_id": "C07",
+          "revision": "2"
+        },
+        "voice_state": "baseline",
+        "script_ref": {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        "description_locator": {
+          "heading": "VOICE-C07｜完整音色描述",
+          "block": 1
+        },
+        "lock_locator": {
+          "heading": "VOICE-C07｜固定声线锁",
+          "block": 1
+        },
+        "audio_refs": []
+      }
+    },
+    {
+      "id": "VOICE-ORACLE",
+      "kind": "voice_profile",
+      "locator": {
+        "heading": "VOICE-ORACLE｜神语",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "speaker_id": "神语",
+        "speaker_kind": "narrator",
+        "character_ref": null,
+        "voice_state": "baseline",
+        "script_ref": {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        "description_locator": {
+          "heading": "VOICE-ORACLE｜完整音色描述",
+          "block": 1
+        },
+        "lock_locator": {
+          "heading": "VOICE-ORACLE｜固定声线锁",
+          "block": 1
+        },
+        "audio_refs": []
+      }
+    }
+  ]
+}

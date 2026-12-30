@@ -1,0 +1,3859 @@
+{
+  "schema_version": 2,
+  "production_project_id": "hny-60",
+  "script_input": {
+    "path": "../../剧本材料-制作只读汇编.md",
+    "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+    "read_only": true,
+    "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+  },
+  "phases": [
+    {
+      "phase": "P10",
+      "lifecycle": "in_progress",
+      "review_status": "not_started"
+    },
+    {
+      "phase": "P11",
+      "lifecycle": "in_progress",
+      "review_status": "not_started"
+    },
+    {
+      "phase": "P12",
+      "lifecycle": "pending",
+      "review_status": "not_started"
+    },
+    {
+      "phase": "P13",
+      "lifecycle": "in_progress",
+      "review_status": "not_started"
+    },
+    {
+      "phase": "P14",
+      "lifecycle": "pending",
+      "review_status": "not_started"
+    }
+  ],
+  "range": "全剧",
+  "current_phase": "P11",
+  "status": "in_progress",
+  "artifacts": [
+    {
+      "artifact_id": "HNY-STYLE",
+      "kind": "style_baseline",
+      "workline": "main",
+      "revision": "1",
+      "path": "P10-assets/main/style.md",
+      "record_path": "records/main/P10/style.json",
+      "sha256": "1913b5665b3362359c970b0a00791f22eb9b7e98b5fa93e2d10d4d33902b0dc4",
+      "phase_anchor": "N2D-P10",
+      "record_sha256": "8e405b5b14e9197df245ce959856238acef5914d5b307f78fce24e3a9a2f9dac"
+    },
+    {
+      "artifact_id": "HNY-SCENES",
+      "kind": "asset_supplement",
+      "workline": "main",
+      "revision": "2",
+      "path": "P10-assets/main/scenes.md",
+      "record_path": "records/main/P10/scenes.json",
+      "sha256": "a794b7dcfabb98a4cc737dbb3e45bfe8ed72ee88d1916b025f8ab2f8a5dc2bb5",
+      "phase_anchor": "N2D-P10",
+      "record_sha256": "8554ef27a11e917f1b3e96f7b9f3681c5e0d79045dff3cc8001c3cb62ecf91bc"
+    },
+    {
+      "artifact_id": "HNY-PROTAGONISTS",
+      "kind": "asset_supplement",
+      "workline": "main",
+      "revision": "2",
+      "path": "P10-assets/main/characters/protagonists.md",
+      "record_path": "records/main/P10/characters/protagonists.json",
+      "sha256": "20310dc067aba5f55a871c50f13a11cf681281557f7038ff6f4377df4e739277",
+      "phase_anchor": "N2D-P10",
+      "record_sha256": "5ccfa940132671cb7f84637019775e8c22dcd487aff667dda42bf1af5c036a46"
+    },
+    {
+      "artifact_id": "HNY-RECURRING-SUPPORTING",
+      "kind": "asset_supplement",
+      "workline": "main",
+      "revision": "2",
+      "path": "P10-assets/main/characters/recurring-supporting.md",
+      "record_path": "records/main/P10/characters/recurring-supporting.json",
+      "sha256": "03946a07e2b15e1008207ce777cbc070e587aa4a9150f373af9a28d750012cc6",
+      "phase_anchor": "N2D-P10",
+      "record_sha256": "617d64e0b073f56d055d824e497fe7ca46b4f3da7a46f03e0043a972cd288bfb"
+    },
+    {
+      "artifact_id": "HNY-EPISODIC-CHARACTERS",
+      "kind": "asset_supplement",
+      "workline": "main",
+      "revision": "2",
+      "path": "P10-assets/main/characters/episodic-characters.md",
+      "record_path": "records/main/P10/characters/episodic-characters.json",
+      "sha256": "58e1390639cdffc4a2569f3e599ccedc95b8f0b81e7e3716cba00c0632d549e1",
+      "phase_anchor": "N2D-P10",
+      "record_sha256": "7505e97a2f0f5b45e594f74afc3fab5b4d86a0d4fddf0784c67d7982b0ee7218"
+    },
+    {
+      "artifact_id": "HNY-PROPS",
+      "kind": "asset_supplement",
+      "workline": "main",
+      "revision": "2",
+      "path": "P10-assets/main/props.md",
+      "record_path": "records/main/P10/props.json",
+      "sha256": "26fec1ac053ef642357527031367e8603626240cd6e8644a46fddfc4849e5f0a",
+      "phase_anchor": "N2D-P10",
+      "record_sha256": "cc30a12033c5de2f26d275905b3cc29fa101f77bb23bcdb598f6476cb211bf4c"
+    },
+    {
+      "artifact_id": "HNY-STATIC-VFX",
+      "kind": "asset_supplement",
+      "workline": "main",
+      "revision": "2",
+      "path": "P10-assets/main/static-vfx.md",
+      "record_path": "records/main/P10/static-vfx.json",
+      "sha256": "98eeee31e88f7f47bef9620f8dea42b4337e71f5e2f1b4fa6aca867947196fec",
+      "phase_anchor": "N2D-P10",
+      "record_sha256": "cc3b9c22af8e09a9afdb03227379ba6354d301c097c8327fe2b0a7d685f48ca8"
+    },
+    {
+      "artifact_id": "HNY-VOICES",
+      "kind": "audio_editing_plan",
+      "workline": "main",
+      "revision": "1",
+      "path": "P13-audio-prompts/main/voice-profiles.md",
+      "record_path": "records/main/P13/voice-profiles.json",
+      "sha256": "3ad3adcfc1c551a7174e98e41187836feb94efa7d88487f5575e43c47da066ca",
+      "record_sha256": "749b64beb8eeabf4fe84a0ce4534025d4be81ef8a0d8f3d418d4b58ed761629e",
+      "phase_anchor": "N2D-P13"
+    },
+    {
+      "artifact_id": "HNY-EXTRAS",
+      "kind": "asset_supplement",
+      "workline": "main",
+      "revision": "1",
+      "path": "P10-assets/main/characters/extras.md",
+      "record_path": "records/main/P10/characters/extras.json",
+      "sha256": "398495871e80218779b55b9fdb14fc175c6d39d4dc5dfdb48fa484dbe74b0768",
+      "record_sha256": "31043c59b3a0b4a03c91d63c1abeda1933f18bd75f9656bde975500d0bd5a548",
+      "phase_anchor": "N2D-P10"
+    },
+    {
+      "artifact_id": "HNY-WHITE-BLOCKS",
+      "kind": "asset_supplement",
+      "workline": "main",
+      "revision": "3",
+      "path": "P10-assets/main/white-blocks.md",
+      "record_path": "records/main/P10/white-blocks.json",
+      "sha256": "f1dc41f38415e1943cc438f01b57fc206c2a7e2bb34b8888489aea091548565c",
+      "record_sha256": "b718af39c6f241f64a4dc934c87e497b453539ea26cec23def7c4bcff1a8dc9c",
+      "phase_anchor": "N2D-P10"
+    },
+    {
+      "artifact_id": "HNY-INV",
+      "kind": "asset_inventory",
+      "workline": "main",
+      "revision": "5",
+      "path": "P10-assets/main/inventory.md",
+      "record_path": "records/main/P10/inventory.json",
+      "sha256": "29252c98a3f15ff943465f7ed969ce4ab6dc832ee4131084cb0caff0c483a943",
+      "record_sha256": "d51b0366bc271be04a611d9de5ac05f323f3cd7dc903d69fbdba35421b403fb2",
+      "phase_anchor": "N2D-P10"
+    },
+    {
+      "artifact_id": "HNY-SC001001",
+      "kind": "storyboard",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/SC001001.md",
+      "record_path": "records/main/P11/EP0001/SC001001.json",
+      "sha256": "e215ac41ac6ff5376c61c6fb99b6413c68722a797f1cee4120bd97eb30bf135b",
+      "record_sha256": "2dce756e0dfe5463d2559e1602edd0f6bf353037299141f39c55ddb9236839d8",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001002",
+      "kind": "storyboard",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/SC001002.md",
+      "record_path": "records/main/P11/EP0001/SC001002.json",
+      "sha256": "2c42ff4d0ab152004358295b711b219bd74e02f581d3006ab76be4c77d6582ca",
+      "record_sha256": "3e792e822744972162ab2162e78522bc66eac6bb200f4dee247815c351f076e6",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001003",
+      "kind": "storyboard",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/SC001003.md",
+      "record_path": "records/main/P11/EP0001/SC001003.json",
+      "sha256": "be4a5292ecb7af5be6eca990eb513ba77dfad938033cdf042de1283dc4cfee19",
+      "record_sha256": "fbf3ced7e6e6c9fe0f57a5f72e4d22983f62a19162b021a3c8ae8fcd15f81d0d",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001004",
+      "kind": "storyboard",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/SC001004.md",
+      "record_path": "records/main/P11/EP0001/SC001004.json",
+      "sha256": "9494886777f49c0d7d8917553000492bf17cfed88a24db7adef38e64f31faf31",
+      "record_sha256": "ef65235bc7e0ad8e43665f5440158ba9e5f70d729b75be84319a280e88decf15",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002001",
+      "kind": "storyboard",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/SC002001.md",
+      "record_path": "records/main/P11/EP0002/SC002001.json",
+      "sha256": "8a0b51f8357e81693ea125a102375fd2fbce4bb8fea4dc9f64519dd123cb9eab",
+      "record_sha256": "ab4299aa03c62b5e7cebe6b7117ffcf3dac7359ce75180d0ebb1863eec548e94",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002002",
+      "kind": "storyboard",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/SC002002.md",
+      "record_path": "records/main/P11/EP0002/SC002002.json",
+      "sha256": "e279bd1c7f580f7cf3b6580b88879e1f8fb0b1ba3b2f41bbdc7b451e23cd234e",
+      "record_sha256": "feffdc444e5fdc323eaa16c96ef09e569161781abd2b3cf2932b29ac9aa93076",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002003",
+      "kind": "storyboard",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/SC002003.md",
+      "record_path": "records/main/P11/EP0002/SC002003.json",
+      "sha256": "6abb930f0246fe47b35bc332f558c2a870a36d768997c972a02579a32b975244",
+      "record_sha256": "a3b83c8b32dd47a2240966514a7b96a7546d41f81598f5f65362f1a4e5194a80",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002004",
+      "kind": "storyboard",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/SC002004.md",
+      "record_path": "records/main/P11/EP0002/SC002004.json",
+      "sha256": "fa73d46010621ceadad4a32751f6aae7c8063e81213645899d6781401fd036c0",
+      "record_sha256": "04316c151fa97ef74672e027c2a5748fea654aff2dbf78b1355f0737bdc13a4c",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003001",
+      "kind": "storyboard",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/SC003001.md",
+      "record_path": "records/main/P11/EP0003/SC003001.json",
+      "sha256": "19be7efba9799077723d4d6e4c79a78a4fb7cbad87d3caa08777a28d2b833458",
+      "record_sha256": "f83201ae550718cb0828eacd696cc695ae1712bfb46041ab3963cb784413f2d0",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003002",
+      "kind": "storyboard",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/SC003002.md",
+      "record_path": "records/main/P11/EP0003/SC003002.json",
+      "sha256": "58d4a9e4f60f5be185638dc6d055fea863b698142073023ab72b2a8be62cce94",
+      "record_sha256": "28b549067b8724e1114ec9ecaeba838ad350934710e889543e26064c3be0e948",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003003",
+      "kind": "storyboard",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/SC003003.md",
+      "record_path": "records/main/P11/EP0003/SC003003.json",
+      "sha256": "4df9c440d57d185d9880d1e3563ee4ee4c8c0f67adf71c6ed3848b54916a0bce",
+      "record_sha256": "14d886832456f833ff7e2947fec2508a0e29e00bc111aa20ee7fd3b04b187699",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003004",
+      "kind": "storyboard",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/SC003004.md",
+      "record_path": "records/main/P11/EP0003/SC003004.json",
+      "sha256": "56cfbe7164054dce56ff78c660d8d73fd8bd0b2de1865a63e0b62cce54907592",
+      "record_sha256": "1f8796e0ce55d59f87f1a5db90f6c9bcb2703b02baf64a52b68a11c89bd02fc8",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001001-director-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001001/director_previs.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001001/director_previs.json",
+      "sha256": "d7230391b83500ecb30244208f825ef67934aa1a9fe77f2538fd10a8bdbef531",
+      "record_sha256": "7ab9e31b41eb9d68e7086fcef5ced33d1c01edad0eb546e091fbbc52b58ea506",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001001-story-deduction",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001001/story_deduction.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001001/story_deduction.json",
+      "sha256": "f47d408ea993eafd7532a80268c9862d86e95e2d7810e5f4ac8952539c031bf4",
+      "record_sha256": "9009e172ee4d16c678ee70210b7c670b22df792b10f53284d6a95b19a4be864d",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001001-line-art",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001001/line_art.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001001/line_art.json",
+      "sha256": "f86e520283c708b3235c70d7a1d0a35605c364973d3584ea64fe0d95ac9942c5",
+      "record_sha256": "e07c72b99d4699fa9ed99230476c0b91931adfc034dc26e8e4d934cd08308a35",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001001-action-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001001/action_previs.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001001/action_previs.json",
+      "sha256": "d986adb32494f78a90676eff1957514c66f94ffa32d3f6e263c5ed60660e92df",
+      "record_sha256": "9978e7ce2bbef255e51e9e72d35f76713a9602fbdece600c37649d1804f40c8e",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001002-director-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001002/director_previs.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001002/director_previs.json",
+      "sha256": "84a06701a493900aea2e450a44588e6f5b654efa9dc840fa34dbb0e0aeb90fe6",
+      "record_sha256": "9f5c2df0ca483d054fedce39208c3e0b50e5d09d188ccd90b32ee050cc013906",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001002-story-deduction",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001002/story_deduction.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001002/story_deduction.json",
+      "sha256": "c3f48cff3deed02af6b417983d3a41eecc2bc87b82324de791243dad93aae179",
+      "record_sha256": "babc105219a9188cfea898b8eb6e9e259824073530f40b00bf3a13ff4ed67eaa",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001002-line-art",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001002/line_art.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001002/line_art.json",
+      "sha256": "dfe8d94bbf825d137d66e14dc87c6874c8d78fcf8c241988b79375a4fa474e4e",
+      "record_sha256": "2c2474905ecd0daebc02fb0f66f2ce6eebc7fa061851c4ead8e09440a43d4230",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001002-action-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001002/action_previs.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001002/action_previs.json",
+      "sha256": "8c38cf4afd3a22f8383f9f5c9023f32000935ea14e1638f206a41a6067368d5f",
+      "record_sha256": "5283a02ab6f411645b9134b572b0697ef5bc8d9ab258a35e5de2da6c0cbd27ab",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001003-director-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001003/director_previs.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001003/director_previs.json",
+      "sha256": "31817c66fce8af199f21199c71d0f94fb36f3805a28c150f58f1b2391dcd2ea4",
+      "record_sha256": "296b34087f28195d3bfd1b927ba05e824d5573dacc2de25a37d2f679e0869eb4",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001003-story-deduction",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001003/story_deduction.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001003/story_deduction.json",
+      "sha256": "e389207bc1bbe9654abfa260845d25df4d94e93d65966d44998c0b4549301d9e",
+      "record_sha256": "e9826032a031aa4ecbca4e7e8b96bbf2686d90f3a78cc2f46104e6683fd232fc",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001003-line-art",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001003/line_art.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001003/line_art.json",
+      "sha256": "47345e43c0c4d8472633654c14dbc4444cb638f1aedf3a448ce6d3ff2086324c",
+      "record_sha256": "6861c39ac5ce2c887a2313fdd5fd5f63017e47f660482c8e0df71412a8499d79",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001003-action-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001003/action_previs.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001003/action_previs.json",
+      "sha256": "d8f30462c60ca5e12587499b3a2d8aba31448ffd3d9f3ea67e2606a0d47da078",
+      "record_sha256": "68059e9514215d15b89a9104721d8072576ed30a633037bbf19ed5db4c2938ec",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001004-director-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001004/director_previs.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001004/director_previs.json",
+      "sha256": "87a37e6505c81e47b765b6c29d19608ac9bbf436e71c7532b5fee268a81a4dc9",
+      "record_sha256": "5237ccd49591c660ba19bfb18d6b6b37a2903fae97a621d65852ef9d92ae4d39",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001004-story-deduction",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001004/story_deduction.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001004/story_deduction.json",
+      "sha256": "e35daaecf33d64845bb8c677c875026e23409c0bd60cee6bf0922252d65e76ce",
+      "record_sha256": "17b6c0aea3827ca4799d639b04f9222d873986ee20c555f634b689deb128b008",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001004-line-art",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001004/line_art.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001004/line_art.json",
+      "sha256": "30e42df3e593f49e0451924cc7142f819648802cd92cbb709162682d63547525",
+      "record_sha256": "770b17d992bc6d98be5dcf75b95e04898e097f3e385f430d49002449da7fb1dd",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC001004-action-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0001/panels/SC001004/action_previs.md",
+      "record_path": "records/main/P11/EP0001/panels/SC001004/action_previs.json",
+      "sha256": "931574e282cf3104672a9c74b600a854dba1ebef4e665718f7ef6952e97f2bae",
+      "record_sha256": "06563d382d968f8846c92a796500de191ac4c1ba5cd3bb413c56210d99f956e7",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002001-director-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002001/director_previs.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002001/director_previs.json",
+      "sha256": "9d7d5939226c219068c1155ca31da0cb366097b6baa78512cc8267da7a516e51",
+      "record_sha256": "13ede7954bbb2e923bb109b86095dd909e9ec6719b01e12bdc8c11d247af8d87",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002001-story-deduction",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002001/story_deduction.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002001/story_deduction.json",
+      "sha256": "27825ab288644a0de2cf52c71b277cc873c504550d851ba17f424fd36ae80bc8",
+      "record_sha256": "15282c680f48cace12433f3c2ccfe2d88cd80dbbbad2811f735c0dac63b74097",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002001-line-art",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002001/line_art.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002001/line_art.json",
+      "sha256": "8b017a04e00a34a118533433771bf7daafe6e49160d3ace72dffb440996c45f9",
+      "record_sha256": "fd9d641e2a40db6e781674cfe35da6659e94931ad3ec9dbe930c72272dc5d9d0",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002001-action-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002001/action_previs.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002001/action_previs.json",
+      "sha256": "874266de8ad0d05b3b7bfb5c9f9a64c055d8a2466acf6d7b470cccca257ed459",
+      "record_sha256": "1643a4ef0ffef6f7ae69905ec779198e95c4115485860a40b71d38a68b2c172f",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002002-director-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002002/director_previs.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002002/director_previs.json",
+      "sha256": "bce2d529db09abc645359a340a4a29843d30eb82e3cd90d65988d820d010ba9c",
+      "record_sha256": "1e85e55c1687a06610ecb2b5ede230a79d48315b1b94776a34c52f6948da711d",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002002-story-deduction",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002002/story_deduction.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002002/story_deduction.json",
+      "sha256": "b20341f1bc29939cb59231d7eafdeec3fcf6991918c1508f787f3750e84d1e1d",
+      "record_sha256": "6234ba0e62b15ab7b7f8bb59c42f30ded34859853e6b00947bdb4cf4044d3520",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002002-line-art",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002002/line_art.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002002/line_art.json",
+      "sha256": "0c9a089672233f9edb8519f3625154c2055a6750b3fff8bfa77331a8fb185ac3",
+      "record_sha256": "77263ae363bc0be1c3db22848a5b4b17575a836947010a9a0e9f7e3e156311e6",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002002-action-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002002/action_previs.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002002/action_previs.json",
+      "sha256": "b350ef2796e3babaddfc7c173b081cc9a517ebce8ca07a8fb7b665e8f19e58c6",
+      "record_sha256": "0ae681f2f9150d5b05c77bf3349c25241c960b348d61e890e72fa77b61b9acac",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002003-director-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002003/director_previs.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002003/director_previs.json",
+      "sha256": "6d793d98a88b751bd6436dc2c37a450e600779f8ce6bae651aed21ef2f77392d",
+      "record_sha256": "981587e231339357714204ec7b819b6467857a46704167401dd74ed0b0fc6019",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002003-story-deduction",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002003/story_deduction.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002003/story_deduction.json",
+      "sha256": "50471f0151287270ffd06b62ca34c13bec9461180bbd5d83e4a949b74baffa42",
+      "record_sha256": "531a5b87f24320d6226038b1ecfcaf8d134c710e1c74c0cb3972e03ae09a74c0",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002003-line-art",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002003/line_art.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002003/line_art.json",
+      "sha256": "5c0ac48fb12011302ba3754463d75ba35468412df5abbd6fb2139c4f6a699c19",
+      "record_sha256": "afc01faaec5f760cb9fe61bc0d9b173f00d88628b01efa4e53f7372bcabd6f3c",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002003-action-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002003/action_previs.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002003/action_previs.json",
+      "sha256": "d231b1d9fab540de47f07e63a743bd62cebb765c5cee239a511eb67c55151fde",
+      "record_sha256": "648aee99660d092344f928faffc0a55514ed5d3a96d4daf69a2e867714d05dd0",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002004-director-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002004/director_previs.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002004/director_previs.json",
+      "sha256": "35335b06c51fd006cf565060cf185c1b51febfeb17a88054a7bec23256162130",
+      "record_sha256": "932db465448b87166dfcdc0e2f03080210869a7ea04a26f84222ea5b7b42014b",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002004-story-deduction",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002004/story_deduction.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002004/story_deduction.json",
+      "sha256": "ba5437d608810c4b2b330bfa8e7221644f780f5bc2204320f82562d0ba33fbd8",
+      "record_sha256": "7fa46bf6ad71fcb92be4aeb2a2fcb76808b46744b189ab792d21bd95e5ca498c",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002004-line-art",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002004/line_art.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002004/line_art.json",
+      "sha256": "7012143cb6805bc0784dc005ef8f10c5080668db9cfd2f8465953435a162ee96",
+      "record_sha256": "dc64ad3639ce52601baf5844088ef229d070848d65ea224d32187778905eeb41",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC002004-action-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0002/panels/SC002004/action_previs.md",
+      "record_path": "records/main/P11/EP0002/panels/SC002004/action_previs.json",
+      "sha256": "aa89bbbf72fe6d179160b12665c1132088c681683570758ab159783d7b5831d8",
+      "record_sha256": "015e1deb7cdaface012a1f256905393e26c4e2590283972d2ffdf43535e90315",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003001-director-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003001/director_previs.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003001/director_previs.json",
+      "sha256": "4cf3b8fdbf31ab0840f9ed6101cd07b6b3673ea5142af8abffb8e2210a736655",
+      "record_sha256": "70ce4b44aeb3e7bb748a4e36d3ea32275bc1ef4b163c8c1bb67a3d9d4a7cdb06",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003001-story-deduction",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003001/story_deduction.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003001/story_deduction.json",
+      "sha256": "032430172aa9dc68394da06332f714df15ace70484904d8be863cbb57693962a",
+      "record_sha256": "59f3e59ce605c93655db469eeebe821b3fc69c3a2555207bed88a677c508c38f",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003001-line-art",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003001/line_art.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003001/line_art.json",
+      "sha256": "3906b129810c695e59f8c9a322fd98990f30e62e5a1459c31a220fad99419068",
+      "record_sha256": "7a94cbfdef92d9f941b91a72f8b95f1cea001d81ec148ed9f0256841469e4f75",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003001-action-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003001/action_previs.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003001/action_previs.json",
+      "sha256": "bb62363dd2dd305f79dd2457122ad534631be2ca1fb2dba1cb396ea2ee45d242",
+      "record_sha256": "0e77d41c2abd1a1d09478895c08116b6b7e18e4091035227c0147e55a5d85c6a",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003002-director-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003002/director_previs.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003002/director_previs.json",
+      "sha256": "bcc3ea8ace63918c3c45cc018bc17cd3d3d66a7a0d8e700af042e1b43a398c64",
+      "record_sha256": "a3e3dea3ec292fec656e94a0170dc4131ed3abcc85a76824803b2d3b4fc19498",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003002-story-deduction",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003002/story_deduction.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003002/story_deduction.json",
+      "sha256": "8bb4dec1c0c53f2024f1676d4a806b7a447169d4b54ad22bb46d21bec2c8435a",
+      "record_sha256": "5618d75d1c52c00177be34d58764cc305996132459daf969199ae5daf2f68137",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003002-line-art",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003002/line_art.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003002/line_art.json",
+      "sha256": "3f792e9c8f0b6f53b9a36dce01a7e0fb8e04f0b5cc90bc7b3afc1ac2cdad6622",
+      "record_sha256": "e5e1b34df52d09ea41ff8d5c797721f89a9545033c4ae1dac70394d27c74760d",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003002-action-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003002/action_previs.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003002/action_previs.json",
+      "sha256": "d3a998561027c39d859483016aa0428f51b54262ddc7ece9a4e98d4449804542",
+      "record_sha256": "ec81a5fea744900ddd275dfc13d12bca181bc7e9224b0edda28cb196c61456df",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003003-director-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003003/director_previs.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003003/director_previs.json",
+      "sha256": "f8897312baf51a9e753c3f1d9838072b92c6194a18aa73cc69be190ba78a4102",
+      "record_sha256": "855d21d2e1689e131792afc468484335a1438ba0c90f374c86b9ad325e570a97",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003003-story-deduction",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003003/story_deduction.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003003/story_deduction.json",
+      "sha256": "625bb15b073431f283ef6b3443011c9d12625b4035e822b652fcbe31464a6a95",
+      "record_sha256": "5488536368f6e0a407bfd0e7f97c885cabc319c5a083d698200e2e0860c55816",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003003-line-art",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003003/line_art.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003003/line_art.json",
+      "sha256": "2f5a2eff934e826d0f0ae685e135d082472836b102c5b39e4473952a69fcbeb4",
+      "record_sha256": "50ef4ebe8cf9b004dc80595ac8cc2db6c421b68ca7341118bff35f1a481f0912",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003003-action-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003003/action_previs.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003003/action_previs.json",
+      "sha256": "53e7b9dd356799b32811f42d779738537f32d0d8ce7a426966f9ad59d037855e",
+      "record_sha256": "d0171dc89206d9058ca9d63e6ea39500b5eaa68fcc473be47a0f5e3f5cc5f82f",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003004-director-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003004/director_previs.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003004/director_previs.json",
+      "sha256": "142092c582b37f311979841e5db810ea28fc548dcafc3c36cffedf63825cb751",
+      "record_sha256": "f6986431095105f3199be880a294424b6bdd5e214a9e9e42fd82b3f13fd65f42",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003004-story-deduction",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003004/story_deduction.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003004/story_deduction.json",
+      "sha256": "31ab55a937b0b5e622b4c4691adfd53046f7703f34f4f13cce1cfcb08666d675",
+      "record_sha256": "eec6b4a5d7a21cbd05bdab9ef8ef3abf5cbb77586d4d9e1e4fa562ad092cd22e",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003004-line-art",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003004/line_art.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003004/line_art.json",
+      "sha256": "fa869dab54df92b763517a284c26bb01cc607e659c4168c6935b0d11a1eb72c6",
+      "record_sha256": "776c67838222c7b1472f5531a734cb7002cc66bf3da9e049569a8480e27f49e1",
+      "phase_anchor": "N2D-P11"
+    },
+    {
+      "artifact_id": "HNY-SC003004-action-previs",
+      "kind": "storyboard_panels",
+      "workline": "main",
+      "revision": "1",
+      "path": "P11-storyboards/main/EP0003/panels/SC003004/action_previs.md",
+      "record_path": "records/main/P11/EP0003/panels/SC003004/action_previs.json",
+      "sha256": "ce662d3659ea55bb2a506f2046734d65223ca8aee29156969ccf3cbf0cfb0165",
+      "record_sha256": "2ed877167a95089795002ce9b5d6ea472b0b014c598fd2a5c7411d56414f17f3",
+      "phase_anchor": "N2D-P11"
+    }
+  ],
+  "open_questions": [],
+  "workline": "main",
+  "decisions": [
+    {
+      "decision_id": "D-scope",
+      "key": "scope",
+      "value": "全剧",
+      "scope": {
+        "project": "hny-60"
+      },
+      "source": "user",
+      "evidence": "确认，按上述预览正式立项，16:9 横屏、AI 真人写实，全60集，授权按场景实际需要选择资产方案，首批执行第1—3集 P10 制作。",
+      "decided_at": "2026-12-30T09:49:37.806932+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+    },
+    {
+      "decision_id": "D-authorization",
+      "key": "authorization",
+      "value": "对我上传的剧本开始P10—P14 制作提示词开发",
+      "scope": {
+        "project": "hny-60"
+      },
+      "source": "user",
+      "evidence": "确认，按上述预览正式立项，16:9 横屏、AI 真人写实，全60集，授权按场景实际需要选择资产方案，首批执行第1—3集 P10 制作。",
+      "decided_at": "2026-12-30T09:49:37.806959+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+    },
+    {
+      "decision_id": "D-production_requirements",
+      "key": "production_requirements",
+      "value": {
+        "aspect_ratio": "16:9",
+        "medium": "live_action"
+      },
+      "scope": {
+        "project": "hny-60"
+      },
+      "source": "user",
+      "evidence": "确认，按上述预览正式立项，16:9 横屏、AI 真人写实，全60集，授权按场景实际需要选择资产方案，首批执行第1—3集 P10 制作。",
+      "decided_at": "2026-12-30T09:49:37.806964+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+    },
+    {
+      "decision_id": "D-delivery_units",
+      "key": "delivery_units",
+      "value": {
+        "scope": "全剧",
+        "units": [
+          {
+            "id": "EP0001",
+            "range": "EP01",
+            "title": "母女分途",
+            "lines": [
+              1,
+              119
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC001001",
+                "end": 41
+              },
+              {
+                "kind": "scene",
+                "id": "SC001002",
+                "end": 78
+              },
+              {
+                "kind": "scene",
+                "id": "SC001003",
+                "end": 93
+              },
+              {
+                "kind": "scene",
+                "id": "SC001004",
+                "end": 119
+              }
+            ]
+          },
+          {
+            "id": "EP0002",
+            "range": "EP02",
+            "title": "淑景园",
+            "lines": [
+              120,
+              220
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC002001",
+                "end": 136
+              },
+              {
+                "kind": "scene",
+                "id": "SC002002",
+                "end": 179
+              },
+              {
+                "kind": "scene",
+                "id": "SC002003",
+                "end": 202
+              },
+              {
+                "kind": "scene",
+                "id": "SC002004",
+                "end": 220
+              }
+            ]
+          },
+          {
+            "id": "EP0003",
+            "range": "EP03",
+            "title": "寄身东京",
+            "lines": [
+              221,
+              335
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC003001",
+                "end": 231
+              },
+              {
+                "kind": "scene",
+                "id": "SC003002",
+                "end": 258
+              },
+              {
+                "kind": "scene",
+                "id": "SC003003",
+                "end": 287
+              },
+              {
+                "kind": "scene",
+                "id": "SC003004",
+                "end": 335
+              }
+            ]
+          },
+          {
+            "id": "EP0004",
+            "range": "EP04",
+            "title": "强娶",
+            "lines": [
+              336,
+              466
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC004001",
+                "end": 376
+              },
+              {
+                "kind": "scene",
+                "id": "SC004002",
+                "end": 413
+              },
+              {
+                "kind": "scene",
+                "id": "SC004003",
+                "end": 438
+              },
+              {
+                "kind": "scene",
+                "id": "SC004004",
+                "end": 466
+              }
+            ]
+          },
+          {
+            "id": "EP0005",
+            "range": "EP05",
+            "title": "锁身",
+            "lines": [
+              467,
+              544
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC005001",
+                "end": 501
+              },
+              {
+                "kind": "scene",
+                "id": "SC005002",
+                "end": 528
+              },
+              {
+                "kind": "scene",
+                "id": "SC005003",
+                "end": 544
+              }
+            ]
+          },
+          {
+            "id": "EP0006",
+            "range": "EP06",
+            "title": "画中魂",
+            "lines": [
+              545,
+              619
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC006001",
+                "end": 565
+              },
+              {
+                "kind": "scene",
+                "id": "SC006002",
+                "end": 582
+              },
+              {
+                "kind": "scene",
+                "id": "SC006003",
+                "end": 597
+              },
+              {
+                "kind": "scene",
+                "id": "SC006004",
+                "end": 619
+              }
+            ]
+          },
+          {
+            "id": "EP0007",
+            "range": "EP07",
+            "title": "妲己旧事",
+            "lines": [
+              620,
+              683
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC007001",
+                "end": 654
+              },
+              {
+                "kind": "scene",
+                "id": "SC007002",
+                "end": 667
+              },
+              {
+                "kind": "scene",
+                "id": "SC007003",
+                "end": 683
+              }
+            ]
+          },
+          {
+            "id": "EP0008",
+            "range": "EP08",
+            "title": "选妃",
+            "lines": [
+              684,
+              738
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC008001",
+                "end": 696
+              },
+              {
+                "kind": "scene",
+                "id": "SC008002",
+                "end": 721
+              },
+              {
+                "kind": "scene",
+                "id": "SC008003",
+                "end": 730
+              },
+              {
+                "kind": "scene",
+                "id": "SC008004",
+                "end": 738
+              }
+            ]
+          },
+          {
+            "id": "EP0009",
+            "range": "EP09",
+            "title": "东宫",
+            "lines": [
+              739,
+              805
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC009001",
+                "end": 761
+              },
+              {
+                "kind": "scene",
+                "id": "SC009002",
+                "end": 778
+              },
+              {
+                "kind": "scene",
+                "id": "SC009003",
+                "end": 801
+              },
+              {
+                "kind": "scene",
+                "id": "SC009004",
+                "end": 805
+              }
+            ]
+          },
+          {
+            "id": "EP0010",
+            "range": "EP10",
+            "title": "魂归画",
+            "lines": [
+              806,
+              857
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC010001",
+                "end": 822
+              },
+              {
+                "kind": "scene",
+                "id": "SC010002",
+                "end": 835
+              },
+              {
+                "kind": "scene",
+                "id": "SC010003",
+                "end": 857
+              }
+            ]
+          },
+          {
+            "id": "EP0011",
+            "range": "EP11",
+            "title": "五十两",
+            "lines": [
+              858,
+              934
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC011001",
+                "end": 892
+              },
+              {
+                "kind": "scene",
+                "id": "SC011002",
+                "end": 905
+              },
+              {
+                "kind": "scene",
+                "id": "SC011003",
+                "end": 920
+              },
+              {
+                "kind": "scene",
+                "id": "SC011004",
+                "end": 934
+              }
+            ]
+          },
+          {
+            "id": "EP0012",
+            "range": "EP12",
+            "title": "画灰",
+            "lines": [
+              935,
+              1007
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC012001",
+                "end": 959
+              },
+              {
+                "kind": "scene",
+                "id": "SC012002",
+                "end": 974
+              },
+              {
+                "kind": "scene",
+                "id": "SC012003",
+                "end": 991
+              },
+              {
+                "kind": "scene",
+                "id": "SC012004",
+                "end": 1007
+              }
+            ]
+          },
+          {
+            "id": "EP0013",
+            "range": "EP13",
+            "title": "七岁",
+            "lines": [
+              1008,
+              1092
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC013001",
+                "end": 1032
+              },
+              {
+                "kind": "scene",
+                "id": "SC013002",
+                "end": 1051
+              },
+              {
+                "kind": "scene",
+                "id": "SC013003",
+                "end": 1072
+              },
+              {
+                "kind": "scene",
+                "id": "SC013004",
+                "end": 1092
+              }
+            ]
+          },
+          {
+            "id": "EP0014",
+            "range": "EP14",
+            "title": "寻女",
+            "lines": [
+              1093,
+              1169
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC014001",
+                "end": 1123
+              },
+              {
+                "kind": "scene",
+                "id": "SC014002",
+                "end": 1134
+              },
+              {
+                "kind": "scene",
+                "id": "SC014003",
+                "end": 1151
+              },
+              {
+                "kind": "scene",
+                "id": "SC014004",
+                "end": 1169
+              }
+            ]
+          },
+          {
+            "id": "EP0015",
+            "range": "EP15",
+            "title": "天火",
+            "lines": [
+              1170,
+              1244
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC015001",
+                "end": 1194
+              },
+              {
+                "kind": "scene",
+                "id": "SC015002",
+                "end": 1209
+              },
+              {
+                "kind": "scene",
+                "id": "SC015003",
+                "end": 1236
+              },
+              {
+                "kind": "scene",
+                "id": "SC015004",
+                "end": 1244
+              }
+            ]
+          },
+          {
+            "id": "EP0016",
+            "range": "EP16",
+            "title": "雪中饼",
+            "lines": [
+              1245,
+              1314
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC016001",
+                "end": 1263
+              },
+              {
+                "kind": "scene",
+                "id": "SC016002",
+                "end": 1278
+              },
+              {
+                "kind": "scene",
+                "id": "SC016003",
+                "end": 1314
+              }
+            ]
+          },
+          {
+            "id": "EP0017",
+            "range": "EP17",
+            "title": "如意宝册",
+            "lines": [
+              1315,
+              1387
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC017001",
+                "end": 1333
+              },
+              {
+                "kind": "scene",
+                "id": "SC017002",
+                "end": 1356
+              },
+              {
+                "kind": "scene",
+                "id": "SC017003",
+                "end": 1373
+              },
+              {
+                "kind": "scene",
+                "id": "SC017004",
+                "end": 1387
+              }
+            ]
+          },
+          {
+            "id": "EP0018",
+            "range": "EP18",
+            "title": "救家",
+            "lines": [
+              1388,
+              1462
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC018001",
+                "end": 1406
+              },
+              {
+                "kind": "scene",
+                "id": "SC018002",
+                "end": 1421
+              },
+              {
+                "kind": "scene",
+                "id": "SC018003",
+                "end": 1444
+              },
+              {
+                "kind": "scene",
+                "id": "SC018004",
+                "end": 1462
+              }
+            ]
+          },
+          {
+            "id": "EP0019",
+            "range": "EP19",
+            "title": "焚册",
+            "lines": [
+              1463,
+              1532
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC019001",
+                "end": 1487
+              },
+              {
+                "kind": "scene",
+                "id": "SC019002",
+                "end": 1502
+              },
+              {
+                "kind": "scene",
+                "id": "SC019003",
+                "end": 1532
+              }
+            ]
+          },
+          {
+            "id": "EP0020",
+            "range": "EP20",
+            "title": "竹杖替身",
+            "lines": [
+              1533,
+              1613
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC020001",
+                "end": 1573
+              },
+              {
+                "kind": "scene",
+                "id": "SC020002",
+                "end": 1586
+              },
+              {
+                "kind": "scene",
+                "id": "SC020003",
+                "end": 1595
+              },
+              {
+                "kind": "scene",
+                "id": "SC020004",
+                "end": 1613
+              }
+            ]
+          },
+          {
+            "id": "EP0021",
+            "range": "EP21",
+            "title": "昼夜",
+            "lines": [
+              1614,
+              1677
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC021001",
+                "end": 1628
+              },
+              {
+                "kind": "scene",
+                "id": "SC021002",
+                "end": 1643
+              },
+              {
+                "kind": "scene",
+                "id": "SC021003",
+                "end": 1677
+              }
+            ]
+          },
+          {
+            "id": "EP0022",
+            "range": "EP22",
+            "title": "复业",
+            "lines": [
+              1678,
+              1744
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC022001",
+                "end": 1696
+              },
+              {
+                "kind": "scene",
+                "id": "SC022002",
+                "end": 1721
+              },
+              {
+                "kind": "scene",
+                "id": "SC022003",
+                "end": 1736
+              },
+              {
+                "kind": "scene",
+                "id": "SC022004",
+                "end": 1744
+              }
+            ]
+          },
+          {
+            "id": "EP0023",
+            "range": "EP23",
+            "title": "豆人纸马",
+            "lines": [
+              1745,
+              1800
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC023001",
+                "end": 1769
+              },
+              {
+                "kind": "scene",
+                "id": "SC023002",
+                "end": 1784
+              },
+              {
+                "kind": "scene",
+                "id": "SC023003",
+                "end": 1800
+              }
+            ]
+          },
+          {
+            "id": "EP0024",
+            "range": "EP24",
+            "title": "笤帚",
+            "lines": [
+              1801,
+              1881
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC024001",
+                "end": 1821
+              },
+              {
+                "kind": "scene",
+                "id": "SC024002",
+                "end": 1852
+              },
+              {
+                "kind": "scene",
+                "id": "SC024003",
+                "end": 1863
+              },
+              {
+                "kind": "scene",
+                "id": "SC024004",
+                "end": 1881
+              }
+            ]
+          },
+          {
+            "id": "EP0025",
+            "range": "EP25",
+            "title": "择婿",
+            "lines": [
+              1882,
+              1953
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC025001",
+                "end": 1916
+              },
+              {
+                "kind": "scene",
+                "id": "SC025002",
+                "end": 1929
+              },
+              {
+                "kind": "scene",
+                "id": "SC025003",
+                "end": 1953
+              }
+            ]
+          },
+          {
+            "id": "EP0026",
+            "range": "EP26",
+            "title": "成婚",
+            "lines": [
+              1954,
+              2013
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC026001",
+                "end": 1978
+              },
+              {
+                "kind": "scene",
+                "id": "SC026002",
+                "end": 1995
+              },
+              {
+                "kind": "scene",
+                "id": "SC026003",
+                "end": 2013
+              }
+            ]
+          },
+          {
+            "id": "EP0027",
+            "range": "EP27",
+            "title": "宿债梦",
+            "lines": [
+              2014,
+              2071
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC027001",
+                "end": 2028
+              },
+              {
+                "kind": "scene",
+                "id": "SC027002",
+                "end": 2057
+              },
+              {
+                "kind": "scene",
+                "id": "SC027003",
+                "end": 2071
+              }
+            ]
+          },
+          {
+            "id": "EP0028",
+            "range": "EP28",
+            "title": "三年",
+            "lines": [
+              2072,
+              2125
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC028001",
+                "end": 2090
+              },
+              {
+                "kind": "scene",
+                "id": "SC028002",
+                "end": 2113
+              },
+              {
+                "kind": "scene",
+                "id": "SC028003",
+                "end": 2125
+              }
+            ]
+          },
+          {
+            "id": "EP0029",
+            "range": "EP29",
+            "title": "城楼虎",
+            "lines": [
+              2126,
+              2194
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC029001",
+                "end": 2142
+              },
+              {
+                "kind": "scene",
+                "id": "SC029002",
+                "end": 2159
+              },
+              {
+                "kind": "scene",
+                "id": "SC029003",
+                "end": 2170
+              },
+              {
+                "kind": "scene",
+                "id": "SC029004",
+                "end": 2194
+              }
+            ]
+          },
+          {
+            "id": "EP0030",
+            "range": "EP30",
+            "title": "被捕",
+            "lines": [
+              2195,
+              2259
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC030001",
+                "end": 2215
+              },
+              {
+                "kind": "scene",
+                "id": "SC030002",
+                "end": 2232
+              },
+              {
+                "kind": "scene",
+                "id": "SC030003",
+                "end": 2249
+              },
+              {
+                "kind": "scene",
+                "id": "SC030004",
+                "end": 2259
+              }
+            ]
+          },
+          {
+            "id": "EP0031",
+            "range": "EP31",
+            "title": "两家受累",
+            "lines": [
+              2260,
+              2323
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC031001",
+                "end": 2304
+              },
+              {
+                "kind": "scene",
+                "id": "SC031002",
+                "end": 2317
+              },
+              {
+                "kind": "scene",
+                "id": "SC031003",
+                "end": 2323
+              }
+            ]
+          },
+          {
+            "id": "EP0032",
+            "range": "EP32",
+            "title": "托枕",
+            "lines": [
+              2324,
+              2402
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC032001",
+                "end": 2348
+              },
+              {
+                "kind": "scene",
+                "id": "SC032002",
+                "end": 2375
+              },
+              {
+                "kind": "scene",
+                "id": "SC032003",
+                "end": 2396
+              },
+              {
+                "kind": "scene",
+                "id": "SC032004",
+                "end": 2402
+              }
+            ]
+          },
+          {
+            "id": "EP0033",
+            "range": "EP33",
+            "title": "车钱",
+            "lines": [
+              2403,
+              2454
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC033001",
+                "end": 2423
+              },
+              {
+                "kind": "scene",
+                "id": "SC033002",
+                "end": 2438
+              },
+              {
+                "kind": "scene",
+                "id": "SC033003",
+                "end": 2454
+              }
+            ]
+          },
+          {
+            "id": "EP0034",
+            "range": "EP34",
+            "title": "跳井",
+            "lines": [
+              2455,
+              2511
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC034001",
+                "end": 2477
+              },
+              {
+                "kind": "scene",
+                "id": "SC034002",
+                "end": 2488
+              },
+              {
+                "kind": "scene",
+                "id": "SC034003",
+                "end": 2501
+              },
+              {
+                "kind": "scene",
+                "id": "SC034004",
+                "end": 2511
+              }
+            ]
+          },
+          {
+            "id": "EP0035",
+            "range": "EP35",
+            "title": "公堂",
+            "lines": [
+              2512,
+              2565
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC035001",
+                "end": 2538
+              },
+              {
+                "kind": "scene",
+                "id": "SC035002",
+                "end": 2553
+              },
+              {
+                "kind": "scene",
+                "id": "SC035003",
+                "end": 2565
+              }
+            ]
+          },
+          {
+            "id": "EP0036",
+            "range": "EP36",
+            "title": "井下无人",
+            "lines": [
+              2566,
+              2613
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC036001",
+                "end": 2584
+              },
+              {
+                "kind": "scene",
+                "id": "SC036002",
+                "end": 2601
+              },
+              {
+                "kind": "scene",
+                "id": "SC036003",
+                "end": 2613
+              }
+            ]
+          },
+          {
+            "id": "EP0037",
+            "range": "EP37",
+            "title": "石虎",
+            "lines": [
+              2614,
+              2670
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC037001",
+                "end": 2632
+              },
+              {
+                "kind": "scene",
+                "id": "SC037002",
+                "end": 2641
+              },
+              {
+                "kind": "scene",
+                "id": "SC037003",
+                "end": 2656
+              },
+              {
+                "kind": "scene",
+                "id": "SC037004",
+                "end": 2670
+              }
+            ]
+          },
+          {
+            "id": "EP0038",
+            "range": "EP38",
+            "title": "金鼎",
+            "lines": [
+              2671,
+              2735
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC038001",
+                "end": 2693
+              },
+              {
+                "kind": "scene",
+                "id": "SC038002",
+                "end": 2710
+              },
+              {
+                "kind": "scene",
+                "id": "SC038003",
+                "end": 2719
+              },
+              {
+                "kind": "scene",
+                "id": "SC038004",
+                "end": 2735
+              }
+            ]
+          },
+          {
+            "id": "EP0039",
+            "range": "EP39",
+            "title": "贪鼎",
+            "lines": [
+              2736,
+              2804
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC039001",
+                "end": 2766
+              },
+              {
+                "kind": "scene",
+                "id": "SC039002",
+                "end": 2775
+              },
+              {
+                "kind": "scene",
+                "id": "SC039003",
+                "end": 2786
+              },
+              {
+                "kind": "scene",
+                "id": "SC039004",
+                "end": 2804
+              }
+            ]
+          },
+          {
+            "id": "EP0040",
+            "range": "EP40",
+            "title": "途中",
+            "lines": [
+              2805,
+              2871
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC040001",
+                "end": 2817
+              },
+              {
+                "kind": "scene",
+                "id": "SC040002",
+                "end": 2832
+              },
+              {
+                "kind": "scene",
+                "id": "SC040003",
+                "end": 2847
+              },
+              {
+                "kind": "scene",
+                "id": "SC040004",
+                "end": 2871
+              }
+            ]
+          },
+          {
+            "id": "EP0041",
+            "range": "EP41",
+            "title": "反击",
+            "lines": [
+              2872,
+              2934
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC041001",
+                "end": 2892
+              },
+              {
+                "kind": "scene",
+                "id": "SC041002",
+                "end": 2903
+              },
+              {
+                "kind": "scene",
+                "id": "SC041003",
+                "end": 2912
+              },
+              {
+                "kind": "scene",
+                "id": "SC041004",
+                "end": 2934
+              }
+            ]
+          },
+          {
+            "id": "EP0042",
+            "range": "EP42",
+            "title": "离去",
+            "lines": [
+              2935,
+              2986
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC042001",
+                "end": 2961
+              },
+              {
+                "kind": "scene",
+                "id": "SC042002",
+                "end": 2976
+              },
+              {
+                "kind": "scene",
+                "id": "SC042003",
+                "end": 2986
+              }
+            ]
+          },
+          {
+            "id": "EP0043",
+            "range": "EP43",
+            "title": "焦黑炊饼",
+            "lines": [
+              2987,
+              3044
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC043001",
+                "end": 3007
+              },
+              {
+                "kind": "scene",
+                "id": "SC043002",
+                "end": 3030
+              },
+              {
+                "kind": "scene",
+                "id": "SC043003",
+                "end": 3044
+              }
+            ]
+          },
+          {
+            "id": "EP0044",
+            "range": "EP44",
+            "title": "猪头与冷炉",
+            "lines": [
+              3045,
+              3106
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC044001",
+                "end": 3071
+              },
+              {
+                "kind": "scene",
+                "id": "SC044002",
+                "end": 3096
+              },
+              {
+                "kind": "scene",
+                "id": "SC044003",
+                "end": 3106
+              }
+            ]
+          },
+          {
+            "id": "EP0045",
+            "range": "EP45",
+            "title": "佛肚",
+            "lines": [
+              3107,
+              3154
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC045001",
+                "end": 3123
+              },
+              {
+                "kind": "scene",
+                "id": "SC045002",
+                "end": 3138
+              },
+              {
+                "kind": "scene",
+                "id": "SC045003",
+                "end": 3154
+              }
+            ]
+          },
+          {
+            "id": "EP0046",
+            "range": "EP46",
+            "title": "异境",
+            "lines": [
+              3155,
+              3219
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC046001",
+                "end": 3169
+              },
+              {
+                "kind": "scene",
+                "id": "SC046002",
+                "end": 3180
+              },
+              {
+                "kind": "scene",
+                "id": "SC046003",
+                "end": 3203
+              },
+              {
+                "kind": "scene",
+                "id": "SC046004",
+                "end": 3219
+              }
+            ]
+          },
+          {
+            "id": "EP0047",
+            "range": "EP47",
+            "title": "葫芦纸马",
+            "lines": [
+              3220,
+              3267
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC047001",
+                "end": 3238
+              },
+              {
+                "kind": "scene",
+                "id": "SC047002",
+                "end": 3253
+              },
+              {
+                "kind": "scene",
+                "id": "SC047003",
+                "end": 3267
+              }
+            ]
+          },
+          {
+            "id": "EP0048",
+            "range": "EP48",
+            "title": "板凳虎",
+            "lines": [
+              3268,
+              3315
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC048001",
+                "end": 3282
+              },
+              {
+                "kind": "scene",
+                "id": "SC048002",
+                "end": 3301
+              },
+              {
+                "kind": "scene",
+                "id": "SC048003",
+                "end": 3315
+              }
+            ]
+          },
+          {
+            "id": "EP0049",
+            "range": "EP49",
+            "title": "约定",
+            "lines": [
+              3316,
+              3368
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC049001",
+                "end": 3330
+              },
+              {
+                "kind": "scene",
+                "id": "SC049002",
+                "end": 3339
+              },
+              {
+                "kind": "scene",
+                "id": "SC049003",
+                "end": 3356
+              },
+              {
+                "kind": "scene",
+                "id": "SC049004",
+                "end": 3368
+              }
+            ]
+          },
+          {
+            "id": "EP0050",
+            "range": "EP50",
+            "title": "复验",
+            "lines": [
+              3369,
+              3434
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC050001",
+                "end": 3395
+              },
+              {
+                "kind": "scene",
+                "id": "SC050002",
+                "end": 3412
+              },
+              {
+                "kind": "scene",
+                "id": "SC050003",
+                "end": 3434
+              }
+            ]
+          },
+          {
+            "id": "EP0051",
+            "range": "EP51",
+            "title": "泥蜡烛",
+            "lines": [
+              3435,
+              3551
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC051001",
+                "end": 3471
+              },
+              {
+                "kind": "scene",
+                "id": "SC051002",
+                "end": 3482
+              },
+              {
+                "kind": "scene",
+                "id": "SC051003",
+                "end": 3525
+              },
+              {
+                "kind": "scene",
+                "id": "SC051004",
+                "end": 3551
+              }
+            ]
+          },
+          {
+            "id": "EP0052",
+            "range": "EP52",
+            "title": "庄院",
+            "lines": [
+              3552,
+              3647
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC052001",
+                "end": 3574
+              },
+              {
+                "kind": "scene",
+                "id": "SC052002",
+                "end": 3611
+              },
+              {
+                "kind": "scene",
+                "id": "SC052003",
+                "end": 3647
+              }
+            ]
+          },
+          {
+            "id": "EP0053",
+            "range": "EP53",
+            "title": "冠服",
+            "lines": [
+              3648,
+              3753
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC053001",
+                "end": 3710
+              },
+              {
+                "kind": "scene",
+                "id": "SC053002",
+                "end": 3727
+              },
+              {
+                "kind": "scene",
+                "id": "SC053003",
+                "end": 3753
+              }
+            ]
+          },
+          {
+            "id": "EP0054",
+            "range": "EP54",
+            "title": "成婚",
+            "lines": [
+              3754,
+              3842
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC054001",
+                "end": 3790
+              },
+              {
+                "kind": "scene",
+                "id": "SC054002",
+                "end": 3809
+              },
+              {
+                "kind": "scene",
+                "id": "SC054003",
+                "end": 3828
+              },
+              {
+                "kind": "scene",
+                "id": "SC054004",
+                "end": 3842
+              }
+            ]
+          },
+          {
+            "id": "EP0055",
+            "range": "EP55",
+            "title": "欠饷",
+            "lines": [
+              3843,
+              3945
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC055001",
+                "end": 3865
+              },
+              {
+                "kind": "scene",
+                "id": "SC055002",
+                "end": 3898
+              },
+              {
+                "kind": "scene",
+                "id": "SC055003",
+                "end": 3935
+              },
+              {
+                "kind": "scene",
+                "id": "SC055004",
+                "end": 3945
+              }
+            ]
+          },
+          {
+            "id": "EP0056",
+            "range": "EP56",
+            "title": "州仓",
+            "lines": [
+              3946,
+              4048
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC056001",
+                "end": 3968
+              },
+              {
+                "kind": "scene",
+                "id": "SC056002",
+                "end": 3993
+              },
+              {
+                "kind": "scene",
+                "id": "SC056003",
+                "end": 4034
+              },
+              {
+                "kind": "scene",
+                "id": "SC056004",
+                "end": 4048
+              }
+            ]
+          },
+          {
+            "id": "EP0057",
+            "range": "EP57",
+            "title": "追查",
+            "lines": [
+              4049,
+              4117
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC057001",
+                "end": 4069
+              },
+              {
+                "kind": "scene",
+                "id": "SC057002",
+                "end": 4086
+              },
+              {
+                "kind": "scene",
+                "id": "SC057003",
+                "end": 4103
+              },
+              {
+                "kind": "scene",
+                "id": "SC057004",
+                "end": 4117
+              }
+            ]
+          },
+          {
+            "id": "EP0058",
+            "range": "EP58",
+            "title": "勘问",
+            "lines": [
+              4118,
+              4258
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC058001",
+                "end": 4154
+              },
+              {
+                "kind": "scene",
+                "id": "SC058002",
+                "end": 4179
+              },
+              {
+                "kind": "scene",
+                "id": "SC058003",
+                "end": 4238
+              },
+              {
+                "kind": "scene",
+                "id": "SC058004",
+                "end": 4258
+              }
+            ]
+          },
+          {
+            "id": "EP0059",
+            "range": "EP59",
+            "title": "兵变",
+            "lines": [
+              4259,
+              4381
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC059001",
+                "end": 4273
+              },
+              {
+                "kind": "scene",
+                "id": "SC059002",
+                "end": 4316
+              },
+              {
+                "kind": "scene",
+                "id": "SC059003",
+                "end": 4347
+              },
+              {
+                "kind": "scene",
+                "id": "SC059004",
+                "end": 4381
+              }
+            ]
+          },
+          {
+            "id": "EP0060",
+            "range": "EP60",
+            "title": "夺州",
+            "lines": [
+              4382,
+              4472
+            ],
+            "parts": [
+              {
+                "kind": "scene",
+                "id": "SC060001",
+                "end": 4414
+              },
+              {
+                "kind": "scene",
+                "id": "SC060002",
+                "end": 4433
+              },
+              {
+                "kind": "scene",
+                "id": "SC060003",
+                "end": 4460
+              },
+              {
+                "kind": "scene",
+                "id": "SC060004",
+                "end": 4472
+              }
+            ]
+          }
+        ]
+      },
+      "scope": {
+        "project": "hny-60",
+        "workline": "main",
+        "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+      },
+      "source": "user",
+      "evidence": "确认，按上述预览正式立项，16:9 横屏、AI 真人写实，全60集，授权按场景实际需要选择资产方案，首批执行第1—3集 P10 制作。",
+      "decided_at": "2026-12-30T09:49:37.806968+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+    },
+    {
+      "decision_id": "D-scene_scheme",
+      "key": "scene_scheme",
+      "value": "delegated",
+      "scope": {
+        "project": "hny-60"
+      },
+      "source": "user",
+      "evidence": "确认，按上述预览正式立项，16:9 横屏、AI 真人写实，全60集，授权按场景实际需要选择资产方案，首批执行第1—3集 P10 制作。",
+      "decided_at": "2026-12-30T09:49:37.810209+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+    },
+    {
+      "decision_id": "D-style-52",
+      "key": "style",
+      "value": {
+        "id": "52",
+        "version": "1",
+        "branch": "live_action",
+        "status": "confirmed",
+        "confirmation_source": "确认，采用52号风格卡 v1 作为《狐女永儿》全剧视觉基准，继续执行前三集 P10 制作。"
+      },
+      "scope": {
+        "project": "hny-60"
+      },
+      "source": "user",
+      "evidence": "确认，采用52号风格卡 v1 作为《狐女永儿》全剧视觉基准，继续执行前三集 P10 制作。",
+      "decided_at": "2026-12-30T09:59:09+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+    },
+    {
+      "decision_id": "EX-SC001001",
+      "key": "storyboard_extras",
+      "source": "user",
+      "evidence": "三项全部增加",
+      "decided_at": "2026-12-30T10:28:15.104557+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+      "scope": {
+        "project": "hny-60",
+        "workline": "main",
+        "phase": "P11",
+        "unit": "EP0001",
+        "scene": "SC001001",
+        "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+      },
+      "value": [
+        {
+          "selection_kind": "story_deduction",
+          "scope_refs": [
+            {
+              "kind": "beat",
+              "id": "SC001001-SH0003-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC001001-SH0009-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC001001-SH0011-B1"
+            }
+          ]
+        },
+        {
+          "selection_kind": "line_art",
+          "scope_refs": [
+            {
+              "kind": "shot",
+              "id": "SC001001-SH0001"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001001-SH0002"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001001-SH0003"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001001-SH0004"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001001-SH0005"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001001-SH0006"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001001-SH0007"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001001-SH0008"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001001-SH0009"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001001-SH0010"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001001-SH0011"
+            }
+          ]
+        },
+        {
+          "selection_kind": "action_previs",
+          "scope_refs": [
+            {
+              "kind": "phase",
+              "id": "SC001001-SH0003-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001001-SH0003-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001001-SH0003-C"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001001-SH0011-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001001-SH0011-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001001-SH0011-C"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "EX-SC001002",
+      "key": "storyboard_extras",
+      "source": "user",
+      "evidence": "三项全部增加",
+      "decided_at": "2026-12-30T10:28:15.128705+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+      "scope": {
+        "project": "hny-60",
+        "workline": "main",
+        "phase": "P11",
+        "unit": "EP0001",
+        "scene": "SC001002",
+        "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+      },
+      "value": [
+        {
+          "selection_kind": "story_deduction",
+          "scope_refs": [
+            {
+              "kind": "beat",
+              "id": "SC001002-SH0005-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC001002-SH0008-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC001002-SH0010-B1"
+            }
+          ]
+        },
+        {
+          "selection_kind": "line_art",
+          "scope_refs": [
+            {
+              "kind": "shot",
+              "id": "SC001002-SH0001"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001002-SH0002"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001002-SH0003"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001002-SH0004"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001002-SH0005"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001002-SH0006"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001002-SH0007"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001002-SH0008"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001002-SH0009"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001002-SH0010"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001002-SH0011"
+            }
+          ]
+        },
+        {
+          "selection_kind": "action_previs",
+          "scope_refs": [
+            {
+              "kind": "phase",
+              "id": "SC001002-SH0008-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001002-SH0008-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001002-SH0008-C"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001002-SH0009-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001002-SH0009-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001002-SH0009-C"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001002-SH0010-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001002-SH0010-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001002-SH0010-C"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "EX-SC001003",
+      "key": "storyboard_extras",
+      "source": "user",
+      "evidence": "三项全部增加",
+      "decided_at": "2026-12-30T10:28:15.137693+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+      "scope": {
+        "project": "hny-60",
+        "workline": "main",
+        "phase": "P11",
+        "unit": "EP0001",
+        "scene": "SC001003",
+        "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+      },
+      "value": [
+        {
+          "selection_kind": "story_deduction",
+          "scope_refs": [
+            {
+              "kind": "beat",
+              "id": "SC001003-SH0002-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC001003-SH0004-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC001003-SH0005-B1"
+            }
+          ]
+        },
+        {
+          "selection_kind": "line_art",
+          "scope_refs": [
+            {
+              "kind": "shot",
+              "id": "SC001003-SH0001"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001003-SH0002"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001003-SH0003"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001003-SH0004"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001003-SH0005"
+            }
+          ]
+        },
+        {
+          "selection_kind": "action_previs",
+          "scope_refs": [
+            {
+              "kind": "phase",
+              "id": "SC001003-SH0004-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001003-SH0004-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001003-SH0004-C"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "EX-SC001004",
+      "key": "storyboard_extras",
+      "source": "user",
+      "evidence": "三项全部增加",
+      "decided_at": "2026-12-30T10:28:15.141727+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+      "scope": {
+        "project": "hny-60",
+        "workline": "main",
+        "phase": "P11",
+        "unit": "EP0001",
+        "scene": "SC001004",
+        "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+      },
+      "value": [
+        {
+          "selection_kind": "story_deduction",
+          "scope_refs": [
+            {
+              "kind": "beat",
+              "id": "SC001004-SH0002-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC001004-SH0004-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC001004-SH0006-B1"
+            }
+          ]
+        },
+        {
+          "selection_kind": "line_art",
+          "scope_refs": [
+            {
+              "kind": "shot",
+              "id": "SC001004-SH0001"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001004-SH0002"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001004-SH0003"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001004-SH0004"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001004-SH0005"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001004-SH0006"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001004-SH0007"
+            },
+            {
+              "kind": "shot",
+              "id": "SC001004-SH0008"
+            }
+          ]
+        },
+        {
+          "selection_kind": "action_previs",
+          "scope_refs": [
+            {
+              "kind": "phase",
+              "id": "SC001004-SH0004-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001004-SH0004-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001004-SH0004-C"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001004-SH0006-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001004-SH0006-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC001004-SH0006-C"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "EX-SC002001",
+      "key": "storyboard_extras",
+      "source": "user",
+      "evidence": "三项全部增加",
+      "decided_at": "2026-12-30T10:28:15.144350+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+      "scope": {
+        "project": "hny-60",
+        "workline": "main",
+        "phase": "P11",
+        "unit": "EP0002",
+        "scene": "SC002001",
+        "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+      },
+      "value": [
+        {
+          "selection_kind": "story_deduction",
+          "scope_refs": [
+            {
+              "kind": "beat",
+              "id": "SC002001-SH0002-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC002001-SH0003-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC002001-SH0005-B1"
+            }
+          ]
+        },
+        {
+          "selection_kind": "line_art",
+          "scope_refs": [
+            {
+              "kind": "shot",
+              "id": "SC002001-SH0001"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002001-SH0002"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002001-SH0003"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002001-SH0004"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002001-SH0005"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002001-SH0006"
+            }
+          ]
+        },
+        {
+          "selection_kind": "action_previs",
+          "scope_refs": [
+            {
+              "kind": "phase",
+              "id": "SC002001-SH0003-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC002001-SH0003-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC002001-SH0003-C"
+            },
+            {
+              "kind": "phase",
+              "id": "SC002001-SH0005-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC002001-SH0005-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC002001-SH0005-C"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "EX-SC002002",
+      "key": "storyboard_extras",
+      "source": "user",
+      "evidence": "三项全部增加",
+      "decided_at": "2026-12-30T10:28:15.147673+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+      "scope": {
+        "project": "hny-60",
+        "workline": "main",
+        "phase": "P11",
+        "unit": "EP0002",
+        "scene": "SC002002",
+        "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+      },
+      "value": [
+        {
+          "selection_kind": "story_deduction",
+          "scope_refs": [
+            {
+              "kind": "beat",
+              "id": "SC002002-SH0005-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC002002-SH0007-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC002002-SH0011-B1"
+            }
+          ]
+        },
+        {
+          "selection_kind": "line_art",
+          "scope_refs": [
+            {
+              "kind": "shot",
+              "id": "SC002002-SH0001"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002002-SH0002"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002002-SH0003"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002002-SH0004"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002002-SH0005"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002002-SH0006"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002002-SH0007"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002002-SH0008"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002002-SH0009"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002002-SH0010"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002002-SH0011"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002002-SH0012"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002002-SH0013"
+            }
+          ]
+        },
+        {
+          "selection_kind": "action_previs",
+          "scope_refs": [
+            {
+              "kind": "phase",
+              "id": "SC002002-SH0006-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC002002-SH0006-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC002002-SH0006-C"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "EX-SC002003",
+      "key": "storyboard_extras",
+      "source": "user",
+      "evidence": "三项全部增加",
+      "decided_at": "2026-12-30T10:28:15.152185+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+      "scope": {
+        "project": "hny-60",
+        "workline": "main",
+        "phase": "P11",
+        "unit": "EP0002",
+        "scene": "SC002003",
+        "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+      },
+      "value": [
+        {
+          "selection_kind": "story_deduction",
+          "scope_refs": [
+            {
+              "kind": "beat",
+              "id": "SC002003-SH0001-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC002003-SH0004-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC002003-SH0007-B1"
+            }
+          ]
+        },
+        {
+          "selection_kind": "line_art",
+          "scope_refs": [
+            {
+              "kind": "shot",
+              "id": "SC002003-SH0001"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002003-SH0002"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002003-SH0003"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002003-SH0004"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002003-SH0005"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002003-SH0006"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002003-SH0007"
+            }
+          ]
+        },
+        {
+          "selection_kind": "action_previs",
+          "scope_refs": [
+            {
+              "kind": "phase",
+              "id": "SC002003-SH0001-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC002003-SH0001-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC002003-SH0001-C"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "EX-SC002004",
+      "key": "storyboard_extras",
+      "source": "user",
+      "evidence": "三项全部增加",
+      "decided_at": "2026-12-30T10:28:15.157799+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+      "scope": {
+        "project": "hny-60",
+        "workline": "main",
+        "phase": "P11",
+        "unit": "EP0002",
+        "scene": "SC002004",
+        "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+      },
+      "value": [
+        {
+          "selection_kind": "story_deduction",
+          "scope_refs": [
+            {
+              "kind": "beat",
+              "id": "SC002004-SH0002-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC002004-SH0005-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC002004-SH0006-B1"
+            }
+          ]
+        },
+        {
+          "selection_kind": "line_art",
+          "scope_refs": [
+            {
+              "kind": "shot",
+              "id": "SC002004-SH0001"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002004-SH0002"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002004-SH0003"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002004-SH0004"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002004-SH0005"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002004-SH0006"
+            },
+            {
+              "kind": "shot",
+              "id": "SC002004-SH0007"
+            }
+          ]
+        },
+        {
+          "selection_kind": "action_previs",
+          "scope_refs": [
+            {
+              "kind": "phase",
+              "id": "SC002004-SH0006-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC002004-SH0006-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC002004-SH0006-C"
+            },
+            {
+              "kind": "phase",
+              "id": "SC002004-SH0007-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC002004-SH0007-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC002004-SH0007-C"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "EX-SC003001",
+      "key": "storyboard_extras",
+      "source": "user",
+      "evidence": "三项全部增加",
+      "decided_at": "2026-12-30T10:28:15.162155+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+      "scope": {
+        "project": "hny-60",
+        "workline": "main",
+        "phase": "P11",
+        "unit": "EP0003",
+        "scene": "SC003001",
+        "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+      },
+      "value": [
+        {
+          "selection_kind": "story_deduction",
+          "scope_refs": [
+            {
+              "kind": "beat",
+              "id": "SC003001-SH0001-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC003001-SH0002-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC003001-SH0003-B1"
+            }
+          ]
+        },
+        {
+          "selection_kind": "line_art",
+          "scope_refs": [
+            {
+              "kind": "shot",
+              "id": "SC003001-SH0001"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003001-SH0002"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003001-SH0003"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003001-SH0004"
+            }
+          ]
+        },
+        {
+          "selection_kind": "action_previs",
+          "scope_refs": [
+            {
+              "kind": "phase",
+              "id": "SC003001-SH0002-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC003001-SH0002-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC003001-SH0002-C"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "EX-SC003002",
+      "key": "storyboard_extras",
+      "source": "user",
+      "evidence": "三项全部增加",
+      "decided_at": "2026-12-30T10:28:15.166800+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+      "scope": {
+        "project": "hny-60",
+        "workline": "main",
+        "phase": "P11",
+        "unit": "EP0003",
+        "scene": "SC003002",
+        "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+      },
+      "value": [
+        {
+          "selection_kind": "story_deduction",
+          "scope_refs": [
+            {
+              "kind": "beat",
+              "id": "SC003002-SH0001-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC003002-SH0006-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC003002-SH0010-B1"
+            }
+          ]
+        },
+        {
+          "selection_kind": "line_art",
+          "scope_refs": [
+            {
+              "kind": "shot",
+              "id": "SC003002-SH0001"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003002-SH0002"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003002-SH0003"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003002-SH0004"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003002-SH0005"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003002-SH0006"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003002-SH0007"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003002-SH0008"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003002-SH0009"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003002-SH0010"
+            }
+          ]
+        },
+        {
+          "selection_kind": "action_previs",
+          "scope_refs": [
+            {
+              "kind": "phase",
+              "id": "SC003002-SH0010-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC003002-SH0010-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC003002-SH0010-C"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "EX-SC003003",
+      "key": "storyboard_extras",
+      "source": "user",
+      "evidence": "三项全部增加",
+      "decided_at": "2026-12-30T10:28:15.171069+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+      "scope": {
+        "project": "hny-60",
+        "workline": "main",
+        "phase": "P11",
+        "unit": "EP0003",
+        "scene": "SC003003",
+        "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+      },
+      "value": [
+        {
+          "selection_kind": "story_deduction",
+          "scope_refs": [
+            {
+              "kind": "beat",
+              "id": "SC003003-SH0002-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC003003-SH0004-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC003003-SH0006-B1"
+            }
+          ]
+        },
+        {
+          "selection_kind": "line_art",
+          "scope_refs": [
+            {
+              "kind": "shot",
+              "id": "SC003003-SH0001"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003003-SH0002"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003003-SH0003"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003003-SH0004"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003003-SH0005"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003003-SH0006"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003003-SH0007"
+            }
+          ]
+        },
+        {
+          "selection_kind": "action_previs",
+          "scope_refs": [
+            {
+              "kind": "phase",
+              "id": "SC003003-SH0006-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC003003-SH0006-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC003003-SH0006-C"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "EX-SC003004",
+      "key": "storyboard_extras",
+      "source": "user",
+      "evidence": "三项全部增加",
+      "decided_at": "2026-12-30T10:28:15.177146+00:00",
+      "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+      "scope": {
+        "project": "hny-60",
+        "workline": "main",
+        "phase": "P11",
+        "unit": "EP0003",
+        "scene": "SC003004",
+        "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd"
+      },
+      "value": [
+        {
+          "selection_kind": "story_deduction",
+          "scope_refs": [
+            {
+              "kind": "beat",
+              "id": "SC003004-SH0004-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC003004-SH0007-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC003004-SH0010-B1"
+            },
+            {
+              "kind": "beat",
+              "id": "SC003004-SH0016-B1"
+            }
+          ]
+        },
+        {
+          "selection_kind": "line_art",
+          "scope_refs": [
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0001"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0002"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0003"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0004"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0005"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0006"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0007"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0008"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0009"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0010"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0011"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0012"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0013"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0014"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0015"
+            },
+            {
+              "kind": "shot",
+              "id": "SC003004-SH0016"
+            }
+          ]
+        },
+        {
+          "selection_kind": "action_previs",
+          "scope_refs": [
+            {
+              "kind": "phase",
+              "id": "SC003004-SH0005-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC003004-SH0005-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC003004-SH0005-C"
+            },
+            {
+              "kind": "phase",
+              "id": "SC003004-SH0010-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC003004-SH0010-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC003004-SH0010-C"
+            },
+            {
+              "kind": "phase",
+              "id": "SC003004-SH0016-A"
+            },
+            {
+              "kind": "phase",
+              "id": "SC003004-SH0016-B"
+            },
+            {
+              "kind": "phase",
+              "id": "SC003004-SH0016-C"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "current_task": "N2D-P11-T05"
+}

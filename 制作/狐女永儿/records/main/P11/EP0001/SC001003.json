@@ -1,0 +1,1477 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-SC001003",
+  "workline": "main",
+  "phase": "P11",
+  "kind": "storyboard",
+  "revision": "1",
+  "document": {
+    "path": "P11-storyboards/main/EP0001/SC001003.md",
+    "sha256": "be4a5292ecb7af5be6eca990eb513ba77dfad938033cdf042de1283dc4cfee19"
+  },
+  "records": [
+    {
+      "id": "SC001003",
+      "kind": "storyboard",
+      "locator": {
+        "heading": "SC001003｜灯前一寸",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-004",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-005",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "IMG-016",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "IMG-017",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-EPISODIC-CHARACTERS",
+          "record_id": "IMG-025",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "IMG-027",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-WHITE-BLOCKS",
+          "record_id": "IMG-048",
+          "revision": "3"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-WHITE-BLOCKS",
+          "record_id": "IMG-049",
+          "revision": "3"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-VOICES",
+          "record_id": "VOICE-C02",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-VOICES",
+          "record_id": "VOICE-C07",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "scene_id": "SC001003",
+        "unit": "EP0001",
+        "ordered_shots": [
+          {
+            "shot_id": "SC001003-SH0001",
+            "duration_budget_ms": 2700,
+            "phase_ids": [
+              "SC001003-SH0001-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001003-SH0001-A",
+                "start_ms": 0,
+                "end_ms": 2700,
+                "action": "圣姑站稳猛回身，向下冲一级"
+              }
+            ],
+            "locator": {
+              "heading": "SC001003-SH0001｜镜头 01",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "全景",
+              "equivalent_focal_mm": 28,
+              "angle": "高机位",
+              "movement": "横摇",
+              "purpose": "向下冲一级"
+            },
+            "sound_refs": [],
+            "speech": [],
+            "present": [
+              "圣姑",
+              "侍女"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "落脚切",
+            "entry_white_ref": {
+              "scope": {
+                "project": "hny-60",
+                "workline": "main"
+              },
+              "artifact_id": "HNY-WHITE-BLOCKS",
+              "record_id": "IMG-048",
+              "revision": "3"
+            },
+            "blocking_entry": {
+              "state_key": "SC001003-SH0001",
+              "geometry_anchors": [
+                "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+              ],
+              "base_white_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-WHITE-BLOCKS",
+                "record_id": "IMG-039",
+                "revision": "3"
+              },
+              "prop_refs": [
+                {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-PROPS",
+                  "record_id": "IMG-027",
+                  "revision": "2"
+                }
+              ],
+              "prop_positions": [
+                {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-027",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-EPISODIC-CHARACTERS",
+                    "record_id": "C07",
+                    "revision": "2"
+                  },
+                  "position": "右膝外",
+                  "hand": "右手"
+                }
+              ],
+              "occupants": [
+                {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C02",
+                    "revision": "2"
+                  },
+                  "marker_color": "黄色",
+                  "location_anchors": [
+                    "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                    "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+                  ],
+                  "pose": "第七级偏西踉跄",
+                  "position": "第七级偏西踉跄",
+                  "facing": "南",
+                  "head_facing": "双坊",
+                  "gaze_target": "双坊",
+                  "held_prop_refs": [],
+                  "region": "主区"
+                },
+                {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-EPISODIC-CHARACTERS",
+                    "record_id": "C07",
+                    "revision": "2"
+                  },
+                  "marker_color": "粉色",
+                  "location_anchors": [
+                    "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                    "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+                  ],
+                  "pose": "第五级东沿提灯",
+                  "position": "第五级东沿提灯",
+                  "facing": "西",
+                  "head_facing": "圣姑",
+                  "gaze_target": "圣姑",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-027",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                }
+              ],
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-004",
+                "revision": "2"
+              },
+              "total_count": 2,
+              "region_counts": {
+                "主区": 2
+              }
+            }
+          },
+          {
+            "shot_id": "SC001003-SH0002",
+            "duration_budget_ms": 3300,
+            "phase_ids": [
+              "SC001003-SH0002-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001003-SH0002-A",
+                "start_ms": 0,
+                "end_ms": 3300,
+                "action": "侍女右提灯拦中轴，圣姑急收膝仍前倾"
+              }
+            ],
+            "locator": {
+              "heading": "SC001003-SH0002｜镜头 02",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "中景",
+              "equivalent_focal_mm": 45,
+              "angle": "低机位",
+              "movement": "固定",
+              "purpose": "圣姑急收膝仍前倾"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 2795,
+                "quote": "我女儿还在山里！送我回去！",
+                "spoken_text": "我女儿还在山里！送我回去！",
+                "stress": "回去",
+                "reaction": "侍女右提灯拦中轴，圣姑急收膝仍前倾",
+                "speaker": "圣姑",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C02",
+                  "revision": "1"
+                },
+                "source_line": 86
+              }
+            ],
+            "present": [
+              "圣姑",
+              "侍女"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "影拉长切"
+          },
+          {
+            "shot_id": "SC001003-SH0003",
+            "duration_budget_ms": 4400,
+            "phase_ids": [
+              "SC001003-SH0003-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001003-SH0003-A",
+                "start_ms": 0,
+                "end_ms": 4400,
+                "action": "侍女眼不避让，圣姑手从左缘逼近"
+              }
+            ],
+            "locator": {
+              "heading": "SC001003-SH0003｜镜头 03",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "近景",
+              "equivalent_focal_mm": 70,
+              "angle": "平视",
+              "movement": "固定",
+              "purpose": "圣姑手从左缘逼近"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 3814,
+                "quote": "娘娘就在殿内。您有话，不妨当面禀告。",
+                "spoken_text": "娘娘就在殿内。您有话，不妨当面禀告。",
+                "stress": "当面",
+                "reaction": "侍女眼不避让，圣姑手从左缘逼近",
+                "speaker": "侍女",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C07",
+                  "revision": "1"
+                },
+                "source_line": 88
+              }
+            ],
+            "present": [
+              "圣姑",
+              "侍女"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": true,
+            "cut_basis": "手近切"
+          },
+          {
+            "shot_id": "SC001003-SH0004",
+            "duration_budget_ms": 3300,
+            "phase_ids": [
+              "SC001003-SH0004-A",
+              "SC001003-SH0004-B",
+              "SC001003-SH0004-C"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001003-SH0004-A",
+                "start_ms": 0,
+                "end_ms": 1100,
+                "action": "指伸向灯纱"
+              },
+              {
+                "phase_ref": "SC001003-SH0004-B",
+                "start_ms": 1100,
+                "end_ms": 2200,
+                "action": "指腹止在一线暗缝前"
+              },
+              {
+                "phase_ref": "SC001003-SH0004-C",
+                "start_ms": 2200,
+                "end_ms": 3300,
+                "action": "收指成拳垂在身侧"
+              }
+            ],
+            "locator": {
+              "heading": "SC001003-SH0004｜镜头 04",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "特写",
+              "equivalent_focal_mm": 85,
+              "angle": "侧视",
+              "movement": "横移",
+              "purpose": "望牌坊外黑处再转身"
+            },
+            "sound_refs": [],
+            "speech": [],
+            "present": [
+              "圣姑",
+              "侍女"
+            ],
+            "protected": [
+              {
+                "start_ms": 0,
+                "end_ms": 3300
+              }
+            ],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "转身接背",
+            "entry_white_ref": {
+              "scope": {
+                "project": "hny-60",
+                "workline": "main"
+              },
+              "artifact_id": "HNY-WHITE-BLOCKS",
+              "record_id": "IMG-049",
+              "revision": "3"
+            },
+            "blocking_entry": {
+              "state_key": "SC001003-SH0004",
+              "geometry_anchors": [
+                "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+              ],
+              "base_white_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-WHITE-BLOCKS",
+                "record_id": "IMG-039",
+                "revision": "3"
+              },
+              "prop_refs": [
+                {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-PROPS",
+                  "record_id": "IMG-027",
+                  "revision": "2"
+                }
+              ],
+              "prop_positions": [
+                {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-027",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-EPISODIC-CHARACTERS",
+                    "record_id": "C07",
+                    "revision": "2"
+                  },
+                  "position": "阶心胸下",
+                  "hand": "右手"
+                }
+              ],
+              "occupants": [
+                {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C02",
+                    "revision": "2"
+                  },
+                  "marker_color": "黄色",
+                  "location_anchors": [
+                    "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                    "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+                  ],
+                  "pose": "第六级中线右手探出",
+                  "position": "第六级中线右手探出",
+                  "facing": "南",
+                  "head_facing": "灯罩",
+                  "gaze_target": "灯罩",
+                  "held_prop_refs": [],
+                  "region": "主区"
+                },
+                {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-EPISODIC-CHARACTERS",
+                    "record_id": "C07",
+                    "revision": "2"
+                  },
+                  "marker_color": "粉色",
+                  "location_anchors": [
+                    "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                    "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+                  ],
+                  "pose": "第五级横挡",
+                  "position": "第五级横挡",
+                  "facing": "北",
+                  "head_facing": "圣姑手",
+                  "gaze_target": "圣姑手",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-027",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                }
+              ],
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-004",
+                "revision": "2"
+              },
+              "total_count": 2,
+              "region_counts": {
+                "主区": 2
+              }
+            }
+          },
+          {
+            "shot_id": "SC001003-SH0005",
+            "duration_budget_ms": 3600,
+            "phase_ids": [
+              "SC001003-SH0005-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001003-SH0005-A",
+                "start_ms": 0,
+                "end_ms": 3600,
+                "action": "圣姑逐级走入，双门合严，阶面最后一线光消失"
+              }
+            ],
+            "locator": {
+              "heading": "SC001003-SH0005｜镜头 05",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "全景",
+              "equivalent_focal_mm": 32,
+              "angle": "低机位",
+              "movement": "固定",
+              "purpose": "阶面最后一线光消失"
+            },
+            "sound_refs": [],
+            "speech": [],
+            "present": [
+              "圣姑",
+              "侍女"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": true,
+            "cut_basis": "暗接树干"
+          }
+        ],
+        "entry_state": {
+          "state_key": "SC001003-SH0001",
+          "geometry_anchors": [
+            "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+            "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+          ],
+          "base_white_ref": {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-WHITE-BLOCKS",
+            "record_id": "IMG-039",
+            "revision": "3"
+          },
+          "prop_refs": [
+            {
+              "scope": {
+                "project": "hny-60",
+                "workline": "main"
+              },
+              "artifact_id": "HNY-PROPS",
+              "record_id": "IMG-027",
+              "revision": "2"
+            }
+          ],
+          "prop_positions": [
+            {
+              "prop_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-PROPS",
+                "record_id": "IMG-027",
+                "revision": "2"
+              },
+              "holder_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-EPISODIC-CHARACTERS",
+                "record_id": "C07",
+                "revision": "2"
+              },
+              "position": "右膝外",
+              "hand": "右手"
+            }
+          ],
+          "occupants": [
+            {
+              "identity_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-PROTAGONISTS",
+                "record_id": "C02",
+                "revision": "2"
+              },
+              "marker_color": "黄色",
+              "location_anchors": [
+                "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+              ],
+              "pose": "第七级偏西踉跄",
+              "position": "第七级偏西踉跄",
+              "facing": "南",
+              "head_facing": "双坊",
+              "gaze_target": "双坊",
+              "held_prop_refs": [],
+              "region": "主区"
+            },
+            {
+              "identity_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-EPISODIC-CHARACTERS",
+                "record_id": "C07",
+                "revision": "2"
+              },
+              "marker_color": "粉色",
+              "location_anchors": [
+                "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+              ],
+              "pose": "第五级东沿提灯",
+              "position": "第五级东沿提灯",
+              "facing": "西",
+              "head_facing": "圣姑",
+              "gaze_target": "圣姑",
+              "held_prop_refs": [
+                {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-PROPS",
+                  "record_id": "IMG-027",
+                  "revision": "2"
+                }
+              ],
+              "region": "主区"
+            }
+          ],
+          "scene_ref": {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-004",
+            "revision": "2"
+          },
+          "total_count": 2,
+          "region_counts": {
+            "主区": 2
+          }
+        },
+        "exit_state": {
+          "description": "人入门，门合光断，回山道"
+        },
+        "state_events": [
+          {
+            "id": "SC001003-SH0003-EC02",
+            "shot_or_phase_ref": {
+              "kind": "shot",
+              "id": "SC001003-SH0003"
+            },
+            "instance_ref": "C02",
+            "story_order": 1,
+            "at_ms": 4399,
+            "changes": {
+              "pose": {
+                "from": "第七级偏西踉跄",
+                "to": "第六级中线右手探出"
+              },
+              "position": {
+                "from": "第七级偏西踉跄",
+                "to": "第六级中线右手探出"
+              },
+              "head_facing": {
+                "from": "双坊",
+                "to": "灯罩"
+              },
+              "gaze_target": {
+                "from": "双坊",
+                "to": "灯罩"
+              }
+            }
+          },
+          {
+            "id": "SC001003-SH0003-EC07",
+            "shot_or_phase_ref": {
+              "kind": "shot",
+              "id": "SC001003-SH0003"
+            },
+            "instance_ref": "C07",
+            "story_order": 2,
+            "at_ms": 4399,
+            "changes": {
+              "pose": {
+                "from": "第五级东沿提灯",
+                "to": "第五级横挡"
+              },
+              "position": {
+                "from": "第五级东沿提灯",
+                "to": "第五级横挡"
+              },
+              "facing": {
+                "from": "西",
+                "to": "北"
+              },
+              "head_facing": {
+                "from": "圣姑",
+                "to": "圣姑手"
+              },
+              "gaze_target": {
+                "from": "圣姑",
+                "to": "圣姑手"
+              }
+            }
+          },
+          {
+            "id": "SC001003-SH0003-EIMG-027",
+            "shot_or_phase_ref": {
+              "kind": "shot",
+              "id": "SC001003-SH0003"
+            },
+            "instance_ref": "IMG-027",
+            "story_order": 3,
+            "at_ms": 4399,
+            "changes": {
+              "position": {
+                "from": "右膝外",
+                "to": "阶心胸下"
+              }
+            }
+          }
+        ],
+        "blocking_resets": [],
+        "continuity_notes": [
+          {
+            "from": "黄色圣姑在第七级偏西踉跄，身体向南，头眼朝双坊。粉色侍女在第五级东沿提灯，身体向西，头眼朝圣姑。侍女手灯在侍女右手右膝外。",
+            "to": "圣姑站稳猛回身，向下冲一级"
+          },
+          {
+            "from": "圣姑站稳猛回身，向下冲一级",
+            "to": "侍女右提灯拦中轴，圣姑急收膝仍前倾"
+          },
+          {
+            "from": "侍女右提灯拦中轴，圣姑急收膝仍前倾",
+            "to": "黄色圣姑在第六级中线右手探出，身体向南，头眼朝灯罩。粉色侍女在第五级横挡，身体向北，头眼朝圣姑手。侍女手灯在侍女右手阶心胸下。"
+          },
+          {
+            "from": "黄色圣姑在第六级中线右手探出，身体向南，头眼朝灯罩。粉色侍女在第五级横挡，身体向北，头眼朝圣姑手。侍女手灯在侍女右手阶心胸下。",
+            "to": "圣姑停指收拳，望牌坊外黑处再转身"
+          },
+          {
+            "from": "圣姑停指收拳，望牌坊外黑处再转身",
+            "to": "人入门，门合光断，回山道"
+          }
+        ],
+        "beats": [
+          {
+            "id": "SC001003-SH0001-B1",
+            "shot_ref": "SC001003-SH0001",
+            "description": "向下冲一级"
+          },
+          {
+            "id": "SC001003-SH0002-B1",
+            "shot_ref": "SC001003-SH0002",
+            "description": "圣姑急收膝仍前倾"
+          },
+          {
+            "id": "SC001003-SH0003-B1",
+            "shot_ref": "SC001003-SH0003",
+            "description": "圣姑手从左缘逼近"
+          },
+          {
+            "id": "SC001003-SH0004-B1",
+            "shot_ref": "SC001003-SH0004",
+            "description": "望牌坊外黑处再转身"
+          },
+          {
+            "id": "SC001003-SH0005-B1",
+            "shot_ref": "SC001003-SH0005",
+            "description": "阶面最后一线光消失"
+          }
+        ],
+        "style_ref": {
+          "id": "52",
+          "version": "1",
+          "branch": "live_action",
+          "status": "confirmed",
+          "confirmation_source": "确认，采用52号风格卡 v1 作为《狐女永儿》全剧视觉基准，继续执行前三集 P10 制作。"
+        },
+        "white_block_check": {
+          "scene_id": "SC001003",
+          "trigger_codes": [
+            "WB03"
+          ],
+          "required": true,
+          "evidence_locator": "三集十二场 / EP01-SC003",
+          "decision_id": "D-scene_scheme",
+          "scene_scheme": "separate",
+          "geometry_revision": "1",
+          "selection_basis": "SC001003-SH0001 黄色圣姑在第七级偏西踉跄，身体向南，头眼朝双坊。粉色侍女在第五级东沿提灯，身体向西，头眼朝圣姑。侍女手灯在侍女右手右膝外。",
+          "scene_ref": {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-005",
+            "revision": "2"
+          },
+          "entry_white_ref": {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-WHITE-BLOCKS",
+            "record_id": "IMG-048",
+            "revision": "3"
+          }
+        },
+        "source_intents": {
+          "视角": {
+            "field": "叙事任务",
+            "shot_ref": "SC001003-SH0001",
+            "reason": "让退路在灯罩前消失",
+            "excerpt": "让观众看清向下冲一级"
+          },
+          "轴线": {
+            "field": "构图",
+            "shot_ref": "SC001003-SH0001",
+            "reason": "让退路在灯罩前消失",
+            "excerpt": "七阶上圣姑踉跄，两坊重叠无山路。阶西望东，殿门左高牌坊右低"
+          },
+          "核心动机": {
+            "field": "摄影",
+            "shot_ref": "SC001003-SH0004",
+            "reason": "圣姑停指收拳，望牌坊外黑处再转身",
+            "excerpt": "特写 · 85mm · 侧视 · 横移，落在望牌坊外黑处再转身"
+          },
+          "声画节奏": {
+            "field": "声音",
+            "shot_ref": "SC001003-SH0005",
+            "reason": "圣姑逐级走入，双门合严，阶面最后一线光消失",
+            "excerpt": "门轴沉响"
+          },
+          "段缝": {
+            "field": "剪辑",
+            "shot_ref": "SC001003-SH0005",
+            "reason": "圣姑逐级走入，双门合严，阶面最后一线光消失",
+            "excerpt": "暗接树干"
+          }
+        },
+        "director_segments": [
+          {
+            "id": "SEG000008",
+            "order": 8,
+            "unit_interval": [
+              72600,
+              83000
+            ],
+            "cost_ms": 10400,
+            "ordered_spans": [
+              {
+                "span_id": "SP1",
+                "shot_ref": "SC001003-SH0001",
+                "start_ms": 0,
+                "end_ms": 2700,
+                "phase_refs": [
+                  "SC001003-SH0001-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP2",
+                "shot_ref": "SC001003-SH0002",
+                "start_ms": 0,
+                "end_ms": 3300,
+                "phase_refs": [
+                  "SC001003-SH0002-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP3",
+                "shot_ref": "SC001003-SH0003",
+                "start_ms": 0,
+                "end_ms": 4400,
+                "phase_refs": [
+                  "SC001003-SH0003-A"
+                ],
+                "event_refs": [
+                  "SC001003-SH0003-EC02",
+                  "SC001003-SH0003-EC07",
+                  "SC001003-SH0003-EIMG-027"
+                ],
+                "professional_refs": []
+              }
+            ],
+            "entry": {
+              "scene_id": "SC001003",
+              "instances": {
+                "C02": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C02",
+                    "revision": "2"
+                  },
+                  "marker_color": "黄色",
+                  "location_anchors": [
+                    "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                    "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+                  ],
+                  "pose": "第七级偏西踉跄",
+                  "position": "第七级偏西踉跄",
+                  "facing": "南",
+                  "head_facing": "双坊",
+                  "gaze_target": "双坊",
+                  "held_prop_refs": [],
+                  "region": "主区"
+                },
+                "C07": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-EPISODIC-CHARACTERS",
+                    "record_id": "C07",
+                    "revision": "2"
+                  },
+                  "marker_color": "粉色",
+                  "location_anchors": [
+                    "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                    "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+                  ],
+                  "pose": "第五级东沿提灯",
+                  "position": "第五级东沿提灯",
+                  "facing": "西",
+                  "head_facing": "圣姑",
+                  "gaze_target": "圣姑",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-027",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-027": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-027",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-EPISODIC-CHARACTERS",
+                    "record_id": "C07",
+                    "revision": "2"
+                  },
+                  "position": "右膝外",
+                  "hand": "右手"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-004",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+              ]
+            },
+            "exit": {
+              "scene_id": "SC001003",
+              "instances": {
+                "C02": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C02",
+                    "revision": "2"
+                  },
+                  "marker_color": "黄色",
+                  "location_anchors": [
+                    "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                    "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+                  ],
+                  "pose": "第六级中线右手探出",
+                  "position": "第六级中线右手探出",
+                  "facing": "南",
+                  "head_facing": "灯罩",
+                  "gaze_target": "灯罩",
+                  "held_prop_refs": [],
+                  "region": "主区"
+                },
+                "C07": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-EPISODIC-CHARACTERS",
+                    "record_id": "C07",
+                    "revision": "2"
+                  },
+                  "marker_color": "粉色",
+                  "location_anchors": [
+                    "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                    "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+                  ],
+                  "pose": "第五级横挡",
+                  "position": "第五级横挡",
+                  "facing": "北",
+                  "head_facing": "圣姑手",
+                  "gaze_target": "圣姑手",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-027",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-027": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-027",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-EPISODIC-CHARACTERS",
+                    "record_id": "C07",
+                    "revision": "2"
+                  },
+                  "position": "阶心胸下",
+                  "hand": "右手"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-004",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+              ]
+            },
+            "handoff": {
+              "from_segment": "SEG000007",
+              "at_ms": 72600,
+              "mode": "换场",
+              "evidence": null,
+              "source": {
+                "field": "剪辑",
+                "shot_ref": "SC001003-SH0005",
+                "reason": "圣姑逐级走入，双门合严，阶面最后一线光消失",
+                "excerpt": "暗接树干"
+              }
+            },
+            "review": {
+              "reason": "手近切",
+              "inherit": "七阶上圣姑踉跄，两坊重叠无山路。阶西望东，殿门左高牌坊右低",
+              "change": "侍女眼不避让，圣姑手从左缘逼近",
+              "interface": "灯沿低于侍女下颌，阶上人肩虚左。阶西望东，殿门左高牌坊右低",
+              "risk": "复核阶前短反射与末动作先后"
+            }
+          },
+          {
+            "id": "SEG000009",
+            "order": 9,
+            "unit_interval": [
+              83000,
+              89900
+            ],
+            "cost_ms": 6900,
+            "ordered_spans": [
+              {
+                "span_id": "SP1",
+                "shot_ref": "SC001003-SH0004",
+                "start_ms": 0,
+                "end_ms": 3300,
+                "phase_refs": [
+                  "SC001003-SH0004-A",
+                  "SC001003-SH0004-B",
+                  "SC001003-SH0004-C"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP2",
+                "shot_ref": "SC001003-SH0005",
+                "start_ms": 0,
+                "end_ms": 3600,
+                "phase_refs": [
+                  "SC001003-SH0005-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              }
+            ],
+            "entry": {
+              "scene_id": "SC001003",
+              "instances": {
+                "C02": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C02",
+                    "revision": "2"
+                  },
+                  "marker_color": "黄色",
+                  "location_anchors": [
+                    "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                    "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+                  ],
+                  "pose": "第六级中线右手探出",
+                  "position": "第六级中线右手探出",
+                  "facing": "南",
+                  "head_facing": "灯罩",
+                  "gaze_target": "灯罩",
+                  "held_prop_refs": [],
+                  "region": "主区"
+                },
+                "C07": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-EPISODIC-CHARACTERS",
+                    "record_id": "C07",
+                    "revision": "2"
+                  },
+                  "marker_color": "粉色",
+                  "location_anchors": [
+                    "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                    "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+                  ],
+                  "pose": "第五级横挡",
+                  "position": "第五级横挡",
+                  "facing": "北",
+                  "head_facing": "圣姑手",
+                  "gaze_target": "圣姑手",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-027",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-027": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-027",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-EPISODIC-CHARACTERS",
+                    "record_id": "C07",
+                    "revision": "2"
+                  },
+                  "position": "阶心胸下",
+                  "hand": "右手"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-004",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+              ]
+            },
+            "exit": {
+              "scene_id": "SC001003",
+              "instances": {
+                "C02": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C02",
+                    "revision": "2"
+                  },
+                  "marker_color": "黄色",
+                  "location_anchors": [
+                    "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                    "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+                  ],
+                  "pose": "第六级中线右手探出",
+                  "position": "第六级中线右手探出",
+                  "facing": "南",
+                  "head_facing": "灯罩",
+                  "gaze_target": "灯罩",
+                  "held_prop_refs": [],
+                  "region": "主区"
+                },
+                "C07": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-EPISODIC-CHARACTERS",
+                    "record_id": "C07",
+                    "revision": "2"
+                  },
+                  "marker_color": "粉色",
+                  "location_anchors": [
+                    "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                    "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+                  ],
+                  "pose": "第五级横挡",
+                  "position": "第五级横挡",
+                  "facing": "北",
+                  "head_facing": "圣姑手",
+                  "gaze_target": "圣姑手",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-027",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-027": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-027",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-EPISODIC-CHARACTERS",
+                    "record_id": "C07",
+                    "revision": "2"
+                  },
+                  "position": "阶心胸下",
+                  "hand": "右手"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-004",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙",
+                "阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路"
+              ]
+            },
+            "handoff": {
+              "from_segment": "SEG000008",
+              "at_ms": 83000,
+              "mode": "镜末",
+              "evidence": null,
+              "source": {
+                "field": "剪辑",
+                "shot_ref": "SC001003-SH0005",
+                "reason": "圣姑逐级走入，双门合严，阶面最后一线光消失",
+                "excerpt": "暗接树干"
+              }
+            },
+            "review": {
+              "reason": "暗接树干",
+              "inherit": "指腹与纱罩隔一线暗缝。阶西望东，殿门左高牌坊右低",
+              "change": "圣姑逐级走入，双门合严，阶面最后一线光消失",
+              "interface": "人入门，门合光断，回山道",
+              "risk": "复核门轴沉响与末动作先后"
+            }
+          }
+        ],
+        "director_refs": [],
+        "planning_contract": "director_segments_v1",
+        "director_revision": "director-e3d67aa763d88b9dee503e5baec46590d357c9c515f2ecf9d0648046e0a242a3",
+        "budget_ms": 30000
+      }
+    }
+  ]
+}

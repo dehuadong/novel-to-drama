@@ -1,0 +1,1164 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-PROPS",
+  "workline": "main",
+  "phase": "P10",
+  "kind": "asset_supplement",
+  "revision": "2",
+  "document": {
+    "path": "P10-assets/main/props.md",
+    "sha256": "26fec1ac053ef642357527031367e8603626240cd6e8644a46fddfc4849e5f0a"
+  },
+  "records": [
+    {
+      "id": "P01",
+      "kind": "asset",
+      "locator": {
+        "heading": "蓝布包袱",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "P01",
+        "asset_name": "蓝布包袱",
+        "category": "props",
+        "template_id": "PROP-1",
+        "reference_roles": [
+          "道具外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0001",
+          "EP0002",
+          "EP0003"
+        ]
+      }
+    },
+    {
+      "id": "IMG-026",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图26｜蓝布包袱｜束紧单件",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P01",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "P01",
+        "category": "props",
+        "template_id": "PROP-1",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P01",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "蓝布包袱的束紧单件"
+        ],
+        "usage_units": [
+          "EP0001",
+          "EP0002",
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned"
+      }
+    },
+    {
+      "id": "P02",
+      "kind": "asset",
+      "locator": {
+        "heading": "侍女手灯",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "P02",
+        "asset_name": "侍女手灯",
+        "category": "props",
+        "template_id": "PROP-1",
+        "reference_roles": [
+          "道具外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0001"
+        ]
+      }
+    },
+    {
+      "id": "IMG-027",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图27｜侍女手灯｜提灯点亮",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P02",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "P02",
+        "category": "props",
+        "template_id": "PROP-1",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P02",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "侍女手灯的提灯点亮"
+        ],
+        "usage_units": [
+          "EP0001"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned"
+      }
+    },
+    {
+      "id": "P05",
+      "kind": "asset",
+      "locator": {
+        "heading": "汤碗",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "P05",
+        "asset_name": "汤碗",
+        "category": "props",
+        "template_id": "PROP-1",
+        "reference_roles": [
+          "道具外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0002"
+        ]
+      }
+    },
+    {
+      "id": "IMG-028",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图28｜汤碗｜盛汤单件",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P05",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "P05",
+        "category": "props",
+        "template_id": "PROP-1",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P05",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "汤碗的盛汤单件"
+        ],
+        "usage_units": [
+          "EP0002"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned"
+      }
+    },
+    {
+      "id": "P03",
+      "kind": "asset",
+      "locator": {
+        "heading": "求封文书",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "P03",
+        "asset_name": "求封文书",
+        "category": "props",
+        "template_id": "PROP-1",
+        "reference_roles": [
+          "道具外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0002",
+          "EP0003"
+        ]
+      }
+    },
+    {
+      "id": "IMG-029",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图29｜求封文书｜展卷未落墨",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P03",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "P03",
+        "category": "props",
+        "template_id": "PROP-1",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P03",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "求封文书的展卷未落墨"
+        ],
+        "usage_units": [
+          "EP0002"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned"
+      }
+    },
+    {
+      "id": "IMG-030",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图30｜求封文书｜展卷墨洇",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P03",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "IMG-029",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "P03",
+        "category": "props",
+        "template_id": "PROP-1",
+        "creation_mode": "derivative",
+        "source_refs": [
+          {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-PROPS",
+            "record_id": "IMG-029",
+            "revision": "2"
+          }
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P03",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "继承同件纸张、边角和尺寸，排除原开合或墨迹状态中已改变的部分"
+        ],
+        "usage_units": [
+          "EP0002"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned"
+      }
+    },
+    {
+      "id": "IMG-031",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图31｜求封文书｜折起入袖前",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P03",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "IMG-030",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "P03",
+        "category": "props",
+        "template_id": "PROP-1",
+        "creation_mode": "derivative",
+        "source_refs": [
+          {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-PROPS",
+            "record_id": "IMG-030",
+            "revision": "2"
+          }
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P03",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "继承同件纸张、边角和尺寸，排除原开合或墨迹状态中已改变的部分"
+        ],
+        "usage_units": [
+          "EP0002",
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned"
+      }
+    },
+    {
+      "id": "P06",
+      "kind": "asset",
+      "locator": {
+        "heading": "后房留灯",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "P06",
+        "asset_name": "后房留灯",
+        "category": "props",
+        "template_id": "PROP-1",
+        "reference_roles": [
+          "道具外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0002"
+        ]
+      }
+    },
+    {
+      "id": "IMG-032",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图32｜后房留灯｜榻边点灯",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P06",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "P06",
+        "category": "props",
+        "template_id": "PROP-1",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P06",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "后房留灯的榻边点灯"
+        ],
+        "usage_units": [
+          "EP0002"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned"
+      }
+    },
+    {
+      "id": "P07",
+      "kind": "asset",
+      "locator": {
+        "heading": "园中茶盏",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "P07",
+        "asset_name": "园中茶盏",
+        "category": "props",
+        "template_id": "PROP-1",
+        "reference_roles": [
+          "道具外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0003"
+        ]
+      }
+    },
+    {
+      "id": "IMG-033",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图33｜园中茶盏｜园中凉茶",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P07",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "P07",
+        "category": "props",
+        "template_id": "PROP-1",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P07",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "园中茶盏的园中凉茶"
+        ],
+        "usage_units": [
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned"
+      }
+    },
+    {
+      "id": "P04",
+      "kind": "asset",
+      "locator": {
+        "heading": "选妃名册",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "P04",
+        "asset_name": "选妃名册",
+        "category": "props",
+        "template_id": "PROP-1",
+        "reference_roles": [
+          "道具外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0003"
+        ]
+      }
+    },
+    {
+      "id": "IMG-034",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图34｜选妃名册｜翻开内页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P04",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "P04",
+        "category": "props",
+        "template_id": "PROP-1",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P04",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "选妃名册的翻开内页"
+        ],
+        "usage_units": [
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned"
+      }
+    },
+    {
+      "id": "IMG-035",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图35｜选妃名册｜合册",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P04",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "IMG-034",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "P04",
+        "category": "props",
+        "template_id": "PROP-1",
+        "creation_mode": "derivative",
+        "source_refs": [
+          {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-PROPS",
+            "record_id": "IMG-034",
+            "revision": "2"
+          }
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P04",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "继承同件纸张、边角和尺寸，排除原开合或墨迹状态中已改变的部分"
+        ],
+        "usage_units": [
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned"
+      }
+    },
+    {
+      "id": "P08",
+      "kind": "asset",
+      "locator": {
+        "heading": "厅堂茶盏",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "P08",
+        "asset_name": "厅堂茶盏",
+        "category": "props",
+        "template_id": "PROP-1",
+        "reference_roles": [
+          "道具外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0003"
+        ]
+      }
+    },
+    {
+      "id": "IMG-036",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图36｜厅堂茶盏｜雷府客茶",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P08",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "P08",
+        "category": "props",
+        "template_id": "PROP-1",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "P08",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "厅堂茶盏的雷府客茶"
+        ],
+        "usage_units": [
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned"
+      }
+    }
+  ]
+}

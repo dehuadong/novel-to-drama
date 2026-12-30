@@ -1,0 +1,285 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-SC001003-line-art",
+  "workline": "main",
+  "phase": "P11",
+  "kind": "storyboard_panels",
+  "revision": "1",
+  "document": {
+    "path": "P11-storyboards/main/EP0001/panels/SC001003/line_art.md",
+    "sha256": "47345e43c0c4d8472633654c14dbc4444cb638f1aedf3a448ce6d3ff2086324c"
+  },
+  "records": [
+    {
+      "id": "HNY-SC001003-line-art-COV",
+      "kind": "panel_coverage",
+      "locator": {
+        "heading": "SC001003｜line_art｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001003",
+          "record_id": "SC001003",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "line_art",
+        "scope_refs": [
+          {
+            "kind": "shot",
+            "id": "SC001003-SH0001"
+          },
+          {
+            "kind": "shot",
+            "id": "SC001003-SH0002"
+          },
+          {
+            "kind": "shot",
+            "id": "SC001003-SH0003"
+          },
+          {
+            "kind": "shot",
+            "id": "SC001003-SH0004"
+          },
+          {
+            "kind": "shot",
+            "id": "SC001003-SH0005"
+          }
+        ],
+        "basis": "user_confirmed",
+        "pages": [
+          {
+            "page": 1,
+            "first_cell": 1,
+            "last_cell": 5,
+            "row_counts": [
+              3,
+              2
+            ],
+            "panels": [
+              "HNY-SC001003-line-art-001",
+              "HNY-SC001003-line-art-002",
+              "HNY-SC001003-line-art-003",
+              "HNY-SC001003-line-art-004",
+              "HNY-SC001003-line-art-005"
+            ],
+            "revision": "1",
+            "canvas_ratio": "16:9",
+            "frame_ratio": "16:9",
+            "locator": {
+              "heading": "SC001003｜line_art｜第01页",
+              "block": 1
+            }
+          }
+        ],
+        "decision_ref": "EX-SC001003"
+      }
+    },
+    {
+      "id": "HNY-SC001003-line-art-001",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC001003｜line_art｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001003",
+          "record_id": "SC001003",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "line_art",
+        "panel_id": "HNY-SC001003-line-art-001",
+        "cell": 1,
+        "page": 1,
+        "shot_ref": "SC001003-SH0001",
+        "phase_refs": [
+          "SC001003-SH0001-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC001003-SH0001"
+          }
+        ],
+        "key_ms": 1350,
+        "creates_cut": false,
+        "purpose": "检查轮廓、负空间与遮挡，让观众看清向下冲一级",
+        "shot_size": "全景",
+        "beat_ref": "SC001003-SH0001-B1"
+      }
+    },
+    {
+      "id": "HNY-SC001003-line-art-002",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC001003｜line_art｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001003",
+          "record_id": "SC001003",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "line_art",
+        "panel_id": "HNY-SC001003-line-art-002",
+        "cell": 2,
+        "page": 1,
+        "shot_ref": "SC001003-SH0002",
+        "phase_refs": [
+          "SC001003-SH0002-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC001003-SH0002"
+          }
+        ],
+        "key_ms": 1650,
+        "creates_cut": false,
+        "purpose": "检查轮廓、负空间与遮挡，让观众看清圣姑急收膝仍前倾",
+        "shot_size": "中景",
+        "beat_ref": "SC001003-SH0002-B1"
+      }
+    },
+    {
+      "id": "HNY-SC001003-line-art-003",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC001003｜line_art｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001003",
+          "record_id": "SC001003",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "line_art",
+        "panel_id": "HNY-SC001003-line-art-003",
+        "cell": 3,
+        "page": 1,
+        "shot_ref": "SC001003-SH0003",
+        "phase_refs": [
+          "SC001003-SH0003-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC001003-SH0003"
+          }
+        ],
+        "key_ms": 2200,
+        "creates_cut": false,
+        "purpose": "检查轮廓、负空间与遮挡，让观众看清圣姑手从左缘逼近",
+        "shot_size": "近景",
+        "beat_ref": "SC001003-SH0003-B1"
+      }
+    },
+    {
+      "id": "HNY-SC001003-line-art-004",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC001003｜line_art｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001003",
+          "record_id": "SC001003",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "line_art",
+        "panel_id": "HNY-SC001003-line-art-004",
+        "cell": 4,
+        "page": 1,
+        "shot_ref": "SC001003-SH0004",
+        "phase_refs": [
+          "SC001003-SH0004-B"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC001003-SH0004"
+          }
+        ],
+        "key_ms": 1650,
+        "creates_cut": false,
+        "purpose": "检查轮廓、负空间与遮挡，让观众看清望牌坊外黑处再转身",
+        "shot_size": "特写",
+        "beat_ref": "SC001003-SH0004-B1"
+      }
+    },
+    {
+      "id": "HNY-SC001003-line-art-005",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC001003｜line_art｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001003",
+          "record_id": "SC001003",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "line_art",
+        "panel_id": "HNY-SC001003-line-art-005",
+        "cell": 5,
+        "page": 1,
+        "shot_ref": "SC001003-SH0005",
+        "phase_refs": [
+          "SC001003-SH0005-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC001003-SH0005"
+          }
+        ],
+        "key_ms": 1800,
+        "creates_cut": false,
+        "purpose": "检查轮廓、负空间与遮挡，让观众看清阶面最后一线光消失",
+        "shot_size": "全景",
+        "beat_ref": "SC001003-SH0005-B1"
+      }
+    }
+  ]
+}

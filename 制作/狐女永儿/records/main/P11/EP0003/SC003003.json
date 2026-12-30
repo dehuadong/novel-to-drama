@@ -1,0 +1,847 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-SC003003",
+  "workline": "main",
+  "phase": "P11",
+  "kind": "storyboard",
+  "revision": "1",
+  "document": {
+    "path": "P11-storyboards/main/EP0003/SC003003.md",
+    "sha256": "4df9c440d57d185d9880d1e3563ee4ee4c8c0f67adf71c6ed3848b54916a0bce"
+  },
+  "records": [
+    {
+      "id": "SC003003",
+      "kind": "storyboard",
+      "locator": {
+        "heading": "SC003003｜名册压住谎言",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-015",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-RECURRING-SUPPORTING",
+          "record_id": "IMG-021",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-RECURRING-SUPPORTING",
+          "record_id": "IMG-022",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "IMG-034",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "IMG-035",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-VOICES",
+          "record_id": "VOICE-C03",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-VOICES",
+          "record_id": "VOICE-C04",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "scene_id": "SC003003",
+        "unit": "EP0003",
+        "ordered_shots": [
+          {
+            "shot_id": "SC003003-SH0001",
+            "duration_budget_ms": 5200,
+            "phase_ids": [
+              "SC003003-SH0001-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003003-SH0001-A",
+                "start_ms": 0,
+                "end_ms": 5200,
+                "action": "张鸾拱手不放，说到荐她才往前倾"
+              }
+            ],
+            "locator": {
+              "heading": "SC003003-SH0001｜镜头 01",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "全景",
+              "equivalent_focal_mm": 40,
+              "angle": "平视",
+              "movement": "缓推",
+              "purpose": "说到荐她才往前倾"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 4925,
+                "quote": "贫道有个侄女，近日住在园里，想请太尉荐她入宫。",
+                "spoken_text": "贫道有个侄女，近日住在园里，想请太尉荐她入宫。",
+                "stress": "侄女",
+                "reaction": "张鸾拱手不放，说到荐她才往前倾",
+                "speaker": "张鸾",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C03",
+                  "revision": "1"
+                },
+                "source_line": 264
+              }
+            ],
+            "present": [
+              "张鸾",
+              "雷允恭"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "留低头"
+          },
+          {
+            "shot_id": "SC003003-SH0002",
+            "duration_budget_ms": 3000,
+            "phase_ids": [
+              "SC003003-SH0002-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003003-SH0002-A",
+                "start_ms": 0,
+                "end_ms": 3000,
+                "action": "雷允恭翻过一页仍不抬眼，句尾略带笑"
+              }
+            ],
+            "locator": {
+              "heading": "SC003003-SH0002｜镜头 02",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "近景",
+              "equivalent_focal_mm": 75,
+              "angle": "平视",
+              "movement": "固定",
+              "purpose": "句尾略带笑"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 2443,
+                "quote": "先生几时也想攀皇亲了？",
+                "spoken_text": "先生几时也想攀皇亲了？",
+                "stress": "皇亲",
+                "reaction": "雷允恭翻过一页仍不抬眼，句尾略带笑",
+                "speaker": "雷允恭",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C04",
+                  "revision": "1"
+                },
+                "source_line": 268
+              }
+            ],
+            "present": [
+              "张鸾",
+              "雷允恭"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "切赔笑"
+          },
+          {
+            "shot_id": "SC003003-SH0003",
+            "duration_budget_ms": 3800,
+            "phase_ids": [
+              "SC003003-SH0003-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003003-SH0003-A",
+                "start_ms": 0,
+                "end_ms": 3800,
+                "action": "张鸾先笑一声才说，腰未直起"
+              }
+            ],
+            "locator": {
+              "heading": "SC003003-SH0003｜镜头 03",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "中景",
+              "equivalent_focal_mm": 55,
+              "angle": "侧视",
+              "movement": "固定",
+              "purpose": "腰未直起"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 3462,
+                "quote": "孩子有个好归宿，贫道也就放心了。",
+                "spoken_text": "孩子有个好归宿，贫道也就放心了。",
+                "stress": "归宿",
+                "reaction": "张鸾先笑一声才说，腰未直起",
+                "speaker": "张鸾",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C03",
+                  "revision": "1"
+                },
+                "source_line": 272
+              }
+            ],
+            "present": [
+              "张鸾",
+              "雷允恭"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": true,
+            "cut_basis": "页声停"
+          },
+          {
+            "shot_id": "SC003003-SH0004",
+            "duration_budget_ms": 3900,
+            "phase_ids": [
+              "SC003003-SH0004-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003003-SH0004-A",
+                "start_ms": 0,
+                "end_ms": 3900,
+                "action": "雷允恭指尖停在页角，重问园子归属后才看人"
+              }
+            ],
+            "locator": {
+              "heading": "SC003003-SH0004｜镜头 04",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "近景",
+              "equivalent_focal_mm": 70,
+              "angle": "俯拍",
+              "movement": "上升",
+              "purpose": "重问园子归属后才看人"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 3462,
+                "quote": "住在我的园里？怎么从没听你提过？",
+                "spoken_text": "住在我的园里？怎么从没听你提过？",
+                "stress": "我的",
+                "reaction": "雷允恭指尖停在页角，重问园子归属后才看人",
+                "speaker": "雷允恭",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C04",
+                  "revision": "1"
+                },
+                "source_line": 276
+              }
+            ],
+            "present": [
+              "张鸾",
+              "雷允恭"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "视线切"
+          },
+          {
+            "shot_id": "SC003003-SH0005",
+            "duration_budget_ms": 3900,
+            "phase_ids": [
+              "SC003003-SH0005-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003003-SH0005-A",
+                "start_ms": 0,
+                "end_ms": 3900,
+                "action": "张鸾笑僵，手退袖中，避开视线把话说完"
+              }
+            ],
+            "locator": {
+              "heading": "SC003003-SH0005｜镜头 05",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "近景",
+              "equivalent_focal_mm": 65,
+              "angle": "平视",
+              "movement": "缓推",
+              "purpose": "避开视线把话说完"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 3462,
+                "quote": "她爹娘都不在了，这才来投奔贫道。",
+                "spoken_text": "她爹娘都不在了，这才来投奔贫道。",
+                "stress": "不在了",
+                "reaction": "张鸾笑僵，手退袖中，避开视线把话说完",
+                "speaker": "张鸾",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C03",
+                  "revision": "1"
+                },
+                "source_line": 280
+              }
+            ],
+            "present": [
+              "张鸾",
+              "雷允恭"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "切合册"
+          },
+          {
+            "shot_id": "SC003003-SH0006",
+            "duration_budget_ms": 3500,
+            "phase_ids": [
+              "SC003003-SH0006-A",
+              "SC003003-SH0006-B",
+              "SC003003-SH0006-C"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003003-SH0006-A",
+                "start_ms": 0,
+                "end_ms": 1166,
+                "action": "右掌掩住页角"
+              },
+              {
+                "phase_ref": "SC003003-SH0006-B",
+                "start_ms": 1166,
+                "end_ms": 2333,
+                "action": "封面合严"
+              },
+              {
+                "phase_ref": "SC003003-SH0006-C",
+                "start_ms": 2333,
+                "end_ms": 3500,
+                "action": "册置侧边，手放开"
+              }
+            ],
+            "locator": {
+              "heading": "SC003003-SH0006｜镜头 06",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "中景",
+              "equivalent_focal_mm": 45,
+              "angle": "平视",
+              "movement": "固定",
+              "purpose": "张立刻再拱手"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 650,
+                "end_ms": 3225,
+                "quote": "既在我的园里，那便去看看。",
+                "spoken_text": "既在我的园里，那便去看看。",
+                "stress": "看看",
+                "reaction": "雷允恭随手把册搁开才开口，张立刻再拱手",
+                "speaker": "雷允恭",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C04",
+                  "revision": "1"
+                },
+                "source_line": 284
+              }
+            ],
+            "present": [
+              "张鸾",
+              "雷允恭"
+            ],
+            "protected": [
+              {
+                "start_ms": 0,
+                "end_ms": 3500
+              }
+            ],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "降肩接礼"
+          },
+          {
+            "shot_id": "SC003003-SH0007",
+            "duration_budget_ms": 1800,
+            "phase_ids": [
+              "SC003003-SH0007-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC003003-SH0007-A",
+                "start_ms": 0,
+                "end_ms": 1800,
+                "action": "张鸾弯腰压到底，礼姿与下一场媚儿相接"
+              }
+            ],
+            "locator": {
+              "heading": "SC003003-SH0007｜镜头 07",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "中景",
+              "equivalent_focal_mm": 50,
+              "angle": "侧视",
+              "movement": "固定",
+              "purpose": "礼姿与下一场媚儿相接"
+            },
+            "sound_refs": [],
+            "speech": [],
+            "present": [
+              "张鸾",
+              "雷允恭"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": true,
+            "cut_basis": "省略移步与重开册"
+          }
+        ],
+        "entry_state": {
+          "scene_ref": {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-015",
+            "revision": "2"
+          }
+        },
+        "exit_state": {
+          "description": "册合置旁，张再拜，移至书房看人"
+        },
+        "state_events": [],
+        "blocking_resets": [],
+        "continuity_notes": [
+          {
+            "from": "雷允恭居主案左翻册，张鸾立右侧案前拱手，主客之间留一案。",
+            "to": "张鸾拱手不放，说到荐她才往前倾"
+          },
+          {
+            "from": "张鸾拱手不放，说到荐她才往前倾",
+            "to": "雷允恭翻过一页仍不抬眼，句尾略带笑"
+          },
+          {
+            "from": "雷允恭翻过一页仍不抬眼，句尾略带笑",
+            "to": "张鸾先笑一声才说，腰未直起"
+          },
+          {
+            "from": "张鸾先笑一声才说，腰未直起",
+            "to": "雷允恭指尖停在页角，重问园子归属后才看人"
+          },
+          {
+            "from": "雷允恭指尖停在页角，重问园子归属后才看人",
+            "to": "张鸾笑僵，手退袖中，避开视线把话说完"
+          },
+          {
+            "from": "张鸾笑僵，手退袖中，避开视线把话说完",
+            "to": "雷允恭随手把册搁开才开口，张立刻再拱手"
+          },
+          {
+            "from": "雷允恭随手把册搁开才开口，张立刻再拱手",
+            "to": "册合置旁，张再拜，移至书房看人"
+          }
+        ],
+        "beats": [
+          {
+            "id": "SC003003-SH0001-B1",
+            "shot_ref": "SC003003-SH0001",
+            "description": "说到荐她才往前倾"
+          },
+          {
+            "id": "SC003003-SH0002-B1",
+            "shot_ref": "SC003003-SH0002",
+            "description": "句尾略带笑"
+          },
+          {
+            "id": "SC003003-SH0003-B1",
+            "shot_ref": "SC003003-SH0003",
+            "description": "腰未直起"
+          },
+          {
+            "id": "SC003003-SH0004-B1",
+            "shot_ref": "SC003003-SH0004",
+            "description": "重问园子归属后才看人"
+          },
+          {
+            "id": "SC003003-SH0005-B1",
+            "shot_ref": "SC003003-SH0005",
+            "description": "避开视线把话说完"
+          },
+          {
+            "id": "SC003003-SH0006-B1",
+            "shot_ref": "SC003003-SH0006",
+            "description": "张立刻再拱手"
+          },
+          {
+            "id": "SC003003-SH0007-B1",
+            "shot_ref": "SC003003-SH0007",
+            "description": "礼姿与下一场媚儿相接"
+          }
+        ],
+        "style_ref": {
+          "id": "52",
+          "version": "1",
+          "branch": "live_action",
+          "status": "confirmed",
+          "confirmation_source": "确认，采用52号风格卡 v1 作为《狐女永儿》全剧视觉基准，继续执行前三集 P10 制作。"
+        },
+        "white_block_check": {
+          "scene_id": "SC003003",
+          "trigger_codes": [],
+          "required": false,
+          "evidence_locator": "三集十二场 / EP03-SC003",
+          "scene_scheme": "single",
+          "decision_id": "D-scene_scheme",
+          "geometry_revision": "1",
+          "selection_basis": "同轴主客位，当前不触发白模",
+          "scene_ref": {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-015",
+            "revision": "2"
+          }
+        },
+        "source_intents": {
+          "视角": {
+            "field": "叙事任务",
+            "shot_ref": "SC003003-SH0001",
+            "reason": "以翻页是否继续衡量雷允恭的怀疑",
+            "excerpt": "让观众看清说到荐她才往前倾"
+          },
+          "轴线": {
+            "field": "构图",
+            "shot_ref": "SC003003-SH0001",
+            "reason": "以翻页是否继续衡量雷允恭的怀疑",
+            "excerpt": "雷左翻册，张右案前拱手。厅侧机位，雷左坐张右立"
+          },
+          "核心动机": {
+            "field": "摄影",
+            "shot_ref": "SC003003-SH0004",
+            "reason": "雷允恭指尖停在页角，重问园子归属后才看人",
+            "excerpt": "近景 · 70mm · 俯拍 · 上升，落在重问园子归属后才看人"
+          },
+          "声画节奏": {
+            "field": "声音",
+            "shot_ref": "SC003003-SH0007",
+            "reason": "张鸾弯腰压到底，礼姿与下一场媚儿相接",
+            "excerpt": "袖摆"
+          },
+          "段缝": {
+            "field": "剪辑",
+            "shot_ref": "SC003003-SH0007",
+            "reason": "张鸾弯腰压到底，礼姿与下一场媚儿相接",
+            "excerpt": "省略移步与重开册"
+          }
+        },
+        "director_segments": [
+          {
+            "id": "SEG000005",
+            "order": 5,
+            "unit_interval": [
+              45700,
+              57700
+            ],
+            "cost_ms": 12000,
+            "ordered_spans": [
+              {
+                "span_id": "SP1",
+                "shot_ref": "SC003003-SH0001",
+                "start_ms": 0,
+                "end_ms": 5200,
+                "phase_refs": [
+                  "SC003003-SH0001-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP2",
+                "shot_ref": "SC003003-SH0002",
+                "start_ms": 0,
+                "end_ms": 3000,
+                "phase_refs": [
+                  "SC003003-SH0002-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP3",
+                "shot_ref": "SC003003-SH0003",
+                "start_ms": 0,
+                "end_ms": 3800,
+                "phase_refs": [
+                  "SC003003-SH0003-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              }
+            ],
+            "entry": {
+              "scene_id": "SC003003",
+              "instances": {},
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-015",
+                "revision": "2"
+              }
+            },
+            "exit": {
+              "scene_id": "SC003003",
+              "instances": {},
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-015",
+                "revision": "2"
+              }
+            },
+            "handoff": {
+              "from_segment": "SEG000004",
+              "at_ms": 45700,
+              "mode": "换场",
+              "evidence": null,
+              "source": {
+                "field": "剪辑",
+                "shot_ref": "SC003003-SH0007",
+                "reason": "张鸾弯腰压到底，礼姿与下一场媚儿相接",
+                "excerpt": "省略移步与重开册"
+              }
+            },
+            "review": {
+              "reason": "页声停",
+              "inherit": "雷左翻册，张右案前拱手。厅侧机位，雷左坐张右立",
+              "change": "张鸾先笑一声才说，腰未直起",
+              "interface": "张弓背，拱手在明处。厅侧机位，雷左坐张右立",
+              "risk": "复核一声干笑与末动作先后"
+            }
+          },
+          {
+            "id": "SEG000006",
+            "order": 6,
+            "unit_interval": [
+              57700,
+              70800
+            ],
+            "cost_ms": 13100,
+            "ordered_spans": [
+              {
+                "span_id": "SP1",
+                "shot_ref": "SC003003-SH0004",
+                "start_ms": 0,
+                "end_ms": 3900,
+                "phase_refs": [
+                  "SC003003-SH0004-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP2",
+                "shot_ref": "SC003003-SH0005",
+                "start_ms": 0,
+                "end_ms": 3900,
+                "phase_refs": [
+                  "SC003003-SH0005-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP3",
+                "shot_ref": "SC003003-SH0006",
+                "start_ms": 0,
+                "end_ms": 3500,
+                "phase_refs": [
+                  "SC003003-SH0006-A",
+                  "SC003003-SH0006-B",
+                  "SC003003-SH0006-C"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP4",
+                "shot_ref": "SC003003-SH0007",
+                "start_ms": 0,
+                "end_ms": 1800,
+                "phase_refs": [
+                  "SC003003-SH0007-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              }
+            ],
+            "entry": {
+              "scene_id": "SC003003",
+              "instances": {},
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-015",
+                "revision": "2"
+              }
+            },
+            "exit": {
+              "scene_id": "SC003003",
+              "instances": {},
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-015",
+                "revision": "2"
+              }
+            },
+            "handoff": {
+              "from_segment": "SEG000005",
+              "at_ms": 57700,
+              "mode": "镜末",
+              "evidence": null,
+              "source": {
+                "field": "剪辑",
+                "shot_ref": "SC003003-SH0007",
+                "reason": "张鸾弯腰压到底，礼姿与下一场媚儿相接",
+                "excerpt": "省略移步与重开册"
+              }
+            },
+            "review": {
+              "reason": "省略移步与重开册",
+              "inherit": "雷手压半翻书页，目光抬向右。厅侧机位，雷左坐张右立",
+              "change": "张鸾弯腰压到底，礼姿与下一场媚儿相接",
+              "interface": "册合置旁，张再拜，移至书房看人",
+              "risk": "复核袖摆与末动作先后"
+            }
+          }
+        ],
+        "director_refs": [],
+        "planning_contract": "director_segments_v1",
+        "director_revision": "director-6d1d2fd1f69acf9de7a20c8029b7781a31ef2b3a8013eb3ad71609f80cf1333d",
+        "budget_ms": 30000
+      }
+    }
+  ]
+}

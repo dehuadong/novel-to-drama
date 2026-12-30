@@ -1,0 +1,638 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-SC002004-director-previs",
+  "workline": "main",
+  "phase": "P11",
+  "kind": "storyboard_panels",
+  "revision": "1",
+  "document": {
+    "path": "P11-storyboards/main/EP0002/panels/SC002004/director_previs.md",
+    "sha256": "35335b06c51fd006cf565060cf185c1b51febfeb17a88054a7bec23256162130"
+  },
+  "records": [
+    {
+      "id": "HNY-SC002004-director-previs-COV",
+      "kind": "panel_coverage",
+      "locator": {
+        "heading": "SC002004｜director_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "director_previs",
+        "scope_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0001"
+          },
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0002"
+          },
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0003"
+          },
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0004"
+          },
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0005"
+          },
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0006"
+          },
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0007"
+          }
+        ],
+        "basis": "default",
+        "pages": [
+          {
+            "page": 1,
+            "first_cell": 1,
+            "last_cell": 11,
+            "row_counts": [
+              4,
+              4,
+              3
+            ],
+            "panels": [
+              "HNY-SC002004-director-previs-001",
+              "HNY-SC002004-director-previs-002",
+              "HNY-SC002004-director-previs-003",
+              "HNY-SC002004-director-previs-004",
+              "HNY-SC002004-director-previs-005",
+              "HNY-SC002004-director-previs-006",
+              "HNY-SC002004-director-previs-007",
+              "HNY-SC002004-director-previs-008",
+              "HNY-SC002004-director-previs-009",
+              "HNY-SC002004-director-previs-010",
+              "HNY-SC002004-director-previs-011"
+            ],
+            "revision": "1",
+            "canvas_ratio": "16:9",
+            "frame_ratio": "16:9",
+            "locator": {
+              "heading": "SC002004｜director_previs｜第01页",
+              "block": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "HNY-SC002004-director-previs-001",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜director_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "director_previs",
+        "panel_id": "HNY-SC002004-director-previs-001",
+        "cell": 1,
+        "page": 1,
+        "shot_ref": "SC002004-SH0001",
+        "phase_refs": [
+          "SC002004-SH0001-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0001"
+          }
+        ],
+        "key_ms": 1750,
+        "creates_cut": false,
+        "purpose": "观察视线与剪辑先后，让观众看清退至西侧门",
+        "shot_size": "全景",
+        "beat_ref": "SC002004-SH0001-B1",
+        "occurrences": [
+          {
+            "shot_ref": "SC002004-SH0001",
+            "key_ms": 1750,
+            "phase_refs": [
+              "SC002004-SH0001-A"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "HNY-SC002004-director-previs-002",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜director_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "director_previs",
+        "panel_id": "HNY-SC002004-director-previs-002",
+        "cell": 2,
+        "page": 1,
+        "shot_ref": "SC002004-SH0002",
+        "phase_refs": [
+          "SC002004-SH0002-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0002"
+          }
+        ],
+        "key_ms": 2400,
+        "creates_cut": false,
+        "purpose": "观察视线与剪辑先后，让观众看清理由说到末尾才松气",
+        "shot_size": "近景",
+        "beat_ref": "SC002004-SH0002-B1",
+        "occurrences": [
+          {
+            "shot_ref": "SC002004-SH0002",
+            "key_ms": 2400,
+            "phase_refs": [
+              "SC002004-SH0002-A"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "HNY-SC002004-director-previs-003",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜director_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "director_previs",
+        "panel_id": "HNY-SC002004-director-previs-003",
+        "cell": 3,
+        "page": 1,
+        "shot_ref": "SC002004-SH0003",
+        "phase_refs": [
+          "SC002004-SH0003-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0003"
+          }
+        ],
+        "key_ms": 1650,
+        "creates_cut": false,
+        "purpose": "观察视线与剪辑先后，让观众看清轻掩侧门",
+        "shot_size": "中景",
+        "beat_ref": "SC002004-SH0003-B1",
+        "occurrences": [
+          {
+            "shot_ref": "SC002004-SH0003",
+            "key_ms": 1650,
+            "phase_refs": [
+              "SC002004-SH0003-A"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "HNY-SC002004-director-previs-004",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜director_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "director_previs",
+        "panel_id": "HNY-SC002004-director-previs-004",
+        "cell": 4,
+        "page": 1,
+        "shot_ref": "SC002004-SH0004",
+        "phase_refs": [
+          "SC002004-SH0004-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0004"
+          }
+        ],
+        "key_ms": 2050,
+        "creates_cut": false,
+        "purpose": "观察视线与剪辑先后，让观众看清目光从首行慢移到末尾",
+        "shot_size": "中景",
+        "beat_ref": "SC002004-SH0004-B1",
+        "occurrences": [
+          {
+            "shot_ref": "SC002004-SH0004",
+            "key_ms": 2050,
+            "phase_refs": [
+              "SC002004-SH0004-A"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "HNY-SC002004-director-previs-005",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜director_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "director_previs",
+        "panel_id": "HNY-SC002004-director-previs-005",
+        "cell": 5,
+        "page": 1,
+        "shot_ref": "SC002004-SH0005",
+        "phase_refs": [
+          "SC002004-SH0005-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0005"
+          }
+        ],
+        "key_ms": 2650,
+        "creates_cut": false,
+        "purpose": "观察视线与剪辑先后，让观众看清右手摸笔",
+        "shot_size": "近景",
+        "beat_ref": "SC002004-SH0005-B1",
+        "occurrences": [
+          {
+            "shot_ref": "SC002004-SH0005",
+            "key_ms": 2650,
+            "phase_refs": [
+              "SC002004-SH0005-A"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "HNY-SC002004-director-previs-006",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜director_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "director_previs",
+        "panel_id": "HNY-SC002004-director-previs-006",
+        "cell": 6,
+        "page": 1,
+        "shot_ref": "SC002004-SH0006",
+        "phase_refs": [
+          "SC002004-SH0006-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0006"
+          }
+        ],
+        "key_ms": 583,
+        "creates_cut": false,
+        "purpose": "观察视线与剪辑先后，让观众看清笔毫未落纸",
+        "shot_size": "特写",
+        "beat_ref": "SC002004-SH0006-B1",
+        "occurrences": [
+          {
+            "shot_ref": "SC002004-SH0006",
+            "key_ms": 583,
+            "phase_refs": [
+              "SC002004-SH0006-A"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "HNY-SC002004-director-previs-007",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜director_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "director_previs",
+        "panel_id": "HNY-SC002004-director-previs-007",
+        "cell": 7,
+        "page": 1,
+        "shot_ref": "SC002004-SH0006",
+        "phase_refs": [
+          "SC002004-SH0006-B"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0006"
+          }
+        ],
+        "key_ms": 1749,
+        "creates_cut": false,
+        "purpose": "观察视线与剪辑先后，让观众看清笔毫未落纸",
+        "shot_size": "特写",
+        "beat_ref": "SC002004-SH0006-B1",
+        "occurrences": [
+          {
+            "shot_ref": "SC002004-SH0006",
+            "key_ms": 1749,
+            "phase_refs": [
+              "SC002004-SH0006-B"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "HNY-SC002004-director-previs-008",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜director_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "director_previs",
+        "panel_id": "HNY-SC002004-director-previs-008",
+        "cell": 8,
+        "page": 1,
+        "shot_ref": "SC002004-SH0006",
+        "phase_refs": [
+          "SC002004-SH0006-C"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0006"
+          }
+        ],
+        "key_ms": 2916,
+        "creates_cut": false,
+        "purpose": "观察视线与剪辑先后，让观众看清笔毫未落纸",
+        "shot_size": "特写",
+        "beat_ref": "SC002004-SH0006-B1",
+        "occurrences": [
+          {
+            "shot_ref": "SC002004-SH0006",
+            "key_ms": 2916,
+            "phase_refs": [
+              "SC002004-SH0006-C"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "HNY-SC002004-director-previs-009",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜director_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "director_previs",
+        "panel_id": "HNY-SC002004-director-previs-009",
+        "cell": 9,
+        "page": 1,
+        "shot_ref": "SC002004-SH0007",
+        "phase_refs": [
+          "SC002004-SH0007-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0007"
+          }
+        ],
+        "key_ms": 733,
+        "creates_cut": false,
+        "purpose": "观察视线与剪辑先后，让观众看清回望后房",
+        "shot_size": "中景",
+        "beat_ref": "SC002004-SH0007-B1",
+        "occurrences": [
+          {
+            "shot_ref": "SC002004-SH0007",
+            "key_ms": 733,
+            "phase_refs": [
+              "SC002004-SH0007-A"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "HNY-SC002004-director-previs-010",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜director_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "director_previs",
+        "panel_id": "HNY-SC002004-director-previs-010",
+        "cell": 10,
+        "page": 1,
+        "shot_ref": "SC002004-SH0007",
+        "phase_refs": [
+          "SC002004-SH0007-B"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0007"
+          }
+        ],
+        "key_ms": 2199,
+        "creates_cut": false,
+        "purpose": "观察视线与剪辑先后，让观众看清回望后房",
+        "shot_size": "中景",
+        "beat_ref": "SC002004-SH0007-B1",
+        "occurrences": [
+          {
+            "shot_ref": "SC002004-SH0007",
+            "key_ms": 2199,
+            "phase_refs": [
+              "SC002004-SH0007-B"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "HNY-SC002004-director-previs-011",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜director_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "director_previs",
+        "panel_id": "HNY-SC002004-director-previs-011",
+        "cell": 11,
+        "page": 1,
+        "shot_ref": "SC002004-SH0007",
+        "phase_refs": [
+          "SC002004-SH0007-C"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0007"
+          }
+        ],
+        "key_ms": 3666,
+        "creates_cut": false,
+        "purpose": "观察视线与剪辑先后，让观众看清回望后房",
+        "shot_size": "中景",
+        "beat_ref": "SC002004-SH0007-B1",
+        "occurrences": [
+          {
+            "shot_ref": "SC002004-SH0007",
+            "key_ms": 3666,
+            "phase_refs": [
+              "SC002004-SH0007-C"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

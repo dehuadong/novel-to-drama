@@ -1,0 +1,125 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-EXTRAS",
+  "workline": "main",
+  "phase": "P10",
+  "kind": "asset_supplement",
+  "revision": "1",
+  "document": {
+    "path": "P10-assets/main/characters/extras.md",
+    "sha256": "398495871e80218779b55b9fdb14fc175c6d39d4dc5dfdb48fa484dbe74b0768"
+  },
+  "records": [
+    {
+      "id": "C08",
+      "kind": "asset",
+      "locator": {
+        "heading": "雷府随从",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "C08",
+        "category": "extras",
+        "template_id": "CHAR-4",
+        "reference_roles": [
+          "临演外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0003"
+        ],
+        "asset_name": "雷府随从"
+      }
+    },
+    {
+      "id": "IMG-068",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图68｜雷府随从｜四格服制母版",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-EXTRAS",
+          "record_id": "C08",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "C08",
+        "category": "extras",
+        "template_id": "CHAR-4",
+        "reference_roles": [
+          "临演外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0003"
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-EXTRAS",
+          "record_id": "C08",
+          "revision": "1"
+        },
+        "creation_mode": "base",
+        "identity_id": "C08",
+        "status": "planned",
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      }
+    }
+  ]
+}

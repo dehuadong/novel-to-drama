@@ -1,0 +1,328 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-RECURRING-SUPPORTING",
+  "workline": "main",
+  "phase": "P10",
+  "kind": "asset_supplement",
+  "revision": "2",
+  "document": {
+    "path": "P10-assets/main/characters/recurring-supporting.md",
+    "sha256": "03946a07e2b15e1008207ce777cbc070e587aa4a9150f373af9a28d750012cc6"
+  },
+  "records": [
+    {
+      "id": "C03",
+      "kind": "asset",
+      "locator": {
+        "heading": "张鸾",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "C03",
+        "asset_name": "张鸾",
+        "category": "recurring-supporting",
+        "template_id": "CHAR-4",
+        "reference_roles": [
+          "常驻配角外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0002",
+          "EP0003"
+        ]
+      }
+    },
+    {
+      "id": "IMG-020",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图20｜张鸾｜园中外袍四格身份母版",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-RECURRING-SUPPORTING",
+          "record_id": "C03",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "C03",
+        "category": "recurring-supporting",
+        "template_id": "CHAR-4",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-RECURRING-SUPPORTING",
+          "record_id": "C03",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "张鸾的园中外袍四格身份母版"
+        ],
+        "usage_units": [
+          "EP0002",
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "identity_id": "C03"
+      }
+    },
+    {
+      "id": "IMG-021",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图21｜张鸾｜去外袍道装四格",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-RECURRING-SUPPORTING",
+          "record_id": "C03",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-RECURRING-SUPPORTING",
+          "record_id": "IMG-020",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "C03",
+        "category": "recurring-supporting",
+        "template_id": "CHAR-4",
+        "creation_mode": "derivative",
+        "source_refs": [
+          {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-RECURRING-SUPPORTING",
+            "record_id": "IMG-020",
+            "revision": "2"
+          }
+        ],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-RECURRING-SUPPORTING",
+          "record_id": "C03",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "继承面貌、体态、发冠、内层道袍，排除外袍和姿势"
+        ],
+        "usage_units": [
+          "EP0002",
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "identity_id": "C03"
+      }
+    },
+    {
+      "id": "C04",
+      "kind": "asset",
+      "locator": {
+        "heading": "雷允恭",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "C04",
+        "asset_name": "雷允恭",
+        "category": "recurring-supporting",
+        "template_id": "CHAR-4",
+        "reference_roles": [
+          "常驻配角外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0003"
+        ]
+      }
+    },
+    {
+      "id": "IMG-022",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图22｜雷允恭｜府内常服四格身份母版",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-RECURRING-SUPPORTING",
+          "record_id": "C04",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "C04",
+        "category": "recurring-supporting",
+        "template_id": "CHAR-4",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-RECURRING-SUPPORTING",
+          "record_id": "C04",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "雷允恭的府内常服四格身份母版"
+        ],
+        "usage_units": [
+          "EP0003"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "identity_id": "C04"
+      }
+    }
+  ]
+}

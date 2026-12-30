@@ -1,0 +1,124 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-STATIC-VFX",
+  "workline": "main",
+  "phase": "P10",
+  "kind": "asset_supplement",
+  "revision": "2",
+  "document": {
+    "path": "P10-assets/main/static-vfx.md",
+    "sha256": "98eeee31e88f7f47bef9620f8dea42b4337e71f5e2f1b4fa6aca867947196fec"
+  },
+  "records": [
+    {
+      "id": "V01",
+      "kind": "asset",
+      "locator": {
+        "heading": "黑风",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "V01",
+        "asset_name": "黑风",
+        "category": "static-vfx",
+        "template_id": null,
+        "reference_roles": [
+          "静态特效外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0001"
+        ]
+      }
+    },
+    {
+      "id": "IMG-037",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图37｜黑风｜夜风遮蔽瞬间",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STATIC-VFX",
+          "record_id": "V01",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "V01",
+        "category": "static-vfx",
+        "template_id": null,
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STATIC-VFX",
+          "record_id": "V01",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "黑风的夜风遮蔽瞬间"
+        ],
+        "usage_units": [
+          "EP0001"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned"
+      }
+    }
+  ]
+}

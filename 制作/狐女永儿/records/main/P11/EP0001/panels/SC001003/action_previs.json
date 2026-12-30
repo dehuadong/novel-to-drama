@@ -1,0 +1,194 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-SC001003-action-previs",
+  "workline": "main",
+  "phase": "P11",
+  "kind": "storyboard_panels",
+  "revision": "1",
+  "document": {
+    "path": "P11-storyboards/main/EP0001/panels/SC001003/action_previs.md",
+    "sha256": "d8f30462c60ca5e12587499b3a2d8aba31448ffd3d9f3ea67e2606a0d47da078"
+  },
+  "records": [
+    {
+      "id": "HNY-SC001003-action-previs-COV",
+      "kind": "panel_coverage",
+      "locator": {
+        "heading": "SC001003｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001003",
+          "record_id": "SC001003",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "scope_refs": [
+          {
+            "kind": "phase",
+            "id": "SC001003-SH0004-A"
+          },
+          {
+            "kind": "phase",
+            "id": "SC001003-SH0004-B"
+          },
+          {
+            "kind": "phase",
+            "id": "SC001003-SH0004-C"
+          }
+        ],
+        "basis": "user_confirmed",
+        "pages": [
+          {
+            "page": 1,
+            "first_cell": 1,
+            "last_cell": 3,
+            "row_counts": [
+              3
+            ],
+            "panels": [
+              "HNY-SC001003-action-previs-001",
+              "HNY-SC001003-action-previs-002",
+              "HNY-SC001003-action-previs-003"
+            ],
+            "revision": "1",
+            "canvas_ratio": "16:9",
+            "frame_ratio": "16:9",
+            "locator": {
+              "heading": "SC001003｜action_previs｜第01页",
+              "block": 1
+            }
+          }
+        ],
+        "decision_ref": "EX-SC001003"
+      }
+    },
+    {
+      "id": "HNY-SC001003-action-previs-001",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC001003｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001003",
+          "record_id": "SC001003",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC001003-action-previs-001",
+        "cell": 1,
+        "page": 1,
+        "shot_ref": "SC001003-SH0004",
+        "phase_refs": [
+          "SC001003-SH0004-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC001003-SH0004-A"
+          }
+        ],
+        "key_ms": 550,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清望牌坊外黑处再转身",
+        "shot_size": "特写",
+        "beat_ref": "SC001003-SH0004-B1"
+      }
+    },
+    {
+      "id": "HNY-SC001003-action-previs-002",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC001003｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001003",
+          "record_id": "SC001003",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC001003-action-previs-002",
+        "cell": 2,
+        "page": 1,
+        "shot_ref": "SC001003-SH0004",
+        "phase_refs": [
+          "SC001003-SH0004-B"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC001003-SH0004-B"
+          }
+        ],
+        "key_ms": 1650,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清望牌坊外黑处再转身",
+        "shot_size": "特写",
+        "beat_ref": "SC001003-SH0004-B1"
+      }
+    },
+    {
+      "id": "HNY-SC001003-action-previs-003",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC001003｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC001003",
+          "record_id": "SC001003",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC001003-action-previs-003",
+        "cell": 3,
+        "page": 1,
+        "shot_ref": "SC001003-SH0004",
+        "phase_refs": [
+          "SC001003-SH0004-C"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC001003-SH0004-C"
+          }
+        ],
+        "key_ms": 2750,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清望牌坊外黑处再转身",
+        "shot_size": "特写",
+        "beat_ref": "SC001003-SH0004-B1"
+      }
+    }
+  ]
+}

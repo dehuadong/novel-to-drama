@@ -1,0 +1,194 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-SC002002-story-deduction",
+  "workline": "main",
+  "phase": "P11",
+  "kind": "storyboard_panels",
+  "revision": "1",
+  "document": {
+    "path": "P11-storyboards/main/EP0002/panels/SC002002/story_deduction.md",
+    "sha256": "b20341f1bc29939cb59231d7eafdeec3fcf6991918c1508f787f3750e84d1e1d"
+  },
+  "records": [
+    {
+      "id": "HNY-SC002002-story-deduction-COV",
+      "kind": "panel_coverage",
+      "locator": {
+        "heading": "SC002002｜story_deduction｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002002",
+          "record_id": "SC002002",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "story_deduction",
+        "scope_refs": [
+          {
+            "kind": "beat",
+            "id": "SC002002-SH0005-B1"
+          },
+          {
+            "kind": "beat",
+            "id": "SC002002-SH0007-B1"
+          },
+          {
+            "kind": "beat",
+            "id": "SC002002-SH0011-B1"
+          }
+        ],
+        "basis": "user_confirmed",
+        "pages": [
+          {
+            "page": 1,
+            "first_cell": 1,
+            "last_cell": 3,
+            "row_counts": [
+              3
+            ],
+            "panels": [
+              "HNY-SC002002-story-deduction-001",
+              "HNY-SC002002-story-deduction-002",
+              "HNY-SC002002-story-deduction-003"
+            ],
+            "revision": "1",
+            "canvas_ratio": "16:9",
+            "frame_ratio": "16:9",
+            "locator": {
+              "heading": "SC002002｜story_deduction｜第01页",
+              "block": 1
+            }
+          }
+        ],
+        "decision_ref": "EX-SC002002"
+      }
+    },
+    {
+      "id": "HNY-SC002002-story-deduction-001",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002002｜story_deduction｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002002",
+          "record_id": "SC002002",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "story_deduction",
+        "panel_id": "HNY-SC002002-story-deduction-001",
+        "cell": 1,
+        "page": 1,
+        "shot_ref": "SC002002-SH0005",
+        "phase_refs": [
+          "SC002002-SH0005-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "beat",
+            "id": "SC002002-SH0005-B1"
+          }
+        ],
+        "key_ms": 1500,
+        "creates_cut": false,
+        "purpose": "推断观众何时获得新信息，让观众看清指尖松了又握住包结",
+        "shot_size": "近景",
+        "beat_ref": "SC002002-SH0005-B1"
+      }
+    },
+    {
+      "id": "HNY-SC002002-story-deduction-002",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002002｜story_deduction｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002002",
+          "record_id": "SC002002",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "story_deduction",
+        "panel_id": "HNY-SC002002-story-deduction-002",
+        "cell": 2,
+        "page": 1,
+        "shot_ref": "SC002002-SH0007",
+        "phase_refs": [
+          "SC002002-SH0007-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "beat",
+            "id": "SC002002-SH0007-B1"
+          }
+        ],
+        "key_ms": 1150,
+        "creates_cut": false,
+        "purpose": "推断观众何时获得新信息，让观众看清问得很轻",
+        "shot_size": "特写",
+        "beat_ref": "SC002002-SH0007-B1"
+      }
+    },
+    {
+      "id": "HNY-SC002002-story-deduction-003",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002002｜story_deduction｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002002",
+          "record_id": "SC002002",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "story_deduction",
+        "panel_id": "HNY-SC002002-story-deduction-003",
+        "cell": 3,
+        "page": 1,
+        "shot_ref": "SC002002-SH0011",
+        "phase_refs": [
+          "SC002002-SH0011-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "beat",
+            "id": "SC002002-SH0011-B1"
+          }
+        ],
+        "key_ms": 2100,
+        "creates_cut": false,
+        "purpose": "推断观众何时获得新信息，让观众看清抬手迟一息放下再认名",
+        "shot_size": "近景",
+        "beat_ref": "SC002002-SH0011-B1"
+      }
+    }
+  ]
+}

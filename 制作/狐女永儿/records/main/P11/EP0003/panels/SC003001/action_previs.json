@@ -1,0 +1,194 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-SC003001-action-previs",
+  "workline": "main",
+  "phase": "P11",
+  "kind": "storyboard_panels",
+  "revision": "1",
+  "document": {
+    "path": "P11-storyboards/main/EP0003/panels/SC003001/action_previs.md",
+    "sha256": "bb62363dd2dd305f79dd2457122ad534631be2ca1fb2dba1cb396ea2ee45d242"
+  },
+  "records": [
+    {
+      "id": "HNY-SC003001-action-previs-COV",
+      "kind": "panel_coverage",
+      "locator": {
+        "heading": "SC003001｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC003001",
+          "record_id": "SC003001",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "scope_refs": [
+          {
+            "kind": "phase",
+            "id": "SC003001-SH0002-A"
+          },
+          {
+            "kind": "phase",
+            "id": "SC003001-SH0002-B"
+          },
+          {
+            "kind": "phase",
+            "id": "SC003001-SH0002-C"
+          }
+        ],
+        "basis": "user_confirmed",
+        "pages": [
+          {
+            "page": 1,
+            "first_cell": 1,
+            "last_cell": 3,
+            "row_counts": [
+              3
+            ],
+            "panels": [
+              "HNY-SC003001-action-previs-001",
+              "HNY-SC003001-action-previs-002",
+              "HNY-SC003001-action-previs-003"
+            ],
+            "revision": "1",
+            "canvas_ratio": "16:9",
+            "frame_ratio": "16:9",
+            "locator": {
+              "heading": "SC003001｜action_previs｜第01页",
+              "block": 1
+            }
+          }
+        ],
+        "decision_ref": "EX-SC003001"
+      }
+    },
+    {
+      "id": "HNY-SC003001-action-previs-001",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC003001｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC003001",
+          "record_id": "SC003001",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC003001-action-previs-001",
+        "cell": 1,
+        "page": 1,
+        "shot_ref": "SC003001-SH0002",
+        "phase_refs": [
+          "SC003001-SH0002-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC003001-SH0002-A"
+          }
+        ],
+        "key_ms": 550,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清试温后下榻",
+        "shot_size": "近景",
+        "beat_ref": "SC003001-SH0002-B1"
+      }
+    },
+    {
+      "id": "HNY-SC003001-action-previs-002",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC003001｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC003001",
+          "record_id": "SC003001",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC003001-action-previs-002",
+        "cell": 2,
+        "page": 1,
+        "shot_ref": "SC003001-SH0002",
+        "phase_refs": [
+          "SC003001-SH0002-B"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC003001-SH0002-B"
+          }
+        ],
+        "key_ms": 1650,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清试温后下榻",
+        "shot_size": "近景",
+        "beat_ref": "SC003001-SH0002-B1"
+      }
+    },
+    {
+      "id": "HNY-SC003001-action-previs-003",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC003001｜action_previs｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC003001",
+          "record_id": "SC003001",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "action_previs",
+        "panel_id": "HNY-SC003001-action-previs-003",
+        "cell": 3,
+        "page": 1,
+        "shot_ref": "SC003001-SH0002",
+        "phase_refs": [
+          "SC003001-SH0002-C"
+        ],
+        "source_refs": [
+          {
+            "kind": "phase",
+            "id": "SC003001-SH0002-C"
+          }
+        ],
+        "key_ms": 2750,
+        "creates_cut": false,
+        "purpose": "核验支点、接触和解除的顺序，让观众看清试温后下榻",
+        "shot_size": "近景",
+        "beat_ref": "SC003001-SH0002-B1"
+      }
+    }
+  ]
+}

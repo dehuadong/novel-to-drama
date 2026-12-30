@@ -1,0 +1,347 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-EPISODIC-CHARACTERS",
+  "workline": "main",
+  "phase": "P10",
+  "kind": "asset_supplement",
+  "revision": "2",
+  "document": {
+    "path": "P10-assets/main/characters/episodic-characters.md",
+    "sha256": "58e1390639cdffc4a2569f3e599ccedc95b8f0b81e7e3716cba00c0632d549e1"
+  },
+  "records": [
+    {
+      "id": "C05",
+      "kind": "asset",
+      "locator": {
+        "heading": "力士甲",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "C05",
+        "asset_name": "力士甲",
+        "category": "episodic-characters",
+        "template_id": "CHAR-4",
+        "reference_roles": [
+          "单集人物外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0001"
+        ]
+      }
+    },
+    {
+      "id": "IMG-023",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图23｜力士甲｜唐甲四格身份母版",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-EPISODIC-CHARACTERS",
+          "record_id": "C05",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "C05",
+        "category": "episodic-characters",
+        "template_id": "CHAR-4",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-EPISODIC-CHARACTERS",
+          "record_id": "C05",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "力士甲的唐甲四格身份母版"
+        ],
+        "usage_units": [
+          "EP0001"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "identity_id": "C05"
+      }
+    },
+    {
+      "id": "C06",
+      "kind": "asset",
+      "locator": {
+        "heading": "力士乙",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "C06",
+        "asset_name": "力士乙",
+        "category": "episodic-characters",
+        "template_id": "CHAR-4",
+        "reference_roles": [
+          "单集人物外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0001"
+        ]
+      }
+    },
+    {
+      "id": "IMG-024",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图24｜力士乙｜唐甲四格身份母版",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-EPISODIC-CHARACTERS",
+          "record_id": "C06",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "C06",
+        "category": "episodic-characters",
+        "template_id": "CHAR-4",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-EPISODIC-CHARACTERS",
+          "record_id": "C06",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "力士乙的唐甲四格身份母版"
+        ],
+        "usage_units": [
+          "EP0001"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "identity_id": "C06"
+      }
+    },
+    {
+      "id": "C07",
+      "kind": "asset",
+      "locator": {
+        "heading": "侍女",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "asset_id": "C07",
+        "asset_name": "侍女",
+        "category": "episodic-characters",
+        "template_id": "CHAR-4",
+        "reference_roles": [
+          "单集人物外观与形制"
+        ],
+        "source_refs": [],
+        "usage_units": [
+          "EP0001"
+        ]
+      }
+    },
+    {
+      "id": "IMG-025",
+      "kind": "image_target",
+      "locator": {
+        "heading": "图25｜侍女｜唐宫四格身份母版",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-EPISODIC-CHARACTERS",
+          "record_id": "C07",
+          "revision": "2"
+        }
+      ],
+      "data": {
+        "asset_id": "C07",
+        "category": "episodic-characters",
+        "template_id": "CHAR-4",
+        "creation_mode": "base",
+        "source_refs": [],
+        "asset_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-EPISODIC-CHARACTERS",
+          "record_id": "C07",
+          "revision": "2"
+        },
+        "reference_roles": [
+          "侍女的唐宫四格身份母版"
+        ],
+        "usage_units": [
+          "EP0001"
+        ],
+        "style_source_ref": {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        "status": "planned",
+        "identity_id": "C07"
+      }
+    }
+  ]
+}

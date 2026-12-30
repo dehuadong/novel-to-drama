@@ -1,0 +1,2235 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-SC001001",
+  "workline": "main",
+  "phase": "P11",
+  "kind": "storyboard",
+  "revision": "1",
+  "document": {
+    "path": "P11-storyboards/main/EP0001/SC001001.md",
+    "sha256": "e215ac41ac6ff5376c61c6fb99b6413c68722a797f1cee4120bd97eb30bf135b"
+  },
+  "records": [
+    {
+      "id": "SC001001",
+      "kind": "storyboard",
+      "locator": {
+        "heading": "SC001001｜逆行的叶",
+        "block": 0
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60"
+          },
+          "artifact_id": "script-input",
+          "record_id": "SCRIPT",
+          "revision": "de0dba782ebd3750f80ab501e66a7a18c2b7c9bd",
+          "sha256": "310825bb9d27e8c1a9887e9fb3a109e4fc69c9accb7d6297231c3b27cd10f54d"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-STYLE",
+          "record_id": "STYLE-HNY",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-001",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SCENES",
+          "record_id": "IMG-002",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "IMG-016",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "IMG-017",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "IMG-018",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROTAGONISTS",
+          "record_id": "IMG-019",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-PROPS",
+          "record_id": "IMG-026",
+          "revision": "2"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-WHITE-BLOCKS",
+          "record_id": "IMG-043",
+          "revision": "3"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-WHITE-BLOCKS",
+          "record_id": "IMG-044",
+          "revision": "3"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-VOICES",
+          "record_id": "VOICE-C01",
+          "revision": "1"
+        },
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-VOICES",
+          "record_id": "VOICE-C02",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "scene_id": "SC001001",
+        "unit": "EP0001",
+        "ordered_shots": [
+          {
+            "shot_id": "SC001001-SH0001",
+            "duration_budget_ms": 2200,
+            "phase_ids": [
+              "SC001001-SH0001-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001001-SH0001-A",
+                "start_ms": 0,
+                "end_ms": 2200,
+                "action": "叶逆坡滚停，圣姑脚跟先止才回头"
+              }
+            ],
+            "locator": {
+              "heading": "SC001001-SH0001｜镜头 01",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "特写",
+              "equivalent_focal_mm": 65,
+              "angle": "低机位",
+              "movement": "固定",
+              "purpose": "圣姑脚跟先止才回头"
+            },
+            "sound_refs": [],
+            "speech": [],
+            "present": [
+              "媚儿",
+              "圣姑"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "脚跟止切",
+            "entry_white_ref": {
+              "scope": {
+                "project": "hny-60",
+                "workline": "main"
+              },
+              "artifact_id": "HNY-WHITE-BLOCKS",
+              "record_id": "IMG-043",
+              "revision": "3"
+            },
+            "blocking_entry": {
+              "state_key": "SC001001-SH0001",
+              "geometry_anchors": [
+                "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+              ],
+              "base_white_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-WHITE-BLOCKS",
+                "record_id": "IMG-038",
+                "revision": "3"
+              },
+              "prop_refs": [
+                {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-PROPS",
+                  "record_id": "IMG-026",
+                  "revision": "2"
+                }
+              ],
+              "prop_positions": [
+                {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-026",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "position": "胸前",
+                  "hand": "双手"
+                }
+              ],
+              "occupants": [
+                {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C02",
+                    "revision": "2"
+                  },
+                  "marker_color": "黄色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "平台南缘直立",
+                  "position": "平台南缘直立",
+                  "facing": "北",
+                  "head_facing": "叶尖",
+                  "gaze_target": "叶尖",
+                  "held_prop_refs": [],
+                  "region": "主区"
+                },
+                {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "marker_color": "蓝色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "南弯上方跛行",
+                  "position": "南弯上方跛行",
+                  "facing": "北",
+                  "head_facing": "母背",
+                  "gaze_target": "母背",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-026",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                }
+              ],
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-001",
+                "revision": "2"
+              },
+              "total_count": 2,
+              "region_counts": {
+                "主区": 2
+              }
+            }
+          },
+          {
+            "shot_id": "SC001001-SH0002",
+            "duration_budget_ms": 3200,
+            "phase_ids": [
+              "SC001001-SH0002-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001001-SH0002-A",
+                "start_ms": 0,
+                "end_ms": 3200,
+                "action": "媚儿右足避重，左脚补近，圣姑折返扶肘"
+              }
+            ],
+            "locator": {
+              "heading": "SC001001-SH0002｜镜头 02",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "全景",
+              "equivalent_focal_mm": 35,
+              "angle": "平视",
+              "movement": "横摇",
+              "purpose": "圣姑折返扶肘"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 1239,
+                "quote": "娘，等等我。",
+                "spoken_text": "娘，等等我。",
+                "stress": "等等",
+                "reaction": "媚儿右足避重，左脚补近，圣姑折返扶肘",
+                "speaker": "媚儿",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C01",
+                  "revision": "1"
+                },
+                "source_line": 12
+              }
+            ],
+            "present": [
+              "媚儿",
+              "圣姑"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "肘接力切"
+          },
+          {
+            "shot_id": "SC001001-SH0003",
+            "duration_budget_ms": 4400,
+            "phase_ids": [
+              "SC001001-SH0003-A",
+              "SC001001-SH0003-B",
+              "SC001001-SH0003-C"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001001-SH0003-A",
+                "start_ms": 0,
+                "end_ms": 1466,
+                "action": "女双手托包，母手刚触底"
+              },
+              {
+                "phase_ref": "SC001001-SH0003-B",
+                "start_ms": 1466,
+                "end_ms": 2933,
+                "action": "母双手承重，女松指"
+              },
+              {
+                "phase_ref": "SC001001-SH0003-C",
+                "start_ms": 2933,
+                "end_ms": 4400,
+                "action": "母托包蹲下以一手拂膝"
+              }
+            ],
+            "locator": {
+              "heading": "SC001001-SH0003｜镜头 03",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "中景",
+              "equivalent_focal_mm": 50,
+              "angle": "平视",
+              "movement": "下降",
+              "purpose": "媚儿把右膝往后藏"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 3592,
+                "quote": "脚不疼了？上来这段路，你歇了三回。",
+                "spoken_text": "脚不疼了？上来这段路，你歇了三回。",
+                "stress": "三回",
+                "reaction": "圣姑接稳才掂，蹲下拂膝，媚儿把右膝往后藏",
+                "speaker": "圣姑",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C02",
+                  "revision": "1"
+                },
+                "source_line": 16
+              }
+            ],
+            "present": [
+              "媚儿",
+              "圣姑"
+            ],
+            "protected": [
+              {
+                "start_ms": 0,
+                "end_ms": 4400
+              }
+            ],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "切躲开的膝"
+          },
+          {
+            "shot_id": "SC001001-SH0004",
+            "duration_budget_ms": 4500,
+            "phase_ids": [
+              "SC001001-SH0004-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001001-SH0004-A",
+                "start_ms": 0,
+                "end_ms": 4500,
+                "action": "媚儿摇头，伸手托包底，话说完才用力"
+              }
+            ],
+            "locator": {
+              "heading": "SC001001-SH0004｜镜头 04",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "近景",
+              "equivalent_focal_mm": 55,
+              "angle": "微俯",
+              "movement": "固定",
+              "purpose": "话说完才用力"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 4258,
+                "quote": "不是脚疼，是这包袱。您非把干粮都塞给我。",
+                "spoken_text": "不是脚疼，是这包袱。您非把干粮都塞给我。",
+                "stress": "包袱",
+                "reaction": "媚儿摇头，伸手托包底，话说完才用力",
+                "speaker": "媚儿",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C01",
+                  "revision": "1"
+                },
+                "source_line": 18
+              }
+            ],
+            "present": [
+              "媚儿",
+              "圣姑"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "顺托势"
+          },
+          {
+            "shot_id": "SC001001-SH0005",
+            "duration_budget_ms": 4500,
+            "phase_ids": [
+              "SC001001-SH0005-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001001-SH0005-A",
+                "start_ms": 0,
+                "end_ms": 4500,
+                "action": "圣姑交还包，指向上坡，女儿两臂收拢抬眼"
+              }
+            ],
+            "locator": {
+              "heading": "SC001001-SH0005｜镜头 05",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "中景",
+              "equivalent_focal_mm": 40,
+              "angle": "平视",
+              "movement": "上升",
+              "purpose": "女儿两臂收拢抬眼"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 4036,
+                "quote": "前面就是永兴。进完香，回剑门接你哥哥。",
+                "spoken_text": "前面就是永兴。进完香，回剑门接你哥哥。",
+                "stress": "接",
+                "reaction": "圣姑交还包，指向上坡，女儿两臂收拢抬眼",
+                "speaker": "圣姑",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C02",
+                  "revision": "1"
+                },
+                "source_line": 20
+              }
+            ],
+            "present": [
+              "媚儿",
+              "圣姑"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": true,
+            "cut_basis": "眼光亮起"
+          },
+          {
+            "shot_id": "SC001001-SH0006",
+            "duration_budget_ms": 4400,
+            "phase_ids": [
+              "SC001001-SH0006-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001001-SH0006-A",
+                "start_ms": 0,
+                "end_ms": 4400,
+                "action": "媚儿下巴离开布结，说到庙时眉间又紧"
+              }
+            ],
+            "locator": {
+              "heading": "SC001001-SH0006｜镜头 06",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "近景",
+              "equivalent_focal_mm": 75,
+              "angle": "平视",
+              "movement": "缓推",
+              "purpose": "说到庙时眉间又紧"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 3906,
+                "quote": "左黜哥哥一个人守着关王庙，我不放心。",
+                "spoken_text": "左黜哥哥一个人守着关王庙，我不放心。",
+                "stress": "不放心",
+                "reaction": "媚儿下巴离开布结，说到庙时眉间又紧",
+                "speaker": "媚儿",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C01",
+                  "revision": "1"
+                },
+                "source_line": 24
+              }
+            ],
+            "present": [
+              "媚儿",
+              "圣姑"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "留母亲听"
+          },
+          {
+            "shot_id": "SC001001-SH0007",
+            "duration_budget_ms": 3100,
+            "phase_ids": [
+              "SC001001-SH0007-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001001-SH0007-A",
+                "start_ms": 0,
+                "end_ms": 3100,
+                "action": "圣姑微俯，眼尾先弯，媚儿偏开半张脸"
+              }
+            ],
+            "locator": {
+              "heading": "SC001001-SH0007｜镜头 07",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "中景",
+              "equivalent_focal_mm": 50,
+              "angle": "平视",
+              "movement": "固定",
+              "purpose": "媚儿偏开半张脸"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 2573,
+                "quote": "你才十六，倒先惦记别人。",
+                "spoken_text": "你才十六，倒先惦记别人。",
+                "stress": "十六",
+                "reaction": "圣姑微俯，眼尾先弯，媚儿偏开半张脸",
+                "speaker": "圣姑",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C02",
+                  "revision": "1"
+                },
+                "source_line": 26
+              }
+            ],
+            "present": [
+              "媚儿",
+              "圣姑"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "接顶嘴"
+          },
+          {
+            "shot_id": "SC001001-SH0008",
+            "duration_budget_ms": 4000,
+            "phase_ids": [
+              "SC001001-SH0008-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001001-SH0008-A",
+                "start_ms": 0,
+                "end_ms": 4000,
+                "action": "媚儿抿嘴，圣姑笑出声用右手别发，女左臂夹包腾右手"
+              }
+            ],
+            "locator": {
+              "heading": "SC001001-SH0008｜镜头 08",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "近景",
+              "equivalent_focal_mm": 65,
+              "angle": "平视",
+              "movement": "横移",
+              "purpose": "女左臂夹包腾右手"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 3239,
+                "quote": "您训我的时候，也没人替我说话。",
+                "spoken_text": "您训我的时候，也没人替我说话。",
+                "stress": "替我",
+                "reaction": "媚儿抿嘴，圣姑笑出声用右手别发，女左臂夹包腾右手",
+                "speaker": "媚儿",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C01",
+                  "revision": "1"
+                },
+                "source_line": 28
+              }
+            ],
+            "present": [
+              "媚儿",
+              "圣姑"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": true,
+            "cut_basis": "跟指下移"
+          },
+          {
+            "shot_id": "SC001001-SH0009",
+            "duration_budget_ms": 3300,
+            "phase_ids": [
+              "SC001001-SH0009-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001001-SH0009-A",
+                "start_ms": 0,
+                "end_ms": 3300,
+                "action": "女儿右小指停等，母亲低头后右小指才勾实"
+              }
+            ],
+            "locator": {
+              "heading": "SC001001-SH0009｜镜头 09",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "特写",
+              "equivalent_focal_mm": 85,
+              "angle": "平视",
+              "movement": "固定",
+              "purpose": "母亲低头后右小指才勾实"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 2350,
+                "quote": "（伸出小指）说好了，一个都不能少。",
+                "spoken_text": "说好了，一个都不能少。",
+                "stress": "少",
+                "reaction": "女儿右小指停等，母亲低头后右小指才勾实",
+                "speaker": "媚儿",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C01",
+                  "revision": "1"
+                },
+                "source_line": 32
+              }
+            ],
+            "present": [
+              "媚儿",
+              "圣姑"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "接触后留半拍",
+            "entry_white_ref": {
+              "scope": {
+                "project": "hny-60",
+                "workline": "main"
+              },
+              "artifact_id": "HNY-WHITE-BLOCKS",
+              "record_id": "IMG-044",
+              "revision": "3"
+            },
+            "blocking_entry": {
+              "state_key": "SC001001-SH0009",
+              "geometry_anchors": [
+                "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+              ],
+              "base_white_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-WHITE-BLOCKS",
+                "record_id": "IMG-038",
+                "revision": "3"
+              },
+              "prop_refs": [
+                {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-PROPS",
+                  "record_id": "IMG-026",
+                  "revision": "2"
+                }
+              ],
+              "prop_positions": [
+                {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-026",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "position": "肋前",
+                  "hand": "左臂"
+                }
+              ],
+              "occupants": [
+                {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C02",
+                    "revision": "2"
+                  },
+                  "marker_color": "黄色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "扁石东侧微俯右手垂",
+                  "position": "扁石东侧微俯右手垂",
+                  "facing": "南",
+                  "head_facing": "女儿小指",
+                  "gaze_target": "女儿小指",
+                  "held_prop_refs": [],
+                  "region": "主区"
+                },
+                {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "marker_color": "蓝色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "树根西侧伸右小指",
+                  "position": "树根西侧伸右小指",
+                  "facing": "北",
+                  "head_facing": "母右手",
+                  "gaze_target": "母右手",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-026",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                }
+              ],
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-001",
+                "revision": "2"
+              },
+              "total_count": 2,
+              "region_counts": {
+                "主区": 2
+              }
+            }
+          },
+          {
+            "shot_id": "SC001001-SH0010",
+            "duration_budget_ms": 2400,
+            "phase_ids": [
+              "SC001001-SH0010-A"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001001-SH0010-A",
+                "start_ms": 0,
+                "end_ms": 2400,
+                "action": "圣姑看着孩子复述，女儿轻轻回勾"
+              }
+            ],
+            "locator": {
+              "heading": "SC001001-SH0010｜镜头 10",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "近景",
+              "equivalent_focal_mm": 50,
+              "angle": "平视",
+              "movement": "固定",
+              "purpose": "女儿轻轻回勾"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 220,
+                "end_ms": 1554,
+                "quote": "一个都不能少。",
+                "spoken_text": "一个都不能少。",
+                "stress": "少",
+                "reaction": "圣姑看着孩子复述，女儿轻轻回勾",
+                "speaker": "圣姑",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C02",
+                  "revision": "1"
+                },
+                "source_line": 36
+              }
+            ],
+            "present": [
+              "媚儿",
+              "圣姑"
+            ],
+            "protected": [],
+            "resume_ms": [],
+            "cut_after": false,
+            "cut_basis": "笑还挂着切"
+          },
+          {
+            "shot_id": "SC001001-SH0011",
+            "duration_budget_ms": 3700,
+            "phase_ids": [
+              "SC001001-SH0011-A",
+              "SC001001-SH0011-B",
+              "SC001001-SH0011-C"
+            ],
+            "phase_windows": [
+              {
+                "phase_ref": "SC001001-SH0011-A",
+                "start_ms": 0,
+                "end_ms": 1233,
+                "action": "小指互勾，笑意仍在"
+              },
+              {
+                "phase_ref": "SC001001-SH0011-B",
+                "start_ms": 1233,
+                "end_ms": 2466,
+                "action": "落叶垂直，母掌沿女手下移"
+              },
+              {
+                "phase_ref": "SC001001-SH0011-C",
+                "start_ms": 2466,
+                "end_ms": 3700,
+                "action": "母五指扣住女右腕"
+              }
+            ],
+            "locator": {
+              "heading": "SC001001-SH0011｜镜头 11",
+              "block": 0
+            },
+            "professional_refs": [],
+            "camera": {
+              "shot_size": "近景",
+              "equivalent_focal_mm": 65,
+              "angle": "俯拍",
+              "movement": "拉开",
+              "purpose": "解勾顺掌滑至女右腕扣紧"
+            },
+            "sound_refs": [],
+            "speech": [
+              {
+                "start_ms": 1850,
+                "end_ms": 2817,
+                "quote": "（压低声音）别松手。",
+                "spoken_text": "别松手。",
+                "stress": "松",
+                "reaction": "叶齐落，圣姑收笑，解勾顺掌滑至女右腕扣紧",
+                "speaker": "圣姑",
+                "voice_ref": {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-VOICES",
+                  "record_id": "VOICE-C02",
+                  "revision": "1"
+                },
+                "source_line": 40
+              }
+            ],
+            "present": [
+              "媚儿",
+              "圣姑"
+            ],
+            "protected": [
+              {
+                "start_ms": 0,
+                "end_ms": 3700
+              }
+            ],
+            "resume_ms": [],
+            "cut_after": true,
+            "cut_basis": "压声后硬切夜色"
+          }
+        ],
+        "entry_state": {
+          "state_key": "SC001001-SH0001",
+          "geometry_anchors": [
+            "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+            "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+          ],
+          "base_white_ref": {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-WHITE-BLOCKS",
+            "record_id": "IMG-038",
+            "revision": "3"
+          },
+          "prop_refs": [
+            {
+              "scope": {
+                "project": "hny-60",
+                "workline": "main"
+              },
+              "artifact_id": "HNY-PROPS",
+              "record_id": "IMG-026",
+              "revision": "2"
+            }
+          ],
+          "prop_positions": [
+            {
+              "prop_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-PROPS",
+                "record_id": "IMG-026",
+                "revision": "2"
+              },
+              "holder_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-PROTAGONISTS",
+                "record_id": "C01",
+                "revision": "2"
+              },
+              "position": "胸前",
+              "hand": "双手"
+            }
+          ],
+          "occupants": [
+            {
+              "identity_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-PROTAGONISTS",
+                "record_id": "C02",
+                "revision": "2"
+              },
+              "marker_color": "黄色",
+              "location_anchors": [
+                "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+              ],
+              "pose": "平台南缘直立",
+              "position": "平台南缘直立",
+              "facing": "北",
+              "head_facing": "叶尖",
+              "gaze_target": "叶尖",
+              "held_prop_refs": [],
+              "region": "主区"
+            },
+            {
+              "identity_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-PROTAGONISTS",
+                "record_id": "C01",
+                "revision": "2"
+              },
+              "marker_color": "蓝色",
+              "location_anchors": [
+                "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+              ],
+              "pose": "南弯上方跛行",
+              "position": "南弯上方跛行",
+              "facing": "北",
+              "head_facing": "母背",
+              "gaze_target": "母背",
+              "held_prop_refs": [
+                {
+                  "scope": {
+                    "project": "hny-60",
+                    "workline": "main"
+                  },
+                  "artifact_id": "HNY-PROPS",
+                  "record_id": "IMG-026",
+                  "revision": "2"
+                }
+              ],
+              "region": "主区"
+            }
+          ],
+          "scene_ref": {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-001",
+            "revision": "2"
+          },
+          "total_count": 2,
+          "region_counts": {
+            "主区": 2
+          }
+        },
+        "exit_state": {
+          "description": "母左女右，母右手扣女右腕，包归女左臂"
+        },
+        "state_events": [
+          {
+            "id": "SC001001-SH0008-EC02",
+            "shot_or_phase_ref": {
+              "kind": "shot",
+              "id": "SC001001-SH0008"
+            },
+            "instance_ref": "C02",
+            "story_order": 1,
+            "at_ms": 3999,
+            "changes": {
+              "pose": {
+                "from": "平台南缘直立",
+                "to": "扁石东侧微俯右手垂"
+              },
+              "position": {
+                "from": "平台南缘直立",
+                "to": "扁石东侧微俯右手垂"
+              },
+              "facing": {
+                "from": "北",
+                "to": "南"
+              },
+              "head_facing": {
+                "from": "叶尖",
+                "to": "女儿小指"
+              },
+              "gaze_target": {
+                "from": "叶尖",
+                "to": "女儿小指"
+              }
+            }
+          },
+          {
+            "id": "SC001001-SH0008-EC01",
+            "shot_or_phase_ref": {
+              "kind": "shot",
+              "id": "SC001001-SH0008"
+            },
+            "instance_ref": "C01",
+            "story_order": 2,
+            "at_ms": 3999,
+            "changes": {
+              "pose": {
+                "from": "南弯上方跛行",
+                "to": "树根西侧伸右小指"
+              },
+              "position": {
+                "from": "南弯上方跛行",
+                "to": "树根西侧伸右小指"
+              },
+              "head_facing": {
+                "from": "母背",
+                "to": "母右手"
+              },
+              "gaze_target": {
+                "from": "母背",
+                "to": "母右手"
+              }
+            }
+          },
+          {
+            "id": "SC001001-SH0008-EIMG-026",
+            "shot_or_phase_ref": {
+              "kind": "shot",
+              "id": "SC001001-SH0008"
+            },
+            "instance_ref": "IMG-026",
+            "story_order": 3,
+            "at_ms": 3999,
+            "changes": {
+              "position": {
+                "from": "胸前",
+                "to": "肋前"
+              },
+              "hand": {
+                "from": "双手",
+                "to": "左臂"
+              }
+            }
+          }
+        ],
+        "blocking_resets": [],
+        "continuity_notes": [
+          {
+            "from": "黄色圣姑在平台南缘直立，身体向北，头眼朝叶尖。蓝色媚儿在南弯上方跛行，身体向北，头眼朝母背。蓝布包袱在媚儿双手胸前。",
+            "to": "叶逆坡滚停，圣姑脚跟先止才回头"
+          },
+          {
+            "from": "叶逆坡滚停，圣姑脚跟先止才回头",
+            "to": "媚儿右足避重，左脚补近，圣姑折返扶肘"
+          },
+          {
+            "from": "媚儿右足避重，左脚补近，圣姑折返扶肘",
+            "to": "圣姑接稳才掂，蹲下拂膝，媚儿把右膝往后藏"
+          },
+          {
+            "from": "圣姑接稳才掂，蹲下拂膝，媚儿把右膝往后藏",
+            "to": "媚儿摇头，伸手托包底，话说完才用力"
+          },
+          {
+            "from": "媚儿摇头，伸手托包底，话说完才用力",
+            "to": "圣姑交还包，指向上坡，女儿两臂收拢抬眼"
+          },
+          {
+            "from": "圣姑交还包，指向上坡，女儿两臂收拢抬眼",
+            "to": "媚儿下巴离开布结，说到庙时眉间又紧"
+          },
+          {
+            "from": "媚儿下巴离开布结，说到庙时眉间又紧",
+            "to": "圣姑微俯，眼尾先弯，媚儿偏开半张脸"
+          },
+          {
+            "from": "圣姑微俯，眼尾先弯，媚儿偏开半张脸",
+            "to": "黄色圣姑在扁石东侧微俯右手垂，身体向南，头眼朝女儿小指。蓝色媚儿在树根西侧伸右小指，身体向北，头眼朝母右手。蓝布包袱在媚儿左臂肋前。"
+          },
+          {
+            "from": "黄色圣姑在扁石东侧微俯右手垂，身体向南，头眼朝女儿小指。蓝色媚儿在树根西侧伸右小指，身体向北，头眼朝母右手。蓝布包袱在媚儿左臂肋前。",
+            "to": "女儿右小指停等，母亲低头后右小指才勾实"
+          },
+          {
+            "from": "女儿右小指停等，母亲低头后右小指才勾实",
+            "to": "圣姑看着孩子复述，女儿轻轻回勾"
+          },
+          {
+            "from": "圣姑看着孩子复述，女儿轻轻回勾",
+            "to": "母左女右，母右手扣女右腕，包归女左臂"
+          }
+        ],
+        "beats": [
+          {
+            "id": "SC001001-SH0001-B1",
+            "shot_ref": "SC001001-SH0001",
+            "description": "圣姑脚跟先止才回头"
+          },
+          {
+            "id": "SC001001-SH0002-B1",
+            "shot_ref": "SC001001-SH0002",
+            "description": "圣姑折返扶肘"
+          },
+          {
+            "id": "SC001001-SH0003-B1",
+            "shot_ref": "SC001001-SH0003",
+            "description": "媚儿把右膝往后藏"
+          },
+          {
+            "id": "SC001001-SH0004-B1",
+            "shot_ref": "SC001001-SH0004",
+            "description": "话说完才用力"
+          },
+          {
+            "id": "SC001001-SH0005-B1",
+            "shot_ref": "SC001001-SH0005",
+            "description": "女儿两臂收拢抬眼"
+          },
+          {
+            "id": "SC001001-SH0006-B1",
+            "shot_ref": "SC001001-SH0006",
+            "description": "说到庙时眉间又紧"
+          },
+          {
+            "id": "SC001001-SH0007-B1",
+            "shot_ref": "SC001001-SH0007",
+            "description": "媚儿偏开半张脸"
+          },
+          {
+            "id": "SC001001-SH0008-B1",
+            "shot_ref": "SC001001-SH0008",
+            "description": "女左臂夹包腾右手"
+          },
+          {
+            "id": "SC001001-SH0009-B1",
+            "shot_ref": "SC001001-SH0009",
+            "description": "母亲低头后右小指才勾实"
+          },
+          {
+            "id": "SC001001-SH0010-B1",
+            "shot_ref": "SC001001-SH0010",
+            "description": "女儿轻轻回勾"
+          },
+          {
+            "id": "SC001001-SH0011-B1",
+            "shot_ref": "SC001001-SH0011",
+            "description": "解勾顺掌滑至女右腕扣紧"
+          }
+        ],
+        "style_ref": {
+          "id": "52",
+          "version": "1",
+          "branch": "live_action",
+          "status": "confirmed",
+          "confirmation_source": "确认，采用52号风格卡 v1 作为《狐女永儿》全剧视觉基准，继续执行前三集 P10 制作。"
+        },
+        "white_block_check": {
+          "scene_id": "SC001001",
+          "trigger_codes": [
+            "WB03"
+          ],
+          "required": true,
+          "evidence_locator": "三集十二场 / EP01-SC001",
+          "decision_id": "D-scene_scheme",
+          "scene_scheme": "separate",
+          "geometry_revision": "1",
+          "selection_basis": "SC001001-SH0001 黄色圣姑在平台南缘直立，身体向北，头眼朝叶尖。蓝色媚儿在南弯上方跛行，身体向北，头眼朝母背。蓝布包袱在媚儿双手胸前。",
+          "scene_ref": {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-SCENES",
+            "record_id": "IMG-002",
+            "revision": "2"
+          },
+          "entry_white_ref": {
+            "scope": {
+              "project": "hny-60",
+              "workline": "main"
+            },
+            "artifact_id": "HNY-WHITE-BLOCKS",
+            "record_id": "IMG-043",
+            "revision": "3"
+          }
+        },
+        "source_intents": {
+          "视角": {
+            "field": "叙事任务",
+            "shot_ref": "SC001001-SH0001",
+            "reason": "先认出一双等人的脚，再让同一只手完成承诺和预警",
+            "excerpt": "让观众看清圣姑脚跟先止才回头"
+          },
+          "轴线": {
+            "field": "构图",
+            "shot_ref": "SC001001-SH0001",
+            "reason": "先认出一双等人的脚，再让同一只手完成承诺和预警",
+            "excerpt": "叶尖顶住左侧鞋尖，右空出坡线。坡西望东，北左南右"
+          },
+          "核心动机": {
+            "field": "摄影",
+            "shot_ref": "SC001001-SH0009",
+            "reason": "女儿右小指停等，母亲低头后右小指才勾实",
+            "excerpt": "特写 · 85mm · 平视 · 固定，落在母亲低头后右小指才勾实"
+          },
+          "声画节奏": {
+            "field": "声音",
+            "shot_ref": "SC001001-SH0011",
+            "reason": "叶齐落，圣姑收笑，解勾顺掌滑至女右腕扣紧",
+            "excerpt": "只剩两口气"
+          },
+          "段缝": {
+            "field": "剪辑",
+            "shot_ref": "SC001001-SH0011",
+            "reason": "叶齐落，圣姑收笑，解勾顺掌滑至女右腕扣紧",
+            "excerpt": "压声后硬切夜色"
+          }
+        },
+        "director_segments": [
+          {
+            "id": "SEG000001",
+            "order": 1,
+            "unit_interval": [
+              0,
+              18800
+            ],
+            "cost_ms": 18800,
+            "ordered_spans": [
+              {
+                "span_id": "SP1",
+                "shot_ref": "SC001001-SH0001",
+                "start_ms": 0,
+                "end_ms": 2200,
+                "phase_refs": [
+                  "SC001001-SH0001-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP2",
+                "shot_ref": "SC001001-SH0002",
+                "start_ms": 0,
+                "end_ms": 3200,
+                "phase_refs": [
+                  "SC001001-SH0002-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP3",
+                "shot_ref": "SC001001-SH0003",
+                "start_ms": 0,
+                "end_ms": 4400,
+                "phase_refs": [
+                  "SC001001-SH0003-A",
+                  "SC001001-SH0003-B",
+                  "SC001001-SH0003-C"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP4",
+                "shot_ref": "SC001001-SH0004",
+                "start_ms": 0,
+                "end_ms": 4500,
+                "phase_refs": [
+                  "SC001001-SH0004-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP5",
+                "shot_ref": "SC001001-SH0005",
+                "start_ms": 0,
+                "end_ms": 4500,
+                "phase_refs": [
+                  "SC001001-SH0005-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              }
+            ],
+            "entry": {
+              "scene_id": "SC001001",
+              "instances": {
+                "C02": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C02",
+                    "revision": "2"
+                  },
+                  "marker_color": "黄色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "平台南缘直立",
+                  "position": "平台南缘直立",
+                  "facing": "北",
+                  "head_facing": "叶尖",
+                  "gaze_target": "叶尖",
+                  "held_prop_refs": [],
+                  "region": "主区"
+                },
+                "C01": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "marker_color": "蓝色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "南弯上方跛行",
+                  "position": "南弯上方跛行",
+                  "facing": "北",
+                  "head_facing": "母背",
+                  "gaze_target": "母背",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-026",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-026": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-026",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "position": "胸前",
+                  "hand": "双手"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-001",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+              ]
+            },
+            "exit": {
+              "scene_id": "SC001001",
+              "instances": {
+                "C02": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C02",
+                    "revision": "2"
+                  },
+                  "marker_color": "黄色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "平台南缘直立",
+                  "position": "平台南缘直立",
+                  "facing": "北",
+                  "head_facing": "叶尖",
+                  "gaze_target": "叶尖",
+                  "held_prop_refs": [],
+                  "region": "主区"
+                },
+                "C01": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "marker_color": "蓝色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "南弯上方跛行",
+                  "position": "南弯上方跛行",
+                  "facing": "北",
+                  "head_facing": "母背",
+                  "gaze_target": "母背",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-026",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-026": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-026",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "position": "胸前",
+                  "hand": "双手"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-001",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+              ]
+            },
+            "handoff": {
+              "from_segment": null,
+              "at_ms": 0,
+              "mode": "起始",
+              "evidence": null,
+              "source": {
+                "field": "剪辑",
+                "shot_ref": "SC001001-SH0011",
+                "reason": "叶齐落，圣姑收笑，解勾顺掌滑至女右腕扣紧",
+                "excerpt": "压声后硬切夜色"
+              }
+            },
+            "review": {
+              "reason": "眼光亮起",
+              "inherit": "叶尖顶住左侧鞋尖，右空出坡线。坡西望东，北左南右",
+              "change": "圣姑交还包，指向上坡，女儿两臂收拢抬眼",
+              "interface": "母起身左，包横过中线。坡西望东，北左南右",
+              "risk": "复核远风渐轻与末动作先后"
+            }
+          },
+          {
+            "id": "SEG000002",
+            "order": 2,
+            "unit_interval": [
+              18800,
+              30300
+            ],
+            "cost_ms": 11500,
+            "ordered_spans": [
+              {
+                "span_id": "SP1",
+                "shot_ref": "SC001001-SH0006",
+                "start_ms": 0,
+                "end_ms": 4400,
+                "phase_refs": [
+                  "SC001001-SH0006-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP2",
+                "shot_ref": "SC001001-SH0007",
+                "start_ms": 0,
+                "end_ms": 3100,
+                "phase_refs": [
+                  "SC001001-SH0007-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP3",
+                "shot_ref": "SC001001-SH0008",
+                "start_ms": 0,
+                "end_ms": 4000,
+                "phase_refs": [
+                  "SC001001-SH0008-A"
+                ],
+                "event_refs": [
+                  "SC001001-SH0008-EC02",
+                  "SC001001-SH0008-EC01",
+                  "SC001001-SH0008-EIMG-026"
+                ],
+                "professional_refs": []
+              }
+            ],
+            "entry": {
+              "scene_id": "SC001001",
+              "instances": {
+                "C02": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C02",
+                    "revision": "2"
+                  },
+                  "marker_color": "黄色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "平台南缘直立",
+                  "position": "平台南缘直立",
+                  "facing": "北",
+                  "head_facing": "叶尖",
+                  "gaze_target": "叶尖",
+                  "held_prop_refs": [],
+                  "region": "主区"
+                },
+                "C01": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "marker_color": "蓝色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "南弯上方跛行",
+                  "position": "南弯上方跛行",
+                  "facing": "北",
+                  "head_facing": "母背",
+                  "gaze_target": "母背",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-026",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-026": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-026",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "position": "胸前",
+                  "hand": "双手"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-001",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+              ]
+            },
+            "exit": {
+              "scene_id": "SC001001",
+              "instances": {
+                "C02": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C02",
+                    "revision": "2"
+                  },
+                  "marker_color": "黄色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "扁石东侧微俯右手垂",
+                  "position": "扁石东侧微俯右手垂",
+                  "facing": "南",
+                  "head_facing": "女儿小指",
+                  "gaze_target": "女儿小指",
+                  "held_prop_refs": [],
+                  "region": "主区"
+                },
+                "C01": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "marker_color": "蓝色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "树根西侧伸右小指",
+                  "position": "树根西侧伸右小指",
+                  "facing": "北",
+                  "head_facing": "母右手",
+                  "gaze_target": "母右手",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-026",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-026": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-026",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "position": "肋前",
+                  "hand": "左臂"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-001",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+              ]
+            },
+            "handoff": {
+              "from_segment": "SEG000001",
+              "at_ms": 18800,
+              "mode": "镜末",
+              "evidence": null,
+              "source": {
+                "field": "剪辑",
+                "shot_ref": "SC001001-SH0011",
+                "reason": "叶齐落，圣姑收笑，解勾顺掌滑至女右腕扣紧",
+                "excerpt": "压声后硬切夜色"
+              }
+            },
+            "review": {
+              "reason": "跟指下移",
+              "inherit": "包压低画框，女看左上。坡西望东，北左南右",
+              "change": "媚儿抿嘴，圣姑笑出声用右手别发，女左臂夹包腾右手",
+              "interface": "右脸迎画左伸来的手，散发隔在中间。坡西望东，北左南右",
+              "risk": "复核笑压尾气与末动作先后"
+            }
+          },
+          {
+            "id": "SEG000003",
+            "order": 3,
+            "unit_interval": [
+              30300,
+              39700
+            ],
+            "cost_ms": 9400,
+            "ordered_spans": [
+              {
+                "span_id": "SP1",
+                "shot_ref": "SC001001-SH0009",
+                "start_ms": 0,
+                "end_ms": 3300,
+                "phase_refs": [
+                  "SC001001-SH0009-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP2",
+                "shot_ref": "SC001001-SH0010",
+                "start_ms": 0,
+                "end_ms": 2400,
+                "phase_refs": [
+                  "SC001001-SH0010-A"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              },
+              {
+                "span_id": "SP3",
+                "shot_ref": "SC001001-SH0011",
+                "start_ms": 0,
+                "end_ms": 3700,
+                "phase_refs": [
+                  "SC001001-SH0011-A",
+                  "SC001001-SH0011-B",
+                  "SC001001-SH0011-C"
+                ],
+                "event_refs": [],
+                "professional_refs": []
+              }
+            ],
+            "entry": {
+              "scene_id": "SC001001",
+              "instances": {
+                "C02": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C02",
+                    "revision": "2"
+                  },
+                  "marker_color": "黄色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "扁石东侧微俯右手垂",
+                  "position": "扁石东侧微俯右手垂",
+                  "facing": "南",
+                  "head_facing": "女儿小指",
+                  "gaze_target": "女儿小指",
+                  "held_prop_refs": [],
+                  "region": "主区"
+                },
+                "C01": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "marker_color": "蓝色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "树根西侧伸右小指",
+                  "position": "树根西侧伸右小指",
+                  "facing": "北",
+                  "head_facing": "母右手",
+                  "gaze_target": "母右手",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-026",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-026": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-026",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "position": "肋前",
+                  "hand": "左臂"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-001",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+              ]
+            },
+            "exit": {
+              "scene_id": "SC001001",
+              "instances": {
+                "C02": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C02",
+                    "revision": "2"
+                  },
+                  "marker_color": "黄色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "扁石东侧微俯右手垂",
+                  "position": "扁石东侧微俯右手垂",
+                  "facing": "南",
+                  "head_facing": "女儿小指",
+                  "gaze_target": "女儿小指",
+                  "held_prop_refs": [],
+                  "region": "主区"
+                },
+                "C01": {
+                  "identity_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "marker_color": "蓝色",
+                  "location_anchors": [
+                    "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                    "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+                  ],
+                  "pose": "树根西侧伸右小指",
+                  "position": "树根西侧伸右小指",
+                  "facing": "北",
+                  "head_facing": "母右手",
+                  "gaze_target": "母右手",
+                  "held_prop_refs": [
+                    {
+                      "scope": {
+                        "project": "hny-60",
+                        "workline": "main"
+                      },
+                      "artifact_id": "HNY-PROPS",
+                      "record_id": "IMG-026",
+                      "revision": "2"
+                    }
+                  ],
+                  "region": "主区"
+                },
+                "IMG-026": {
+                  "prop_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROPS",
+                    "record_id": "IMG-026",
+                    "revision": "2"
+                  },
+                  "holder_ref": {
+                    "scope": {
+                      "project": "hny-60",
+                      "workline": "main"
+                    },
+                    "artifact_id": "HNY-PROTAGONISTS",
+                    "record_id": "C01",
+                    "revision": "2"
+                  },
+                  "position": "肋前",
+                  "hand": "左臂"
+                }
+              },
+              "scene_ref": {
+                "scope": {
+                  "project": "hny-60",
+                  "workline": "main"
+                },
+                "artifact_id": "HNY-SCENES",
+                "record_id": "IMG-001",
+                "revision": "2"
+              },
+              "geometry_anchors": [
+                "南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟",
+                "坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西"
+              ]
+            },
+            "handoff": {
+              "from_segment": "SEG000002",
+              "at_ms": 30300,
+              "mode": "镜末",
+              "evidence": null,
+              "source": {
+                "field": "剪辑",
+                "shot_ref": "SC001001-SH0011",
+                "reason": "叶齐落，圣姑收笑，解勾顺掌滑至女右腕扣紧",
+                "excerpt": "压声后硬切夜色"
+              }
+            },
+            "review": {
+              "reason": "压声后硬切夜色",
+              "inherit": "小指伸在胸前，母指尚隔一寸。坡西望东，北左南右",
+              "change": "叶齐落，圣姑收笑，解勾顺掌滑至女右腕扣紧",
+              "interface": "母左女右，母右手扣女右腕，包归女左臂",
+              "risk": "复核只剩两口气与末动作先后"
+            }
+          }
+        ],
+        "director_refs": [],
+        "planning_contract": "director_segments_v1",
+        "director_revision": "director-e3d67aa763d88b9dee503e5baec46590d357c9c515f2ecf9d0648046e0a242a3",
+        "budget_ms": 30000
+      }
+    }
+  ]
+}

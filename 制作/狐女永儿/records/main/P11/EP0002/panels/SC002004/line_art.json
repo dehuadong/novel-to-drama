@@ -1,0 +1,375 @@
+{
+  "schema_version": 2,
+  "artifact_id": "HNY-SC002004-line-art",
+  "workline": "main",
+  "phase": "P11",
+  "kind": "storyboard_panels",
+  "revision": "1",
+  "document": {
+    "path": "P11-storyboards/main/EP0002/panels/SC002004/line_art.md",
+    "sha256": "7012143cb6805bc0784dc005ef8f10c5080668db9cfd2f8465953435a162ee96"
+  },
+  "records": [
+    {
+      "id": "HNY-SC002004-line-art-COV",
+      "kind": "panel_coverage",
+      "locator": {
+        "heading": "SC002004｜line_art｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "line_art",
+        "scope_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0001"
+          },
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0002"
+          },
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0003"
+          },
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0004"
+          },
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0005"
+          },
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0006"
+          },
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0007"
+          }
+        ],
+        "basis": "user_confirmed",
+        "pages": [
+          {
+            "page": 1,
+            "first_cell": 1,
+            "last_cell": 7,
+            "row_counts": [
+              4,
+              3
+            ],
+            "panels": [
+              "HNY-SC002004-line-art-001",
+              "HNY-SC002004-line-art-002",
+              "HNY-SC002004-line-art-003",
+              "HNY-SC002004-line-art-004",
+              "HNY-SC002004-line-art-005",
+              "HNY-SC002004-line-art-006",
+              "HNY-SC002004-line-art-007"
+            ],
+            "revision": "1",
+            "canvas_ratio": "16:9",
+            "frame_ratio": "16:9",
+            "locator": {
+              "heading": "SC002004｜line_art｜第01页",
+              "block": 1
+            }
+          }
+        ],
+        "decision_ref": "EX-SC002004"
+      }
+    },
+    {
+      "id": "HNY-SC002004-line-art-001",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜line_art｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "line_art",
+        "panel_id": "HNY-SC002004-line-art-001",
+        "cell": 1,
+        "page": 1,
+        "shot_ref": "SC002004-SH0001",
+        "phase_refs": [
+          "SC002004-SH0001-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0001"
+          }
+        ],
+        "key_ms": 1750,
+        "creates_cut": false,
+        "purpose": "检查轮廓、负空间与遮挡，让观众看清退至西侧门",
+        "shot_size": "全景",
+        "beat_ref": "SC002004-SH0001-B1"
+      }
+    },
+    {
+      "id": "HNY-SC002004-line-art-002",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜line_art｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "line_art",
+        "panel_id": "HNY-SC002004-line-art-002",
+        "cell": 2,
+        "page": 1,
+        "shot_ref": "SC002004-SH0002",
+        "phase_refs": [
+          "SC002004-SH0002-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0002"
+          }
+        ],
+        "key_ms": 2400,
+        "creates_cut": false,
+        "purpose": "检查轮廓、负空间与遮挡，让观众看清理由说到末尾才松气",
+        "shot_size": "近景",
+        "beat_ref": "SC002004-SH0002-B1"
+      }
+    },
+    {
+      "id": "HNY-SC002004-line-art-003",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜line_art｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "line_art",
+        "panel_id": "HNY-SC002004-line-art-003",
+        "cell": 3,
+        "page": 1,
+        "shot_ref": "SC002004-SH0003",
+        "phase_refs": [
+          "SC002004-SH0003-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0003"
+          }
+        ],
+        "key_ms": 1650,
+        "creates_cut": false,
+        "purpose": "检查轮廓、负空间与遮挡，让观众看清轻掩侧门",
+        "shot_size": "中景",
+        "beat_ref": "SC002004-SH0003-B1"
+      }
+    },
+    {
+      "id": "HNY-SC002004-line-art-004",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜line_art｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "line_art",
+        "panel_id": "HNY-SC002004-line-art-004",
+        "cell": 4,
+        "page": 1,
+        "shot_ref": "SC002004-SH0004",
+        "phase_refs": [
+          "SC002004-SH0004-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0004"
+          }
+        ],
+        "key_ms": 2050,
+        "creates_cut": false,
+        "purpose": "检查轮廓、负空间与遮挡，让观众看清目光从首行慢移到末尾",
+        "shot_size": "中景",
+        "beat_ref": "SC002004-SH0004-B1"
+      }
+    },
+    {
+      "id": "HNY-SC002004-line-art-005",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜line_art｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "line_art",
+        "panel_id": "HNY-SC002004-line-art-005",
+        "cell": 5,
+        "page": 1,
+        "shot_ref": "SC002004-SH0005",
+        "phase_refs": [
+          "SC002004-SH0005-A"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0005"
+          }
+        ],
+        "key_ms": 2650,
+        "creates_cut": false,
+        "purpose": "检查轮廓、负空间与遮挡，让观众看清右手摸笔",
+        "shot_size": "近景",
+        "beat_ref": "SC002004-SH0005-B1"
+      }
+    },
+    {
+      "id": "HNY-SC002004-line-art-006",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜line_art｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "line_art",
+        "panel_id": "HNY-SC002004-line-art-006",
+        "cell": 6,
+        "page": 1,
+        "shot_ref": "SC002004-SH0006",
+        "phase_refs": [
+          "SC002004-SH0006-B"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0006"
+          }
+        ],
+        "key_ms": 1749,
+        "creates_cut": false,
+        "purpose": "检查轮廓、负空间与遮挡，让观众看清笔毫未落纸",
+        "shot_size": "特写",
+        "beat_ref": "SC002004-SH0006-B1"
+      }
+    },
+    {
+      "id": "HNY-SC002004-line-art-007",
+      "kind": "panel",
+      "locator": {
+        "heading": "SC002004｜line_art｜第01页",
+        "block": 1
+      },
+      "uses": [
+        {
+          "scope": {
+            "project": "hny-60",
+            "workline": "main"
+          },
+          "artifact_id": "HNY-SC002004",
+          "record_id": "SC002004",
+          "revision": "1"
+        }
+      ],
+      "data": {
+        "selection_kind": "line_art",
+        "panel_id": "HNY-SC002004-line-art-007",
+        "cell": 7,
+        "page": 1,
+        "shot_ref": "SC002004-SH0007",
+        "phase_refs": [
+          "SC002004-SH0007-B"
+        ],
+        "source_refs": [
+          {
+            "kind": "shot",
+            "id": "SC002004-SH0007"
+          }
+        ],
+        "key_ms": 2199,
+        "creates_cut": false,
+        "purpose": "检查轮廓、负空间与遮挡，让观众看清回望后房",
+        "shot_size": "中景",
+        "beat_ref": "SC002004-SH0007-B1"
+      }
+    }
+  ]
+}
