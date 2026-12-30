@@ -1,5 +1,9 @@
 """Schema-2 physical delivery pairs; never index embedded Markdown records."""
 import hashlib
+import os
+import shutil
+import tempfile
+from pathlib import Path
 import json
 import re
 from production_state import Error, inside, read_json
@@ -1716,22 +1720,137 @@ def _migration_windows(root, artifacts):
     return windows
 
 
+def _destination(root, name):
+    target = inside(root, name)
+    if target != root / name or Path(name).is_absolute() or ".." in Path(name).parts:
+        fail("PATH_ALIAS", name)
+    return target
+
+
+def _finish_transaction(folder):
+    # The marker disappears atomically, never halfway through deleting backups.
+    with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
+        folder.rename(Path(tmp) / "finished")
+
+
+def rollback_publication(path):
+    """Undo only replacements performed by this transaction. Caller holds the project lock."""
+    from production_state import ROLLBACK
+    root = path.parent.resolve()
+    folder = _destination(root, ROLLBACK)
+    if path != root / "production-project.json" or not folder.is_dir():
+        fail("NO_PENDING_PUBLICATION", path)
+    manifest = read_json(_destination(folder, "manifest.json"))
+    restore = []
+    if not manifest or list(manifest)[-1] != "production-state.json":
+        fail("INVALID_PUBLICATION", path)
+    for name, pair in manifest.items():
+        if name not in (path.name, "production-state.json") and name.split("/")[0] not in (*ROOTS.values(), "records", "交付"):
+            fail("INVALID_PUBLICATION_PATH", name)
+        target = _destination(root, name)
+        if (not isinstance(pair, list) or len(pair) != 2 or
+                any(not isinstance(v, str) or not re.fullmatch("[0-9a-f]{64}", v)
+                    for v in pair if v is not None) or pair[1] is None):
+            fail("INVALID_PUBLICATION", name)
+        before, after = pair
+        if _destination(folder, "next/" + name).exists():
+            continue  # never switched, possibly changed by another writer
+        current = digest(target.read_bytes()) if target.exists() else None
+        if current == before:
+            continue  # restart an interrupted rollback
+        if current != after:
+            fail("PUBLICATION_CONFLICT", name)
+        backup = _destination(folder, "old/" + name)
+        if before is not None and digest(backup.read_bytes()) != before:
+            fail("PUBLICATION_BACKUP_CHANGED", name)
+        restore.append((target, backup, before))
+    for target, backup, before in restore:
+        if before is None:
+            target.unlink()
+        else:
+            os.replace(backup, target)
+        if (digest(target.read_bytes()) if target.exists() else None) != before:
+            fail("PUBLICATION_CONFLICT", target)
+    for name in reversed(list(manifest)):
+        parent = _destination(root, name).parent
+        while parent != root and (folder / "created" / parent.relative_to(root) / ".created").is_file():
+            if parent.exists():
+                if any(parent.iterdir()):
+                    break
+                parent.rmdir()
+            parent = parent.parent
+    _finish_transaction(folder)
+
+
+def _commit_pairs(path, stage, names, guard):
+    from production_state import ROLLBACK, atomic
+    root = path.parent
+    pending = root / ROLLBACK
+    # Prepare outside the live tree. Drop the full candidate before switching
+    # any files so a killed writer leaves only the recoverable transaction.
+    folder = Path(tempfile.mkdtemp(dir=stage.parent))
+    manifest = {}
+    for name in names:
+        target = _destination(root, name)
+        parent = target.parent
+        while not parent.exists():
+            created = folder / "created" / parent.relative_to(root)
+            created.mkdir(parents=True, exist_ok=True)
+            (created / ".created").touch()
+            parent = parent.parent
+        incoming = folder / "next" / name
+        incoming.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(_destination(stage, name), incoming)
+        before = None
+        if target.exists():
+            backup = folder / "old" / name
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(target, backup)
+            before = digest(backup.read_bytes())
+        manifest[name] = [before, digest(incoming.read_bytes())]
+    atomic(folder / "manifest.json", manifest)
+    shutil.rmtree(stage)
+    guard()
+    folder.rename(pending)
+    try:
+        for name, (before, after) in manifest.items():
+            target = _destination(root, name)
+            if (digest(target.read_bytes()) if target.exists() else None) != before:
+                fail("PUBLICATION_CONFLICT", name)
+            incoming = _destination(pending, "next/" + name)
+            if digest(incoming.read_bytes()) != after:
+                fail("PUBLICATION_CONFLICT", name)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if name == "production-state.json":
+                guard(final=True)
+            os.replace(incoming, target)
+    except BaseException:
+        rollback_publication(path)
+        raise
+    _finish_transaction(pending)
+
+
 def publish_pairs(config_path, new, staging, apply=False, *, migrate=False):
     """Validate staged pairs and publish one project state transaction under the existing lock."""
-    import tempfile
-    import shutil
-    from pathlib import Path
+    from production_state import staged_script, script_path
     from production_state import load_config, checked_state, protect_managed_context, lock, authorize_accepted_changes
     from production_project import records
     path = Path(config_path).absolute()
     staging = Path(staging).resolve()
     with lock(path):
+        config_bytes = path.read_bytes()
         data, root = load_config(path)
+        state_file = root / data["state_file"]
+        state_bytes = state_file.read_bytes()
+        script_file = script_path(root, data)
+        snapshot = script_file.read_bytes()
         if staging == root or staging.is_relative_to(root):
             fail("STAGING_OUTSIDE_PROJECT_REQUIRED", staging)
         old = checked_state(data, read_json(root / data["state_file"]), root)
         checked_state(data, new)
         protect_managed_context(old, new)
+        if old["script_input"] != new["script_input"]:
+            fail("STATE_SCOPE_MISMATCH", "script")
         authorize_accepted_changes(old, new)
         if migrate:
             data = _migration_config(data, old, new, read_json(inside(staging, path.name)))
@@ -1775,9 +1894,10 @@ def publish_pairs(config_path, new, staging, apply=False, *, migrate=False):
                     if row["data"].get("task_id") in RETIRED_ACTION_TASKS:
                         fail("INVALID_REVIEW_EVIDENCE", row["data"]["task_id"])
         with tempfile.TemporaryDirectory(prefix=".production-publish-", dir=root.parent) as t:
-            stage = type(root)(t) / root.name
+            stage = Path(t) / root.name
             shutil.copytree(root, stage, symlinks=True)
-            # Preserve an absolute in-project script path when validating the sibling copy.
+            outputs = [a[k] for a in changed for k in ("path", "record_path")]
+            registers = []
             for a in changed:
                 for key in ("path", "record_path"):
                     target = inside(stage, a[key])
@@ -1803,58 +1923,71 @@ def publish_pairs(config_path, new, staging, apply=False, *, migrate=False):
                                 names.update(f"{wl}/分集登记/{uid}.md" for uid in rec["data"]["unit_ids"])
                 for name in sorted(names):
                     rel = "交付/" + name
+                    registers.append(rel)
                     src, target = inside(staging, rel), inside(stage, rel)
                     if not src.is_file() or target != stage / rel:
                         fail("BOARD_PLAN_UNKNOWN", rel)
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(src, target)
             atomic(stage / data["state_file"], new, replace=True)
-            checked_state(data, new, stage)
-            old_phases = {item["phase"]: item for item in old["phases"]}
-            newly_accepted = [item["phase"] for item in new["phases"]
-                              if item["lifecycle"] == "accepted"
-                              and old_phases.get(item["phase"], {}).get("lifecycle") != "accepted"]
+            outputs.extend(registers)
             if migrate:
-                newly_accepted = sorted(set(newly_accepted) | {p for p in old_phases if p >= "P11"})
-            if newly_accepted:
-                from production_validation import phase_acceptance_failures, acceptance_error
-                failures = []
-                for accepted_phase in newly_accepted:
-                    failures.extend(phase_acceptance_failures(stage / path.name, data, new, accepted_phase))
-                if failures:
-                    raise acceptance_error(failures)
-            verify_figure_history(root, old["artifacts"], stage, new["artifacts"])
-            # Validate every workline using a config located in the staged root.
-            # Absolute read-only script refs remain identical; temporarily validate
-            # as an explicitly authorized external source if originally inside root.
-            script = (root / data["script_input"]["path"]).resolve()
-            staged_data = data
-            if script.is_relative_to(root) and Path(data["script_input"]["path"]).is_absolute():
-                import copy
-                staged_data = copy.deepcopy(data)
-                staged_data["script_input"]["external_read_only"] = True
-                atomic(stage / path.name, staged_data, replace=True)
-            for wl in {a["workline"] for a in new["artifacts"]}:
-                _, _, _, diags = records(stage / path.name, wl)
-                if any(d["code"] in ("CROSS_WORKLINE_REFERENCE", "UNRESOLVED_REFERENCE", "REFERENCE_ARTIFACT_MISMATCH", "AMBIGUOUS_REFERENCE") for d in diags):
-                    fail("UNAUTHORIZED_REFERENCE", diags)
-            if migrate:
-                from audit_contract import inspect_project
-                audit = inspect_project(stage / path.name, None, None, None, None)[0]
-                if audit["exit"]:
-                    fail("ACCEPTANCE_GATE_FAILED", [report["issues"][:1] for report in audit["reports"]])
-            if staged_data is not data:
-                atomic(stage / path.name, data, replace=True)
+                outputs.append(path.name)
+            outputs.append(data["state_file"])
+            for name in outputs:
+                if _destination(root, name) == script_file:
+                    fail("PATH_COLLISION", name)
+            with staged_script(stage, script_file, data, snapshot):
+                checked_state(data, new, stage)
+                old_phases = {item["phase"]: item for item in old["phases"]}
+                newly_accepted = [item["phase"] for item in new["phases"]
+                                  if item["lifecycle"] == "accepted"
+                                  and old_phases.get(item["phase"], {}).get("lifecycle") != "accepted"]
+                if migrate:
+                    newly_accepted = sorted(set(newly_accepted) | {p for p in old_phases if p >= "P11"})
+                if newly_accepted:
+                    from production_validation import phase_acceptance_failures, acceptance_error
+                    failures = []
+                    for accepted_phase in newly_accepted:
+                        failures.extend(phase_acceptance_failures(stage / path.name, data, new, accepted_phase))
+                    if failures:
+                        raise acceptance_error(failures)
+                verify_figure_history(root, old["artifacts"], stage, new["artifacts"])
+                for wl in {a["workline"] for a in new["artifacts"]}:
+                    _, _, _, diags = records(stage / path.name, wl)
+                    if any(d["code"] in ("CROSS_WORKLINE_REFERENCE", "UNRESOLVED_REFERENCE", "REFERENCE_ARTIFACT_MISMATCH", "AMBIGUOUS_REFERENCE") for d in diags):
+                        fail("UNAUTHORIZED_REFERENCE", diags)
+                if migrate:
+                    from audit_contract import inspect_project
+                    audit = inspect_project(stage / path.name, None, None, None, None)[0]
+                    if audit["exit"]:
+                        fail("ACCEPTANCE_GATE_FAILED", [report["issues"][:1] for report in audit["reports"]])
+
+            next_config = (stage / path.name).read_bytes() if migrate else config_bytes
+
+            def guard(final=False):
+                if not final:
+                    for artifact in old["artifacts"]:
+                        read_pair(root, artifact)
+                    for a in changed:
+                        if (a["workline"], a["artifact_id"]) not in old_by:
+                            for key in ("path", "record_path"):
+                                if _destination(root, a[key]).exists():
+                                    fail("UNREGISTERED_TARGET_EXISTS", a[key])
+                else:
+                    for artifact in new["artifacts"]:
+                        read_pair(root, artifact)
+                expected = next_config if final else config_bytes
+                if (_destination(root, path.name).read_bytes() != expected or
+                        _destination(root, state_file.name).read_bytes() != state_bytes or
+                        script_path(root, data) != script_file or script_file.read_bytes() != snapshot):
+                    fail("PUBLICATION_CONFLICT", path)
+
             result = {"state": new, "applied": False, "changed_artifacts": [a["artifact_id"] for a in changed]}
             if not apply:
+                guard()
                 return result
-            backup = Path(t) / "original"
-            root.rename(backup)
-            try:
-                stage.rename(root)
-            except BaseException:
-                backup.rename(root)
-                raise
+            _commit_pairs(path, stage, outputs, guard)
             result["applied"] = True
             return result
 
