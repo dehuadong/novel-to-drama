@@ -103,7 +103,7 @@ class SkillValidationTests(unittest.TestCase):
             vertical_tasks = [key for key in registered
                               if re.fullmatch(r"N2D-P11-T\d{2}", key)]
             self.assertEqual(
-                [f"N2D-P11-T{i:02d}" for i in range(1, 6)],
+                [f"N2D-P11-T{i:02d}" for i in range(1, 7)],
                 vertical_tasks,
             )
 

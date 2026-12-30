@@ -1117,7 +1117,7 @@
       },
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "5",
+      "definition_version": "6",
       "required_resources": [
         "n2d-p11-world-state-contract",
         "n2d-p11-t05",
@@ -1156,10 +1156,42 @@
       }
     },
     {
+      "id": "N2D-P11-T06",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-t06",
+        "n2d-p11-m07",
+        "n2d-p11-world-state-contract",
+        "n2d-p11-m10"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-m09",
+          "condition": {
+            "op": "eq",
+            "key": "scene_review",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [
+        "N2D-P11-T05"
+      ],
+      "optional_context_choices": {
+        "scene_review": [
+          true,
+          false
+        ]
+      }
+    },
+    {
       "id": "N2D-P12-T01",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "7",
+      "definition_version": "8",
       "required_resources": [
         "n2d-p12-t01",
         "n2d-p11-m07",
@@ -1171,7 +1203,11 @@
         "N2D-P11-T05",
         "N2D-P13-T01"
       ],
-      "resolve_model_adapter": true
+      "resolve_model_adapter": true,
+      "director_dependencies": [
+        "N2D-P11-T06",
+        "N2D-P13-T01"
+      ]
     },
     {
       "id": "N2D-P12-T02",
@@ -3078,7 +3114,7 @@
       "id": "N2D-P11-BLOCK-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-BLOCK",
-      "definition_version": "3",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p10-white-check",
         "n2d-p11-block-t01",
@@ -3401,13 +3437,14 @@
           false
         ]
       },
-      "context_choices": {}
+      "context_choices": {},
+      "director_boundary_resource": "n2d-p11-m10-boundary"
     },
     {
       "id": "N2D-P11-BLOCK-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-BLOCK",
-      "definition_version": "4",
+      "definition_version": "5",
       "required_resources": [
         "n2d-p10-white-check",
         "n2d-p11-block-t02",
@@ -3731,13 +3768,14 @@
           false
         ]
       },
-      "context_choices": {}
+      "context_choices": {},
+      "director_boundary_resource": "n2d-p11-m10-boundary"
     },
     {
       "id": "N2D-P11-BLOCK-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-BLOCK",
-      "definition_version": "4",
+      "definition_version": "5",
       "required_resources": [
         "n2d-p10-white-check",
         "n2d-p11-block-t03",
@@ -4061,13 +4099,14 @@
           false
         ]
       },
-      "context_choices": {}
+      "context_choices": {},
+      "director_boundary_resource": "n2d-p11-m10-boundary"
     },
     {
       "id": "N2D-P11-EDIT-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-EDIT",
-      "definition_version": "4",
+      "definition_version": "5",
       "required_resources": [
         "n2d-p11-edit-t01",
         "n2d-p11-edit-m01",
@@ -4492,13 +4531,14 @@
           false
         ]
       },
-      "context_choices": {}
+      "context_choices": {},
+      "director_boundary_resource": "n2d-p11-m10-boundary"
     },
     {
       "id": "N2D-P11-EDIT-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-EDIT",
-      "definition_version": "4",
+      "definition_version": "5",
       "required_resources": [
         "n2d-p11-edit-t02",
         "n2d-p11-edit-m01",
@@ -4924,13 +4964,14 @@
           false
         ]
       },
-      "context_choices": {}
+      "context_choices": {},
+      "director_boundary_resource": "n2d-p11-m10-boundary"
     },
     {
       "id": "N2D-P11-EDIT-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-EDIT",
-      "definition_version": "4",
+      "definition_version": "5",
       "required_resources": [
         "n2d-p11-edit-t03",
         "n2d-p11-edit-m01",
@@ -5356,7 +5397,8 @@
           false
         ]
       },
-      "context_choices": {}
+      "context_choices": {},
+      "director_boundary_resource": "n2d-p11-m10-boundary"
     },
     {
       "id": "N2D-P11-DIR-T01",

@@ -656,6 +656,22 @@ def _selected_task(task_id, root, context, *, project_config, decisions, decisio
             return {key for child in rule.get("rules", []) for key in rule_keys(child)}
         return {rule.get("key")} if isinstance(rule, dict) and isinstance(rule.get("key"), str) else set()
     from production_decisions import director_contract, storyboard_extras
+    if director_contract(project_config):
+        for key, registered in entries.items():
+            if "director_dependencies" in registered:
+                entries[key] = dict(registered, dependencies=registered["director_dependencies"])
+        entry = entries[task_id]
+        if "director_boundary_resource" in entry:
+            source = dict(op="eq", key="segment_boundary", value=True, optional=True)
+            mapped = dict(op="all", rules=[source, dict(source, key="downstream_mapping")])
+            rules = [dict(r, condition=mapped) if r["condition"] == source and r["resource_id"].startswith("n2d-p12-") else r
+                     for r in entry["conditional_resources"]]
+            rules.append(dict(resource_id=entry["director_boundary_resource"], condition=source))
+            entry = dict(entry, conditional_resources=rules,
+                         optional_context_choices={**entry.get("optional_context_choices", {}),
+                                                   "downstream_mapping": [True, False]})
+            if context.get("downstream_mapping") and not context.get("segment_boundary"):
+                raise ConfigError("INVALID_TASK_CONTEXT", "downstream_mapping requires segment_boundary")
     director = entry.get("director_previs_resources") and director_contract(project_config)
     if director:
         scope = decision_scope or {}
@@ -801,7 +817,7 @@ def authority_method(tasks, registry, owner, tid, path, anchor, *, root, context
         raise ConfigError("TASK_NOT_FOUND", "unknown task " + tid)
     entry = tasks[tid]
     from production_decisions import director_contract
-    if entry.get("director_previs_resources") and director_contract(project):
+    if (entry.get("director_previs_resources") or entry.get("director_boundary_resource")) and director_contract(project):
         entry = _selected_task(tid, root, {}, project_config=project, state=state,
                                decisions=(state or {}).get("decisions", []), decision_scope={"workline": workline})
     required = entry["required_resources"]

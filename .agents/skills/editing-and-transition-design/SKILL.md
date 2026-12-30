@@ -26,4 +26,5 @@ description: 独立设计镜序、留镜、切点、转场与声画衔接，诊�
 
 按实情选择，未知先查，条件变化补读，不让用户填写开关。沿用项目实例和适用交付契约，装配不代替专业执行。使用现成投影、路径、持有、对白与反应。仅证据不足且需专项方法核验时选轴侧（camera_geometry）、运镜与光学（camera_movement）、布局路径（spatial_layout）、空间重建（spatial_reconstruction）、道具交接（prop_interaction）、对白听戏（acting_dialogue）或情绪进程（acting_emotion）。
 
-实际生成段交界（segment_boundary）合读连续性与跨段映射，按同版段号、位置和锁定范围取证。生成段内同步（segment_audio）、已用音乐（music_cue）、后期接线（post_audio）分别合读声画剪辑和对应方法，涉及多方才合选。面板核对（storyboard_previsualization）须有同范围有效批准，白模（white_block）沿用阶段判定与固定图号。整场导演复核（director_review）取整场审查。跨专业交回、影响复验（cross_professional_review）或跨任务恢复（upstream_recovery）读完整协作契约。
+源段交界（segment_boundary）合读连续性与段缝，按同版段号、位置和锁定范围取证。生成段内同步（segment_audio）、已用音乐（music_cue）、后期接线（post_audio）分别合读声画剪辑和对应方法，涉及多方才合选。面板核对（storyboard_previsualization）须有同范围有效批准，白模（white_block）沿用阶段判定与固定图号。整场导演复核（director_review）取整场审查。跨专业交回、影响复验（cross_professional_review）或跨任务恢复（upstream_recovery）读完整协作契约。
+新版导演段源缝取 storyboard-development/references/director-segment-planning.md#N2D-P11-M10-BOUNDARY。已有下游实际映射才同时启用 downstream_mapping 读 shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06。旧契约保留原映射读法。

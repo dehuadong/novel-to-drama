@@ -30,6 +30,7 @@ description: 独立设计场面调度，从描述、剧本或已有分镜安排�
 
 括号内条件据实判断，未知先查，不当作关闭，不让用户填开关。条件变化重新装配。正式项目先取 `resource n2d-p10-white-check` 逐场核 WB01–WB07，再填 white_block。任一命中保留依据，按固定图号核空场与适用入口站位，取白模方法和站位模板，缺图仍可文字推演，不能取消目标。另作辅助不等于命中。
 
-已有位置或投影直接用。推导或核验动态变化（world_state）核状态契约、事件模板和实际状态源。正式空间记录（space_template）、节拍（beat_template）、逐镜落稿（shot_template）各取对应模板。整场复核（director_review）才读导演审查。面板映射（storyboard_previsualization）须核同范围有效批准，否决不制，未决、撤销或过期先停面板部分。真实生成段交界（segment_boundary）合读空间连续性和段缝方法、模板。
+已有位置或投影直接用。推导或核验动态变化（world_state）核状态契约、事件模板和实际状态源。正式空间记录（space_template）、节拍（beat_template）、逐镜落稿（shot_template）各取对应模板。整场复核（director_review）才读导演审查。面板映射（storyboard_previsualization）须核同范围有效批准，否决不制，未决、撤销或过期先停面板部分。核源段交界（segment_boundary）合读空间连续性与段缝。
+新版导演段源缝取 storyboard-development/references/director-segment-planning.md#N2D-P11-M10-BOUNDARY。已有下游实际映射才同时启用 downstream_mapping 读 shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06。旧契约保留原映射读法。
 
 一般遮挡、听见和转身自行判断。仅在已有事实不足且确需核验专项方法时，按投影与轴侧（camera_geometry）、构图与裁切（camera_composition）、对白听戏（acting_dialogue）或情绪递进（acting_emotion）选读，不自动发起其他任务。跨专业转交、授权修订、影响分析或复验（cross_professional_review）与跨任务恢复（upstream_recovery）分别判断，任一成立即读完整协作契约。

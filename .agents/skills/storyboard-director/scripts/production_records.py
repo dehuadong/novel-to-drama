@@ -680,6 +680,10 @@ def validate_data(kind, data, record_id=None):
                 _validate_layout(data, w)
             validate_placement(w, target=True)
     elif kind == "storyboard":
+        if any(k in data for k in ("planning_contract", "director_segments", "director_revision", "director_refs")):
+            if (data.get("planning_contract") != "director_segments_v1" or "segment_plan" in data
+                    or "source_intents" not in data):
+                fail("BOARD_PLAN_MISMATCH", data["scene_id"])
         white_check(data["white_block_check"])
         if not re.fullmatch(SCENE, data["scene_id"]):
             fail("INVALID_SCENE_ID", data["scene_id"])
@@ -1272,7 +1276,7 @@ def white_state_at(board, span):
             selected.append(event)
         elif owner_index == current_index:
             if type(event.get("at_ms")) is int:
-                if event["at_ms"] <= at:
+                if event["at_ms"] < at or (event["at_ms"] == at and board.get("planning_contract") != "director_segments_v1"):
                     selected.append(event)
             elif owner_phase is not None and first_phase is not None:
                 if owner_phase < first_phase:

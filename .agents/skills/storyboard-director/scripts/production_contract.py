@@ -127,7 +127,7 @@ OUTPUTS = {
     "P0-B": ("brief",) * 5,
     "P10": ("inventory", "style", "image_target", "image_target", "inventory style image_target"),
     "P11": ("storyboard", "storyboard", "storyboard trajectory_prompt",
-            "storyboard panel panel_coverage", "storyboard trajectory_prompt"),
+            "storyboard panel panel_coverage", "storyboard trajectory_prompt", "storyboard"),
     "P12": ("generation_segment", "reference_plan", "generation_segment sound_event",
             "generation_segment reference_plan previs_prompt", "generation_segment reference_plan previs_prompt sound_event"),
     "P13": ("voice_profile", "utterance", "soundscape bgm_cue sound_event", "edit_link"),
@@ -185,6 +185,8 @@ def select(rows, uid, wl, single):
 def outputs_for(tid, kinds, rows, context):
     for row in rows:
         kind, payload = row["kind"], row["payload"]
+        if tid == "N2D-P11-T06" and payload.get("planning_contract") != "director_segments_v1":
+            continue
         if kind not in kinds:
             continue
         if kind == "professional_review" and payload["task_id"] != tid:
@@ -339,7 +341,7 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
     if HORIZONTAL_ID.fullmatch(tid) and not result["estimate"]:
         if not any(t["kind"] == "professional_review" for t in targets) and not request.get("review"):
             result["pending"].append("HORIZONTAL_RETURN_REQUIRED:" + tid)
-    if not expected:
+    if not expected and not (tid == "N2D-P11-T06" and result["estimate"] and result.get("director_plan")):
         result["pending"].append("UNEXPANDED:" + tid)
     if phase == "P11" and "speakers" not in request:
         result["pending"].append("SPEAKERS_UNVERIFIED")
@@ -414,6 +416,25 @@ def previous_objects(text, tid, context=None, *, rows=()):
     return result
 
 
+def director_review_key(root, boards, rows, state):
+    """T05 covers the source and visual evidence, never its later T06 appendix."""
+    from production_storyboard import director_documents, DIRECTOR_FIELDS
+    texts, _ = director_documents(root, boards)
+    scenes = set(texts)
+    sources = [[b["id"], b["version"]["revision"], {k:v for k,v in b["payload"].items()
+                if k not in DIRECTOR_FIELDS and k not in ("model_key", "video_model")}] for b in boards]
+    panels = sorted((r["id"], r["record_sha256"]) for r in rows if r["kind"] in ("panel","panel_coverage")
+                    and r["scope"] == boards[0]["scope"] and r["source_locator"]["path"].split("/")[-2] in scenes
+                    and r["payload"].get("selection_kind") not in ("production", "manual_previs"))
+    phase = next((p for p in state["phases"] if p["phase"] == "P11"), {})
+    return _snapshot([boards[0]["scope"], phase.get("revision"), state["script_input"], texts, sources, panels])
+
+
+def has_director_review(text, key):
+    blocks = [b for b in text.split("\n### ") if b.startswith("N2D-P11-T05 · 复验 · ")]
+    return bool(blocks and "导演源镜复核 · " + key in blocks[-1].splitlines())
+
+
 def report(result, parents, old):
     tid = result["task"]
     label = "预算" if result["estimate"] else "复验"
@@ -426,6 +447,11 @@ def report(result, parents, old):
     lines.append(f'### {tid} · {label} · {result["status"]} · {datetime.now(timezone.utc).isoformat()}')
     lines.append(f'工作线 {result["workline"]} · {result["unit"]} · {result["phase"]} · 仅本任务范围')
     # JSON escapes keep Markdown delimiters and original literal entities distinct.
+    if (tid == "N2D-P11-T05" and result.get("director_review_key") and result["review"].strip()
+            and result["status"] == "OBJECTS_CHECKED"):
+        lines.append("导演源镜复核 · " + result["director_review_key"])
+    if result.get("director_plan", {}).get("director_revision"):
+        lines.append("导演生成段版本 · " + result["director_plan"]["director_revision"])
     if result.get("plan_revision"):
         lines.append("执行计划版本 · " + result["plan_revision"])
     for manifest in result.get("panel_manifest", []):
@@ -538,6 +564,9 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
     basis, _, limit = evidence(data, state, wl)
     check_unit_decisions(data, state, wl, uid)
     parents = definitions(data["scope"]["enabled_phases"])
+    from production_decisions import director_contract
+    if not director_contract(data):
+        parents.pop("N2D-P11-T06", None)
     if tid not in parents or (phase and phase != parents[tid][0]):
         raise Error("TASK_OUTSIDE_PHASE", tid)
     phase, kinds = parents[tid]
@@ -594,6 +623,35 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             result["pending"].append("MODEL_CAPACITY:" + capacity)
         _, _, all_rows, diagnostics = records(path, wl, include_reviews=True, state_override=state)
         rows, scenes = select(all_rows, uid, wl, len(units) == 1)
+        if tid == "N2D-P11-T06" and not (boards and boards.get("director_previs")):
+            raise Error("TASK_OUTSIDE_PHASE", "N2D-P11-T06 仅供新版导演段")
+        if boards and boards.get("director_previs") and tid in ("N2D-P11-T05", "N2D-P11-T06"):
+            from production_records import plan_boards
+            from production_validation import read_storyboard_body
+            from production_storyboard import registered_director_plan
+            from production_state import inside
+            first = next((r for r in rows if r["kind"] == "storyboard"), None)
+            if not first:
+                result["pending"].append("INPUT_REQUIRED:storyboard")
+            elif tid == "N2D-P11-T06" or not planning:
+                owner, sources = plan_boards(all_rows, first["scope"], first["payload"]["scene_id"])
+                if owner != uid or (scenes and scenes != {r["payload"]["scene_id"] for r in sources}):
+                    raise Error("BOARD_PLAN_INVALID", "授权单元、完整源场序不符")
+                key = director_review_key(root, sources, rows, state)
+                if tid == "N2D-P11-T05":
+                    if not result["context"].get("scene") or len(sources) == 1:
+                        result["director_review_key"] = key
+                elif not has_director_review(old, key):
+                    result["pending"].append("REVIEW_REQUIRED:N2D-P11-T05")
+                else:
+                    source_text = inside(root, first["source_locator"]["path"]).read_text(encoding="utf-8")
+                    read_storyboard_body(root, data, state, all_rows, first, source_text)
+                    if not planning and not result["review"].strip():
+                        result["pending"].append("REVIEW_REQUIRED:N2D-P11-T06")
+                    result["director_plan"] = registered_director_plan(root, data, state, uid, sources, verify=not planning)
+                    result["decisions"].extend(result["director_plan"]["decision_ids"])
+                    if result["director_plan"]["pending"]:
+                        result["pending"].append("REVIEW_REQUIRED:N2D-P11-T04")
         if tid == "N2D-P12-T01" and planning:
             from production_video import plan_generation
             from production_records import plan_boards
@@ -672,7 +730,12 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                 result["phase_status"] = ("BLOCKED" if any(c["status"] != "PASS" for c in checks)
                                           else "CHECKED")
                 # A local read never claims phase acceptance.
-                if tid == f"N2D-{phase}-{RELEASE[phase]}":
+                if phase == "P11" and boards and boards.get("director_previs") and tid == "N2D-P11-T05":
+                    result["phase_status"] = "NOT_DUE"
+                    for c in checks:
+                        if c["status"] != "PASS" and not (c["id"] == "BOARD-PLAN" and "manifest" in c):
+                            result["failures" if c["status"] == "FAIL" else "pending"].append(c["id"])
+                elif tid == f"N2D-{phase}-{RELEASE[phase]}" or tid == "N2D-P11-T06":
                     for c in checks:
                         if c["status"] != "PASS":
                             result["failures" if c["status"] == "FAIL" else "pending"].append(c["id"])
@@ -682,6 +745,9 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                     result["pending"].append("REFRESH_INIT")
     except (ValueError, OSError) as exc:
         code = getattr(exc, "code", "INPUT_UNREADABLE")
+        if tid == "N2D-P11-T06":
+            from production_gate_contract import error_diagnostic
+            result["diagnostic"] = error_diagnostic("compile.storyboard", exc, {})
         key = "pending" if code in ("NEEDS_DECISION", "CONTEXT_REQUIRED", "BUDGET_REQUIRED", "LINES_REQUIRED") else "failures"
         result[key].append(f"{code}: {exc}")
     if not planning and not request.get("review"):

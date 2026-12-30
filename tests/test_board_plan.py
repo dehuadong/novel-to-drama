@@ -350,6 +350,92 @@ class BoardPlanTests(unittest.TestCase):
             link.update(shot_ref=first["shot_id"])
         return source
 
+    def test_director_global_paths_and_frozen_choices(self):
+        from production_storyboard import director_plan
+        def solve(b, *decisions):
+            return director_plan([b], self.unit, revision="r1", decisions=decisions)
+        board = self.source([24000,27000,17000])
+        plan = solve(board)
+        self.assertEqual(plan["boundaries"], [24000,51000,68000])
+        board["payload"]["video_model"] = "changed"
+        self.assertEqual(solve(board), plan)
+        board["payload"]["ordered_shots"][0]["keep_next"] = True
+        with self.assertRaises(Error) as caught:
+            solve(board)
+        self.assertEqual(caught.exception.diagnostic["field"], "unit_interval")
+        board = self.source([6000]*4)
+        domain = dict(self.scope, unit=self.unit, revision="r1")
+        budget = user_decision("d","director_budget_ms",12000,domain)
+        first = board["payload"]["ordered_shots"][0]
+        first.update(cut_after=True, cut_basis="揭示结束")
+        plan = solve(board,budget)
+        self.assertEqual(plan["boundaries"], [6000,12000,24000])
+        freeze = user_decision("f","director_boundaries",[12000,24000],
+                               dict(domain,revision=plan["source_revision"]))
+        self.assertEqual(solve(board,budget,freeze)["boundaries"], [12000,24000])
+        del first["cut_basis"]
+        self.assertEqual(solve(board,budget)["boundaries"], [12000,24000])
+        budget["scope"] = dict(domain,unit="EP0002")
+        self.assertEqual(solve(board,budget)["budget_ms"], 30000)
+
+    def test_director_long_take_event_intersections_and_reuse(self):
+        from production_storyboard import director_plan
+        board = self.source([42000])
+        p = board["payload"]
+        shot, = p["ordered_shots"]
+        def solve(*decisions):
+            return director_plan([board], self.unit, revision="r1", decisions=decisions)
+        with self.assertRaises(Error):
+            solve()
+        proof = dict(basis="前景遮满",action="仍前行",focus="门框",motion="匀速",sound="脚步延续",constraint="不回起点")
+        shot.update(resume_ms=[23000],resume_evidence={"23000":proof},phase_ids=["跟","遮","出"])
+        self.assertIsNone(solve()["director_revision"])
+        shot["phase_windows"] = [dict(phase_ref=k,start_ms=a,end_ms=b) for k,a,b in
+                                 [("跟",0,22000),("遮",21500,24000),("出",24000,42000)]]
+        p["entry_state"] = dict(instances=dict(lamp=dict(lit=False)))
+        p["state_events"] = [dict(id="ignite",at_ms=23000,story_order=1,instance_ref="lamp",
+            shot_or_phase_ref=dict(kind="phase",id="遮"),changes=dict(lit={"from":False,"to":True}))]
+        for field in ("protected","speech"):
+            shot[field] = [dict(start_ms=21000,end_ms=24000)]
+            with self.assertRaises(Error):
+                solve()
+            shot[field][0]["end_ms"] = 23000
+            self.assertEqual(solve()["boundaries"], [23000,42000])
+            shot[field] = []
+        one,two = solve()["scenes"][self.unit]["director_segments"]
+        self.assertEqual(one["exit"],two["entry"])
+        self.assertFalse(one["exit"]["instances"]["lamp"]["lit"])
+        self.assertTrue(two["exit"]["instances"]["lamp"]["lit"])
+        self.assertEqual([s["ordered_spans"][0]["event_refs"] for s in (one,two)], [[],["ignite"]])
+        self.assertEqual([s["ordered_spans"][0]["phase_refs"] for s in (one,two)], [["跟","遮"],["遮","出"]])
+        shot["resume_ms"].insert(0,22000)
+        shot["resume_evidence"]["22000"] = proof
+        grant = user_decision("reuse","segment_overlap",dict(shot_ref=shot["shot_id"],start_ms=22000,
+            end_ms=23000,purpose="遮挡匹配"),dict(self.scope,unit=self.unit,revision="r1",segment="SEG000002"))
+        self.assertEqual((solve(grant)["cost_ms"],solve()["cost_ms"]), (43000,42000))
+        self.assertEqual(len(p["ordered_shots"]),1)
+        shot["phase_ids"] = []
+        with self.assertRaises(Error):
+            solve()
+
+    def test_director_cross_scene_ownership(self):
+        from production_storyboard import director_plan
+        a = self.source([4000])
+        b = json.loads(json.dumps(a).replace("SC000001","SC000002"))
+        def solve():
+            return director_plan([a,b],"EP0001",revision="r1")
+        self.assertEqual(solve()["boundaries"], [4000,8000])
+        a["payload"]["cross_scene"] = dict(next_scene="SC000002",basis="同一运动延续")
+        result = solve()["scenes"]
+        self.assertEqual(result["SC000002"]["director_refs"], [dict(owner=self.unit,id="SEG000001")])
+        span = result[self.unit]["director_segments"][0]["ordered_spans"][1]
+        self.assertEqual(span["board_ref"]["record_id"],b["id"])
+        a["payload"]["cross_scene"]["separate_basis"] = "时间跳跃"
+        self.assertEqual(solve()["boundaries"], [4000,8000])
+        b["payload"]["unit"]="EP0002"
+        with self.assertRaises(Error):
+            solve()
+
     def test_model_change_preserves_director(self):
         from production_video import plan_generation
         from production_validation import board_plan

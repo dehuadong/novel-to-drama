@@ -38,6 +38,8 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 逐集复用同项目、工作线和版本的 storyboard_artifact 决定。无有效选择留 NEEDS_DECISION 和 open_questions，允许无关建档。沉默或“继续”不表示关闭。旧 false 只免生产板。明确关闭两板才在同一 value 记 storyboard_artifact:false 和 final_previs:false。单板改选、专项及例外按授权逐段核，撤回或换版重核。
 
+director_segments_v1 按场交导演人工预演，整单元只读复核后由 storyboard-development/SKILL.md#N2D-P11-T06 选界。P12 按冻结段逐段适配。以下立项模型估段只沿用旧契约。
+
 立项第三节依公共交付契约估段数下界，时长未知写原因。另算字符批次，登记段缝策略、范围和约束。第五节列两板、剧情格和逐格消费到期点，第六节列检查，第七节留续跑位置。
 
 核阶段、工作线和授权。成片画幅（9:16、16:9 或自定）和表现形式（默认展示真人写实，另有二维、三维、混合）两项均须用户明确选择。继承有效决定，未答留待决，不写默认值。沿用执行路径，不问平台、时长或模型。不把风格设为建项必答项。登记已确认来源，缺时由 `visual-asset-prompt-design` 盘点后推荐并取得用户确认。
@@ -67,8 +69,8 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 | 阶段 | 专业技能/责任方 | 入口 | 主要交付 |
 |---|---|---|---|
 | P10 | `visual-asset-prompt-design` | `N2D-ENTRY-P10` | 风格、人物身份、场景、道具及静态特效供分镜和视频引用 |
-| P11 | `storyboard-development`（唯一整场协调）+ `director-narrative-design`（横向叙事专业） | `N2D-ENTRY-P11` / `N2D-ENTRY-P11-DIR` | 整合专业成果，交付节拍、源镜、表演、切点、连续状态、续接许可和获准生产板 |
-| P12 | `shot-prompt-design` | `N2D-ENTRY-P12` | 按续接许可排实际段界、模型时间轴、素材接线和段内同步对白与声音，交视频提示词及终稿人工预演 |
+| P11 | `storyboard-development`（唯一整场协调）+ `director-narrative-design`（横向叙事专业） | `N2D-ENTRY-P11` / `N2D-ENTRY-P11-DIR` | 整合专业成果，交付节拍、源镜、表演、切点、连续状态、续接许可、新版人工预演与导演生成段，旧版按决定交生产板 |
+| P12 | `shot-prompt-design` | `N2D-ENTRY-P12` | 按冻结段与续接许可排执行区间、模型时间轴、素材接线和段内同步对白与声音，交视频提示词及终稿人工预演 |
 | P13 | `audio-editing-design` | `N2D-ENTRY-P13` | 固定声线与声音身份供分镜和视频提前使用，按实际段设计后期配音、环境、拟音、音乐、声桥和混音 |
 | P14 | `ai-production-prompt-development` | `N2D-ENTRY-P14` | 只做覆盖、连续性、展开、冲突和交付审查，复核九项依据和六节交付，提交候选结论 |
 

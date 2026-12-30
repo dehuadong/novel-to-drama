@@ -351,10 +351,16 @@ def board_plan(data, state, rows, board, *, execution=False):
     from production_records import match_entries, plan_boards
     from production_resources import model_capability
     from production_storyboard import director_sources, segment_plan
+    from production_state import ConfigError
     unit, boards = plan_boards(rows, board["scope"], board["payload"]["scene_id"])
+    from production_decisions import director_contract
+    for row in boards:
+        payload = row["payload"]
+        if ("planning_contract" in payload and not director_contract(data)) or (
+                director_contract(data) and "segment_plan" in payload):
+            raise ConfigError("BOARD_PLAN_MISMATCH", "工作线契约与场稿版本不一致")
     legacy = all("segment_plan" in r["payload"] for r in boards)
     if legacy and any("source_intents" in r["payload"] for r in boards):
-        from production_state import ConfigError
         raise ConfigError("BOARD_PLAN_MISMATCH", "场稿同时声明历史计划和新源镜")
     if not legacy:
         source = director_sources(boards)
@@ -400,14 +406,34 @@ def storyboard_body_checks(root, data, state, wl, rows):
                     from production_preview import director_delivery
                     duties = {sc: dict(director_previs=True) for sc in plan["segments"]}
                     manifest = director_delivery(root, data, state, rows, boards, plan, unit)
+                    from production_storyboard import registered_director_plan
+                    from production_contract import director_review_key, has_director_review, safe, snapshot
+                    receipt = dict(id="BOARD-PLAN", unit=unit, status="PASS", duties=duties, manifest=manifest,
+                                   segments=list(plan["segments"]), narrative_ms=plan["narrative_ms"], entries=plan["entries"])
+                    try:
+                        if not any("director_segments" in b["payload"] for b in boards):
+                            missing = "N2D-P11-T06"
+                        else:
+                            frozen = registered_director_plan(root, data, state, unit, boards, verify=True)
+                            receipt.update(director_revision=frozen["director_revision"], cost_ms=frozen["cost_ms"])
+                            ledger = snapshot(safe(root, f"交付/{wl}/分集登记/{unit}.md"))
+                            missing = None if has_director_review(ledger or "", director_review_key(root, boards, rows, state)) else "N2D-P11-T05"
+                        if missing:
+                            raise ConfigError("BOARD_PLAN_UNKNOWN", missing, diagnostic=dict(
+                                field="director_segments", actual=None, limit=missing, evidence=unit,
+                                reason="缺同版源镜复核或导演段", required_method=f"完成 {missing} 后复验导演段与邻缝"))
+                    except ConfigError as exc:
+                        receipt.update(status="UNVERIFIED" if exc.code == "BOARD_PLAN_UNKNOWN" else "FAIL",
+                                       diagnostic=error_diagnostic("compile.storyboard", exc, {}))
+                    checks.append(receipt)
                 else:
                     duties = {sid: board_duties(data, state, wl, unit, seg, boards)
                               for sid,seg in plan["segments"].items()}
                     from production_preview import panel_delivery
                     manifest = panel_delivery(root, boards, plan, duties, rows, state.get("decisions", []))
-                checks.append(dict(id="BOARD-PLAN", status="PASS", duties=duties, segments=list(plan["segments"]),
-                                   unit=unit, manifest=manifest,
-                                   narrative_ms=plan["narrative_ms"], entries=plan["entries"]))
+                    checks.append(dict(id="BOARD-PLAN", status="PASS", duties=duties, segments=list(plan["segments"]),
+                                       unit=unit, manifest=manifest,
+                                       narrative_ms=plan["narrative_ms"], entries=plan["entries"]))
                 for notice in plan["notices"]:
                     checks.append(dict(id="BOARD-PLAN", status="WARN", diagnostic=notice))
         except ConfigError as exc:

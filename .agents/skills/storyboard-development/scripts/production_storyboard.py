@@ -500,6 +500,389 @@ def director_sources(boards):
     return dict(source_only=True, segments=sources, entries=[], notices=[], narrative_ms=total)
 
 
+DIRECTOR_CONTRACT = "director_segments_v1"
+DIRECTOR_HEADING = "## 导演生成段与邻缝"
+DIRECTOR_FIELDS = ("director_revision", "director_segments", "director_refs", "budget_ms", "planning_contract")
+
+
+def _director_error(where, field, actual, limit, why, task="N2D-P11-T04"):
+    from production_state import Error
+    raise Error("BOARD_PLAN_INVALID", f"{where} {field} · {why} → {task}", diagnostic=dict(
+        field=field, actual=actual, limit=limit, evidence=where, reason=why,
+        requirement_source="storyboard-development/references/director-segment-planning.md#N2D-P11-M10",
+        responsible_owner="storyboard-development", required_method=f"回 {task} 核源镜与许可，复查两侧段缝后重跑原门"))
+
+
+def _phase_windows(shot):
+    key, ids, length = shot["shot_id"], shot["phase_ids"], shot["duration_budget_ms"]
+    if not ids or not all(_present(x) for x in ids) or len(ids) != len(set(ids)):
+        _director_error(key, "phase_ids", ids, "唯一有效相位", "静止镜也须登记稳定状态")
+    windows = shot.get("phase_windows")
+    if windows is None:
+        return [(ids[0], 0, length)] if len(ids) == 1 else []
+    if (not isinstance(windows, list) or not all(isinstance(w, dict) for w in windows)
+            or [w.get("phase_ref") for w in windows] != ids):
+        _director_error(key, "phase_windows", windows, ids, "相位与源序不符")
+    result = []
+    previous = reached = 0
+    for w in windows:
+        a, b = w.get("start_ms"), w.get("end_ms")
+        if type(a) is not int or type(b) is not int or not previous <= a <= reached or not a < b <= length:
+            _director_error(key, "phase_windows", w, [previous, reached, length], "相位漏窗、倒序或越界")
+        result.append((w["phase_ref"], a, b))
+        previous, reached = a, max(reached, b)
+    if reached != length:
+        _director_error(key, "phase_windows", reached, length, "漏末相位")
+    return result
+
+
+def _director_states(board, windows):
+    """Replay point events once. A point at the seam belongs to the following interval."""
+    from production_records import _validate_storyboard_events
+    shots = board["ordered_shots"]
+    scene = board["scene_id"]
+    _validate_storyboard_events(board, scene, {s["shot_id"] for s in shots})
+    entry = board["entry_state"]
+    if not isinstance(entry, dict):
+        _director_error(scene, "entry_state", entry, "场入口", "缺入口")
+    states = deepcopy(entry.get("instances", {}))
+    if not isinstance(states, dict):
+        _director_error(scene, "instances", states, "实例映射", "入口格式")
+    for collection, key in (("occupants", "identity_ref"), ("prop_positions", "prop_ref")):
+        for item in entry.get(collection, []):
+            ref = item.get(key)
+            name = ref.get("record_id") if isinstance(ref, dict) else ref
+            if not _present(name) or name in states:
+                _director_error(scene, collection, name, "唯一实例", "入口身份缺失或重复")
+            states[name] = item
+    events = {}
+    last = (-1, -1)
+    for e in board["state_events"]:
+        view = e["shot_or_phase_ref"]
+        owners = [i for i, s in enumerate(shots) if (s["shot_id"] == view["id"] if view["kind"] == "shot"
+                                                     else view["id"] in s["phase_ids"])]
+        at = e.get("at_ms")
+        if len(owners) != 1 or type(at) is not int or not _present(e.get("id")):
+            _director_error(scene, "state_events", e, "唯一源镜、事件号、镜内 at_ms", "事件时刻未定位")
+        i = owners[0]
+        key = shots[i]["shot_id"]
+        if not 0 <= at < shots[i]["duration_budget_ms"] or (i, at) < last:
+            _director_error(key, "at_ms", at, shots[i]["duration_budget_ms"], "事件越界或倒序")
+        if view["kind"] == "phase" and windows[key] and not any(
+                p == view["id"] and a <= at < b for p, a, b in windows[key]):
+            _director_error(key, "at_ms", at, windows[key], "事件不在归属相位")
+        events.setdefault(key, []).append(e)
+        last = (i, at)
+    snapshots = {}
+    for shot in shots:
+        key = shot["shot_id"]
+        pending = iter(events.get(key, []))
+        event = next(pending, None)
+        for t in sorted({0, *shot.get("resume_ms", []), shot["duration_budget_ms"]}):
+            while event and event["at_ms"] < t:
+                step = apply_events(states, [event])
+                if step["diagnostics"]:
+                    _director_error(key, "changes", step["diagnostics"], event["id"], "事件前提未成立")
+                states = step["states"]
+                event = next(pending, None)
+            snapshots[key, t] = dict(scene_id=scene, instances=states,
+                                     **{k:entry[k] for k in ("scene_ref", "geometry_anchors") if k in entry})
+    if "instances" in board.get("exit_state", {}) and board["exit_state"]["instances"] != states:
+        _director_error(scene, "exit_state", board["exit_state"]["instances"], states, "末态与事件不符")
+    return snapshots, events
+
+
+def _director_path(points, required, budget, overlap, blocked, frozen, shot_at):
+    """Compare feasible paths, crediting only evidenced preferred boundaries."""
+    times = sorted(points)
+    # A preferred point is either crossed once or used once on a complete path.
+    best = {0: (0, 0, 0, 0, 0, ())}
+    floor = 0
+    if frozen is not None:
+        if (not isinstance(frozen, list) or any(type(x) is not int or x not in points for x in frozen)
+                or frozen != sorted(set(frozen)) or not frozen or frozen[-1] != times[-1] or 0 in frozen):
+            _director_error("UNIT", "boundaries", frozen, times, "已确认边界失效", "N2D-P11-T06")
+        required = required.union(frozen)
+        times = [0] + frozen
+    for j, end in enumerate(times[1:], 1):
+        kind = points[end]
+        for i in range(j-1, floor-1, -1):
+            start = times[i]
+            if end-start > budget:
+                break
+            length = end-start + overlap.get(start, {}).get("duration_ms", 0)
+            if start not in best or length > budget:
+                continue
+            inner, scenes, cuts, count, waste, path = best[start]
+            rank = (inner + (kind == "inner"), scenes - (kind == "scene"), cuts - (kind == "cut"),
+                    count+1, waste+(budget-length)**2, path+(end,))
+            if end not in best or rank < best[end]:
+                best[end] = rank
+        if end in required:
+            floor = j
+            if end not in best:
+                break
+    if times[-1] not in best or not required.issubset(best):
+        start = max(best)
+        stop = next((t for t in times if t > start), start+budget)
+        reasons = [v for t, v in blocked.items() if start < t <= stop]
+        _director_error(shot_at(start), "unit_interval",
+                        dict(start_ms=start, end_ms=stop, blocked=reasons, tried=[t for t in times if start < t <= stop]),
+                        budget, "无合法路径，核镜末、续接、发声保护和重叠成本，不得暗切或加速")
+    return list(best[times[-1]][-1])
+
+
+def _director_grant(decisions, key, target):
+    from production_decisions import decision_for
+    exact = [d for d in decisions if d.get("key") == key and d.get("scope") == target]
+    current = decision_for(exact, key, target)
+    if exact and (not current or current["evidence"].strip().rstrip("。！.!") in ("继续", "确认", "同意", "可以")):
+        _director_error(target, key, None, "同版明确决定", "决定冲突或证据不足", "N2D-P11-T06")
+    return current
+
+
+def director_plan(boards, unit, *, revision, decisions=(), texts=None):
+    """Build from all approved scenes in inventory order, independent of delivery rows."""
+    from production_state import _snapshot
+    if not boards or not _present(revision):
+        _director_error(unit, "revision", revision, "同版非空源", "未获得正式场序")
+    source = director_sources(boards)
+    scope = boards[0]["scope"]
+    target = dict(scope, phase="P11", unit=unit, revision=revision)
+    budget_grant = _director_grant(decisions, "director_budget_ms", target)
+    budget = budget_grant["value"] if budget_grant else 30000
+    if type(budget) is not int or budget <= 0:
+        _director_error(unit, "budget_ms", budget, "正整数毫秒", "预算决定无效", "N2D-P11-T06")
+    timeline, inputs, snapshots, events, windows = [], [], {}, {}, {}
+    offsets, points, required, blocked, overlap = {}, {0: "start"}, set(), {}, {}
+    pending, proof = [], {}
+    clock = 0
+    for index, board in enumerate(boards):
+        data, loc = board["payload"], board["source_locator"]
+        scene = data["scene_id"]
+        if (board["scope"] != scope or data.get("unit", unit) != unit
+                or data.get("planning_contract", DIRECTOR_CONTRACT) != DIRECTOR_CONTRACT):
+            _director_error(scene, "scope", board["scope"], target, "跨工作线、单元或版本")
+        base = {k: v for k, v in data.items() if k not in DIRECTOR_FIELDS and k not in ("model_key", "video_model")}
+        body = texts[scene] if texts is not None else ""
+        ref = dict(scope=scope, artifact_id=loc["artifact_id"], record_id=board["id"],
+                   revision=board["version"]["revision"], locator=loc.get("locator"))
+        ref["source_revision"] = _snapshot([base, body])
+        inputs.append(ref)
+        shots = data["ordered_shots"]
+        for n, shot in enumerate(shots):
+            key, duration = shot["shot_id"], shot["duration_budget_ms"]
+            windows[key] = _phase_windows(shot)
+            offsets[key] = clock
+            timeline.append((clock, clock+duration, shot, scene, ref))
+            resumes = shot.get("resume_ms", [])
+            if resumes != sorted(set(resumes)):
+                _director_error(key, "resume_ms", resumes, sorted(set(resumes)), "许可须按镜内时序唯一登记")
+            notes = shot.get("resume_evidence", {})
+            if not isinstance(notes, dict) or set(notes) - set(map(str, resumes)):
+                _director_error(key, "resume_evidence", notes, resumes, "无对应许可")
+            for at in resumes:
+                t = clock+at
+                locks = [w for w in shot["speech"] + shot.get("protected", []) if w["start_ms"] < at < w["end_ms"]]
+                if locks:
+                    blocked[t] = dict(shot_ref=key, key_ms=at, windows=locks)
+                    continue
+                note = notes.get(str(at))
+                fields = ("basis", "action", "focus", "motion", "sound", "constraint")
+                if not isinstance(note, dict) or not all(_present(note.get(k)) for k in fields):
+                    pending.append([key, at, "许可依据"])
+                elif texts is not None:
+                    heading = re.escape(shot["locator"]["heading"])
+                    section = re.search(rf"(?ms)^#{{1,6}}[ \t]+{heading}[ \t]*$.*?(?=^#|\Z)", body)
+                    if not section or not any(line.strip().startswith(("剪辑：", "剪辑:"))
+                                              and re.search(rf"(?<!\d){at}(?!\d)", line) and note["basis"] in line
+                                              for line in section.group().splitlines()):
+                        _director_error(key, "resume_evidence", at, note["basis"], "剪辑栏未定位许可")
+                if not windows[key]:
+                    pending.append([key, at, "相位时窗"])
+                proof[t] = note
+                points[t] = "inner"
+            clock += duration
+            between = n == len(shots)-1 and index+1 < len(boards)
+            last = between is False and n == len(shots)-1 and index+1 == len(boards)
+            if not last and shot.get("keep_next"):
+                blocked[clock] = dict(shot_ref=key, keep_next=True)
+            else:
+                points[clock] = "cut" if shot.get("cut_after") and _present(shot.get("cut_basis")) else "end"
+            if between:
+                following = boards[index+1]["payload"]["scene_id"]
+                cross = data.get("cross_scene")
+                if not (isinstance(cross, dict) and cross.get("next_scene") == following and _present(cross.get("basis"))):
+                    required.add(clock)
+                    if clock not in points:
+                        _director_error(key, "keep_next", True, following, "禁止分开且无跨场依据")
+                elif _present(cross.get("separate_basis")) and clock in points:
+                    points[clock] = "scene"
+            if shot.get("handoff") is not None:
+                note = shot["handoff"]
+                if (not isinstance(note, dict) or note.get("mode") not in ("连续", "换视点", "省略", "换场")
+                        or not all(_present(note.get(k)) for k in ("basis","inherit","change","sound","risk"))):
+                    _director_error(key, "handoff", note, "方式和承接依据", "段缝依据不完整")
+                proof[clock] = note
+        states, local_events = _director_states(data, windows)
+        snapshots.update(states)
+        events.update(local_events)
+    # Optional repeated tail consumes budget on the following occurrence only.
+    for grant in decisions:
+        if grant.get("key") != "segment_overlap" or grant.get("scope", {}).get("unit") != unit:
+            continue
+        domain = grant["scope"]
+        if domain != dict(target, segment=domain.get("segment")):
+            continue
+        current = _director_grant(decisions, "segment_overlap", domain)
+        if current != grant or current["value"] is None:
+            continue
+        v = current["value"]
+        key = v.get("shot_ref") if isinstance(v, dict) else None
+        if not isinstance(key, str) or key not in offsets or not _present(v.get("purpose")):
+            _director_error(unit, "segment_overlap", v, "同镜时窗与用途", "复用范围错误")
+        a, b = v.get("start_ms"), v.get("end_ms")
+        if (type(a) is not int or type(b) is not int or not 0 <= a < b or (key, a) not in snapshots
+                or (key, b) not in snapshots or offsets[key]+a not in points
+                or points.get(offsets[key]+b) != "inner" or offsets[key]+b in overlap):
+            _director_error(key, "segment_overlap", v, "许可点间的唯一重复区间", "无复用许可")
+        t = offsets[key]+b
+        required.add(t)
+        overlap[t] = dict(duration_ms=b-a, decision_id=grant["decision_id"], segment=domain["segment"], purpose=v["purpose"])
+    required.add(clock)
+    source_revision = _snapshot([target, inputs, budget, budget_grant and budget_grant["decision_id"], overlap])
+    confirmation = _director_grant(decisions, "director_boundaries", dict(target, revision=source_revision))
+    frozen = confirmation["value"] if confirmation else None
+    def shot_at(t):
+        return next(s["shot_id"] for a, b, s, _, _ in timeline if a <= t < b)
+    cuts = _director_path(points, required, budget, overlap, blocked, frozen, shot_at)
+    segments = []
+    scenes = {sc: dict(director_segments=[], director_refs=[]) for sc in source["segments"]}
+    cursor = 0
+    for number, end in enumerate(cuts, 1):
+        sid = f"SEG{number:06}"
+        reuse = overlap.get(cursor)
+        start = cursor
+        if reuse:
+            start -= reuse["duration_ms"]
+            if reuse["segment"] != sid or start < segments[-1]["unit_interval"][0]:
+                _director_error(sid, "segment_overlap", reuse, cursor, "重复范围不属于前段或授权段号不符")
+        spans = []
+        owners = []
+        for left, right, shot, scene, ref in timeline:
+            if left >= end:
+                break
+            if right <= start:
+                continue
+            a, b = max(start-left, 0), min(end, right)-left
+            key = shot["shot_id"]
+            phases = [p for p, x, y in windows[key] if x < b and a < y]
+            if not windows[key] and a == 0 and b == right-left:
+                phases = shot["phase_ids"]
+            span = dict(span_id=f"SP{len(spans)+1}", shot_ref=key, start_ms=a, end_ms=b, phase_refs=phases,
+                        event_refs=[e["id"] for e in events.get(key, []) if max(a,cursor-left) <= e["at_ms"] < b],
+                        professional_refs=shot.get("professional_refs", []))
+            if owners and scene != owners[0]:
+                span["board_ref"] = ref
+            if not spans and reuse:
+                span.update(reuse=reuse)
+            spans.append(span)
+            owners.append(scene)
+        first, last = spans[0], spans[-1]
+        handoff = dict(from_segment=segments[-1]["id"] if segments else None, at_ms=cursor,
+                       mode="起始" if not cursor else "镜内续接" if points[cursor]=="inner" else
+                            "换场" if segments[-1]["exit"]["scene_id"] != owners[0] else "镜末",
+                       evidence=proof.get(cursor), source=source["segments"][owners[0]]["intents"]["段缝"])
+        segment = dict(id=sid, order=number, unit_interval=[cursor,end], cost_ms=end-start,
+                       ordered_spans=spans, entry=snapshots[first["shot_ref"],first["start_ms"]],
+                       exit=snapshots[last["shot_ref"],last["end_ms"]], handoff=handoff)
+        segments.append(segment)
+        scenes[owners[0]]["director_segments"].append(segment)
+        for sc in set(owners[1:])-{owners[0]}:
+            scenes[sc]["director_refs"].append(dict(id=sid, owner=owners[0]))
+        cursor = end
+    version = None if pending else "director-"+_snapshot([source_revision, cuts, segments])
+    for output in scenes.values():
+        output.update(planning_contract=DIRECTOR_CONTRACT, director_revision=version, budget_ms=budget)
+    decision_ids = [d["decision_id"] for d in (budget_grant, confirmation) if d]
+    decision_ids.extend(overlap[t]["decision_id"] for t in sorted(overlap))
+    return dict(director_revision=version, source_revision=source_revision, budget_ms=budget, decision_ids=decision_ids,
+                boundaries=cuts, pending=pending, narrative_ms=clock,
+                cost_ms=sum(s["cost_ms"] for s in segments), scenes=scenes)
+
+
+def director_documents(root, boards):
+    from production_records import digest
+    from production_state import inside
+    texts, sections = {}, {}
+    for row in boards:
+        scene = row["payload"]["scene_id"]
+        path = row["source_locator"]["path"]
+        raw = inside(root, path).read_bytes()
+        if digest(raw) != row["version"]["sha256"]:
+            _director_error(path, "sha256", digest(raw), row["version"]["sha256"], "场稿变更")
+        parts = re.split(r"(?m)^## 导演生成段与邻缝[ \t]*\r?$", raw.decode("utf-8"))
+        if len(parts) > 2:
+            _director_error(path, "heading", len(parts)-1, 1, "重复段表", "N2D-P11-T06")
+        texts[scene] = parts[0].rstrip()
+        sections[scene] = parts[-1].strip() if len(parts) > 1 else ""
+    return texts, sections
+
+
+def director_footer(output):
+    lines = []
+    for seg in output["director_segments"]:
+        windows = "、".join(f'{s["shot_ref"]}[{s["start_ms"]},{s["end_ms"]})' for s in seg["ordered_spans"])
+        a, b = seg["unit_interval"]
+        lines.append(f'{seg["id"]}｜{windows}｜单元[{a},{b})｜占用{seg["cost_ms"]}/{output["budget_ms"]}ms｜'
+                     + "｜".join(seg["review"][k] for k in ("reason", "inherit", "change", "interface", "risk")))
+    lines.extend(f'承接 {r["owner"]}｜{r["id"]}' for r in output["director_refs"])
+    return "\n".join(lines)
+
+
+def registered_director_plan(root, data, state, unit, boards, *, verify=False):
+    """Only consume the source portion of each file when deriving the revision."""
+    from production_decisions import phase_scope
+    from production_state import _snapshot
+    texts, sections = director_documents(root, boards)
+    revision = phase_scope(data, state, "P11", boards[0]["scope"]["workline"])["revision"]
+    plan = director_plan(boards, unit, revision=revision or data["script_input"]["revision"],
+                         decisions=state.get("decisions", []), texts=texts)
+    if not verify:
+        return plan
+    if not plan["director_revision"]:
+        _director_error(unit, "resume_evidence", plan["pending"], "相位与许可齐备", "仅有候选")
+    for board in boards:
+        p = board["payload"]
+        scene = p["scene_id"]
+        wanted = plan["scenes"][scene]
+        actual = p.get("director_segments")
+        if not isinstance(actual, list) or len(actual) != len(wanted["director_segments"]):
+            _director_error(scene, "director_segments", actual, len(wanted["director_segments"]), "漏段或多交", "N2D-P11-T06")
+        for item, expected in zip(actual, wanted["director_segments"]):
+            review = item.get("review") if isinstance(item, dict) else None
+            keys = ("reason", "inherit", "change", "interface", "risk")
+            if (not isinstance(review, dict) or set(review) != set(keys)
+                    or any(not _present(v) or "\n" in v or "｜" in v for v in review.values())):
+                _director_error(expected["id"], "review", review, keys, "未复核邻缝", "N2D-P11-T06")
+            expected["review"] = review
+            for key in expected.keys() | item.keys():
+                if key not in item or key not in expected or _snapshot(item[key]) != _snapshot(expected[key]):
+                    _director_error(expected["id"], key, item.get(key), expected.get(key), "源序、成本或承接不符", "N2D-P11-T06")
+        for key in ("planning_contract", "budget_ms", "director_refs"):
+            if _snapshot(p.get(key)) != _snapshot(wanted[key]):
+                _director_error(scene, key, p.get(key), wanted[key], "归属或预算错误", "N2D-P11-T06")
+        footer = director_footer(wanted)
+        if sections[scene] != footer:
+            _director_error(scene, DIRECTOR_HEADING, sections[scene], footer, "末节与配对段稿不符", "N2D-P11-T06")
+    for board in boards:
+        p = board["payload"]
+        if p.get("director_revision") != plan["director_revision"]:
+            _director_error(p["scene_id"], "director_revision", p.get("director_revision"),
+                            plan["director_revision"], "导演段已过期", "N2D-P11-T06")
+    return plan
+
+
 def check_intents(where, intents, spans):
     if not isinstance(intents, dict) or intents.keys() != INTENT_FIELDS.keys():
         _plan_error(where, "intents", intents, list(INTENT_FIELDS))

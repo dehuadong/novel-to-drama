@@ -392,11 +392,11 @@ class PlannedPanels(unittest.TestCase):
         manifest = self.compile("C26")["panel_delivery"]["SC000001"]["director_previs"]
         self.assertEqual((manifest["pages"],len(manifest["panels"])), (3,26))
         checks = self.checks()
-        self.assertEqual([c["diagnostic"]["code"] for c in checks if c["status"]!="PASS"], ["NEEDS_DECISION"])
+        self.assertEqual([c["diagnostic"]["code"] for c in checks if c["status"]!="PASS"], ["BOARD_PLAN_UNKNOWN", "NEEDS_DECISION"])
         self.state["decisions"].append(user_decision("none","storyboard_extras",[],
             dict(project="demo", workline="line-a", phase="P11", revision="r2")))
         self.save()
-        self.assertFalse([c for c in self.checks() if c["status"]!="PASS"])
+        self.assertEqual([c["diagnostic"]["code"] for c in self.checks() if c["status"]!="PASS"], ["BOARD_PLAN_UNKNOWN"])
         self.state["artifacts"].remove(self.board)
         self.save()
         failure = next(c["diagnostic"] for c in self.checks() if c["id"] == "P11-STORYBOARD-BODY")

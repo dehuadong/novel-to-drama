@@ -16,7 +16,7 @@ from production_storyboard import apply_events, validate
 
 
 class StoryboardResourceTests(unittest.TestCase):
-    def test_five_phase_tasks_and_conditional_specialist_routes(self):
+    def test_six_phase_tasks_and_conditional_specialist_routes(self):
         expected = {
             1: {"n2d-p11-t01", "n2d-p11-m01", "n2d-p10-m01", "n2d-p10-m09"},
             2: {"n2d-p11-t02",
@@ -24,6 +24,7 @@ class StoryboardResourceTests(unittest.TestCase):
             3: {"n2d-p11-t03", "style-translation"},
             4: {"n2d-p11-t04", "n2d-p11-m07"},
             5: {"n2d-p11-t05", "n2d-p11-m09"},
+            6: {"n2d-p11-t06", "n2d-p11-m07", "n2d-p11-world-state-contract", "n2d-p11-m10"},
         }
         contexts = {
             2: {"complex_space": False},

@@ -5,7 +5,7 @@
 | 阶段 | 责任技能 | 入口 | 任务范围 | 核心退出条件 |
 |---|---|---|---|---|
 | P10 | visual-asset-prompt-design | N2D-ENTRY-P10 | N2D-P10-T01—N2D-P10-T05 | 资产覆盖剧本，身份/造型/空间一致，内容审查及用户验收 |
-| P11 | storyboard-development | N2D-ENTRY-P11 | N2D-P11-T01—N2D-P11-T05 | 逐镜覆盖、导演节拍、空间/表演/摄影/动作连续性及专业审查 |
+| P11 | storyboard-development | N2D-ENTRY-P11 | N2D-P11-T01—N2D-P11-T06 | 逐镜覆盖、导演节拍、空间/表演/摄影/动作连续性及专业审查，复核后规划导演段。旧版沿用 N2D-P11-T01—N2D-P11-T05 |
 | P12 | shot-prompt-design | N2D-ENTRY-P12 | N2D-P12-T01—N2D-P12-T05 | 生成段/时间轴/素材接线可解析、动态可执行 |
 | P13 | audio-editing-design | N2D-ENTRY-P13 | N2D-P13-T01—N2D-P13-T04 | 配音、音效、音乐、剪辑声桥与声画预算覆盖 |
 | P14 | ai-production-prompt-development | N2D-ENTRY-P14 | N2D-P14-T01—N2D-P14-T05 | 覆盖、连续性、引用展开、冲突审查和最终交付验收 |
@@ -14,7 +14,7 @@
 
 ## N2D-P11-HORIZONTAL-CALL-CONTRACT｜P11横向调用契约
 
-本契约用于正式项目的专业调用。普通专业咨询不登记实例。局部任务不串跑阶段五任务。需要发现专业时查 `references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING`。读取任务说明、引用事实、执行及独立签审分别认定，读取不产生写权。
+本契约用于正式项目的专业调用。普通专业咨询不登记实例。局部任务不串跑整阶段。需要发现专业时查 `references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING`。读取任务说明、引用事实、执行及独立签审分别认定，读取不产生写权。
 
 1. 核对工作线、正式剧本与授权、场镜范围、当前产物版本和相关资产。记录发起任务、未完成位置、原验收判据及引用关系。新设计无既有镜号时以剧本定位，禁止虚构版本。
 2. 读取目标技能入口、完整任务及装配说明。按 `task-definitions.json` 的完整任务ID核对实际条件键和取值，依据正文逐项判定。仅对确认不适用的可选条件省略或传假；未知不得当作假。条件同时成立时合并，出现新事实立即补读。通过 `resource-registry.json` 和既有提取器解析依赖、完整章节及模板。不得把一个包的条件名原样套给另一个包。
