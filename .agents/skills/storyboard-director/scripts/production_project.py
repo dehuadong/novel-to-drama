@@ -85,8 +85,24 @@ def review_records(config, workline):
     return data, root, [r for r in rows if r["kind"] == "professional_review"], diagnostics
 
 
+def _pair_rows(root, data, workline, artifact):
+    from production_records import read_pair, locator_text
+    source, obj = read_pair(root, artifact)
+    for item in obj["records"]:
+        _, line = locator_text(source, item["locator"])
+        payload = {"id": item["id"], "kind": item["kind"], "uses": item["uses"], **item["data"]}
+        yield {"id": item["id"], "kind": item["kind"],
+            "scope": {"project": data["production_project_id"], "workline": artifact["workline"]},
+            "access": {"requested_workline": workline, "shared": artifact["workline"] != workline},
+            "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
+                               "record_path": artifact["record_path"], "record_id": item["id"],
+                               "locator": item["locator"], "line": line},
+            "version": {"revision": artifact["revision"], "sha256": artifact["sha256"]},
+            "record_sha256": artifact["record_sha256"], "payload": payload}
+
+
 def records(config, workline, *, grants=None, include_reviews=False, state_override=None, check_panels=False):
-    from production_records import read_pair, locator_text, workline as check_workline, validate_links
+    from production_records import workline as check_workline, validate_links
     check_workline(workline)
     data, root = load_config(config)
     if data["scope"].get("workline") not in (None,workline):
@@ -103,22 +119,12 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
         if artifact["kind"] == "professional_review" and not include_reviews:
             continue
         grants[(artifact["workline"], artifact["artifact_id"])] = shared
-        source, obj = read_pair(root, artifact)
-        for item in obj["records"]:
-            key = (artifact["workline"], item["id"])
+        for row in _pair_rows(root, data, workline, artifact):
+            key = (artifact["workline"], row["id"])
             if key in seen:
                 raise ConfigError("DUPLICATE_RECORD", str(key))
             seen.add(key)
-            _, line = locator_text(source, item["locator"])
-            payload = {"id": item["id"], "kind": item["kind"], "uses": item["uses"], **item["data"]}
-            result.append({"id": item["id"], "kind": item["kind"],
-                "scope": {"project": data["production_project_id"], "workline": artifact["workline"]},
-                "access": {"requested_workline": workline, "shared": artifact["workline"] != workline},
-                "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
-                                   "record_path": artifact["record_path"], "record_id": item["id"],
-                                   "locator": item["locator"], "line": line},
-                "version": {"revision": artifact["revision"], "sha256": artifact["sha256"]},
-                "record_sha256": artifact["record_sha256"], "payload": payload})
+            result.append(row)
     from production_decisions import director_contract
     if director_contract(data) and any(p["phase"]=="P11" and p["lifecycle"]=="accepted" for p in state["phases"]):
         from production_records import plan_boards
@@ -153,14 +159,19 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
             except ConfigError as exc:
                 diagnostics.append(dict(code=exc.code,id=board["id"],detail=str(exc)))
     # Keep stale edges in impact traversal, but never use them as current evidence.
-    current = {(r["scope"]["workline"], r["id"]): set() for r in result} if check_panels else None
+    # A diagnostic view can resolve an external endpoint without treating its
+    # episode as a local deliverable or replaying the other episode's tasks.
+    support = getattr(state, "support", ())
+    lookup = result + [r for r in support if (r["scope"]["workline"], r["id"]) not in seen]
+    grants.update(getattr(state, "support_grants", {}))
+    current = {(r["scope"]["workline"], r["id"]): set() for r in lookup} if check_panels else None
     invalid = set()
     for row in result:
         key = (row["scope"]["workline"], row["id"])
         for ref, declared in _declared_refs(row):
             if is_script_ref(ref, data["production_project_id"]):
                 continue
-            targets, error = reference_targets(ref, data["production_project_id"], result)
+            targets, error = reference_targets(ref, data["production_project_id"], lookup)
             if error:
                 invalid.add(key)
                 diagnostics.append({"code": error, "id": row["id"], "ref": ref})
@@ -391,7 +402,216 @@ def script_projection(data, state, wl, script, unit=None, *, phase=None):
     return result
 
 
-def context(config, workline):
+def _scene_of(row):
+    path = row["source_locator"]["path"]
+    match = re.search(r"/(SC\d{6})(?:/|\.md$)", path)
+    return row["payload"].get("scene_id") or (match.group(1) if match else None)
+
+
+def _unit_of(row, source_units):
+    parts = row["source_locator"]["path"].split("/")
+    if parts[0].startswith(("P11-", "P14-")) and len(parts) > 3 and parts[2] in source_units:
+        return parts[2]
+    if parts[0].startswith(("P12-", "P13-")):
+        return parts[-1].split("-")[0] if parts[-1].split("-")[0] in source_units else None
+    return row["payload"].get("unit")
+
+
+def _selection(units, requested):
+    keys = requested.split(",")
+    if not requested or [u for u in units if u in keys] != keys:
+        raise ConfigError("INVALID_UNIT_SELECTION", requested)
+    return keys
+
+
+def _dependencies(roots, resolve, project, units, grants):
+    """Walk only consumed records. A narrative edge is evidence, not a build dependency."""
+    def key(r):
+        return r["scope"]["workline"], r["id"]
+    pending = list(roots)
+    visited, graph, issues = {}, {}, []
+    while pending:
+        row = pending.pop()
+        owner = key(row)
+        if owner in visited:
+            continue
+        visited[owner] = row
+        graph[owner] = set()
+        links = [(ref, shared, False) for ref, shared in _declared_refs(row)]
+        for relation in row["payload"].get("relations", []):
+            if relation["role"] == "narrative_continuity":
+                links.append((relation.get("to"), False, True))
+        for ref, shared, neighbor in links:
+            if is_script_ref(ref, project):
+                continue
+            targets, error = resolve(ref)
+            if error:
+                issues.append(dict(code=error, id=row["id"], ref=ref))
+                continue
+            for target in targets:
+                problem = None
+                if not _edge_allowed(row, target, shared, grants):
+                    problem = "CROSS_WORKLINE_REFERENCE"
+                elif any(ref[k] != target["version"][k] for k in ("revision", "sha256") if k in ref):
+                    problem = "STALE_REFERENCE"
+                elif neighbor:
+                    left, right = _unit_of(row, units), _unit_of(target, units)
+                    if left not in units or right not in units or abs(units.index(left)-units.index(right)) > 1:
+                        problem = "INVALID_NEIGHBOR"
+                if problem:
+                    issues.append(dict(code=problem, id=row["id"], ref=ref))
+                    continue
+                if not neighbor:
+                    graph[owner].add(key(target))
+                pending.append(target)
+    _check_cycles(graph)
+    return list(visited.values()), issues
+
+
+class ReadScope:
+    """Read-only diagnostic projection. It is never an acceptance grant."""
+    def __init__(self, config, wl, requested, scene=None, phase=None):
+        from audit_contract import catalog, check_unit_decisions
+        from production_contract import select
+        from production_records import AuditView
+        data, root = load_config(config)
+        state = checked_state(data, read_json(root / data["state_file"]))
+        units, grant = catalog(data, state, wl)
+        keys = _selection(units, requested)
+        script = read_script(root, data)
+        phase = phase or state["current_phase"]
+        enabled = data["scope"]["enabled_phases"]
+        if phase not in enabled:
+            raise ConfigError("PHASE_OUTSIDE_PART", phase)
+        due = sorted(p for p in enabled if p <= phase)
+        for uid in keys:
+            for stage in due:
+                check_unit_decisions(data, dict(state, current_phase=stage), wl, uid)
+        full = source_view(data, state, wl, script, phase)
+        if "first_line" not in full["scope"]:
+            raise ConfigError(full["unresolved"][0]["reason"], wl)
+        scenes = [s for s in full["scenes"] if s["unit"] in keys and
+                  (scene is None or scene == s["scene_id"])]
+        if scene is not None and (len(keys) != 1 or not scene or len(scenes) != 1):
+            raise ConfigError("SCENE_NOT_AUTHORIZED", str(scene))
+        for uid in keys:
+            if not any(s["unit"] == uid for s in scenes):
+                raise ConfigError("NO_AUTHORIZED_CONTENT", uid)
+        self.views = {}
+        self.issues = []
+        roots, cache, grants = {}, {}, {}
+        registered = {(a["workline"], a["artifact_id"]): a for a in state["artifacts"]}
+
+        def load(a):
+            identity = a["workline"], a["artifact_id"]
+            if identity not in cache:
+                grants[identity] = shared_with(a)
+                cache[identity] = list(_pair_rows(root, data, wl, a))
+            return cache[identity]
+
+        def resolve(ref):
+            if not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict) or not ref.get("artifact_id"):
+                return [], "INVALID_REFERENCE"
+            line = ref["scope"].get("workline", wl)
+            a = registered.get((line, ref["artifact_id"]))
+            if line != wl and (not a or wl not in shared_with(a)):
+                return [], "CROSS_WORKLINE_REFERENCE"
+            try:
+                candidates = load(a) if a else []
+            except (ValueError, OSError) as exc:
+                return [], getattr(exc, "code", "UNREADABLE")
+            return reference_targets(ref, data["production_project_id"], candidates)
+
+        all_rows = {}
+        for uid in keys:
+            view = AuditView(state, wl, due, uid, len(units) > 1)
+            self.views[uid] = view
+            local = []
+            for artifact in view["artifacts"]:
+                try:
+                    local.extend(load(artifact))
+                except (ValueError, OSError) as exc:
+                    self.issues.append(dict(code=getattr(exc, "code", "UNREADABLE"), unit=uid,
+                                            path=artifact["path"], detail=str(exc)))
+            try:
+                selected, _ = select(local, uid, wl, len(units) == 1)
+            except ConfigError as exc:
+                self.issues.append(dict(code=exc.code, unit=uid))
+                selected = local
+            seeds = []
+            for row in selected:
+                if scene and _scene_of(row) != scene and row["kind"] not in ("inventory", "style"):
+                    continue
+                if (wl, row["id"]) in roots and roots[wl, row["id"]] is not row:
+                    raise ConfigError("DUPLICATE_RECORD", row["id"])
+                roots[wl, row["id"]] = row
+                seeds.append(row)
+            reached, missing = _dependencies(seeds, resolve, data["production_project_id"], list(units), grants)
+            view.support = [r for r in reached if r["scope"]["workline"] != wl or _unit_of(r, units) not in (None, uid)]
+            view.support_grants = grants
+            all_rows.update(((r["scope"]["workline"], r["id"]), r) for r in reached)
+            self.issues.extend(missing)
+        self.grants = grants
+        self.roots = set(roots)
+        self.rows = list(all_rows.values())
+        inventory = next((r["payload"] for r in roots.values() if r["kind"] == "inventory"), {})
+        mapping = inventory.get("scene_unit_map", {})
+
+        def covered(s):
+            return (s["unit"] in inventory.get("unit_ids", []) and s["scene_id"] in inventory.get("scene_ids", [])
+                    and mapping.get(s["scene_id"], s["unit"]) == s["unit"])
+
+        absent = [s for s in full["scenes"] if not covered(s)]
+        boards = {(_unit_of(r, units), _scene_of(r)) for r in roots.values() if r["kind"] == "storyboard"}
+        for s in scenes:
+            if s["scene_id"] and not covered(s):
+                self.issues.append(dict(code="SOURCE_SCENE_MISSING", location=s))
+            elif s["scene_id"] and "P11" in due and (s["unit"], s["scene_id"]) not in boards:
+                self.issues.append(dict(code="SOURCE_BOARD_MISSING", location=s))
+
+        def selected_line(x):
+            return not x.get("unit") or (x["unit"] in keys and (not scene or x.get("scene_id") == scene))
+
+        self.source = dict(full, scenes=scenes, utterances=[x for x in full["utterances"] if selected_line(x)],
+                           unresolved=[x for x in full["unresolved"] if selected_line(x)])
+        spans = [(s["first_line"], s["last_line"]) for s in scenes]
+        self.source["scope"] = dict(full["scope"], unit=keys[0] if len(keys) == 1 else None,
+                                    first_line=spans[0][0], last_line=spans[-1][1], spans=spans)
+        lines = script["content"].splitlines(keepends=True)
+        self.script = dict(script, content="".join("".join(lines[a-1:b]) for a, b in spans))
+        dependencies = [r for r in self.rows if (r["scope"]["workline"], r["id"]) not in roots]
+        needed = {(_unit_of(r, units), _scene_of(r)) for r in dependencies if r["scope"]["workline"] == wl}
+        for uid in {u for u, _ in needed if u} - set(keys):
+            if uid not in units:
+                raise ConfigError("UNIT_NOT_AUTHORIZED", uid)
+            check_unit_decisions(data, dict(state, current_phase=phase), wl, uid)
+        required = [x for x in full["unresolved"] if not selected_line(x) and
+                    ((x.get("unit"), x.get("scene_id")) in needed or (x.get("unit"), None) in needed)]
+        for x in self.source["unresolved"] + required:
+            self.issues.append(dict(code=x["reason"], evidence=x, severity="warning"))
+        for issue in self.issues:
+            issue.setdefault("severity", "error")
+        self.ids = {(r["scope"]["workline"], r["id"]) for r in self.rows}
+        # Global coverage must not copy unrelated dialogue into a local script slice.
+        unresolved = [{k: x[k] for k in ("reason", "unit", "scene_id", "first_line", "last_line") if k in x}
+                      for x in full["unresolved"]]
+        self.report = dict(read_only=True, acceptance="NOT_EVALUATED", phase=phase, workline=wl,
+            roster=dict(decision=grant["decision_id"], revision=script["revision"], units=list(units),
+                        scene_count=len(full["scenes"]), missing_scenes=absent, unresolved=unresolved,
+                        status="PARTIAL" if unresolved or absent else "INDEXED"),
+            selected=dict(units=keys, scene=scene, scenes=scenes, scene_count=len(scenes), record_count=len(roots)),
+            dependency_count=len(dependencies),
+            dependencies=[dict(scope=r["scope"], version=r["version"], record_sha256=r["record_sha256"],
+                               **r["source_locator"]) for r in dependencies],
+            boundaries=[dict(left=a, right=b, status="NOT_EVALUATED") for a, b in zip(units, list(units)[1:])
+                        if a in keys or b in keys], issues=self.issues)
+
+
+def context(config, workline, *, selection=None):
+    if selection:
+        return dict(scope=selection.source["scope"], script=selection.script, records=selection.rows,
+                    diagnostics=selection.issues, coverage=dict(indexed_records=len(selection.rows),
+                    source=selection.source, projection=selection.report))
     data, root = load_config(config)
     state = checked_state(data, read_json(root / data["state_file"]))
     script = read_script(root, data)
@@ -629,9 +849,19 @@ def selector_overlap(change, selectors):
 
 
 def affected(config, workline, artifact_id, revision, sha256, record_id=None, source_workline=None,
-             package=None, selector=None):
+             package=None, selector=None, *, selection=None):
     grants = {}
-    data, root, rows, diagnostics = records(config, workline, grants=grants, check_panels=True)
+    try:
+        data, root, rows, diagnostics = records(config, workline, grants=grants, check_panels=True)
+    except (ConfigError, OSError) as exc:
+        if not selection or package is not None:
+            raise
+        # A remote missing pair prevents complete reverse lookup, not local diagnosis.
+        data, root = load_config(config)
+        rows = selection.rows
+        grants = selection.grants
+        diagnostics = [dict(code="REVERSE_SCOPE_UNVERIFIED", reason=getattr(exc, "code", "UNREADABLE"),
+                            detail=str(exc))]
     candidates = [r for r in rows if r["source_locator"]["artifact_id"] == artifact_id
                   and (source_workline is None or r["scope"]["workline"] == source_workline)]
     if record_id is not None:
@@ -724,4 +954,11 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
                 affected_batches.append({"id": batch["id"], "target_ids": sorted(targets)})
         result["affected_batches"] = affected_batches
         result["coverage"]["affected_batches"] = len(affected_batches)
+    if selection:
+        result["coverage"]["projection"] = selection.report
+        result["diagnostics"].extend(selection.issues)
+        result["outside_selection"] = [r["source_locator"] for r in changed
+                                       if (r["scope"]["workline"], r["id"]) not in selection.ids]
+        result["records"] = [r for r in changed if (r["scope"]["workline"], r["id"]) in selection.ids]
+        result["coverage"]["matched"] = len(result["records"])
     return result
