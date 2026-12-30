@@ -275,7 +275,7 @@ def check_record(path, root, wl, state, row, source, *, current_job=None, draft_
         result, _ = compile_registered(command, path, wl, artifact, row["id"], state_override=state, current_job=current_job,
                                        draft_video=draft_video)
         if command == "video":
-            return "production.py compile video", {k: result["p12_contract"][k] for k in ("reference_usage", "previs_evidence")}
+            return "production.py compile video", {k: result["p12_contract"][k] for k in ("feed_sha256","reference_usage","previs_evidence")}
         audio = result.get("audio_validation")
         if audio and audio.get("status") not in ("OK", "PASS"):
             raise Error("AUDIO_UNVERIFIED", row["id"])
@@ -352,7 +352,10 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
     result["routes"] = routes
     if not result["estimate"]:
         result["failures"].extend(issues)
-    for key, (kind, basis) in expected.items():
+    ordered = list(expected.items())
+    if tid == "N2D-P12-T05" and result.get("director_execution"):
+        ordered.reverse()
+    for key, (kind, basis) in ordered:
         obj = {"id": key, "kind": kind, "basis": basis, "status": "PENDING"}
         result["objects"].append(obj)
         row = found.get(key)
@@ -647,6 +650,27 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             if tid == "N2D-P11-T04" and "storyboard_artifact" not in result["context"]:
                 result["context"] = dict(result["context"], storyboard_artifact=choice["panel_methods"])
                 request = dict(request, context=result["context"])
+        if phase=="P12" and director_contract(data) and tid!="N2D-P12-T01":
+            result["director_execution"] = True
+            ctx = result["context"]
+            if ctx.get("unit",uid)!=uid:
+                raise Error("INVALID_TASK_CONTEXT","unit")
+            ctx = dict(ctx,unit=uid)
+            if tid=="N2D-P12-T04":
+                _,_,indexed,_ = records(path,wl,state_override=state)
+                local,_ = select(indexed,uid,wl,len(units)==1)
+                videos = [r["payload"] for r in local if r["kind"]=="generation_segment"]
+                scenes_in_use = {s["shot_ref"].split("-SH")[0] for v in videos for s in v["ordered_spans"]}
+                cross = (len(videos)>1 or len(scenes_in_use)>1 or any(x.get("execution_order",1)>1
+                         or any(c.get("required") for c in x.get("white_block_checks",[])) for x in videos)
+                         or any("source" in i for r in local if r["kind"]=="reference_plan" for i in r["payload"]["reference_plan"])
+                         or any("反打" in (shot.get("relation") or "") for r in local if r["kind"]=="storyboard"
+                                for shot in r["payload"]["ordered_shots"]))
+                ctx.update(model_capacity=True,reference_mapping=True,segment_boundaries=True,
+                           seven_section_body=True,audio_dialogue_sync=True,
+                           cross_segment_continuity=bool(cross or ctx.get("cross_segment_continuity")))
+            result["context"] = ctx
+            request = dict(request,context=ctx)
         result["request"] = request
         methods, warnings, capacity = assemble(tid, result["context"], data, state, wl, uid)
         result.update(methods=methods, warnings=warnings)
@@ -705,6 +729,22 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             board = next((r for r in rows if r["kind"] == "storyboard"), None)
             if board:
                 plan = board_plan(data, state, all_rows, board, execution=True)[1]
+                if tid=="N2D-P12-T02" and plan.get("director"):
+                    from production_video import production_feed, parse_wiring_table, _ref_points_to
+                    from production_records import plan_boards
+                    _, sources = plan_boards(all_rows,board["scope"],board["payload"]["scene_id"])
+                    videos = {r["id"]:r for r in rows if r["kind"]=="generation_segment"}
+                    for wire in (r for r in rows if r["kind"]=="reference_plan"):
+                        payload = wire["payload"]
+                        video = videos.get(payload["segment_ref"]["record_id"])
+                        loc = wire["source_locator"]
+                        if (not video or not _ref_points_to(payload["segment_ref"],video)
+                                or not loc["path"].endswith("/"+uid+"-wiring.md")
+                                or loc["locator"]["block"] or loc["locator"]["heading"].split("｜")[0]!=video["id"]):
+                            raise Error("P12_WIRING_SEGMENT_MISMATCH",wire["id"])
+                        text,_ = locator_text(safe(root,loc["path"]).read_text(encoding="utf-8"),loc["locator"])
+                        production_feed(root,data,state,all_rows,sources,
+                                        video,payload,text,parse_wiring_table(text))
                 result["segments"] = list(plan["segments"])
                 if plan.get("execution"):
                     actual_revision = next(iter(plan["segments"].values()))["revision"]

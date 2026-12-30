@@ -11,7 +11,7 @@ description: 将已验收的P11导演设计与分镜编译为视频生成提示�
 
 ## 阶段职责与边界
 
-`shot-prompt-design`消费`visual-asset-prompt-design`已验收的视觉资产/风格及`storyboard-development`已验收的文字分镜、状态事件和面板设计，形成按生成段组织的视频提示词、参考素材计划及人工预演故事板提示词。默认每 UNIT 完整交付三对独立文件：`<UNIT>-video.md`/`records/WL/P12/<UNIT>-video.json`、`<UNIT>-wiring.md`/对应 JSON、`<UNIT>-previs.md`/对应 JSON；视频正文、素材接线和人工预演不得合并或互相替代。默认人工预演为必出，生产板按生效决定核对，合法免板不免终稿预演。`storyboard-development`负责镜头和面板设计，`shot-prompt-design`负责生成段编译；`visual-asset-prompt-design`是静态资产与风格事实源。`shot-prompt-design`不得重做导演决策、分镜或资产库，不修改正式剧本。
+`shot-prompt-design`消费`visual-asset-prompt-design`已验收的视觉资产/风格及`storyboard-development`已验收的文字分镜、状态事件和面板设计，形成按生成段组织的视频提示词、参考素材计划及人工预演故事板提示词。默认每 UNIT 完整交付三对独立文件：`<UNIT>-video.md`/`records/WL/P12/<UNIT>-video.json`、`<UNIT>-wiring.md`/对应 JSON、`<UNIT>-previs.md`/对应 JSON；视频正文、素材接线和人工预演不得合并或互相替代。director_segments_v1 每次执行必交生产板和终稿人工预演提示词。仅旧契约按生效决定核对，合法免板不免终稿预演。`storyboard-development`负责镜头和面板设计，`shot-prompt-design`负责生成段编译；`visual-asset-prompt-design`是静态资产与风格事实源。`shot-prompt-design`不得重做导演决策、分镜或资产库，不修改正式剧本。
 
 采用全能素材参考方法，依据生成段的叙事、表演、动作、摄影及声音需求组织文字、图片、视频和音频参考及其职责，按照唯一九标题正文编写视频生成提示词。交付文字提示词及计划引用，不要求实际生成图像、视频或音频，不虚构素材挂载状态。
 
@@ -51,7 +51,7 @@ director_segments_v1 先定位工作线、单元和决定。已有本范围有�
 
 按 N2D-P12-M03 从本镜缺失的证据选择素材，先看现有视角与动作窗，再定并用范围。把选定的画面和获准声音写到对应镜行。
 
-先按 `storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08` 实读各场源格并按实际段组板，再按 N2D-P12-M03 从板格接到每个源镜出现项。无图仍逐格转写。仅有效免板段补读 `references/generation-segment-planning.md#N2D-P12-M02` 直接接镜。生产板、可选纯图参考和终稿人工预演分别核对。
+按 N2D-P12-M03 的源格接口读取同版场稿与导演沟通板，只取实际执行窗内的瞬间。新版按 storyboard-director/references/p0-production-contract.md#N2D-BOARD-LAYOUT 逐执行段分页。无图仍逐格转写。接线时只用 references/storyboard-previsualization.md#N2D-P12-M04 预判风险，不提前制作终稿预演。仅旧契约有效免板段补读 references/generation-segment-planning.md#N2D-P12-M02 直接接镜。
 
 必读 `references/segment-continuity-and-editing.md#N2D-P12-M06` 的入口核对。按 N2D-P12-M03 的三种场景接线逐入口复核获准方案、初始站位、图号、实际槽及回执。按该模块表头逐段生成 UNIT-wiring.md，与正文双向核对，未挂载写“未挂载”。
 
@@ -94,7 +94,7 @@ director_segments_v1 先定位工作线、单元和决定。已有本范围有�
 按 N2D-P12-M08 从成稿反查素材分工、剪辑和取声授权。
 独立交付前必读 `references/reference-asset-mapping.md#N2D-P12-M03`。逐段只给复核者可复制正文和已授权的可用素材，复述首态、谁对谁做什么、动作结果、声源与出口，再对照板格及场稿。靠猜、靠计划图或靠解释才成立的镜行退回重写，复验原段和相邻接缝。不得留给终审补写。
 
-默认每 UNIT 同时交付并登记 video、wiring、previs 三对独立 MD/JSON：视频逐段独立可复制正文（题名 `SEG000001｜剧情名称｜目标时长`，其下恰一个纯文本代码块）；接线表逐段列实际使用素材及职责/排除职责/状态/实际绑定；每段人工预演按页子标题 `SEG000001｜第01页` 给出逐镜格。生成段与 `storyboard-development` 镜/相位映射、素材计划、跨段边界/剪辑意图及待确认项随对应 JSON 登记；管理说明和台账不混入模型正文。计划素材引用合法，不要求真实媒体。`audio-editing-design`只接收声线基准、段内声音事件与归属及必要后期接口，不重复维护原对白；`storyboard-director`复用`shot-prompt-design`唯一质量审查规则。
+默认每 UNIT 同时交付并登记 video、wiring、previs 三对独立 MD/JSON：视频逐段独立可复制正文（旧契约题名 `SEG000001｜剧情名称｜目标时长`，新版沿用 N2D-P12-T01 的执行标题，其下恰一个纯文本代码块）；接线表逐段列实际使用素材及职责/排除职责/状态/实际绑定；每段人工预演按页子标题 `SEG000001｜第01页` 给出逐镜格。生成段与 `storyboard-development` 镜/相位映射、素材计划、跨段边界/剪辑意图及待确认项随对应 JSON 登记；管理说明和台账不混入模型正文。计划素材引用合法，不要求真实媒体。`audio-editing-design`只接收声线基准、段内声音事件与归属及必要后期接口，不重复维护原对白；`storyboard-director`复用`shot-prompt-design`唯一质量审查规则。
 
 ## 阶段产物归档、查找与专业回退
 

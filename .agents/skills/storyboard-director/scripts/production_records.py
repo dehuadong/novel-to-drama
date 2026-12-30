@@ -639,7 +639,7 @@ def validate_data(kind, data, record_id=None):
             exact(item, "figure_number image_target_ref state", "image_figures")
             n, r = item["figure_number"], item["image_target_ref"]
             ref(r)
-            key = (r["scope"].get("workline"), r["artifact_id"], r["record_id"])
+            key = (r["scope"].get("workline"), r["artifact_id"], r["record_id"], str(r.get("page")))
             if type(n) is not int or n < 1 or n in numbers or key in targets or item["state"] not in ("active", "retired"):
                 fail("INVALID_IMAGE_FIGURE", item)
             numbers.add(n)
@@ -786,6 +786,24 @@ def validate_data(kind, data, record_id=None):
         if not isinstance(mapping, list):
             fail("P12_PANEL_FEED_INVALID", "panel_map")
         for link in mapping:
+            if isinstance(link,dict) and "cells" in link:
+                exact(link,"span_id local_shot_number cells","panel_map")
+                if (not isinstance(link["cells"],list) or not link["cells"]
+                        or type(link["local_shot_number"]) is not int):
+                    fail("P12_PANEL_FEED_INVALID",link)
+                for cell in link["cells"]:
+                    require(cell,"panel_id page cell shot_ref phase_refs key_ms projection state duty line_sha256","cell")
+                    if any(not isinstance(cell[k],str) or cell[k].strip() in ("","无","待补","照板生成")
+                           for k in ("panel_id","shot_ref","projection","state","duty","line_sha256")):
+                        fail("P12_PANEL_FEED_INVALID",cell)
+                    if (("panel_ref" in cell)==("board_ref" in cell)
+                            or any(type(cell[k]) is not int for k in ("key_ms","page","cell"))
+                            or not isinstance(cell["phase_refs"],list)
+                            or not all(isinstance(x,str) for x in cell["phase_refs"])
+                            or not isinstance(cell.get("merge_reason",""),str)):
+                        fail("P12_PANEL_FEED_INVALID",cell)
+                    ref(cell.get("panel_ref",cell.get("board_ref")))
+                continue
             exact(link, "panel_ref span_id local_shot_number duty", "panel_map")
             ref(link["panel_ref"])
             if any(not isinstance(link[k], str) or not link[k].strip() or link[k] in ("无", "待补", "照板生成")
@@ -1095,6 +1113,8 @@ def _previs_due(wl, unit, inventory, state, boards, videos):
     scenes = [sc for sc in inventory["scene_ids"] if mapping.get(sc, unit) == unit]
     segments = [s for sc in scenes for s in boards.get((wl, sc), {}).get("segment_plan", [])]
     active = [(sid,p) for path,sid,p in videos if path.endswith("/"+unit+"-video.md")]
+    if any(p.get("director_segment_ref") for _,p in active):
+        return True
     if any(str(p.get("plan_revision")).startswith("exec-") for _,p in active):
         segments = [dict(p, id=sid, revision=p["plan_revision"], spans=p["ordered_spans"]) for sid,p in active]
     if not segments:
@@ -1438,7 +1458,18 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
         if owner["kind"] == "inventory":
             for item in p["image_figures"]:
                 if item["state"] == "active":
-                    target = resolve(item["image_target_ref"], owner, {"image_target", "panel", "trajectory_prompt"})
+                    link = item["image_target_ref"]
+                    if "page" in link:
+                        target = resolve(link,owner,{"reference_plan"})
+                        pages = target["payload"].get("pages",[])
+                        n = link["page"]
+                        if (target["scope"] != owner["scope"] or link["revision"] != target["version"]["revision"]
+                                or type(n) is not int or not isinstance(pages,list) or not 1 <= n <= len(pages)
+                                or not isinstance(pages[n-1],dict) or link.get("plan_revision") != pages[n-1].get("revision")
+                                or link.get("panels") != pages[n-1].get("panels")):
+                            fail("P12_PANEL_FEED_INVALID",item)
+                        continue
+                    target = resolve(link, owner, {"image_target", "panel", "trajectory_prompt"})
                     if target["kind"] == "trajectory_prompt":
                         loc = target["source_locator"]["locator"]
                         if (target["scope"] != owner["scope"] or target["version"]["revision"] != item["image_target_ref"]["revision"]
@@ -1464,6 +1495,11 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                 figure = figures.get(item["figure_number"])
                 if not figure or figure["state"] != "active" or identity(figure["image_target_ref"]) != identity(item["ref"]):
                     fail("IMAGE_FIGURE_MISMATCH", item)
+                if "page" in item["ref"]:
+                    if (item["representation"]!="CLEAN_GRID" or figure["image_target_ref"]!=item["ref"]
+                            or resolve(item["ref"],owner,{"reference_plan"})["id"] != owner["id"]):
+                        fail("P12_PANEL_FEED_INVALID",item)
+                    continue
                 target = resolve(item["ref"], owner, {"image_target", "panel", "trajectory_prompt"})
                 if target["kind"] == "trajectory_prompt":
                     data = target["payload"]
