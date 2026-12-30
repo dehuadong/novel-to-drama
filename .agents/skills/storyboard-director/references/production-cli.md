@@ -5,6 +5,23 @@
 
 仅使用 Python 标准库，要求 Python 3.10+，无需安装第三方依赖。
 
+## 只读分集与单场复核
+
+先确认工作线、剧本修订和获准集序。按目录顺序用半角逗号列出本次明确复核的集号，不重复、不倒排。下列命令中的集场号须换成实际授权对象。
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project context --config FILE --workline WL --units EP0001,EP0003
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --workline WL --phase P11 --units EP0001,EP0002,EP0003
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" audit --config FILE --workline WL --phase P11 --units EP0001 --scene SC001001
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project affected --config FILE --workline WL --input CHANGE_JSON --units EP0001
+```
+
+四个入口均可在单集后加 `--scene`，按获准来源中唯一归属核对。上下文和影响分析取当前阶段，检查与核销按目标阶段取上游。复核单场时保留同集必要的规划和依赖依据，不签整集。需要正式全剧检查时去掉选择参数，核销全剧用 `audit --all`。沿用原单集任务和导出入口，不向只读复核传入写入、导出或签收参数。
+
+核对输出中的 `projection`。上下文与影响分析见结果的 coverage，阶段检查见结果正文，核销见顶层。先看 roster 的决定、修订、全剧集序、场数、未登记场和待核位置，再看 selected 的集场与原稿行。dependencies 只用于复查引用版本及支撑事实。缺引用、版本不符、跨线未共享、构建环和必要邻端缺证须返回具体来源处理。批外受影响位置见 outside_selection，不能据此改动邻集。相邻关系只按全剧原序读取，跳选的两集不产生接缝。未核边和未评估的接受状态不能折算为通过。
+
+只读选择不生成用户决定，不回填验收。核对剧本与场稿是否同一事件，复查人物、持物、声线及邻端相位。当前错误就地复核，缺来源交回责任方，改动范围或已接受内容须由用户决定。无法继续时保留阻塞位置，补证后用原工作线、范围与阶段复验。
+
 ## 已验收旧项目授权重编
 
 先按原配置只读运行 project query、context 和 affected，核原授权、源镜时窗、续接许可、旧板与免板、声音及交付引用。旧段号仅供定位。未经授权只读。获准后用原有暂存发布流程，保持项目、工作线、剧本及源镜顺序、时长、相位不变。保留原决定，为每个受影响的已验收阶段增加与原版和目标版精确对应的用户 reopen 决定。先核 P11 人工预演、专项和导演段，再由 P12 确认模型与模式，按相同源时窗重建执行、接线和预演，复跑声音和终审。
