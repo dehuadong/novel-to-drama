@@ -188,6 +188,96 @@ class AuditTests(unittest.TestCase):
         self.line = self.root/"交付"/WL
         self.first, self.second = [self.line/"分集登记"/(u+".md") for u in UNITS]
 
+    def test_read_scope_conserves_roster_and_isolates_unit(self):
+        from production_project import ReadScope
+        from production_validation import check_selection
+        state_path = self.root/"production-state.json"
+        state = read(state_path)
+        second = next(a for a in state["artifacts"] if a["kind"] == "storyboard" and UNITS[1] in a["path"])
+        (self.root/second["path"]).unlink()
+        before = {p:p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        one = ReadScope(self.path, WL, UNITS[0], "SC000001", "P11")
+        self.assertEqual(one.report["roster"]["units"], UNITS)
+        self.assertEqual(one.report["selected"]["units"], UNITS[:1])
+        self.assertNotIn("第二场", one.script["content"])
+        self.assertNotIn("SOURCE_MISSING", str(check_selection(self.path, one)))
+        with self.assertRaises(Error):
+            ReadScope(self.path, WL, UNITS[0], "SC000002", "P11")
+        from production_project import affected
+        change = affected(self.path, WL, next(a["artifact_id"] for a in state["artifacts"] if a["kind"] == "storyboard" and UNITS[0] in a["path"]), "changed", "0"*64, selection=one)
+        self.assertIn("REVERSE_SCOPE_UNVERIFIED", str(change["diagnostics"]))
+        self.assertTrue(any(r["kind"] == "storyboard" for r in change["records"]))
+        both = ReadScope(self.path, WL, ",".join(UNITS), phase="P11")
+        self.assertIn("SOURCE_MISSING", str(both.issues))
+        self.assertTrue(any(i.get("location", {}).get("scene_id") == "SC000002" for i in both.issues))
+        code, result = self.cli("audit", "--workline", WL, "--units", UNITS[0], "--phase", "P10")
+        self.assertEqual(result["projection"]["selected"]["units"], UNITS[:1])
+        self.assertFalse(result["applied"])
+        for extra in ("--apply", "--all", "--export=M"):
+            self.assertNotEqual(self.cli("audit", "--workline", WL, "--units", UNITS[0], extra)[0], 0)
+        self.assertEqual(before, {p:p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
+
+    def test_read_scope_dependency_localizes_uncertain_speech(self):
+        from production_project import ReadScope, source_view
+        state_path = self.root/"production-state.json"
+        state = read(state_path)
+        def uncertain(*args):
+            projection = source_view(*args)
+            projection["unresolved"].append(dict(unit="EP0002", scene_id="SC000002",
+                                                 reason="SPEECH_UNCERTAIN", first_line=2))
+            return projection
+        def scope(uid):
+            return ReadScope(self.path, WL, uid, phase="P11")
+        with patch("production_project.source_view", side_effect=uncertain):
+            first = scope(UNITS[0])
+            self.assertIn("SPEECH_UNCERTAIN", str(first.report["roster"]))
+            self.assertNotIn("SPEECH_UNCERTAIN", str(first.issues))
+            self.assertIn("SPEECH_UNCERTAIN", str(scope(UNITS[1]).issues))
+            boards = [a for a in state["artifacts"] if a["kind"]=="storyboard"]
+            left, right = sorted(boards, key=lambda a:a["path"])
+            target = read(self.root/right["record_path"])["records"][0]
+            file = self.root/left["record_path"]
+            obj = read(file)
+            obj["records"][0]["uses"].append(dict(scope=dict(project="demo",workline=WL),
+                artifact_id=right["artifact_id"],record_id=target["id"],revision=right["revision"]))
+            save(file,obj)
+            left["record_sha256"] = hashlib.sha256(file.read_bytes()).hexdigest()
+            save(state_path,state)
+            first = scope(UNITS[0])
+            self.assertIn("SPEECH_UNCERTAIN", str(first.issues))
+            self.assertIn(right["artifact_id"], str(first.report["dependencies"]))
+
+    def test_scoped_cli_uses_same_projection_and_rejects_writes(self):
+        from production_project import ReadScope
+        state = read(self.root/"production-state.json")
+        unit = UNITS[0]
+        phase = state["current_phase"]
+        args = ["--workline", WL, "--units", unit]
+        def run(*cmd):
+            proc = subprocess.run([sys.executable, str(init.S/"production.py"), *cmd,
+                                   "--config", str(self.path), *args], capture_output=True, text=True)
+            self.assertTrue(proc.stdout, proc.stderr)
+            return json.loads(proc.stdout)
+        change = self.root/"change.json"
+        save(change, dict(artifact_id=next(a["artifact_id"] for a in state["artifacts"] if a["kind"] == "storyboard" and UNITS[0] in a["path"]), revision="changed", sha256="0"*64))
+        before = {p:p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        ctx = run("project", "context")["result"]["coverage"]["projection"]
+        check = run("check", "--phase", phase)["result"]["projection"]
+        impact = run("project", "affected", "--input", str(change))["result"]
+        self.assertEqual(ctx, check)
+        self.assertEqual(ctx, impact["coverage"]["projection"])
+        self.assertEqual(ctx["acceptance"], "NOT_EVALUATED")
+        self.assertTrue(ctx["read_only"])
+        self.assertEqual(run("project", "context", "--apply")["status"], "ERROR")
+        self.assertEqual(run("project", "handoff", "--input", str(change))["status"], "ERROR")
+        self.assertEqual(before, {p:p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
+        state["decisions"].append(user_decision("deny", "authorization", "withdrawn",
+            dict(project="demo", workline=WL, unit=unit)))
+        save(self.root/"production-state.json", state)
+        with self.assertRaises(Error) as caught:
+            ReadScope(self.path, WL, unit, phase="P11")
+        self.assertEqual(caught.exception.code, "NEEDS_DECISION")
+
     def test_authorized_switch_rechecks_sources_before_replacing_any_file(self):
         from production_records import publish_pairs, _migration_config, _migration_windows
         from production_state import authorize_accepted_changes
