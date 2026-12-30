@@ -238,7 +238,7 @@ def artifact_provenance_issues(text, artifact_kind=None, path_hint="", *, contex
 def artifact_contexts(root, data, state, wl, rows, path, *, unit=None, current=None):
     """Use the same object selection as task execution. Never pool sibling units."""
     from audit_contract import catalog, replay_requests, safe, snapshot
-    from production_contract import definitions, outputs_for, select
+    from production_contract import definitions, outputs_for, registered_units, select
     from production_state import HORIZONTAL_ID, HORIZONTAL_KIND, _managed, _context_identity, _refs
     contexts = {}
     targets = [r for r in rows if r["scope"]["workline"] == wl and r["source_locator"]["path"] == path]
@@ -253,9 +253,7 @@ def artifact_contexts(root, data, state, wl, rows, path, *, unit=None, current=N
            d["scope"].get("revision") == data["script_input"]["revision"] for d in state["decisions"]):
         units, _ = catalog(data, state, wl)
         tasks = definitions(data["scope"]["enabled_phases"])
-        for uid in units:
-            if unit and uid != unit:
-                continue
+        for uid in registered_units(rows, units, wl, unit):
             scoped, _ = select(rows, uid, wl, len(units) == 1)
             if not ids.intersection(r["id"] for r in scoped):
                 continue
@@ -294,7 +292,7 @@ def artifact_contexts(root, data, state, wl, rows, path, *, unit=None, current=N
     return contexts
 
 
-def artifact_header_checks(root, state, workline, phase, *, data=None, rows=(), unit=None, current=None):
+def artifact_header_checks(root, state, workline, phase, *, data=None, rows=(), unit=None, current=None, only_scene=None):
     """Report each failing claim, including the bound document and the repair location."""
     from production_state import inside
     artifacts = [item for item in state.get("artifacts", [])
@@ -305,6 +303,9 @@ def artifact_header_checks(root, state, workline, phase, *, data=None, rows=(), 
         artifacts = [a for a in artifacts if a["artifact_id"] in targets]
     if not artifacts:
         return []
+    if only_scene and phase == "P11":
+        artifacts = [a for a in artifacts if only_scene in a["path"].split("/") or
+                     a["path"].endswith("/" + only_scene + ".md")]
     failures, evidence = [], []
     for artifact in artifacts:
         relative = artifact["path"]
