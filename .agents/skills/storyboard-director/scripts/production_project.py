@@ -202,6 +202,8 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
 
 def query(config, workline, kind, key=None, at=None):
     data, root, rows, diagnostics = (review_records(config, workline) if kind == "professional_review" else records(config, workline))
+    if kind == "asset_index":
+        return asset_index(data, root, workline, rows, diagnostics, key, at)
     if kind not in ("asset", "alias", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue", "professional_review", "required_assets", "inventory", "style", "panel", "previs_prompt", "soundscape", "delivery_manifest", "delivery_review"):
         raise ConfigError("INVALID_QUERY_KIND", kind)
     if kind == "alias":
@@ -916,6 +918,24 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
     result = {"scope": {"project": data["production_project_id"], "workline": workline},
               "records": changed, "diagnostics": diagnostics,
               "coverage": {"indexed_records": len(rows), "matched": len(changed)}}
+    if record_id is not None and any(r["kind"] == "image_target" for r in candidates):
+        # A selector describes a proposed edit, not proof that the other blocks are unchanged.
+        owners = {r["scope"]["workline"] for r in candidates}
+        siblings = {(r["scope"]["workline"], r["id"]) for r in rows
+                    if r["scope"]["workline"] in owners and r["source_locator"]["artifact_id"] == artifact_id}
+        rebound = [r for r in rows if r["kind"] == "inventory" and any(
+            f["image_target_ref"]["artifact_id"] == artifact_id and
+            f["image_target_ref"]["scope"].get("workline") in owners for f in r["payload"]["image_figures"])]
+        rebound.extend(r for r in rows if (r["scope"]["workline"], r["id"]) in siblings
+                       or graph[r["scope"]["workline"], r["id"]] & siblings)
+        units = next((r["payload"]["unit_ids"] for r in rows if r["kind"] == "inventory"
+                      and r["scope"]["workline"] == workline), [])
+        def impact(items):
+            used = {_unit_of(r, units) for r in items}
+            return dict(units=[u for u in units if u in used],
+                        sources=[r["source_locator"] for r in items])
+        result["asset_impact"] = dict(basis="DECLARED_RECORD", file_rebind=impact(rebound if changed else []),
+                                      content_review=impact(changed))
     if package is not None:
         if not isinstance(package, dict) or package.get("scope") != result["scope"]:
             raise ConfigError("REFERENCE_SCOPE_MISMATCH", "package scope")
@@ -962,3 +982,201 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
         result["records"] = [r for r in changed if (r["scope"]["workline"], r["id"]) in selection.ids]
         result["coverage"]["matched"] = len(result["records"])
     return result
+
+
+def asset_index(data, root, wl, rows, diagnostics, key=None, at=None):
+    """Build a read-only view over registered figures. A usage is never a release."""
+    from audit_contract import catalog
+    from production_records import require_matching_white, white_state_at
+    scope = dict(project=data["production_project_id"], workline=wl)
+    local = [r for r in rows if r["scope"] == scope]
+    inventory = next((r["payload"] for r in local if r["kind"] == "inventory"), None)
+    if not inventory:
+        raise ConfigError("INVENTORY_REQUIRED", wl)
+    registered = inventory["unit_ids"]
+    state = read_json(root / data["state_file"])
+    try:
+        roster = list(catalog(data, state, wl)[0])
+    except ConfigError as exc:
+        diagnostics.append(dict(code=exc.code, detail=str(exc)))
+        roster = []
+    units = [u for u in roster if u in registered] + [u for u in registered if u not in roster]
+    if at is not None:
+        if len(_selection(roster or units, at)) != 1:
+            raise ConfigError("INVALID_UNIT_SELECTION", at)
+    by_id = {r["id"]: r for r in local}
+    figures, index, history = {}, {}, []
+    def issue(target, code, **location):
+        target["issues"].append(dict(code=code, figure_number=target["figure_number"], **location))
+
+    for item in sorted(inventory["image_figures"], key=lambda x: x["figure_number"]):
+        if item["state"] != "active":
+            history.append(item)
+            continue
+        ref = item["image_target_ref"]
+        row = by_id.get(ref["record_id"])
+        if not row or ref["scope"] != scope or row["source_locator"]["artifact_id"] != ref["artifact_id"]:
+            raise ConfigError("IMAGE_FIGURE_MISMATCH", item)
+        p = row["payload"]
+        n = item["figure_number"]
+        target = dict(item, id=row["id"], kind=row["kind"], scope=scope, version=row["version"],
+                      source_locator=row["source_locator"], record_sha256=row["record_sha256"],
+                      category=p.get("category", row["kind"]), asset_id=p.get("asset_id"),
+                      identity_id=p.get("identity_id"), template_id=p.get("template_id"),
+                      status=p.get("status"), reference_roles=p.get("reference_roles", []),
+                      candidates=[u for u in units if u in p.get("unit_ids", units)],
+                      declared=p.get("usage_units", []), usages=[], issues=[], sources=[],
+                      release="NOT_EVALUATED")
+        if any(ref[k] != row["version"][k] for k in ("revision", "sha256") if k in ref):
+            issue(target, "STALE_REFERENCE", ref=ref)
+        if p.get("template_id") in ("CHAR-4", "CHAR-8", "SCENE-MASTER", "WHITE-EMPTY"):
+            target["restriction"] = "SOURCE_ONLY"
+        figures[n] = target
+        index[row["id"], ref.get("page")] = target
+
+    def resolve(ref):
+        if ref.get("scope") == scope:
+            target = index.get((ref.get("record_id"), ref.get("page")))
+            if target and target["source_locator"]["artifact_id"] == ref.get("artifact_id"):
+                return target
+
+    for target in figures.values():
+        row = by_id[target["id"]]
+        if row["kind"] != "image_target":
+            continue
+        p = row["payload"]
+        target["asset_ref"] = p["asset_ref"]
+        parent = by_id.get(p["asset_ref"]["record_id"])
+        if parent:
+            target["asset_name"] = parent["payload"].get("asset_name")
+            target["parent_asset_ref"] = parent["payload"].get("parent_asset_ref")
+        target["source_refs"] = p["source_refs"]
+        for ref in build_refs(row):
+            source = resolve(ref)
+            if source and source["figure_number"] not in target["sources"]:
+                target["sources"].append(source["figure_number"])
+        for d in diagnostics:
+            if d.get("id") == row["id"]:
+                issue(target, d["code"], ref=d.get("ref"))
+        if p.get("creation_mode") == "derivative" and not any(resolve(r) for r in p["source_refs"]):
+            issue(target, "DERIVATIVE_MASTER_REQUIRED")
+
+    _check_cycles({n: set(t["sources"]) for n, t in figures.items()})
+
+    def trace(target, usage, chain):
+        n = target["figure_number"]
+        unit = usage["unit"]
+        if not chain and any(usage["ref"].get(k, target["version"][k]) != target["version"][k]
+                             for k in ("revision", "sha256")):
+            issue(target, "STALE_REFERENCE", unit=unit, ref=usage["ref"])
+        if unit not in target["candidates"]:
+            issue(target, "ASSET_UNIT_EXCLUDED", unit=unit, source=usage["source"])
+        if usage["relation"] == "direct" and "usage_units" in by_id[target["id"]]["payload"] and unit not in target["declared"]:
+            issue(target, "ASSET_DECLARATION_CONFLICT", unit=unit, scene=usage["scene"])
+        target["usages"].append(dict(usage, chain=chain + [n]))
+        for base in target["sources"]:
+            trace(figures[base], dict(usage, relation="indirect"), chain + [n])
+
+    # Iterate the approved order, never invent a shot from a scene-level use.
+    def position(row):
+        uid = _unit_of(row, units)
+        return (units.index(uid) if uid in units else len(units), _scene_of(row) or "", row["id"])
+    for row in sorted(local, key=position):
+        p = row["payload"]
+        if row["kind"] not in ("storyboard", "reference_plan"):
+            continue
+        scene = _scene_of(row)
+        unit = _unit_of(row, units) or inventory.get("scene_unit_map", {}).get(scene)
+        if not unit and len(units) == 1:
+            unit = units[0]
+        pos = dict(unit=unit, scene=scene, source=row["source_locator"], version=row["version"])
+        if row["kind"] == "storyboard":
+            for ref in p["uses"]:
+                target = resolve(ref)
+                if target:
+                    trace(target, dict(pos, relation="direct", ref=ref), [])
+                elif ref.get("record_id") in by_id and by_id[ref["record_id"]]["kind"] == "image_target":
+                    diagnostics.append(dict(code="INACTIVE_OR_MISMATCHED_FIGURE", id=row["id"], ref=ref))
+            for shot in p["ordered_shots"]:
+                ref = shot.get("entry_white_ref") or shot.get("entry_layout_ref")
+                if not ref:
+                    continue
+                target = resolve(ref)
+                if not target:
+                    diagnostics.append(dict(code="UNRESOLVED_REFERENCE", id=row["id"], ref=ref))
+                    continue
+                point = dict(shot=shot["shot_id"], phase=(shot["phase_ids"] or [None])[0])
+                try:
+                    state_at_entry = white_state_at(p, dict(shot_ref=point["shot"],
+                        phase_refs=shot["phase_ids"], source_interval=dict(start_ms=0)))
+                    require_matching_white(state_at_entry, by_id[target["id"]]["payload"])
+                except ConfigError as exc:
+                    issue(target, exc.code, unit=unit, scene=scene, **point)
+                trace(target, dict(pos, relation="direct", ref=ref, **point), [])
+        else:
+            for item in p["reference_plan"]:
+                if item.get("media_type") != "image" or "source" in item:
+                    continue
+                target = figures[item["figure_number"]]
+                if resolve(item["ref"]) is not target:
+                    issue(target, "IMAGE_FIGURE_MISMATCH", unit=unit, source=row["id"])
+                    continue
+                if target.get("restriction") == "SOURCE_ONLY":
+                    issue(target, "SOURCE_ONLY_REFERENCE", unit=unit, source=row["id"])
+                    continue
+                use = dict(pos, relation="execution", ref=item["ref"], status=item["status"],
+                           segment=p.get("segment_ref"))
+                trace(target, use, [])
+                if item["status"] == "mounted":
+                    from production_video import _media
+                    segment = p["segment_ref"]
+                    try:
+                        owner = by_id[segment["record_id"]]
+                        if (owner["source_locator"]["artifact_id"] != segment["artifact_id"]
+                                or owner["version"]["revision"] != segment["revision"]
+                                or segment["scope"] != scope or target["issues"]):
+                            raise ConfigError("STALE_REFERENCE", row["id"])
+                        _media(root, owner["id"], item["ref"], item, p["reference_bindings"],
+                               owner["payload"]["model_key"], panel=item["representation"] == "CLEAN_GRID")
+                    except (ConfigError, KeyError, OSError) as exc:
+                        issue(target, getattr(exc, "code", "UNVERIFIED_MOUNT_CLAIM"), source=row["id"])
+                        continue
+                    target["usages"].append(dict(use, relation="mounted", evidence=item["mount_evidence"],
+                                                slot=item["actual_slot"]))
+
+    # Invalid registered sources cannot become current through an otherwise valid child.
+    # A discrepancy at one occurrence does not invalidate the source for other uses.
+    invalid = {n for n, t in figures.items() if any("unit" not in d for d in t["issues"])}
+    while True:
+        pending = {n for n, t in figures.items() if n not in invalid and invalid.intersection(t["sources"])}
+        if not pending:
+            break
+        for n in pending:
+            issue(figures[n], "ASSET_SOURCE_UNVERIFIED", sources=sorted(invalid.intersection(figures[n]["sources"])))
+        invalid.update(pending)
+
+    selected = []
+    for t in figures.values():
+        if key is not None and key not in ((t.get("parent_asset_ref") or {}).get("record_id"), t["id"], t["asset_id"], t["identity_id"], t.get("lookup_code"),
+                                           str(t["figure_number"]), "图" + str(t["figure_number"])):
+            continue
+        if at is not None and at not in t["declared"] and not any(u["unit"] == at for u in t["usages"]):
+            continue
+        t["first_use"] = next((u for u in t["usages"] if u["relation"] in ("direct", "execution")), None)
+        t["first_planned_unit"] = next((u for u in units if u in t["declared"]), None)
+        if t["issues"]:
+            t["release"] = "BLOCKED" if t["figure_number"] in invalid else "REVIEW_OCCURRENCE"
+            diagnostics.extend(t["issues"])
+        selected.append(t)
+    if not selected:
+        diagnostics.append(dict(code="NO_INDEXED_MATCH"))
+    counts = {}
+    for uid in units:
+        counts[uid] = {rel: sum(any(u["unit"] == uid and u["relation"] == rel for u in t["usages"])
+                                for t in figures.values()) for rel in ("direct", "indirect", "execution", "mounted")}
+        counts[uid].update(candidates=sum(uid in t["candidates"] for t in figures.values()),
+                           declared=sum(uid in t["declared"] for t in figures.values()),
+                           used=sum(any(u["unit"] == uid for u in t["usages"]) for t in figures.values()))
+    return dict(scope=scope, records=selected, diagnostics=diagnostics, retired=history,
+                coverage=dict(matched=len(selected), indexed_records=len(rows), assets=len(inventory["asset_ids"]),
+                              targets=len(figures), roster=roster, registered=units, by_unit=counts))
