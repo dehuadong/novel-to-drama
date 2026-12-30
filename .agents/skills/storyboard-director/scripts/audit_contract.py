@@ -508,7 +508,7 @@ def replay_requests(text, tasks, current=None, *, history_only=False):
 
 def storyboard_returns(root, data, state, rows, board, *, current_job=None):
     """Read only this unit's actual design/revision requests. Reviews stay independent."""
-    from production_contract import definitions, select
+    from production_contract import definitions, registered_units, select
     from production_state import HORIZONTAL_ID, HORIZONTAL_KIND, _managed
     wl = board["scope"]["workline"]
     loc = board["source_locator"]
@@ -534,9 +534,7 @@ def storyboard_returns(root, data, state, rows, board, *, current_job=None):
         return actual
     units, _ = catalog(data, state, wl)
     tasks = definitions(["P11"])
-    for uid in units:
-        if getattr(state, "unit", None) and state.unit != uid:
-            continue
+    for uid in registered_units(rows, units, wl, getattr(state, "unit", None)):
         scoped, _ = select(rows, uid, wl, len(units) == 1)
         if board not in scoped:
             continue
@@ -705,12 +703,13 @@ def seam(report, previous, current, text, edits, root):
         report["edges"][-1][side + "_plan"] = row["payload"]["reference_plan_ref"]
 
 
-def check_line(path, data, root, state, source, wl, units, selected, due, docs, single):
+def check_line(path, data, root, state, source, wl, units, selected, due, docs, single, *, view=None):
     from production_records import AuditView
     from production_project import records
     from production_validation import validate_configured
     from production_contract import select, check_record
-    view = AuditView(state, wl, due, selected[0] if single else None, len(units) > 1)
+    if view is None:
+        view = AuditView(state, wl, due, selected[0] if single else None, len(units) > 1)
     reports, local, checks = [], {}, []
     rows = []
     try:
@@ -873,7 +872,7 @@ def export_plan(path, root, data, state, view, report, rows, selected):
     return target, files
 
 
-def inspect_project(path, wl, uid, phase, selected):
+def inspect_project(path, wl, uid, phase, selected, *, projection=None):
     from production_recovery import audit_return
     data = read(path)
     root, state_file = config(path, data)
@@ -909,7 +908,8 @@ def inspect_project(path, wl, uid, phase, selected):
     base, docs = plan(path, first, rosters[first][1][0], single=bool(uid), audit=True)
     reports, bundle = [], None
     for line, (units, keys) in rosters.items():
-        results, view, local = check_line(path, data, root, state, source, line, units, keys, due, docs, bool(uid))
+        results, view, local = check_line(path, data, root, state, source, line, units, keys, due, docs, bool(uid),
+                                          view=projection.views[uid] if projection else None)
         reports.extend(results)
     expected = base["documents"]
     for rel in (BRIEF, INDEX):
@@ -1030,9 +1030,49 @@ def self_test():
         raise Error("SELF_TEST_FAILED", "broken link")
 
 
+def audit_selection(path, wl, requested, scene, phase):
+    from production_project import ReadScope
+    from production_validation import check_selection
+    from production_contract import check_record
+    from production_runtime import load_registered_modules
+    load_registered_modules()
+    path = Path(path).absolute()
+    scope = ReadScope(path, wl, requested, scene, phase)
+    phase = scope.report["phase"]
+    reports = []
+    if scene:
+        # A scene is not a delivery unit. Never replay unrelated tasks as its receipts.
+        unit, view = next(iter(scope.views.items()))
+        report = dict(unit=unit, scene=scene, objects=[], issues=[], tasks=[], workline=wl)
+        for row in scope.rows:
+            loc = row["source_locator"]
+            if (row["scope"]["workline"], row["id"]) not in scope.roots:
+                continue
+            try:
+                check_record(path, path.parent, wl, view, row, scope.script)
+                report["objects"].append(loc)
+            except (ValueError, OSError) as exc:
+                report["issues"].append(dict(code=getattr(exc,"code","UNREADABLE"), detail=str(exc), object=loc))
+        report["checks"] = check_selection(path, scope)["checks"]
+        report["exit"] = 1 if report["issues"] or any(c["status"]=="FAIL" for c in report["checks"]) else 2
+        reports.append(report)
+    else:
+        for uid in scope.views:
+            try:
+                result = inspect_project(path, wl, uid, phase, None, projection=scope)[0]
+                reports.extend(result["reports"])
+            except (ValueError, OSError) as exc:
+                reports.append(dict(unit=uid, exit=1, issues=[dict(code=getattr(exc,"code","UNREADABLE"),
+                                                                  detail=str(exc))]))
+    failed = any(r["exit"] == 1 for r in reports) or any(i.get("severity") != "warning" for i in scope.issues)
+    return dict(scope="diagnostic", projection=scope.report, reports=reports, phase=phase,
+                exit=1 if failed else 2 if scene or scope.issues or any(r["exit"] for r in reports) else 0,
+                applied=False)
+
+
 def audit_main(argv):
     parser = Parser(allow_abbrev=False)
-    for key in ("config", "workline", "unit", "phase", "preview-id"):
+    for key in ("config", "workline", "unit", "units", "scene", "phase", "preview-id"):
         parser.add_argument("--" + key)
     parser.add_argument("--export", action="append")
     for key in ("all", "apply", "self-test"):
@@ -1043,6 +1083,11 @@ def audit_main(argv):
             if len(argv) != 1:
                 parser.error("--self-test runs alone")
             result = self_test()
+        elif args.units is not None or args.scene is not None:
+            if (not args.config or not args.workline or not args.units or args.all or args.unit
+                    or args.apply or args.export or args.preview_id):
+                parser.error("read-only --units requires --config --workline")
+            result = audit_selection(args.config, args.workline, args.units, args.scene, args.phase)
         else:
             if not args.config or args.all == bool(args.unit) or bool(args.workline) != bool(args.unit):
                 parser.error("--config and either --all or --workline --unit required")
