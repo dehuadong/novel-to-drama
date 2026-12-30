@@ -52,7 +52,7 @@ def main(argv=None):
     prompt = sub.add_parser("prompt-check")
     prompt.add_argument("--input", required=True)
     project = sub.add_parser("project")
-    project.add_argument("action", choices=["query", "context", "affected", "handoff", "resume", "migrate-layout"])
+    project.add_argument("action", choices=["query", "context", "affected", "handoff", "resume", "batch", "migrate-layout"])
     project.add_argument("--config", required=True)
     project.add_argument("--workline")
     project.add_argument("--apply", action="store_true")
@@ -68,6 +68,7 @@ def main(argv=None):
         command = compile_sub.add_parser(compile_kind)
         command.add_argument("--input")
         command.add_argument("--artifact")
+        command.add_argument("--batch-id")
         command.add_argument("--record")
         command.add_argument("--output")
         command.add_argument("--format", choices=["json", "text"], default="json")
@@ -104,6 +105,8 @@ def main(argv=None):
         args = parser.parse_args(argv)
         envelope["operation"] = f"compile.{args.compile_kind}" if args.operation == "compile" else args.operation
         selection = None
+        if getattr(args, "batch_id", None) is not None and not args.config:
+            raise ConfigError("INVALID_PROJECT_COMPILE", "--batch-id requires registered input")
         if getattr(args, "units", None) is not None or getattr(args, "scene", None) is not None:
             from production_project import ReadScope
             if (not args.units or not args.workline or
@@ -208,7 +211,8 @@ def main(argv=None):
             if not all((args.config, args.workline, args.artifact, args.record)) or args.input:
                 raise ConfigError("INVALID_PROJECT_COMPILE", "registered config/workline/artifact/record required; no duplicate input")
             from production_compile import compile_registered
-            result, guards = compile_registered(args.compile_kind if args.operation == "compile" else "video", args.config, args.workline, args.artifact, args.record)
+            result, guards = compile_registered(args.compile_kind if args.operation == "compile" else "video", args.config, args.workline, args.artifact, args.record,
+                                                batch_id=getattr(args, "batch_id", None), formal=args.operation == "compile")
             envelope["result"] = result
             if result.get("capacity_gate") is not None:
                 envelope["capacity_gate"] = result["capacity_gate"]
@@ -613,7 +617,12 @@ def main(argv=None):
                 code = 2
         elif args.operation == "project":
             from production_project import query, context, affected
-            if args.action == "query":
+            if args.action == "batch":
+                from production_state import batch_command
+                if not args.input:
+                    raise ConfigError("MISSING_FIELD", "batch request")
+                result = batch_command(args.config, args.workline, load_input(args.input), args.apply)
+            elif args.action == "query":
                 if not args.kind:
                     raise ConfigError("MISSING_FIELD", "kind")
                 result = query(args.config, args.workline, args.kind, args.id, args.at)
