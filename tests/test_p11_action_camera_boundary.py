@@ -34,18 +34,25 @@ class P11ActionCameraBoundaryTests(unittest.TestCase):
         for duplicated_topic in ("19种摄影机行为锁", "六类镜间匹配", "连续运镜、硬切与长镜头"):
             self.assertNotIn(duplicated_topic, guide)
 
-    def test_fantasy_camera_method_preserves_registered_specialist_anchors(self):
+    def test_fantasy_camera_keeps_visibility_and_conditional_feedback(self):
+        entry = self.read(".agents/skills/fantasy-combat-design/SKILL.md")
+        route, = [line for line in entry.splitlines()
+                  if "`references/camera-and-close-action.md`" in line]
+        self.assertRegex(route, "镜头|可见性")
+        self.assertRegex(route, "仅.*近身.*防护")
         guide = self.read(".agents/skills/fantasy-combat-design/references/camera-and-close-action.md")
-        skill = self.read(".agents/skills/fantasy-combat-design/SKILL.md")
-        for anchor in ("N2D-P11-FANTASY-M03", "N2D-P11-FANTASY-CAMERA-CLOSE",
-                       "N2D-P11-FANTASY-CAMERA-FEEDBACK", "N2D-P11-FANTASY-CAMERA-STATE",
-                       "N2D-P11-FANTASY-CAMERA-EXAMPLES"):
-            self.assertIn(anchor, guide)
-        self.assertIn("超自然视觉信息检查", guide)
-        self.assertIn("防护反馈与可见证据", guide)
-        self.assertIn("摄影协作与特殊情形", guide)
-        self.assertIn("camera-and-close-action.md", skill)
-        for duplicated_topic in ("十五种运镜选择库", "低角度仰拍", "摇镜横移",
+        sections = guide.split("\n## ")
+        close, = [s for s in sections if "近身" in s.partition("\n")[0]]
+        for term in ("兵器", "身体", "反馈", "遮挡", "表演"):
+            self.assertIn(term, close)
+        feedback, = [s for s in sections if "防护" in s.partition("\n")[0]]
+        for state in ("完整", "不稳定", "失效", "余效"):
+            self.assertRegex(feedback, rf"(?m)^\| [^|]*{state}[^|]*\| [^|]+\| [^|]+\|")
+        for evidence in ("来源", "作用对象", "传播", "范围", "可见变化", "反馈", "后态",
+                         "空间", "切点", "方向", "路径", "感知"):
+            self.assertIn(evidence, guide)
+        for duplicated_topic in ("景别阶梯", "焦段选择表", "通用运镜库", "摄影机行为锁库",
+                                 "十五种运镜选择库", "低角度仰拍", "摇镜横移",
                                  "五项摄影意图检查"):
             self.assertNotIn(duplicated_topic, guide)
 
