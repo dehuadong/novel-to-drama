@@ -473,12 +473,15 @@ def registered_prompt(source, row, figure=None, *, rows=(), root=None, readings=
     return prompt
 
 
-def compile_registered(kind, config, workline, artifact, record, *, state_override=None, current_job=None, draft_video=False):
+def compile_registered(kind, config, workline, artifact, record, *, state_override=None, current_job=None, draft_video=False,
+                       batch_id=None, formal=False):
     """Read the frozen, registered professional text directly and keep its registered shape."""
     from pathlib import Path
     from production_project import records, shared_with, build_graph, _declared_refs, is_script_ref
     from production_records import locator_text, digest
     from production_state import inside
+    if formal or batch_id is not None:
+        state_override = batch_compile_view(config, workline, artifact, record, batch_id)
     data, root, rows, diagnostics = records(config, workline, state_override=state_override, check_panels=kind in ("preview", "video"))
     matches = [r for r in rows if r["scope"]["workline"] == workline
                and r["source_locator"]["artifact_id"] == artifact and r["id"] == record]
@@ -800,3 +803,36 @@ def publish_offline(target, files, recheck):
             if old.exists():
                 old.rename(target)
             raise
+
+
+def batch_compile_view(config, wl, artifact, record, batch_id):
+    """Formal batch output can only consume a registered root in a production grant."""
+    from production_state import load_config, checked_state, read_json
+    from production_decisions import batch_history
+    from production_validation import bound_batch, batch_inputs, batch_status, check_selection
+    from production_project import _unit_of
+    data, root = load_config(config)
+    state = checked_state(data, read_json(root / data["state_file"]))
+    grants, _ = batch_history(state)
+    if not grants and batch_id is None and not any(d["key"] == "batch_scope" for d in state.get("decisions", [])):
+        return None
+    grant = grants.get(batch_id)
+    if not grant or grant["scope"]["workline"] != wl or grant["value"]["purpose"] != "produce":
+        raise ConfigError("BATCH_AUTHORIZATION_REQUIRED", str(batch_id))
+    selection = bound_batch(config, grant)
+    rows = [r for r in selection.rows if r["id"] == record and r["scope"]["workline"] == wl
+            and r["source_locator"]["artifact_id"] == artifact and (wl, record) in selection.roots
+            and r["source_locator"]["record_path"].startswith(f'records/{wl}/{grant["scope"]["phase"]}/')]
+    from production_contract import definitions, outputs_for
+    tid = grant["value"]["task"]
+    _, kinds = definitions([grant["scope"]["phase"]])[tid]
+    if len(rows) != 1 or not list(outputs_for(tid, kinds, rows, {})):
+        raise ConfigError("BATCH_RECORD_OUTSIDE_SCOPE", record)
+    verified, _ = batch_status(config, state)
+    batch_inputs(state, selection, verified)
+    failures = [c for c in check_selection(config, selection)["checks"]
+                if c["id"].startswith("INPUT_") and c["status"] != "PASS"]
+    if failures or selection.issues:
+        raise ConfigError("BATCH_GATE_FAILED", str(failures[:2] or selection.issues))
+    uid = _unit_of(rows[0], selection.report["roster"]["units"])
+    return selection.views[uid or next(iter(selection.views))]
