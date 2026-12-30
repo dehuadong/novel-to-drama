@@ -47,6 +47,22 @@ class SoundBridgeTests(unittest.TestCase):
         result = validate_audio_sources(data, indexed)
         self.assertEqual(result["status"], "OK", result["diagnostics"])
 
+    def test_bridge_requires_overlap_with_an_actual_execution_shot(self):
+        data, indexed = bridge_setup()
+        row = indexed[-1]
+        row["payload"] = dict(row["payload"]["segment"], planning_contract="director_segments_v1",
+                              sound_refs=[], ordered_spans=[
+                                  dict(shot_ref=shot, local_interval=dict(domain="segment", start_ms=a, end_ms=b))
+                                  for shot, a, b in [("SHOT-2", 0, 2500), ("SHOT-3", 2500, 6000)]])
+        endpoint = next(r for r in data["records"] if r["id"] == "EDIT-1")["payload"]["bridge"]["to"]
+        for start in (0, 2500, 3000, 2000):
+            endpoint["window"]["start_ms"] = start
+            result = validate_audio_sources(data, indexed)
+            if start >= 2500:
+                self.assertIn("SOUND_BRIDGE_ENDPOINT_SPAN_MISMATCH", [d["code"] for d in result["diagnostics"]])
+            else:
+                self.assertEqual(result["status"], "OK", result["diagnostics"])
+
     def test_bridge_uses_registered_segment_fields_without_wrapper(self):
         data, indexed = bridge_setup()
         for row in indexed:

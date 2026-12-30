@@ -143,6 +143,8 @@ def brief(data, locks, models):
         f'项目 {cell(data["production_project_id"])} · 只读剧本 {cell(info["path"])} · '
         f'{cell(info["revision"])} · {cell(info["scope"])}\n\n'
         f'规格 {cell(data["production_spec"])} · 启用 {cell(data["scope"]["enabled_phases"])}',
+        "按获准镜序和许可由 N2D-P11-T06 定导演段，模型执行区间待 P12 确认后核定。"
+        if data["production_spec"].get("planning_contract") == "director_segments_v1" else
         "按已知时长与单段上限向上取整。跨段保持动作与声画衔接，逐集记录边界。\n\n" +
         table(["工作线", "执行路径", "单段上限"], models),
         "按实装资源和切片估算，超限切批。未执行，待核。",

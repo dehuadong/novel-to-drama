@@ -62,8 +62,10 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             self.assertTrue(config.is_file())
             self.assertFalse((root / "00-project").exists())
 
-            # Use the same machine facts as the stage-specific integration fixture,
-            # but exercise actual initialized project publication for internal/external scripts.
+            # The historical pipeline below has a production panel and no director plan.
+            self.assertEqual(json.loads(config.read_text())["production_spec"]["planning_contract"],
+                             "director_segments_v1")
+            config.write_bytes(init_input.read_bytes())
             from test_n2d_p12_integration import P10P11P12IntegrationTests,ref
             from test_production_layout_v2 import pair,rec
             import shutil

@@ -802,6 +802,16 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                 if phase == "P14":
                     from production_package import quality_view
                     view = quality_view(tid, rows, checks, result["context"])
+                    if director_contract(data) and "plans" in view:
+                        # Extend the existing execution view without another persisted plan.
+                        executions = {r["id"]: r["payload"] for r in rows if r["kind"] == "generation_segment"}
+                        for entry in view["plans"]:
+                            segment = executions.get(entry.get("segment"))
+                            if segment:
+                                entry.update(director_segment_ref=segment["director_segment_ref"],
+                                             director_interval=segment["director_interval"],
+                                             sound_refs=segment.get("sound_refs", []),
+                                             reference_plan_ref=segment.get("reference_plan_ref"))
                     result["quality"] = view
                     if tid.endswith("T03") and view["target"] != "all" and view["target"] not in view["applicable"]:
                         result["pending"].append("MISSING_OBJECT:" + view["target"])

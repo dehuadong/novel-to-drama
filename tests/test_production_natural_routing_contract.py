@@ -44,6 +44,19 @@ class ProductionNaturalLanguageRoutingContractTests(unittest.TestCase):
                 self.assertTrue("只诊断" in text or "只做审查" in text)
                 self.assertIn("授权", text)
 
+    def test_director_and_model_routes_resolve_to_owner_tasks(self):
+        import json
+        controller = SKILLS / "storyboard-director"
+        entry = (controller / "SKILL.md").read_text(encoding="utf-8")
+        tasks = json.loads((controller / "references/task-definitions.json").read_text(encoding="utf-8"))
+        ids = {item["id"] for item in tasks["tasks"]}
+        for owner, tid in (("storyboard-development", "N2D-P11-T06"),
+                           ("shot-prompt-design", "N2D-P12-T01"),
+                           ("storyboard-development", "N2D-P11-T04")):
+            self.assertIn(tid, ids)
+            self.assertIn(f"{owner}/SKILL.md#{tid}", entry)
+            self.assertIn(tid, (SKILLS / owner / "SKILL.md").read_text(encoding="utf-8"))
+
     def test_controller_and_shared_routing_define_scope_and_clarification(self):
         controller = (SKILLS / "storyboard-director/SKILL.md").read_text(encoding="utf-8")
         routing = (SKILLS / "storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")

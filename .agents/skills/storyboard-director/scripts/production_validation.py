@@ -381,7 +381,7 @@ def require_director_inputs(boards, rows, unit):
             for utterance in shot["speech"]:
                 speaker = utterance.get("speaker_id") or utterance.get("speaker")
                 required = {speaker} if speaker else board.get("director_speakers",{}).get(shot["shot_id"])
-                if not required or not required <= known:
+                if not required or not set(required) <= known:
                     raise ConfigError("BOARD_PLAN_UNKNOWN", f'{shot["shot_id"]} 缺 N2D-P13-T01 同版声线')
 
 
@@ -398,7 +398,7 @@ def board_plan(data, state, rows, board, *, execution=False):
                 director_contract(data) and "segment_plan" in payload):
             raise ConfigError("BOARD_PLAN_MISMATCH", "工作线契约与场稿版本不一致")
     legacy = all("segment_plan" in r["payload"] for r in boards)
-    if legacy and any("source_intents" in r["payload"] for r in boards):
+    if any("segment_plan" in r["payload"] for r in boards) and any("source_intents" in r["payload"] for r in boards):
         raise ConfigError("BOARD_PLAN_MISMATCH", "场稿同时声明历史计划和新源镜")
     if not legacy:
         source = director_sources(boards)

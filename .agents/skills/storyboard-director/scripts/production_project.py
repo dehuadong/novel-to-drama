@@ -149,7 +149,7 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
                         speakers = {}
                         for line in _board_speech(root,source,set().union(*names.values())):
                             speakers.setdefault(line["target"],set()).add(line["speaker"])
-                        source["director_speakers"] = speakers
+                        source["director_speakers"] = {shot: sorted(names) for shot, names in speakers.items()}
             except ConfigError as exc:
                 diagnostics.append(dict(code=exc.code,id=board["id"],detail=str(exc)))
     # Keep stale edges in impact traversal, but never use them as current evidence.

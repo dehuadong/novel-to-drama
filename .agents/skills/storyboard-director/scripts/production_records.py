@@ -703,6 +703,8 @@ def validate_data(kind, data, record_id=None):
                 _validate_layout(data, w)
             validate_placement(w, target=True)
     elif kind == "storyboard":
+        if "segment_plan" in data and "source_intents" in data:
+            fail("BOARD_PLAN_MISMATCH", data["scene_id"])
         if any(k in data for k in ("planning_contract", "director_segments", "director_revision", "director_refs")):
             if (data.get("planning_contract") != "director_segments_v1" or "segment_plan" in data
                     or "source_intents" not in data):
@@ -1661,7 +1663,60 @@ def verify_figure_history(old_root, old_artifacts, new_root, new_artifacts):
             fail("FIGURE_NUMBER_REUSED", wl)
 
 
-def publish_pairs(config_path, new, staging, apply=False):
+def check_planning_record(data, kind, payload, where):
+    """Reject the wrong generation at consumption, without blocking independent upstream work."""
+    from production_decisions import director_contract
+    director = director_contract(data)
+    if ((kind == "storyboard" and (("planning_contract" in payload and not director)
+                                  or ("segment_plan" in payload and director)))
+            or (kind == "generation_segment" and ("director_segment_ref" in payload) != director)):
+        fail("BOARD_PLAN_MISMATCH", where)
+
+
+def _migration_config(data, old, new, candidate):
+    """A contract switch is a scoped recompile, never an interpretation of old waivers."""
+    from production_decisions import director_contract
+    spec = candidate.get("production_spec", {})
+    original = data["production_spec"]
+    if (director_contract(data) or not director_contract(candidate)
+            or dict(candidate, production_spec=original) != data
+            or {k:v for k,v in spec.items() if k not in ("planning_contract", "video_model")}
+            != {k:v for k,v in original.items() if k != "video_model"}):
+        fail("BOARD_PLAN_MISMATCH", "仅允许在原项目切换规划与模型引用")
+    before = {p["phase"]: p for p in old["phases"]}
+    after = {p["phase"]: p for p in new["phases"]}
+    history = old.get("decisions", [])
+    if (before.get("P11", {}).get("lifecycle") != "accepted"
+            or new.get("decisions", [])[:len(history)] != history
+            or old.get("workline") != new.get("workline")):
+        fail("ACCEPTED_STATE_CHANGED", "需保留原授权及已验收 P11 依据")
+    for phase, item in before.items():
+        if phase >= "P11" and item["lifecycle"] == "accepted" and item == after[phase]:
+            fail("ACCEPTED_STATE_CHANGED", "需授权重开 " + phase)
+    # authorize_accepted_changes verifies the fresh scoped from/to decisions.
+    if after["P11"]["lifecycle"] != "accepted":
+        fail("BOARD_PLAN_UNKNOWN", "须复核并验收新版导演段")
+    return candidate
+
+
+def _migration_windows(root, artifacts):
+    windows = {}
+    for artifact in artifacts:
+        if artifact["kind"] != "storyboard":
+            continue
+        _, obj = read_pair(root, artifact)
+        for item in obj["records"]:
+            if item["kind"] == "storyboard":
+                scene = item["data"]
+                key = (artifact["workline"], scene["scene_id"])
+                if key in windows:
+                    fail("BOARD_PLAN_MISMATCH", key)
+                windows[key] = [(shot["shot_id"], shot["duration_budget_ms"], shot["phase_ids"])
+                                for shot in scene["ordered_shots"]]
+    return windows
+
+
+def publish_pairs(config_path, new, staging, apply=False, *, migrate=False):
     """Validate staged pairs and publish one project state transaction under the existing lock."""
     import tempfile
     import shutil
@@ -1678,14 +1733,20 @@ def publish_pairs(config_path, new, staging, apply=False):
         checked_state(data, new)
         protect_managed_context(old, new)
         authorize_accepted_changes(old, new)
+        if migrate:
+            data = _migration_config(data, old, new, read_json(inside(staging, path.name)))
         old_by = {(a["workline"], a["artifact_id"]): a for a in old["artifacts"]}
         new_by = {(a["workline"], a["artifact_id"]): a for a in new["artifacts"]}
-        for key in old_by.keys() | new_by.keys():
+        # Retain files of superseded historical boards, but never count them as current.
+        retired = {key for key in old_by.keys() - new_by.keys() if migrate
+                   and old_by[key]["kind"] == "storyboard_panels"
+                   and panel_selection_kind(old_by[key]["path"]) in ("manual_previs", "production")}
+        for key in (old_by.keys() | new_by.keys()) - retired:
             if (old_by.get(key) != new_by.get(key) and any(
                     panel_selection_kind(items[key]["path"]) == "manual_previs"
                     for items in (old_by, new_by) if key in items)):
                 fail("PANEL_HISTORY_ONLY", key)
-        if set(old_by) - set(new_by):
+        if set(old_by) - set(new_by) - retired:
             fail("ARTIFACT_REMOVAL_UNAUTHORIZED", "retain identities")
         changed = [a for k, a in new_by.items() if a != old_by.get(k)]
         for a in changed:
@@ -1699,6 +1760,8 @@ def publish_pairs(config_path, new, staging, apply=False):
                     if (root / a[key]).exists() or (root / a[key]).is_symlink():
                         fail("UNREGISTERED_TARGET_EXISTS",a[key])
             source, obj = read_pair(staging, a)
+            for record in obj["records"]:
+                check_planning_record(data, record["kind"], record["data"], a["path"])
             # Review chapters share one scene file. An append may not change or
             # delete any existing independently recorded review or its prose.
             if previous and previous["kind"] == "professional_review":
@@ -1723,12 +1786,36 @@ def publish_pairs(config_path, new, staging, apply=False):
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(inside(staging, a[key]), target)
             from production_state import atomic
+            if migrate:
+                from audit_contract import BRIEF, INDEX, SHARED
+                atomic(stage / path.name, data, replace=True)
+                if _migration_windows(root, old["artifacts"]) != _migration_windows(stage, new["artifacts"]):
+                    fail("BOARD_PLAN_MISMATCH", "按原场、源镜顺序、时窗与相位重建映射")
+                # Only copy the established register files. Validate every receipt again below.
+                names = {BRIEF, INDEX}
+                for a in new["artifacts"]:
+                    if a["kind"] == "asset_inventory":
+                        _, obj = read_pair(stage, a)
+                        wl = a["workline"]
+                        names.add(wl + "/" + SHARED)
+                        for rec in obj["records"]:
+                            if rec["kind"] == "inventory":
+                                names.update(f"{wl}/分集登记/{uid}.md" for uid in rec["data"]["unit_ids"])
+                for name in sorted(names):
+                    rel = "交付/" + name
+                    src, target = inside(staging, rel), inside(stage, rel)
+                    if not src.is_file() or target != stage / rel:
+                        fail("BOARD_PLAN_UNKNOWN", rel)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(src, target)
             atomic(stage / data["state_file"], new, replace=True)
             checked_state(data, new, stage)
             old_phases = {item["phase"]: item for item in old["phases"]}
             newly_accepted = [item["phase"] for item in new["phases"]
                               if item["lifecycle"] == "accepted"
                               and old_phases.get(item["phase"], {}).get("lifecycle") != "accepted"]
+            if migrate:
+                newly_accepted = sorted(set(newly_accepted) | {p for p in old_phases if p >= "P11"})
             if newly_accepted:
                 from production_validation import phase_acceptance_failures, acceptance_error
                 failures = []
@@ -1751,6 +1838,11 @@ def publish_pairs(config_path, new, staging, apply=False):
                 _, _, _, diags = records(stage / path.name, wl)
                 if any(d["code"] in ("CROSS_WORKLINE_REFERENCE", "UNRESOLVED_REFERENCE", "REFERENCE_ARTIFACT_MISMATCH", "AMBIGUOUS_REFERENCE") for d in diags):
                     fail("UNAUTHORIZED_REFERENCE", diags)
+            if migrate:
+                from audit_contract import inspect_project
+                audit = inspect_project(stage / path.name, None, None, None, None)[0]
+                if audit["exit"]:
+                    fail("ACCEPTANCE_GATE_FAILED", [report["issues"][:1] for report in audit["reports"]])
             if staged_data is not data:
                 atomic(stage / path.name, data, replace=True)
             result = {"state": new, "applied": False, "changed_artifacts": [a["artifact_id"] for a in changed]}

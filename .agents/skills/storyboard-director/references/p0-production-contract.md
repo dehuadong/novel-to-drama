@@ -26,6 +26,8 @@
 
 同项目的 scope 对应剧本范围，authorization 对应授权说明，production_requirements 的 value 只记录用户明确确认的创作字段。分次回答按字段核同域最新决定，撤回用 null，冲突保留待决。核真实来源、时间、版本及适用维度。视频模型引用单独核验。旧整包值只比较有效创作字段，不把旧平台、时长或执行引用当成视觉确认。
 
+新建固定 production_spec.planning_contract 为 director_segments_v1。未标记的既有场稿按登记实物区分：segment_plan 只读原场稿；source_intents 配源格及原 P12 计划只读原执行版。未知标记、混用两种计划、导演段或执行引用缺标记，停止相关交付。旧 production、manual_previs、免板、模型默认值不作新交付依据。
+
 恢复时先核 readiness，按实际工作线和阶段运行 check。缺证据可继续只读核查或获准建档，停止依赖它的正式视觉设计和签收。仅补相应缺项并复查，回原工作线及任务。不得重建覆盖已有项目。
 
 ## P0-B 与 P10 风格职责边界

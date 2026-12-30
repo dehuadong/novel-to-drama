@@ -51,6 +51,11 @@ class DeliveryInit(unittest.TestCase):
         token = state.initialize(self.config, data, decisions=decisions)["preview_id"]
         state.initialize(self.config, data, True, decisions=decisions, preview_id=token)
 
+        # The original roster cases replay the pre-director configuration.
+        archived = state.read(self.config)
+        self.assertEqual(archived["production_spec"].pop("planning_contract"), "director_segments_v1")
+        state.atomic(self.config, archived, replace=True)
+
     def revise(self, fn):
         path = self.root / "production-state.json"
         obj = state.read(path)
@@ -66,7 +71,7 @@ class DeliveryInit(unittest.TestCase):
 
     def test_director_init_does_not_invent_user_answers(self):
         data = state.read(self.config)
-        data["production_spec"] = dict(planning_contract="director_segments_v1")
+        data["production_spec"] = {}
         answers = [d for d in state.read(self.root/"production-state.json")["decisions"] if d["key"] != "video_model"]
         root = self.root/"isolated"
         root.mkdir()
@@ -79,6 +84,9 @@ class DeliveryInit(unittest.TestCase):
         state.initialize(path, data, True, decisions=answers, preview_id=preview["preview_id"])
         self.assertEqual(state.read(path)["production_spec"]["planning_contract"], "director_segments_v1")
         result = audit.initialize(path, "main", "EP0001")
+        for name in (audit.BRIEF, "main/分集登记/EP0001.md"):
+            self.assertIn("N2D-P11-T06", result["documents"][name])
+            self.assertNotIn("至少 4 段", result["documents"][name])
         self.assertIn("逐场导演人工预演", result["documents"]["main/分集登记/EP0001.md"])
         self.assertNotIn("NEEDS_DECISION", result["documents"]["main/分集登记/EP0001.md"])
 

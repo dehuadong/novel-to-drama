@@ -58,7 +58,8 @@ class ProductionRuntimeTests(unittest.TestCase):
         plan = self.run_cli("init", *args)["result"]
         self.assertFalse(self.project.exists())
         self.assertEqual(plan["initial_state"]["open_questions"], ["P0-B:medium"])
-        self.assertEqual(plan["configuration"]["production_spec"], {"aspect_ratio": "9:16"})
+        self.assertEqual(plan["configuration"]["production_spec"],
+                         {"aspect_ratio": "9:16", "planning_contract": "director_segments_v1"})
         self.assertEqual(self.run_cli("init", *args, "--apply", success=False)["code"], "PREVIEW_REQUIRED")
         self.run_cli("init", *args, "--preview-id", plan["preview_id"], "--apply")
         self.assertEqual(json.loads(self.state.read_text())["decisions"], first)
@@ -151,7 +152,8 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.assertEqual([x["phase"] for x in state["phases"]], ["P10", "P14"])
         self.assertTrue(state["script_input"]["read_only"])
         self.assertEqual(self.script.read_text(), "Script")
-        self.assertEqual(self.run_cli("recover")["result"]["configuration"], self.data)
+        self.assertEqual(self.run_cli("recover")["result"]["configuration"],
+                         dict(self.data, production_spec={"planning_contract": "director_segments_v1"}))
         self.assertEqual(self.run_cli("init", "--input", str(self.input), "--apply",
                                       success=False)["code"], "TARGET_EXISTS")
 

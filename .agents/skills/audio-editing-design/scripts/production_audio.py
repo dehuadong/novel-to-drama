@@ -357,6 +357,18 @@ def validate_audio_bridges(payload, indexed_records):
                         shot_refs.add(shot["shot_ref"])
                 if endpoint.get("shot_ref") not in shot_refs:
                     diagnostics.append(_diag("SOUND_BRIDGE_SHOT_UNRESOLVED", loc + ".shot_ref", str(endpoint.get("shot_ref"))))
+                elif (segment_data.get("planning_contract") == "director_segments_v1"
+                      and isinstance(window, dict) and type(window.get("start_ms")) is int
+                      and type(window.get("end_ms")) is int):
+                    # Audio may lead or trail. Its declared endpoint must still touch this occurrence.
+                    intervals = [span.get("local_interval") for span in segment_data.get("ordered_spans", [])
+                                 if isinstance(span, dict) and span.get("shot_ref") == endpoint["shot_ref"]]
+                    if not any(isinstance(iv, dict) and iv.get("domain") == "segment"
+                               and type(iv.get("start_ms")) is int and type(iv.get("end_ms")) is int
+                               and max(iv["start_ms"], window["start_ms"]) < min(iv["end_ms"], window["end_ms"])
+                               for iv in intervals):
+                        diagnostics.append(_diag("SOUND_BRIDGE_ENDPOINT_SPAN_MISMATCH", loc + ".window",
+                                                 str(endpoint["shot_ref"])))
                 duration = segment_data.get("planned_generation_duration_ms")
                 window = endpoint.get("window")
                 if type(duration) is not int:
