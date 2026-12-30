@@ -25,10 +25,12 @@ class P11ActionCameraBoundaryTests(unittest.TestCase):
     def test_martial_camera_method_keeps_martial_visual_goals_not_camera_lock_catalogues(self):
         guide = self.read(".agents/skills/martial-combat-design/references/camera-and-impact.md")
         skill = self.read(".agents/skills/martial-combat-design/SKILL.md")
-        self.assertIn("N2D-P11-MARTIAL-M03", guide)
-        self.assertIn("武侠动作摄影专项与视觉冲击", guide)
-        self.assertIn("冲击视觉权重", guide)
-        self.assertIn("camera-and-impact.md", skill)
+        route, = [line for line in skill.splitlines() if "`references/camera-and-impact.md`" in line]
+        self.assertRegex(route, "可见性|遮挡")
+        self.assertNotIn("movement-and-weapon-choreography.md", route)
+        for concept in ("轮廓", "关系变化", "兵器", "事件强调", "环境尺度",
+                        "常规", "显著", "高潮", "切点", "遮挡", "胜负"):
+            self.assertIn(concept, guide)
         for duplicated_topic in ("19种摄影机行为锁", "六类镜间匹配", "连续运镜、硬切与长镜头"):
             self.assertNotIn(duplicated_topic, guide)
 
