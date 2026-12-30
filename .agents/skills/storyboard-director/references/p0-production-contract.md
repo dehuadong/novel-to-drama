@@ -197,3 +197,21 @@ P10 仍以 `P10-assets/<WL>/...` 为工作线共享层，不按集复制身份�
 分页稿逐页用唯一三级标题“对象｜第01页”（对象为本场附件标识或执行记录标识），标题下恰一个 text 块。首行依次声明实际格数、逐行格数、画布和成片。例：22 格的第二页写“恰好10格，逐行4/4/2，画布16:9，成片9:16”，随后写制图要求，再逐行写“第13格：画面”至“第22格：画面”。格号仅供编排，纯图不绘制编号或文字。同一导演段的下个执行区间另起页，格号接续。
 
 配对记录 pages 逐页写 page（从 1 起）、canvas_ratio、frame_ratio、row_counts（逐行整数数组）、first_cell、last_cell、panels（本页按序唯一格 ID）、locator（heading 为完整页标题，block 为 1）、revision。逐页对照同版有序格记录，合并来源不重复计格。历史单块及未登记 pages 的旧版预演沿原版式查阅，不以旧矩形或旧页替代分页稿。
+
+## 分批决定与签收
+
+先按只读集场投影向用户展示工作线、剧本修订、任务、集序、原场及行号，说明是制作、复核还是分批签收。只按用户明确授权的用途登记。旧决定保留原义，不从历史制作记录补认签收。
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project batch --config FILE --workline WL --input REQUEST
+```
+
+先预览。把返回的 result.decision 原样放入同一请求的 decision，补齐用户决定的 decision_id、source=user、evidence、带时区的 decided_at 和 revision，再以同一命令加 `--apply` 追加到原状态 decisions。用户证据必须能定位原话，禁止代填。输入或依赖有变时重新预览，用户未批准变更则保持原状。
+
+|请求 key|请求的其余字段|使用边界|
+|---|---|---|
+|batch_scope|phase、task、按目录排序的 unit_ids 数组、purpose（produce 制作、review 复核、accept 分批签收），单集可给 scene|源行、修订和目录决定从授权原件取得。单场不能申请整集签收。|
+|batch_accept|scope_id 指向 accept 用途的决定、review 写明专业结论与采用位置、edges 按集序逐项给出 left、right 和 evidence|仅签指定阶段与整集。逐边核对前集出口和后集入口、人物持物、声音与版本。无批内相邻边时用空数组。|
+|batch_reopen|receipt_id 指向待重开的签收决定|修改前由用户确认旧值，重开保留历史，原签收授权不可再次使用。涉及多份冻结依据时逐份核对。|
+
+已启动批次的项目正式编译使用登记实物并传 `--batch-id` 指向 produce 决定。只读复核继续用 `--units`。全剧接受仍走原完整核验，局部签收不改阶段状态。恢复与返修见阶段验收说明。

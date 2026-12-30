@@ -605,3 +605,48 @@ class EntryRecovery(unittest.TestCase):
                          [("SEG000002",6),("SEG000003",7)])
         compiled=compile_registered("storyboard",self.config,WL,"p11-next","SECOND")[0]
         self.assertEqual(compiled["entries"],returned["checked_entries"])
+
+
+class VoiceReturnTests(unittest.TestCase):
+    def test_baseline_returns_only_to_original_task(self):
+        from test_production_audit import episode_project, read, save, UNITS, pair, rec
+        from production_state import read_script
+        path, _ = episode_project(self)
+        root = path.parent
+        file = root / "production-state.json"
+        state = read(file)
+        state.update(workline=WL, status="in_progress", current_phase="P11", current_task="N2D-P11-T01")
+        req = dict(original_task=state["current_task"], unit=UNITS[0], source_task="N2D-P13-T01",
+                   completed_boundary="SC000001 开口之前", speaker_id="甲", upstream_authorized=True)
+        save(file, state)
+        with self.assertRaises(Error):
+            handoff(path, WL, req)
+        for phase in state["phases"]:
+            phase.update(lifecycle="pending", review_status="not_started")
+        save(file, state)
+        result = handoff(path, WL, req)
+        rid = result["recovery"]["recovery_id"]
+        def back():
+            return resume(path, WL, rid, upstream_complete=True, impact_reviewed=True)
+        with self.assertRaises(Error):
+            back()
+        current = read(file)
+        self.assertEqual(current["current_task"], "N2D-P13-T01")
+        script = read_script(root, read(path))
+        ref = dict(scope=dict(project="demo"), artifact_id="script-input", record_id="SCRIPT",
+                   revision=script["revision"], sha256=script["sha256"])
+        loc = dict(heading="VOICE-A", block=1)
+        voice = rec("VOICE-A", "voice_profile", dict(speaker_id="甲", speaker_kind="narrator",
+                    character_ref=None, script_ref=ref, voice_state="baseline", audio_refs=[],
+                    description_locator=loc, lock_locator=loc))
+        art = next(a for a in current["artifacts"] if a["path"].endswith("/voice-profiles.md"))
+        items = read(root/art["record_path"])["records"]
+        art.update(pair(root, "P13", "audio_editing_plan", art["artifact_id"], "voice-profiles.md",
+                        items+[voice], prompt_text={"VOICE-A":"甲低声，语气克制"}))
+        save(file, current)
+        restored = back()
+        self.assertEqual(restored["active_task"]["task"], req["original_task"])
+        self.assertEqual(restored["resume_locator"], req["completed_boundary"])
+        self.assertEqual(read(file)["phases"], state["phases"])
+        with self.assertRaises(Error):
+            back()

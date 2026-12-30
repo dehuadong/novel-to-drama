@@ -97,6 +97,8 @@ def _recovery_entries(open_questions):
 
 def handoff(config, workline, request):
     """Pause the exact P12 task and atomically hand control to its P11 source task."""
+    if isinstance(request, dict) and request.get("source_task") == "N2D-P13-T01":
+        return _voice_recovery(config, workline, request=request)
     if isinstance(request,dict) and request.get("source_task") == "N2D-P10-T04":
         if request.get("upstream_authorized") is not True:
             raise ConfigError("UPSTREAM_AUTHORIZATION_REQUIRED", "P10 增补须在授权范围内")
@@ -225,6 +227,8 @@ def resume(config, workline, recovery_id, *, upstream_complete=False, impact_rev
         raise ConfigError("UPSTREAM_COMPLETION_REQUIRED", "upstream task completion must be explicitly confirmed")
     if impact_reviewed is not True:
         raise ConfigError("IMPACT_REVIEW_REQUIRED", "project affected results must be reviewed")
+    if isinstance(recovery_id, str) and recovery_id.startswith("voice:"):
+        return _voice_recovery(config, workline, recovery_id=recovery_id)
     if isinstance(recovery_id, str) and recovery_id.startswith("entry:"):
         return _entry_recovery(config, workline, recovery_id=recovery_id)
     if not isinstance(recovery_id, str) or not recovery_id.strip():
@@ -372,12 +376,14 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
             if not isinstance(request.get(k),str) or not request[k].strip():
                 raise ConfigError("MISSING_FIELD",k)
         item = {k: request[k] for k in ("original_task", "unit", "source_record", "completed_boundary",
-                                         "segment_id", "occurrence") if k in request}
+                                         "segment_id", "occurrence", "scope_id") if k in request}
+        item["script"] = _return_scope(config, state, wl, item, "P10")
     else:
         if len(pending) != 1 or pending[0][1].get("recovery_id") != recovery_id:
             raise ConfigError("RECOVERY_CONTEXT_NOT_UNIQUE",recovery_id)
         serialized,item = pending[0]
         if (state["current_task"] != upstream or item["workline"] != wl
+                or ("script" in item and item["script"] != _return_scope(config, state, wl, item, "P10"))
                 or item["range"] != state["range"] or item["source_task"] != upstream):
             raise ConfigError("RECOVERY_SCOPE_MISMATCH",recovery_id)
     _,_,rows,diagnostics = records(config,wl)
@@ -462,3 +468,82 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
                 resume_locator=locator,checked_entries=entries,
                 next_check=item["original_task"] + ": 回原位置核实图号与相邻入口",
                 assembled_resources={upstream:[r["id"] for r in methods]})
+
+
+def _return_scope(config, state, wl, item, phase):
+    from production_decisions import batch_history
+    from production_validation import bound_batch
+    from production_state import read_script
+    data, root = load_config(config)
+    script = read_script(root, data)
+    grants, active = batch_history(state)
+    uid = item["unit"]
+    if any(p["phase"] == phase and p["lifecycle"] == "accepted" for p in state["phases"]):
+        raise ConfigError("ACCEPTED_STATE_CHANGED", phase)
+    for d in active.values():
+        if d["scope"]["workline"] == wl and d["scope"]["phase"] == phase and uid in d["value"]["units"]:
+            raise ConfigError("BATCH_REOPEN_REQUIRED", d["decision_id"])
+    if item.get("scope_id") or any(d["key"] == "batch_scope" for d in state.get("decisions", [])):
+        grant = grants.get(item.get("scope_id"))
+        if (not grant or grant["scope"]["workline"] != wl or grant["value"]["purpose"] != "produce"
+                or grant["value"]["task"] != item["original_task"] or uid not in bound_batch(config, grant).views):
+            raise ConfigError("BATCH_AUTHORIZATION_REQUIRED", uid)
+    return [script["revision"], script["sha256"]]
+
+
+def _voice_recovery(config, wl, request=None, recovery_id=None):
+    """Only return a baseline voice to the interrupted task, never accept postproduction."""
+    from production_contract import check_record
+    from production_state import read_script, _snapshot
+    from audit_contract import catalog
+    data, root, path, raw, state = _state(config, wl)
+    pending = _recovery_entries(state["open_questions"])
+    upstream = "N2D-P13-T01"
+    if state["status"] != "in_progress":
+        raise ConfigError("TASK_NOT_ACTIVE", state["status"])
+    if request is not None:
+        if request.get("upstream_authorized") is not True:
+            raise ConfigError("UPSTREAM_AUTHORIZATION_REQUIRED", upstream)
+        if pending or HORIZONTAL_KIND in _managed(state):
+            raise ConfigError("RECOVERY_ALREADY_PENDING", wl)
+        item = {k:request.get(k) for k in ("unit", "speaker_id", "completed_boundary", "original_task", "scope_id")}
+        if (not all(isinstance(item[k], str) and item[k].strip() for k in
+                    ("unit", "speaker_id", "completed_boundary", "original_task"))
+                or item["original_task"] != state["current_task"] or state["current_phase"] not in ("P10", "P11")
+                or item["unit"] not in catalog(data, state, wl)[0]):
+            raise ConfigError("RECOVERY_SCOPE_MISMATCH", wl)
+        item.update(kind=RECOVERY_KIND, workline=wl, source_task=upstream,
+                    script=_return_scope(config, state, wl, item, "P13"))
+        item["recovery_id"] = "voice:" + _snapshot(item)
+        state["open_questions"].append(json.dumps(item, sort_keys=True, ensure_ascii=False))
+        tid, rows = upstream, []
+    else:
+        if len(pending) != 1:
+            raise ConfigError("RECOVERY_CONTEXT_NOT_UNIQUE", recovery_id)
+        serialized, item = pending[0]
+        if (item.get("recovery_id") != recovery_id or item["workline"] != wl
+                or state["current_task"] != upstream or item["source_task"] != upstream
+                or item["script"] != _return_scope(config, state, wl, item, "P13")):
+            raise ConfigError("RECOVERY_SCOPE_MISMATCH", recovery_id)
+        _, _, indexed, issues = records(config, wl)
+        rows = [r for r in indexed if r["scope"]["workline"] == wl and r["kind"] == "voice_profile"
+                and r["payload"]["speaker_id"] == item["speaker_id"] and r["payload"]["voice_state"] == "baseline"]
+        if len(rows) != 1:
+            raise ConfigError("VOICE_BASELINE_REQUIRED", item["speaker_id"])
+        row = rows[0]
+        ref = row["payload"]["script_ref"]
+        if ([ref.get("revision"), ref.get("sha256")] != item["script"]
+                or ref.get("artifact_id") != "script-input"
+                or any(i.get("id") == row["id"] for i in issues)):
+            raise ConfigError("STALE_REFERENCE", row["id"])
+        check_record(Path(config), root, wl, state, row, read_script(root, data))
+        tid = item["original_task"]
+        state["open_questions"].remove(serialized)
+    phase = tid.split("-")[1]
+    state.update(current_phase=phase, current_task=tid)
+    checked_state(data, state, root, wl)
+    with lock(Path(config).absolute()):
+        _write_state(path, raw, state)
+    return dict(scope=dict(workline=wl, unit=item["unit"]), records=rows, diagnostics=[],
+                coverage=dict(records=len(rows)), recovery=item, active_task=dict(phase=phase, task=tid),
+                resume_locator=item["completed_boundary"], next_check=item["original_task"] + " 核对原发言与固定声线")

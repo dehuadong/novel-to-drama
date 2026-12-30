@@ -579,5 +579,124 @@ class NoConfigDecisionTests(unittest.TestCase):
             self.assertIn('n2d-p11-m08', {item['id'] for item in result['resources']})
 
 
+class BatchReceiptTests(unittest.TestCase):
+    def setUp(self):
+        from test_production_audit import episode_project, UNITS, WL
+        self.units, self.wl = UNITS, WL
+        self.path, _ = episode_project(self)
+        self.file = self.path.parent / "production-state.json"
+        state = self.state()
+        for p in state["phases"]:
+            p.update(lifecycle="pending", review_status="not_started")
+        self.file.write_text(json.dumps(state))
+        self.edges = [dict(left=UNITS[0], right=UNITS[1], evidence="左端放杯，右端手已松开")]
+
+    def state(self):
+        return json.loads(self.file.read_text())
+
+    def invoke(self, *cmd, success=True):
+        proc = subprocess.run([sys.executable, str(CLI), *cmd, "--config", str(self.path)],
+                              capture_output=True, text=True)
+        self.assertEqual(proc.returncode == 0, success, (proc.stderr or proc.stdout)[:800])
+        return json.loads(proc.stdout)
+
+    def preview(self, **req):
+        from production_state import batch_command
+        return batch_command(self.path, self.wl, req)["decision"]
+
+    def apply(self, ident, **req):
+        from production_state import batch_command
+        decision = user_decision(ident, **self.preview(**req))
+        batch_command(self.path, self.wl, dict(req, decision=decision), True)
+
+    def grant(self, ident, phase="P10", purpose="accept", units=None):
+        self.apply(ident, key="batch_scope", phase=phase, purpose=purpose,
+                   task="N2D-" + phase + "-T01", unit_ids=units or self.units)
+
+    def sign(self, ident, parent, edges=()):
+        self.apply(ident, key="batch_accept", scope_id=parent, review="逐场核对原稿及入口", edges=list(edges))
+
+    def test_restart_and_no_global_promotion(self):
+        req = dict(key="batch_scope", phase="P10", purpose="accept", task="N2D-P10-T01", unit_ids=self.units[:1])
+        file = self.path.parent/"request.json"
+        cmd = ("project", "batch", "--workline", self.wl, "--input", str(file))
+        file.write_text(json.dumps(req))
+        before = self.file.read_bytes()
+        expected = self.invoke(*cmd)["result"]["decision"]
+        self.assertEqual(before, self.file.read_bytes())
+        self.invoke(*cmd, "--apply", success=False)
+        file.write_text(json.dumps(dict(req, decision=user_decision("G", **expected))))
+        self.invoke(*cmd, "--apply")
+        self.sign("A", "G")
+        result = self.invoke("recover")["result"]
+        self.assertEqual(result["batches"]["valid"][0]["unit_ids"], self.units[:1])
+        self.assertEqual(result["batches"]["valid"][0]["scope"]["phase"], "P10")
+        candidate = self.state()
+        self.assertEqual(candidate["phases"][0]["lifecycle"], "pending")
+        candidate["phases"][0].update(lifecycle="accepted", review_status="accepted")
+        file.write_text(json.dumps(candidate))
+        err = self.invoke("update-state", "--input", str(file), "--apply", success=False)
+        self.assertEqual(err["code"], "LOCAL_RECEIPT_NOT_GLOBAL")
+        candidate["decisions"].pop()
+        file.write_text(json.dumps(candidate))
+        self.assertEqual(self.invoke("update-state", "--input", str(file), success=False)["code"],
+                         "BATCH_COMMAND_REQUIRED")
+
+    def test_exact_scope_edges_and_reopen(self):
+        from production_state import Error, authorize_accepted_changes
+        from production_validation import batch_status
+        with self.assertRaises(Error):
+            self.sign("A", "missing")
+        self.grant("P", purpose="produce")
+        with self.assertRaises(Error):
+            self.sign("A", "P")
+        self.grant("G")
+        with self.assertRaisesRegex(Error, "EP0001"):
+            self.sign("A", "G")
+        self.sign("A", "G", self.edges)
+        old = self.state()
+        changed = copy.deepcopy(old)
+        changed["artifacts"][0]["revision"] = "later"
+        with self.assertRaises(Error):
+            authorize_accepted_changes(old, changed)
+        script = self.path.parent/"script.md"
+        raw = script.read_bytes()
+        script.write_bytes(raw + b" ")
+        self.assertTrue(batch_status(self.path, old)[1])
+        script.write_bytes(raw)
+        self.grant("H", phase="P11")
+        self.sign("B", "H", self.edges)
+        self.assertEqual(len(batch_status(self.path, self.state())[0]), 2)
+        self.apply("R", key="batch_reopen", receipt_id="A")
+        self.assertFalse(batch_status(self.path, self.state())[0])
+        with self.assertRaises(Error):
+            self.sign("C", "G", self.edges)
+        with self.assertRaises(Error):
+            self.apply("R2", key="batch_reopen", receipt_id="A")
+
+    def test_compile_needs_same_version_and_joint_edge(self):
+        from production_compile import compile_registered
+        from production_state import Error
+        self.grant("work", "P11", "produce")
+        board = next(a for a in self.state()["artifacts"] if a["kind"] == "storyboard")
+        def compile_board():
+            return compile_registered("storyboard", self.path, self.wl, board["artifact_id"],
+                                      "BOARD-001", batch_id="work")
+        with self.assertRaises(Error) as caught:
+            compile_board()
+        self.assertEqual(caught.exception.code, "BATCH_UPSTREAM_REQUIRED")
+        for i, uid in enumerate(self.units):
+            self.grant("G"+str(i), units=[uid])
+            self.sign("A"+str(i), "G"+str(i))
+        with self.assertRaises(Error) as caught:
+            compile_board()
+        self.assertEqual(caught.exception.code, "BATCH_UPSTREAM_REQUIRED")
+        for i in range(2):
+            self.apply("R"+str(i), key="batch_reopen", receipt_id="A"+str(i))
+        self.grant("both")
+        self.sign("joined", "both", self.edges)
+        self.assertTrue(compile_board()[0])
+
+
 if __name__ == '__main__':
     unittest.main()

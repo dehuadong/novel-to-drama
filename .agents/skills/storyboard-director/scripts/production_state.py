@@ -270,6 +270,9 @@ def initialize(path, data, apply=False, *, decisions=None, preview_id=None):
     initial["script_input"]["sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
     if decisions is not None:
         initial["decisions"] = decisions
+        from production_decisions import BATCH_KEYS
+        if any(isinstance(d, dict) and d.get("key") in BATCH_KEYS for d in decisions):
+            raise Error("BATCH_COMMAND_REQUIRED", "project batch")
     checked_state(data, initial)
     data = _fill_confirmed(data, initial)
     config(path, data)
@@ -360,6 +363,12 @@ def checked_state(data, state, root=None, requested_workline=None):
         raise Error("STATE_SCOPE_MISMATCH", "project")
     if any(state["script_input"][key] != data["script_input"][key] for key in ("path", "revision")):
         raise Error("STATE_SCOPE_MISMATCH", "script")
+    from production_decisions import batch_history
+    _, receipts = batch_history(state)
+    for receipt in receipts.values():
+        if not receipt["value"].get("already_global") and any(
+                p["phase"] == receipt["scope"]["phase"] and p["lifecycle"] == "accepted" for p in state["phases"]):
+            raise Error("LOCAL_RECEIPT_NOT_GLOBAL", receipt["decision_id"])
     phases = [item["phase"] for item in state["phases"]]
     for item in state["phases"]:
         if (item["lifecycle"] == "accepted") != (item["review_status"] == "accepted"):
@@ -407,6 +416,8 @@ def authorize_accepted_changes(old, new):
     object.  Reusing an old decision id is not a new authorization.
     """
     from production_decisions import decision_for
+    from production_decisions import protect_batches
+    protect_batches(old, new)
     old_phases = {x["phase"]: x for x in old.get("phases", [])}
     new_phases = {x["phase"]: x for x in new.get("phases", [])}
     old_ids = {d.get("decision_id") for d in old.get("decisions", []) if isinstance(d, dict)}
@@ -898,6 +909,11 @@ def main(argv=None):
                 if args.operation == "recover":
                     from production_decisions import project_readiness
                     result["readiness"] = project_readiness(data, state, state["current_phase"])
+                    from production_validation import batch_status
+                    verified, invalid = batch_status(path, state)
+                    if verified or invalid:
+                        result["batches"] = dict(valid=[dict(receipt_id=d["decision_id"], scope=d["scope"],
+                            unit_ids=list(d["value"]["units"])) for d in verified], invalid=invalid)
                     from production_decisions import director_contract
                     if state["current_phase"] == "P12" and director_contract(data):
                         from production_resources import resolve_execution_model
@@ -949,6 +965,53 @@ def main(argv=None):
                                                    and exc.code == "ACCEPTANCE_GATE_FAILED" else {})},
                          ensure_ascii=False))
         return 1
+
+
+def batch_command(config_path, wl, request, apply=False):
+    """Preview the exact decision body, then append only an identical user decision."""
+    from production_decisions import batch_history
+    from production_validation import batch_projection, bound_batch, batch_evidence, batch_status
+    path = Path(config_path).absolute()
+    with lock(path):
+        data, root = load_config(path)
+        target = root / data["state_file"]
+        state = checked_state(data, read(target), root, wl)
+        grants, active = batch_history(state)
+        key = request["key"]
+        if key == "batch_scope":
+            selected, value = batch_projection(path, wl, request)
+            scope = dict(project=data["production_project_id"], workline=wl,
+                         phase=request["phase"], revision=selected.script["revision"])
+        elif key == "batch_accept":
+            grant = grants.get(request["scope_id"])
+            if not grant or grant["scope"]["workline"] != wl or grant["value"]["purpose"] != "accept":
+                raise Error("BATCH_AUTHORIZATION_REQUIRED", request["scope_id"])
+            scope = grant["scope"]
+            selected = bound_batch(path, grant)
+            for r in active.values():
+                if r["scope"] == scope and set(r["value"]["units"]).intersection(selected.views):
+                    raise Error("BATCH_REOPEN_REQUIRED", r["decision_id"])
+            verified, _ = batch_status(path, state)
+            value = batch_evidence(path, state, grant, selected, verified, request.get("review"), request.get("edges", []))
+        elif key == "batch_reopen":
+            receipt = active.get(request["receipt_id"])
+            if not receipt or receipt["scope"]["workline"] != wl:
+                raise Error("BATCH_REOPEN_MISMATCH", request["receipt_id"])
+            scope = receipt["scope"]
+            value = dict(receipt_id=request["receipt_id"], before=receipt["value"])
+        else:
+            raise Error("INVALID_BATCH", key)
+        expected = dict(key=key, scope=scope, value=value)
+        if apply:
+            decision = request.get("decision")
+            if not isinstance(decision, dict) or any(decision.get(k) != v for k, v in expected.items()):
+                raise Error("BATCH_DECISION_MISMATCH", key)
+            updated = dict(state, decisions=state.get("decisions", []) + [decision])
+            checked_state(data, updated, root, wl)
+            if read(path) != data or read(target) != state:
+                raise Error("PREVIEW_CHANGED", key)
+            atomic(target, updated, replace=True)
+        return dict(scope=scope, coverage=dict(applied=apply), records=[], diagnostics=[], decision=expected)
 
 
 if __name__ == "__main__":

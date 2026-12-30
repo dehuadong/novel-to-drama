@@ -264,7 +264,7 @@
       }
     },
     "decisions": {
-      "description": "production_requirements 的 value 记录用户实际确认的画幅、表现形式等创作规格，可分次确认。",
+      "description": "批次决定沿用用户来源及证据。batch_scope 绑定任务、用途与集场行，batch_accept 绑定范围决定、逐集版本、依赖、相邻边及专业结论，batch_reopen 指向原凭证及其完整旧值。production_requirements 的 value 记录用户实际确认的画幅、表现形式等创作规格，可分次确认。",
       "type": "array",
       "items": {
         "type": "object",

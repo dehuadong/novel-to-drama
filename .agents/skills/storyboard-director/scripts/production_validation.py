@@ -1217,6 +1217,8 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
                     continue
                 accepted = (enabled[upstream]["lifecycle"] == "accepted"
                             and enabled[upstream]["review_status"] == "accepted")
+                if audit_unit and upstream in getattr(state, "batch_inputs", ()):
+                    accepted = True
                 owned = [r for r in indexed if r["scope"]["workline"] == workline and
                          r["source_locator"]["record_path"].startswith(f"records/{workline}/{upstream}/")]
                 if not accepted or not owned:
@@ -1491,3 +1493,115 @@ def speech_origins(root, local, source):
                     last_line=item["last_line"], occurrence=item["occurrence"], speaker=item["speaker"],
                     sha256=source["scope"]["sha256"])
     return origins
+
+
+def batch_projection(path, wl, request):
+    """Derive source bounds from the approved catalog, never from caller offsets."""
+    from production_project import ReadScope
+    from production_resources import ROOT, index
+    from production_state import Error
+    units, phase, tid = request["unit_ids"], request["phase"], request["task"]
+    if (not isinstance(units, list) or not units or not all(isinstance(u, str) and u and "," not in u for u in units)
+            or request["purpose"] not in ("produce", "review", "accept")
+            or not tid.startswith("N2D-" + phase + "-")
+            or tid not in index(ROOT, "task-definitions.json", "tasks")):
+        raise Error("INVALID_BATCH", str(request))
+    scene = request.get("scene")
+    if scene is not None and request["purpose"] == "accept":
+        raise Error("BATCH_WHOLE_UNIT_REQUIRED", scene)
+    selection = ReadScope(path, wl, ",".join(units), scene, phase)
+    selected = selection.report["selected"]
+    value = dict(task=tid, purpose=request["purpose"], unit_ids=units, scene=scene,
+                 catalog_id=selection.report["roster"]["decision"], script_sha256=selection.script["sha256"],
+                 scenes=[{k: s[k] for k in ("unit", "scene_id", "first_line", "last_line")}
+                         for s in selected["scenes"]])
+    return selection, value
+
+
+def bound_batch(path, grant):
+    from production_state import Error
+    target = grant["scope"]
+    selection, value = batch_projection(path, target["workline"], dict(grant["value"], phase=target["phase"]))
+    if value != grant["value"] or selection.script["revision"] != target["revision"]:
+        raise Error("BATCH_SCOPE_CHANGED", grant["decision_id"])
+    return selection
+
+
+def batch_evidence(path, state, grant, selection, verified, review, edges):
+    """Repeated at acceptance, recovery and downstream use. No persisted PASS flag."""
+    from production_state import Error, _snapshot
+    from production_project import ReadScope
+    phase, wl = grant["scope"]["phase"], grant["scope"]["workline"]
+    units = grant["value"]["unit_ids"]
+    pairs = [(b["left"], b["right"]) for b in selection.report["boundaries"]
+             if b["left"] in units and b["right"] in units]
+    if (not isinstance(edges, list) or len(edges) != len(pairs)
+            or any(not isinstance(e, dict) or (e.get("left"), e.get("right")) != pair
+                   or not isinstance(e.get("evidence"), str) or not e["evidence"].strip()
+                   for e, pair in zip(edges, pairs))):
+        raise Error("BATCH_EDGE_REQUIRED", str(pairs))
+    if not isinstance(review, str) or not review.strip():
+        raise Error("BATCH_REVIEW_REQUIRED", phase)
+    upstream = batch_inputs(state, selection, verified)
+    checks = check_selection(path, selection)["checks"]
+    failed = [c for c in checks if c["status"] != "PASS"]
+    if failed or not checks or selection.issues:
+        raise Error("BATCH_GATE_FAILED", str(failed[:3] or selection.issues))
+    artifacts = {(a["workline"], a["artifact_id"]): a for a in state["artifacts"]}
+    stamps, pins = {}, set()
+    for uid in units:
+        local = selection if len(units) == 1 else ReadScope(path, wl, uid, phase=phase)
+        versions = []
+        for row in local.rows:
+            key = row["scope"]["workline"], row["source_locator"]["artifact_id"]
+            pins.add((*key, _snapshot(artifacts[key])))
+            versions.append([*key, row["id"], row["version"], row["record_sha256"]])
+        if not versions or local.issues:
+            raise Error("BATCH_EVIDENCE_MISSING", uid)
+        stamps[uid] = _snapshot(sorted(versions))
+    return dict(scope_id=grant["decision_id"], grant=grant["value"], units=stamps,
+                already_global=any(p["phase"] == phase and p["lifecycle"] == "accepted" for p in state["phases"]),
+                pins=[list(pin) for pin in sorted(pins)], edges=edges, review=review,
+                upstream=sorted(set(upstream.values())), checks=_snapshot([(c.get("unit"), c["id"]) for c in checks]))
+
+
+def batch_status(path, state):
+    from production_decisions import batch_history
+    grants, active = batch_history(state)
+    verified, invalid = [], []
+    for receipt in active.values():
+        value = receipt["value"]
+        grant = grants[value["scope_id"]]
+        try:
+            selection = bound_batch(path, grant)
+            current = batch_evidence(path, state, grant, selection, verified, value["review"], value["edges"])
+            if current == value:
+                verified.append(receipt)
+                continue
+            code = "BATCH_EVIDENCE_CHANGED"
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            code = getattr(exc, "code", "BATCH_EVIDENCE_MISSING")
+        invalid.append(dict(receipt_id=receipt["decision_id"], code=code))
+    return verified, invalid
+
+
+def batch_inputs(state, selection, verified):
+    phase, wl = selection.report["phase"], selection.report["workline"]
+    units = list(selection.views)
+    pairs = [(b["left"], b["right"]) for b in selection.report["boundaries"]
+             if b["left"] in units and b["right"] in units]
+    from production_state import Error
+    upstream = {}
+    for p in state["phases"]:
+        prior = p["phase"]
+        if prior >= phase or p["lifecycle"] == "accepted":
+            continue
+        candidates = [r for r in verified if r["scope"]["phase"] == prior and r["scope"]["workline"] == wl]
+        for group in [(u,) for u in units] + pairs:
+            match = next((r for r in candidates if all(u in r["value"]["units"] for u in group)), None)
+            if not match:
+                raise Error("BATCH_UPSTREAM_REQUIRED", str((prior, group)))
+            upstream[prior, group] = match["decision_id"]
+        for view in selection.views.values():
+            view.batch_inputs = getattr(view, "batch_inputs", set()) | {prior}
+    return upstream
