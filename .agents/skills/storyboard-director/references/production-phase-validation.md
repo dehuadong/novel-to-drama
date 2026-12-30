@@ -45,3 +45,11 @@
 CI只用于技能包、开发脚本、测试和工作流维护。`visual-asset-prompt-design`—`ai-production-prompt-development`创作内容不接入CI；手动辅助核验不是阶段门禁。交付为文字提示词、参考素材规划和必要的展开稿，不要求实际生图、生视频、配音或成片测试。
 
 手动辅助核验：`production.py check` 是命令入口；将 `<SKILLS_DIR>` 替换为实际技能集合目录后，使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase PHASE [--workline LINE]`；CI 未运行也不构成阶段阻塞。
+
+## 局部凭证及原任务复验
+
+按初始化契约登记批次决定。用 `recover --config FILE` 核对 result.batches 中 valid 的工作线、阶段、凭证与集号，以及 invalid 的退回原因。无批次凭证的旧项目保持原入口。检查逐集实物与只读依赖版本，重新运行原阶段门。剧本、范围、上游签收或依赖失效时，回到原责任任务补证并按原范围复验。两张单集凭证不证明其间接缝。没有同版上游依据时只作在制诊断，不正式放行。
+
+从已授权原任务用 project handoff 交回。批次项目用 scope_id 指向原任务的制作授权。给出 original_task、unit、completed_boundary、source_task 及明确的 upstream_authorized。定声线交 N2D-P13-T01，另给 speaker_id，核对同版剧本、唯一基准声线及说明和锁的实物位置。入口站位交 N2D-P10-T04，沿用原镜、入口出现位置与站位检查。已经接受的范围须先获用户重开决定。
+
+原任务暂停期间保留 recovery_id。核实补件完成并复查受影响范围后，按原工作线用 `project resume --config FILE --workline WL --id ID --upstream-complete --impact-reviewed` 返回。核对 resume_locator 和 next_check，回原发言或入口逐项复验，不能将返回动作登记成阶段接受。
