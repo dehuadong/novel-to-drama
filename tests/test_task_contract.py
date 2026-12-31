@@ -168,6 +168,63 @@ class TaskContract(unittest.TestCase):
         self.assertRaises(st.Error, parts, {"id":"EP0002"}, "a\nb", False, "all")
         self.assertRaises(st.Error, pack, one, 10, {"limit":100})
 
+    def test_switch_preserves_plans_and_stops_request_log(self):
+        tid = "N2D-P10-T03"
+        target = dict(id="future", kind="image_target", basis="独立近景承诺")
+        self.run_task(tid, dict(self.image, objects=[target]), estimate=True, save=True)
+        self.run_task(tid, self.image, save=True)
+        old = self.ledger.read_bytes()
+        plan = pc.switch_basis(*self.args)
+        self.assertFalse(plan["conflicts"])
+        self.assertNotIn("budget", str(plan["facts"]))
+        pc.switch_basis(*self.args, True, plan["preview_id"])
+        self.assertEqual(old, self.ledger.read_bytes())
+        self.assertFalse(pc.switch_basis(*self.args)["changed"])
+        before = self.path.read_bytes()
+        self.assertIn("MISSING_OBJECT:future", self.run_task(tid, self.image)["failures"])
+        job = dict(self.image, review="保留缺图定位")
+        self.run_task(tid, job, save=True)
+        self.assertNotEqual(before, self.path.read_bytes())
+        self.assertNotIn("复算输入", self.ledger.read_bytes()[len(old):].decode())
+        with patch.object(st, "atomic", side_effect=AssertionError("duplicate")):
+            self.run_task(tid, job, save=True)
+        state = st.read(self.path)
+        with self.assertRaises(st.Error):
+            st.protect_managed_context(state, {k:v for k,v in state.items() if k != "task_basis"})
+        facts = st.unit_basis(state, WL, self.args[2], self.ledger.read_text())
+        self.assertTrue(any(f.get("planned") for f in facts))
+        scope = dict(project=PROJECT, workline=WL, unit=self.args[2], task=tid, object_id="future")
+        decision = user_decision("exc", "task_obligation", "exempt", scope)
+        state["decisions"].append(decision)
+        def duties():
+            active = st.unit_basis(state, WL, self.args[2], self.ledger.read_text())
+            return pc.previous_objects("", tid, facts=active)
+        self.assertNotIn("future", duties())
+        decision["scope"]["unit"] = "SC000002"
+        self.assertIn("future", duties())
+        decision["scope"]["unit"] = self.args[2]
+        decision["value"] = "withdrawn"
+        self.assertIn("future", duties())
+        state["task_basis"]["units"][0]["refs"].pop()
+        with self.assertRaises(st.Error):
+            st.unit_basis(state, WL, self.args[2], self.ledger.read_text())
+
+    def test_switch_rejects_conflicting_legacy_and_stale_preview(self):
+        tid = "N2D-P10-T03"
+        self.run_task(tid, self.image, save=True)
+        preview = pc.switch_basis(*self.args)
+        old = self.path.read_bytes()
+        with self.ledger.open("a", encoding="utf-8") as f:
+            f.write("\\n人工段落\\n")
+        with self.assertRaises(st.Error):
+            pc.switch_basis(*self.args, True, preview["preview_id"])
+        self.run_task(tid, dict(self.image, review="不同复核"), save=True)
+        a = pc.switch_basis(*self.args)
+        self.assertIn("BASIS_CONFLICT", str(a["conflicts"]))
+        with self.assertRaises(st.Error):
+            pc.switch_basis(*self.args, True, a["preview_id"])
+        self.assertEqual(old, self.path.read_bytes())
+
     def test_actual_task_payload_and_exact_boundary(self):
         tid = "N2D-P10-T03"
         job = dict(self.image, objects=[dict(id="CHAR-1-T", kind="image_target", basis="图2")])

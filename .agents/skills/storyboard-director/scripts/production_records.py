@@ -1840,7 +1840,7 @@ def rollback_publication(path):
     _finish_transaction(folder)
 
 
-def _commit_pairs(path, stage, names, guard):
+def _commit_pairs(path, stage, names, guard, *, confirm=None):
     from production_state import ROLLBACK, atomic
     root = path.parent
     pending = root / ROLLBACK
@@ -1882,6 +1882,8 @@ def _commit_pairs(path, stage, names, guard):
             if name == "production-state.json":
                 guard(final=True)
             os.replace(incoming, target)
+        if confirm:
+            confirm()
     except BaseException:
         rollback_publication(path)
         raise
@@ -1982,6 +1984,10 @@ def publish_pairs(config_path, new, staging, apply=False, *, migrate=False):
                 for name in sorted(names):
                     rel = "交付/" + name
                     registers.append(rel)
+                    if "/分集登记/" in name:
+                        from production_state import unit_basis
+                        unit_basis(new, name.split("/")[0], Path(name).stem,
+                                   inside(staging, rel).read_bytes().decode("utf-8"))
                     src, target = inside(staging, rel), inside(stage, rel)
                     if not src.is_file() or target != stage / rel:
                         fail("BOARD_PLAN_UNKNOWN", rel)

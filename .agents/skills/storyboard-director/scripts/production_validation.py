@@ -1,4 +1,5 @@
 """Production-only configured checks and prompt validation."""
+from production_state import unit_basis
 import re
 PROMPT_OUTPUTS = {"P10": "visual_asset_prompt_library", "P11": "storyboard", "P12": "shot_prompt_library", "P13": "audio_editing_plan", "P14": "production_prompt_package"}
 def paired_registration_checks(root, project, state, phase, workline, manifest_path, ids):
@@ -58,7 +59,7 @@ def image_basis(root, workline, state, unit, scene, rows, readiness, data):
         common = snapshot(safe(root, f"交付/{workline}/{SHARED}"))
         if not ledger or not common or unit in common:
             return None
-        jobs = replay_requests(ledger, definitions(["P10"]))
+        jobs = replay_requests(ledger, definitions(["P10"]), facts=unit_basis(state, workline, unit, ledger))
         from slice_context import assemble
         conditions = []
         for (task, _), job in jobs.items():
@@ -500,7 +501,7 @@ def storyboard_body_checks(root, data, state, wl, rows, *, only_scene=None):
                             frozen = registered_director_plan(root, data, state, unit, boards, verify=True)
                             receipt.update(director_revision=frozen["director_revision"], cost_ms=frozen["cost_ms"])
                             ledger = snapshot(safe(root, f"交付/{wl}/分集登记/{unit}.md"))
-                            missing = None if has_director_review(ledger or "", director_review_key(root, boards, rows, state)) else "N2D-P11-T05"
+                            missing = None if has_director_review(ledger or "", director_review_key(root, boards, rows, state), unit_basis(state, wl, unit, ledger)) else "N2D-P11-T05"
                         if missing:
                             raise ConfigError("BOARD_PLAN_UNKNOWN", missing, diagnostic=dict(
                                 field="director_segments", actual=None, limit=missing, evidence=unit,

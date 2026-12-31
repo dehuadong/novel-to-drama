@@ -5,6 +5,7 @@ fenced prompt blocks, non-placeholder values, and references to known tasks and
 method anchors. It does not judge professional truth or completeness.
 """
 import re
+from production_state import unit_basis
 
 _FIELD = re.compile(r"^\s*(?:>\s*)?(?:[-*]\s*)?(?:\*\*)?(权威源|输入来源|资产引用|类型信息)(?:\*\*)?\s*[:：]\s*(.*?)\s*$")
 _FENCE = re.compile(r"^\s*(?:\x60{3,}|~{3,})")
@@ -258,7 +259,7 @@ def artifact_contexts(root, data, state, wl, rows, path, *, unit=None, current=N
             if not ids.intersection(r["id"] for r in scoped):
                 continue
             text = snapshot(safe(root, f"交付/{wl}/分集登记/{uid}.md")) or ""
-            for (tid, _), job in replay_requests(text, tasks).items():
+            for (tid, _), job in replay_requests(text, tasks, facts=unit_basis(state, wl, uid, text)).items():
                 context = job.get("context", {})
                 explicit = {o["id"] for o in job.get("objects", [])}
                 if (explicit or HORIZONTAL_ID.fullmatch(tid)) and not ids.intersection(explicit):

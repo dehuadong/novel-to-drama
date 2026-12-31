@@ -241,6 +241,17 @@ class EntryRecovery(unittest.TestCase):
     def test_source_design_recovery(self):
         self.check_source_recovery("N2D-P11-T04")
 
+    def test_basis_does_not_move_white_block_return_point(self):
+        from production_state import with_basis
+        tid = "N2D-P11-T05"
+        self.source_units(tid)
+        original = handoff(self.config, WL, self.request)["resume_locator"]
+        state = with_basis(self.state, WL, "EP0002", "", [dict(task=tid, context={})])
+        self.path.write_text(json.dumps(state))
+        current = handoff(self.config, WL, self.request)["resume_locator"]
+        self.assertEqual(original, current)
+        self.assertEqual(current["shot_ref"], "SC000002-SH0001")
+
     def test_source_review_recovery(self):
         self.check_source_recovery("N2D-P11-T05")
 

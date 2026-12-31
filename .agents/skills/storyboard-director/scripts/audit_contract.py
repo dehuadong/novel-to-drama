@@ -1,4 +1,5 @@
 """Initialize and independently audit the authorized production delivery registers."""
+from production_state import unit_basis
 import argparse
 from datetime import datetime, timezone
 import json
@@ -462,7 +463,7 @@ def image_finding(report, detail, diagnostic):
         issue[key] = diagnostic[key]
 
 
-def replay_requests(text, tasks, current=None, *, history_only=False):
+def replay_requests(text, tasks, current=None, *, history_only=False, facts=None):
     """Read only recheck inputs, never an estimate or a prior verdict."""
     from production_state import HORIZONTAL_ID
     requests = {}
@@ -487,6 +488,20 @@ def replay_requests(text, tasks, current=None, *, history_only=False):
         requests.pop(key, None)
         requests[key] = job
 
+    if facts is not None and not history_only:
+        reviews = {_snapshot(line.split(" · ", 1)[1]):line.split(" · ", 1)[1]
+                    for line in text.splitlines() if line.startswith("专业依据与回补 · ")}
+        for fact in facts:
+            tid = fact["task"]
+            if tid not in tasks or fact.get("planned"):
+                continue
+            job = {k:fact[k] for k in ("context", "inputs", "objects", "speakers") if k in fact}
+            if "review" in fact:
+                if fact["review"] not in reviews:
+                    raise Error("REVIEW_SOURCE_MISSING", tid)
+                job["review"] = reviews[fact["review"]]
+            remember(tid, job)
+        text = ""
     for block in text.split("\n### ")[1:]:
         tid, _, kind = block.splitlines()[0].partition(" · ")
         if not kind.startswith("复验 · "):
@@ -540,7 +555,7 @@ def storyboard_returns(root, data, state, rows, board, *, current_job=None):
             continue
         text = snapshot(safe(root, f"交付/{wl}/分集登记/{uid}.md")) or ""
         current = current_job[1:] if current_job and current_job[0] == uid else None
-        for (tid, _), job in replay_requests(text, tasks, current).items():
+        for (tid, _), job in replay_requests(text, tasks, current, facts=unit_basis(state, wl, uid, text)).items():
             if not HORIZONTAL_ID.fullmatch(tid) or tid.endswith("-T03"):
                 continue
             objects = job.get("objects", [])
@@ -581,12 +596,13 @@ def replay(report, text, rows, scenes, ctx, pool):
     tasks = definitions(report["due"])
     if not director_contract(data):
         tasks.pop("N2D-P11-T06", None)
-    requests = replay_requests(text, tasks)
+    facts = unit_basis(state, wl, uid, text)
+    requests = replay_requests(text, tasks, facts=facts)
     actual = {(r["id"], r["kind"]) for r in rows}
     for tid, (phase, kinds) in tasks.items():
         if phase not in report["due"]:
             continue
-        expected = previous_objects(text, tid, rows=rows)
+        expected = previous_objects(text, tid, rows=rows, facts=facts)
         for ident, (kind, basis) in expected.items():
             if phase != "P0-B" and (ident, kind) not in actual:
                 finding(report, phase, "PLANNED_OBJECT_MISSING", [tid, ident, basis])
@@ -824,7 +840,10 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
                 finding(report, stage, getattr(exc, "code", "UNREADABLE"),
                         dict(object=loc, detail=str(exc), diagnostic=getattr(exc, "diagnostic", None)))
         if text:
-            replay(report, text, scoped, scenes, (data, view, root, source, units), rows)
+            try:
+                replay(report, text, scoped, scenes, (data, view, root, source, units), rows)
+            except Error as exc:
+                finding(report, due[-1], exc.code, [rel, str(exc)], "UNVERIFIED")
         if "P10" in due and docs.get(f"{wl}/{SHARED}"):
             variants(report, docs[f"{wl}/{SHARED}"], scoped)
         if "P14" not in due:
@@ -1132,6 +1151,22 @@ def audit_main(argv):
 def main(argv=None):
     import sys
     argv = sys.argv[1:] if argv is None else argv
+    if "--switch-basis" in argv:
+        from production_contract import switch_basis
+        parser = Parser(allow_abbrev=False)
+        parser.add_argument("--switch-basis", action="store_true")
+        for key in ("config", "workline", "unit"):
+            parser.add_argument("--" + key, required=True)
+        parser.add_argument("--preview-id")
+        parser.add_argument("--apply", action="store_true")
+        try:
+            args = parser.parse_args(argv)
+            result = switch_basis(args.config, args.workline, args.unit, args.apply, args.preview_id)
+            print(json.dumps(result, ensure_ascii=False))
+            return 2 if result["conflicts"] else 0
+        except (ValueError, OSError) as exc:
+            print(json.dumps(dict(code=getattr(exc, "code", "INVALID_INPUT"), detail=str(exc), applied=False)))
+            return 2
     if "--init" not in argv and "--estimate" not in argv and "--task" not in argv:
         return audit_main(argv)
     if "--phase" in argv or "--estimate" in argv:

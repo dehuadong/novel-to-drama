@@ -327,6 +327,35 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(self.publish([], False, 1)["code"], "EXTERNAL_INPUT_NOT_AUTHORIZED")
         self.assertEqual(before, self.snapshot())
 
+    def test_basis_interruption_restores_both_files(self):
+        from unittest.mock import patch
+        from test_task_contract import fixture
+        import production_contract as contract
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args = fixture(root)
+            tid = "N2D-P10-T01"
+            job = dict(budget=dict(limit=500000, reserve=100, output=100))
+            request = (*args, tid, None, job)
+            contract.execute(*request, apply=True, preview_id=contract.execute(*request)["preview_id"])
+            preview = contract.switch_basis(*args)
+            contract.switch_basis(*args, True, preview["preview_id"])
+            job["review"] = "逐场核过原稿"
+            token = contract.execute(*request)["preview_id"]
+            def snapshot():
+                return {p:p.read_bytes() for p in root.rglob("*") if p.is_file()}
+            baseline = snapshot()
+            replace = os.replace
+            def interrupt(src, dst):
+                if Path(dst) == root/"production-state.json" and "next" in Path(src).parts:
+                    raise OSError("state switch")
+                replace(src, dst)
+            with patch("os.replace", side_effect=interrupt), self.assertRaises(OSError):
+                contract.execute(*request, apply=True, preview_id=token)
+            self.assertEqual(snapshot(), baseline)
+            contract.execute(*request, apply=True, preview_id=token)
+            self.assertNotEqual(snapshot(), baseline)
+
     def test_publish_rechecks_source_link_and_concurrent_state(self):
         from unittest.mock import patch
         import production_records as records
