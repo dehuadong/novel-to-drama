@@ -1,0 +1,1027 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-SMigk9ln67IrGn50nW3rCIv8pRV11svLFQsfkQacq4g=';base-uri 'none';form-action 'none'">
+<title>狐女永儿 · 制作查阅</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#1a332e;font:15px/1.65 system-ui,sans-serif}
+[hidden]{display:none!important}header{background:#113e36;color:#fff;border-bottom:3px solid #bc7444}
+.wrap{max-width:1420px;padding:0 4vw;margin:auto}.row,nav,.tools,.meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header .row{padding-block:16px}h1,h2{font-family:serif;line-height:1.4;margin:0}h1{font-size:25px;letter-spacing:2px}
+.mark{background:#ac472f;border:1px solid #efbca6;outline:1px solid #ac472f;padding:0 6px;font:bold 22px/1.5 serif}
+header details{margin-left:auto;font-size:13px;color:#f2dab1}summary{cursor:pointer}code{overflow-wrap:anywhere}
+a{color:#08665b;text-underline-offset:4px}button,select,input{font:inherit;font-size:14px;background:white;color:inherit;
+ border:1px solid #cdd7d0;border-radius:6px;padding:7px 12px;max-width:100%}button,select{cursor:pointer}
+button:hover,a:hover{color:#ab4326}button:disabled{opacity:.6;cursor:default}button[aria-pressed=true],.copy{color:white;background:#13554a}
+:focus-visible{outline:3px solid #da7628;outline-offset:2px}header select{background:#245449;color:white;border-color:#578178}
+.meta{font-size:14px;margin:16px 0;gap:7px 20px}.meta a:first-of-type{margin-left:auto}nav{gap:6px}
+nav button{font-weight:600}.tip,small{font-size:13px;color:#596d66}.tip{margin:10px 0 15px}
+main{display:grid;grid-template-columns:minmax(300px,31%) minmax(0,1fr);gap:18px;padding-bottom:24px}
+aside,article{background:white;border:1px solid #d6ded8;border-radius:10px;overflow:hidden}
+.tools{padding:14px;gap:8px;background:#fbfcfa}input{width:100%}.tools select{flex:1;min-width:0}
+#list,article{overflow:auto;scrollbar-width:thin}aside{display:flex;flex-direction:column}#list{flex:1}
+#list a{display:block;padding:11px 15px;text-decoration:none;color:inherit;border-top:1px solid #e6ebe7}
+#list a:hover{background:#f7f6ed}#list a[aria-current]{box-shadow:inset 4px 0 #137262;background:#e6f2ec}
+#list small{display:block}#list strong{font-weight:550}article{padding:clamp(16px,2vw,32px);overflow-wrap:anywhere}
+h2{font-size:24px;margin-bottom:6px}h3{font-size:16px;border-top:1px solid #dfe6e2;padding-top:16px;margin:18px 0 6px}
+p{margin:8px 0}.warn{background:#fff0e4;color:#913d20;padding:8px 12px;border-radius:6px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;font:16px/1.9 system-ui,sans-serif;background:#f6f6ef;
+ padding:16px;border-left:3px solid #c09158;user-select:text}article .row{margin:12px 0}.copy{margin-left:auto}
+footer{padding:10px 0 24px}#nothing{padding:20px}noscript{display:block;padding:12px}
+@media(min-width:801px){aside,article{height:max(480px,calc(100dvh - 248px))}}
+@media(max-width:800px){main{display:block}aside{margin-bottom:12px}#list{flex:auto;max-height:200px}
+ header details,.meta a:first-of-type{margin-left:0}h2{font-size:20px}nav button{padding:6px 9px}.wrap{padding-inline:14px}}
+</style>
+<header><div class="wrap row"><span class="mark" aria-hidden="true">映</span><h1>狐女永儿</h1>
+<select id="unit" aria-label="切换集次"><option value="../../index.html">全剧 · 3 / 60 集已登记</option><option value="index.html" selected>第 1 集　母女分途</option><option value="../EP0002/index.html">第 2 集　淑景园</option><option value="../EP0003/index.html">第 3 集　寄身东京</option><option disabled>第 4 集　强娶 · 未登记</option><option disabled>第 5 集　锁身 · 未登记</option><option disabled>第 6 集　画中魂 · 未登记</option><option disabled>第 7 集　妲己旧事 · 未登记</option><option disabled>第 8 集　选妃 · 未登记</option><option disabled>第 9 集　东宫 · 未登记</option><option disabled>第 10 集　魂归画 · 未登记</option><option disabled>第 11 集　五十两 · 未登记</option><option disabled>第 12 集　画灰 · 未登记</option><option disabled>第 13 集　七岁 · 未登记</option><option disabled>第 14 集　寻女 · 未登记</option><option disabled>第 15 集　天火 · 未登记</option><option disabled>第 16 集　雪中饼 · 未登记</option><option disabled>第 17 集　如意宝册 · 未登记</option><option disabled>第 18 集　救家 · 未登记</option><option disabled>第 19 集　焚册 · 未登记</option><option disabled>第 20 集　竹杖替身 · 未登记</option><option disabled>第 21 集　昼夜 · 未登记</option><option disabled>第 22 集　复业 · 未登记</option><option disabled>第 23 集　豆人纸马 · 未登记</option><option disabled>第 24 集　笤帚 · 未登记</option><option disabled>第 25 集　择婿 · 未登记</option><option disabled>第 26 集　成婚 · 未登记</option><option disabled>第 27 集　宿债梦 · 未登记</option><option disabled>第 28 集　三年 · 未登记</option><option disabled>第 29 集　城楼虎 · 未登记</option><option disabled>第 30 集　被捕 · 未登记</option><option disabled>第 31 集　两家受累 · 未登记</option><option disabled>第 32 集　托枕 · 未登记</option><option disabled>第 33 集　车钱 · 未登记</option><option disabled>第 34 集　跳井 · 未登记</option><option disabled>第 35 集　公堂 · 未登记</option><option disabled>第 36 集　井下无人 · 未登记</option><option disabled>第 37 集　石虎 · 未登记</option><option disabled>第 38 集　金鼎 · 未登记</option><option disabled>第 39 集　贪鼎 · 未登记</option><option disabled>第 40 集　途中 · 未登记</option><option disabled>第 41 集　反击 · 未登记</option><option disabled>第 42 集　离去 · 未登记</option><option disabled>第 43 集　焦黑炊饼 · 未登记</option><option disabled>第 44 集　猪头与冷炉 · 未登记</option><option disabled>第 45 集　佛肚 · 未登记</option><option disabled>第 46 集　异境 · 未登记</option><option disabled>第 47 集　葫芦纸马 · 未登记</option><option disabled>第 48 集　板凳虎 · 未登记</option><option disabled>第 49 集　约定 · 未登记</option><option disabled>第 50 集　复验 · 未登记</option><option disabled>第 51 集　泥蜡烛 · 未登记</option><option disabled>第 52 集　庄院 · 未登记</option><option disabled>第 53 集　冠服 · 未登记</option><option disabled>第 54 集　成婚 · 未登记</option><option disabled>第 55 集　欠饷 · 未登记</option><option disabled>第 56 集　州仓 · 未登记</option><option disabled>第 57 集　追查 · 未登记</option><option disabled>第 58 集　勘问 · 未登记</option><option disabled>第 59 集　兵变 · 未登记</option><option disabled>第 60 集　夺州 · 未登记</option></select>
+<details><summary>离线未比对 · 025281fd82</summary><code>025281fd82593644e4b0ee44fc902ca39c6ef7de58f69f3274120b23776b7c70</code></details></div></header>
+<div class="wrap"><div class="meta">共享候选 68 · 声明 30 · 指定 27 · 支撑 13　4 场 · 35 镜 · 25 次发言 · 16 份附件 122 格　未形成执行接线 <a href="../../00_%E5%85%A8%E5%89%A7%E8%B5%84%E4%BA%A7%E7%B4%A2%E5%BC%95.md">资产索引 MD</a> <a href="../../01_%E6%8E%A5%E7%BC%9D%E7%B4%A0%E6%9D%90%E5%8D%95.md">接缝单</a></div>
+<nav aria-label="查阅类别"><button data-group="asset">资产　30</button><button data-group="shot">分镜　35</button><button data-group="seam">接缝　12</button><button data-group="extra">附件与声音　25</button><small>全剧前置资料 · 8 条声线 / 1 份声景</small></nav>
+<details><summary>待核与缺件 · 2</summary><ul><li><a href="#fig-47">图47</a> EP0001 / SC001002 / SC001002-SH0010 / SC001002-SH0010-A · 入口人物、持物或姿态不符，复核动作前态</li><li><a href="#fig-52">图52</a> EP0001 / SC001004 / SC001004-SH0006 / SC001004-SH0006-A · 入口几何不符，复核地标和空间版本</li></ul></details><div class="tip">/ 搜索　← → 前后项　Esc 返回列表　·　计划仅供查阅，复制出图原块不授权投喂或签收。</div>
+<noscript>脚本已禁用，沿下方文档回查原件。<div class="row"><a href="../../00_%E5%85%A8%E5%89%A7%E8%B5%84%E4%BA%A7%E7%B4%A2%E5%BC%95.md">全剧索引 MD</a><a href="../../01_%E6%8E%A5%E7%BC%9D%E7%B4%A0%E6%9D%90%E5%8D%95.md">接缝单</a><a href="../../index.json">JSON</a><a href="00_%E5%88%B6%E4%BD%9C%E5%AF%BC%E8%88%AA.md">第1集导航</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md">第1集接线</a></div></noscript>
+<main><aside><div class="tools"><input id="search" type="search" placeholder="在当前栏目搜索图号、角色或镜号" aria-label="搜索">
+<select id="category" aria-label="资产类别"><option value="">全部资产</option><option>场景</option><option>空镜</option><option>站位</option><option>角色</option><option>道具</option><option>静态特效</option></select>
+<select id="scene" aria-label="场次"><option value="">全部场次</option><option>SC001001</option><option>SC001002</option><option>SC001003</option><option>SC001004</option></select><small id="count" aria-live="polite"></small></div>
+<div id="list"><a href="#fig-1" data-group="asset" data-kind="场景" data-scenes="SC001001 SC001002 SC001004" hidden><strong>图1｜永兴山道｜黄昏母版</strong><small>场景 · IMG-001 · L01 · 版本 2</small></a><a href="#fig-2" data-group="asset" data-kind="场景" data-scenes="SC001001 SC001002 SC001004" hidden><strong>图2｜永兴山道｜黄昏五视图</strong><small>场景 · IMG-002 · L01 · 版本 2</small></a><a href="#fig-3" data-group="asset" data-kind="场景" data-scenes="SC001002 SC001004" hidden><strong>图3｜永兴山道｜黑风前夜色</strong><small>场景 · IMG-003 · L01 · 版本 2</small></a><a href="#fig-4" data-group="asset" data-kind="场景" data-scenes="SC001003" hidden><strong>图4｜幽宫门前｜紫灯夜阶母版</strong><small>场景 · IMG-004 · L02 · 版本 2</small></a><a href="#fig-5" data-group="asset" data-kind="场景" data-scenes="SC001003" hidden><strong>图5｜幽宫门前｜紫灯夜阶五视图</strong><small>场景 · IMG-005 · L02 · 版本 2</small></a><a href="#fig-6" data-group="asset" data-kind="场景" data-scenes="SC001004" hidden><strong>图6｜淑景园外景｜月夜母版</strong><small>场景 · IMG-006 · L03 · 版本 2</small></a><a href="#fig-7" data-group="asset" data-kind="场景" data-scenes="SC001004" hidden><strong>图7｜淑景园外景｜月夜五视图</strong><small>场景 · IMG-007 · L03 · 版本 2</small></a><a href="#fig-16" data-group="asset" data-kind="角色" data-scenes="SC001001 SC001002 SC001003" hidden><strong>图16｜圣姑｜山行四格身份母版</strong><small>角色 · IMG-016 · C02 · 版本 2</small></a><a href="#fig-17" data-group="asset" data-kind="角色" data-scenes="SC001001 SC001002 SC001003" hidden><strong>图17｜圣姑｜眉眼与手部八格</strong><small>角色 · IMG-017 · C02 · 版本 2</small></a><a href="#fig-18" data-group="asset" data-kind="角色" data-scenes="SC001001 SC001002 SC001004" hidden><strong>图18｜媚儿｜山行四格身份母版</strong><small>角色 · IMG-018 · C01 · 版本 2</small></a><a href="#fig-19" data-group="asset" data-kind="角色" data-scenes="SC001001 SC001002 SC001004" hidden><strong>图19｜媚儿｜眉眼与手部八格</strong><small>角色 · IMG-019 · C01 · 版本 2</small></a><a href="#fig-23" data-group="asset" data-kind="角色" data-scenes="SC001002" hidden><strong>图23｜力士甲｜唐甲四格身份母版</strong><small>角色 · IMG-023 · C05 · 版本 2</small></a><a href="#fig-24" data-group="asset" data-kind="角色" data-scenes="SC001002" hidden><strong>图24｜力士乙｜唐甲四格身份母版</strong><small>角色 · IMG-024 · C06 · 版本 2</small></a><a href="#fig-25" data-group="asset" data-kind="角色" data-scenes="SC001003" hidden><strong>图25｜侍女｜唐宫四格身份母版</strong><small>角色 · IMG-025 · C07 · 版本 2</small></a><a href="#fig-26" data-group="asset" data-kind="道具" data-scenes="SC001001 SC001002 SC001004" hidden><strong>图26｜蓝布包袱｜束紧单件</strong><small>道具 · IMG-026 · P01 · 版本 2</small></a><a href="#fig-27" data-group="asset" data-kind="道具" data-scenes="SC001003" hidden><strong>图27｜侍女手灯｜提灯点亮</strong><small>道具 · IMG-027 · P02 · 版本 2</small></a><a href="#fig-37" data-group="asset" data-kind="静态特效" data-scenes="SC001002 SC001004" hidden><strong>图37｜黑风｜夜风遮蔽瞬间</strong><small>静态特效 · IMG-037 · V01 · 版本 2</small></a><a href="#fig-38" data-group="asset" data-kind="空镜" data-scenes="SC001001 SC001002 SC001004" hidden><strong>图38｜永兴山道｜几何空场</strong><small>空镜 · IMG-038 · L01 · 版本 3</small></a><a href="#fig-39" data-group="asset" data-kind="空镜" data-scenes="SC001003" hidden><strong>图39｜幽宫门前｜几何空场</strong><small>空镜 · IMG-039 · L02 · 版本 3</small></a><a href="#fig-40" data-group="asset" data-kind="空镜" data-scenes="SC001004" hidden><strong>图40｜淑景园外景｜几何空场</strong><small>空镜 · IMG-040 · L03 · 版本 3</small></a><a href="#fig-43" data-group="asset" data-kind="站位" data-scenes="SC001001" hidden><strong>图43｜永兴山道｜回望</strong><small>站位 · IMG-043 · L01 · 版本 3</small></a><a href="#fig-44" data-group="asset" data-kind="站位" data-scenes="SC001001" hidden><strong>图44｜永兴山道｜等勾</strong><small>站位 · IMG-044 · L01 · 版本 3</small></a><a href="#fig-45" data-group="asset" data-kind="站位" data-scenes="SC001002" hidden><strong>图45｜永兴山道｜护身</strong><small>站位 · IMG-045 · L01 · 版本 3</small></a><a href="#fig-46" data-group="asset" data-kind="站位" data-scenes="SC001002" hidden><strong>图46｜永兴山道｜擦发前</strong><small>站位 · IMG-046 · L01 · 版本 3</small></a><a href="#fig-47" data-group="asset" data-kind="站位" data-scenes="SC001002" hidden><strong>图47｜永兴山道｜失衡</strong><small>站位 · IMG-047 · L01 · 版本 3 · 待核</small></a><a href="#fig-48" data-group="asset" data-kind="站位" data-scenes="SC001003" hidden><strong>图48｜幽宫门前｜落阶</strong><small>站位 · IMG-048 · L02 · 版本 3</small></a><a href="#fig-49" data-group="asset" data-kind="站位" data-scenes="SC001003" hidden><strong>图49｜幽宫门前｜停指</strong><small>站位 · IMG-049 · L02 · 版本 3</small></a><a href="#fig-50" data-group="asset" data-kind="站位" data-scenes="SC001004" hidden><strong>图50｜永兴山道｜追风</strong><small>站位 · IMG-050 · L01 · 版本 3</small></a><a href="#fig-51" data-group="asset" data-kind="站位" data-scenes="SC001004" hidden><strong>图51｜永兴山道｜扣树</strong><small>站位 · IMG-051 · L01 · 版本 3</small></a><a href="#fig-52" data-group="asset" data-kind="站位" data-scenes="SC001004" hidden><strong>图52｜淑景园外景｜落草</strong><small>站位 · IMG-052 · L03 · 版本 3 · 待核</small></a><a href="#shot-SC001001-SH0001" data-group="shot" data-kind="" data-scenes="SC001001" hidden><strong>SC001001-SH0001</strong><small>脚跟止切</small></a><a href="#shot-SC001001-SH0002" data-group="shot" data-kind="" data-scenes="SC001001" hidden><strong>SC001001-SH0002</strong><small>肘接力切</small></a><a href="#shot-SC001001-SH0003" data-group="shot" data-kind="" data-scenes="SC001001" hidden><strong>SC001001-SH0003</strong><small>切躲开的膝</small></a><a href="#shot-SC001001-SH0004" data-group="shot" data-kind="" data-scenes="SC001001" hidden><strong>SC001001-SH0004</strong><small>顺托势</small></a><a href="#shot-SC001001-SH0005" data-group="shot" data-kind="" data-scenes="SC001001" hidden><strong>SC001001-SH0005</strong><small>眼光亮起</small></a><a href="#shot-SC001001-SH0006" data-group="shot" data-kind="" data-scenes="SC001001" hidden><strong>SC001001-SH0006</strong><small>留母亲听</small></a><a href="#shot-SC001001-SH0007" data-group="shot" data-kind="" data-scenes="SC001001" hidden><strong>SC001001-SH0007</strong><small>接顶嘴</small></a><a href="#shot-SC001001-SH0008" data-group="shot" data-kind="" data-scenes="SC001001" hidden><strong>SC001001-SH0008</strong><small>跟指下移</small></a><a href="#shot-SC001001-SH0009" data-group="shot" data-kind="" data-scenes="SC001001" hidden><strong>SC001001-SH0009</strong><small>接触后留半拍</small></a><a href="#shot-SC001001-SH0010" data-group="shot" data-kind="" data-scenes="SC001001" hidden><strong>SC001001-SH0010</strong><small>笑还挂着切</small></a><a href="#shot-SC001001-SH0011" data-group="shot" data-kind="" data-scenes="SC001001" hidden><strong>SC001001-SH0011</strong><small>压声后硬切夜色</small></a><a href="#shot-SC001002-SH0001" data-group="shot" data-kind="" data-scenes="SC001002" hidden><strong>SC001002-SH0001</strong><small>切领头</small></a><a href="#shot-SC001002-SH0002" data-group="shot" data-kind="" data-scenes="SC001002" hidden><strong>SC001002-SH0002</strong><small>等质问</small></a><a href="#shot-SC001002-SH0003" data-group="shot" data-kind="" data-scenes="SC001002" hidden><strong>SC001002-SH0003</strong><small>直切答者</small></a><a href="#shot-SC001002-SH0004" data-group="shot" data-kind="" data-scenes="SC001002" hidden><strong>SC001002-SH0004</strong><small>切震动</small></a><a href="#shot-SC001002-SH0005" data-group="shot" data-kind="" data-scenes="SC001002" hidden><strong>SC001002-SH0005</strong><small>话未尽切乙</small></a><a href="#shot-SC001002-SH0006" data-group="shot" data-kind="" data-scenes="SC001002" hidden><strong>SC001002-SH0006</strong><small>听者接</small></a><a href="#shot-SC001002-SH0007" data-group="shot" data-kind="" data-scenes="SC001002" hidden><strong>SC001002-SH0007</strong><small>掌未到切</small></a><a href="#shot-SC001002-SH0008" data-group="shot" data-kind="" data-scenes="SC001002" hidden><strong>SC001002-SH0008</strong><small>接发丝</small></a><a href="#shot-SC001002-SH0009" data-group="shot" data-kind="" data-scenes="SC001002" hidden><strong>SC001002-SH0009</strong><small>空指切</small></a><a href="#shot-SC001002-SH0010" data-group="shot" data-kind="" data-scenes="SC001002" hidden><strong>SC001002-SH0010</strong><small>抱实切</small></a><a href="#shot-SC001002-SH0011" data-group="shot" data-kind="" data-scenes="SC001002" hidden><strong>SC001002-SH0011</strong><small>黑影切牌坊</small></a><a href="#shot-SC001003-SH0001" data-group="shot" data-kind="" data-scenes="SC001003" hidden><strong>SC001003-SH0001</strong><small>落脚切</small></a><a href="#shot-SC001003-SH0002" data-group="shot" data-kind="" data-scenes="SC001003" hidden><strong>SC001003-SH0002</strong><small>影拉长切</small></a><a href="#shot-SC001003-SH0003" data-group="shot" data-kind="" data-scenes="SC001003" hidden><strong>SC001003-SH0003</strong><small>手近切</small></a><a href="#shot-SC001003-SH0004" data-group="shot" data-kind="" data-scenes="SC001003" hidden><strong>SC001003-SH0004</strong><small>转身接背</small></a><a href="#shot-SC001003-SH0005" data-group="shot" data-kind="" data-scenes="SC001003" hidden><strong>SC001003-SH0005</strong><small>暗接树干</small></a><a href="#shot-SC001004-SH0001" data-group="shot" data-kind="" data-scenes="SC001004" hidden><strong>SC001004-SH0001</strong><small>喊完仰看</small></a><a href="#shot-SC001004-SH0002" data-group="shot" data-kind="" data-scenes="SC001004" hidden><strong>SC001004-SH0002</strong><small>留尾音</small></a><a href="#shot-SC001004-SH0003" data-group="shot" data-kind="" data-scenes="SC001004" hidden><strong>SC001004-SH0003</strong><small>碎屑扑来</small></a><a href="#shot-SC001004-SH0004" data-group="shot" data-kind="" data-scenes="SC001004" hidden><strong>SC001004-SH0004</strong><small>末指松切</small></a><a href="#shot-SC001004-SH0005" data-group="shot" data-kind="" data-scenes="SC001004" hidden><strong>SC001004-SH0005</strong><small>全遮换空间</small></a><a href="#shot-SC001004-SH0006" data-group="shot" data-kind="" data-scenes="SC001004" hidden><strong>SC001004-SH0006</strong><small>抬眼切</small></a><a href="#shot-SC001004-SH0007" data-group="shot" data-kind="" data-scenes="SC001004" hidden><strong>SC001004-SH0007</strong><small>回脸</small></a><a href="#shot-SC001004-SH0008" data-group="shot" data-kind="" data-scenes="SC001004" hidden><strong>SC001004-SH0008</strong><small>黑切</small></a><a href="#seam-1" data-group="seam" data-kind="" data-scenes="SC001001" hidden><strong>SC001001-SH0005 → SC001001-SH0006</strong><small>镜末</small></a><a href="#seam-2" data-group="seam" data-kind="" data-scenes="SC001001" hidden><strong>SC001001-SH0008 → SC001001-SH0009</strong><small>镜末</small></a><a href="#seam-3" data-group="seam" data-kind="" data-scenes="SC001001 SC001002" hidden><strong>SC001001-SH0011 → SC001002-SH0001</strong><small>换场</small></a><a href="#seam-4" data-group="seam" data-kind="" data-scenes="SC001002" hidden><strong>SC001002-SH0004 → SC001002-SH0005</strong><small>镜末</small></a><a href="#seam-5" data-group="seam" data-kind="" data-scenes="SC001002" hidden><strong>SC001002-SH0007 → SC001002-SH0008</strong><small>镜末</small></a><a href="#seam-6" data-group="seam" data-kind="" data-scenes="SC001002" hidden><strong>SC001002-SH0009 → SC001002-SH0010</strong><small>镜末</small></a><a href="#seam-7" data-group="seam" data-kind="" data-scenes="SC001002 SC001003" hidden><strong>SC001002-SH0011 → SC001003-SH0001</strong><small>换场</small></a><a href="#seam-8" data-group="seam" data-kind="" data-scenes="SC001003" hidden><strong>SC001003-SH0003 → SC001003-SH0004</strong><small>镜末</small></a><a href="#seam-9" data-group="seam" data-kind="" data-scenes="SC001003 SC001004" hidden><strong>SC001003-SH0005 → SC001004-SH0001</strong><small>换场</small></a><a href="#seam-10" data-group="seam" data-kind="" data-scenes="SC001004" hidden><strong>SC001004-SH0003 → SC001004-SH0004</strong><small>镜末</small></a><a href="#seam-11" data-group="seam" data-kind="" data-scenes="SC001004" hidden><strong>SC001004-SH0005 → SC001004-SH0006</strong><small>镜末</small></a><a href="#seam-12" data-group="seam" data-kind="" data-scenes="SC001004 SC002001" hidden><strong>SC001004-SH0008 → SC002001-SH0001</strong><small>跨集</small></a><a href="#ref-77" data-group="extra" data-kind="" data-scenes="SC001001" hidden><strong>SC001001｜action_previs｜第01页</strong><small>6 格 · 预演附件</small></a><a href="#ref-78" data-group="extra" data-kind="" data-scenes="SC001001" hidden><strong>SC001001｜director_previs｜第01页</strong><small>15 格 · 预演附件</small></a><a href="#ref-79" data-group="extra" data-kind="" data-scenes="SC001001" hidden><strong>SC001001｜line_art｜第01页</strong><small>11 格 · 预演附件</small></a><a href="#ref-80" data-group="extra" data-kind="" data-scenes="SC001001" hidden><strong>SC001001｜story_deduction｜第01页</strong><small>3 格 · 预演附件</small></a><a href="#ref-81" data-group="extra" data-kind="" data-scenes="SC001002" hidden><strong>SC001002｜action_previs｜第01页</strong><small>9 格 · 预演附件</small></a><a href="#ref-82" data-group="extra" data-kind="" data-scenes="SC001002" hidden><strong>SC001002｜director_previs｜第01页</strong><small>17 格 · 预演附件</small></a><a href="#ref-83" data-group="extra" data-kind="" data-scenes="SC001002" hidden><strong>SC001002｜line_art｜第01页</strong><small>11 格 · 预演附件</small></a><a href="#ref-84" data-group="extra" data-kind="" data-scenes="SC001002" hidden><strong>SC001002｜story_deduction｜第01页</strong><small>3 格 · 预演附件</small></a><a href="#ref-85" data-group="extra" data-kind="" data-scenes="SC001003" hidden><strong>SC001003｜action_previs｜第01页</strong><small>3 格 · 预演附件</small></a><a href="#ref-86" data-group="extra" data-kind="" data-scenes="SC001003" hidden><strong>SC001003｜director_previs｜第01页</strong><small>7 格 · 预演附件</small></a><a href="#ref-87" data-group="extra" data-kind="" data-scenes="SC001003" hidden><strong>SC001003｜line_art｜第01页</strong><small>5 格 · 预演附件</small></a><a href="#ref-88" data-group="extra" data-kind="" data-scenes="SC001003" hidden><strong>SC001003｜story_deduction｜第01页</strong><small>3 格 · 预演附件</small></a><a href="#ref-89" data-group="extra" data-kind="" data-scenes="SC001004" hidden><strong>SC001004｜action_previs｜第01页</strong><small>6 格 · 预演附件</small></a><a href="#ref-90" data-group="extra" data-kind="" data-scenes="SC001004" hidden><strong>SC001004｜director_previs｜第01页</strong><small>12 格 · 预演附件</small></a><a href="#ref-91" data-group="extra" data-kind="" data-scenes="SC001004" hidden><strong>SC001004｜line_art｜第01页</strong><small>8 格 · 预演附件</small></a><a href="#ref-92" data-group="extra" data-kind="" data-scenes="SC001004" hidden><strong>SC001004｜story_deduction｜第01页</strong><small>3 格 · 预演附件</small></a><a href="#ref-93" data-group="extra" data-kind="" data-scenes="" hidden><strong>声景</strong><small>前置声景</small></a><a href="#ref-94" data-group="extra" data-kind="" data-scenes="" hidden><strong>VOICE-C01｜媚儿</strong><small>前置声线</small></a><a href="#ref-95" data-group="extra" data-kind="" data-scenes="" hidden><strong>VOICE-C02｜圣姑</strong><small>前置声线</small></a><a href="#ref-96" data-group="extra" data-kind="" data-scenes="" hidden><strong>VOICE-C03｜张鸾</strong><small>前置声线</small></a><a href="#ref-97" data-group="extra" data-kind="" data-scenes="" hidden><strong>VOICE-C04｜雷允恭</strong><small>前置声线</small></a><a href="#ref-98" data-group="extra" data-kind="" data-scenes="" hidden><strong>VOICE-C05｜力士甲</strong><small>前置声线</small></a><a href="#ref-99" data-group="extra" data-kind="" data-scenes="" hidden><strong>VOICE-C06｜力士乙</strong><small>前置声线</small></a><a href="#ref-100" data-group="extra" data-kind="" data-scenes="" hidden><strong>VOICE-C07｜侍女</strong><small>前置声线</small></a><a href="#ref-101" data-group="extra" data-kind="" data-scenes="" hidden><strong>VOICE-ORACLE｜神语</strong><small>前置声线</small></a></div></aside>
+<div id="nothing" hidden>未找到匹配条目，请调整筛选条件或核对登记范围。</div><article tabindex="-1" id="fig-1" hidden><h2>图1｜永兴山道｜黄昏母版</h2><small>场景 · IMG-001 · L01 · 版本 2</small><p><a href="../../../../P10-assets/main/scenes.md#L20">原文 · 第20行</a>　<a href="../../../../records/main/P10/scenes.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E5%9C%BA%E6%99%AF/IMG-001.md">资产卡 MD</a></p><p>用途　永兴山道的黄昏母版</p><p>限制　仅作来源，禁止直接投喂</p><p>声明　EP0001　来源　—</p><p>派生　<a href="#fig-2">图2</a>、<a href="#fig-3">图3</a>、<a href="#fig-38">图38</a>、<a href="#fig-43">图43</a>、<a href="#fig-44">图44</a>、<a href="#fig-45">图45</a>、<a href="#fig-46">图46</a>、<a href="#fig-47">图47</a>、<a href="#fig-50">图50</a>、<a href="#fig-51">图51</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅无人场景母版，不分格。
+真人实景摄影质感，亮处柔和过渡，暗处仍能分辨材料的细小起伏。
+宋代永兴山外林间土道。南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟。坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西。路心灰褐夯土夹碎石，树皮纵裂，浅沟湿泥深褐，薄薄几片赭黄枯叶贴地。
+从南弯内侧齐胸高处朝北面坡顶拍摄宽阔全景，展现近处车辙状浅槽、中段树根与远处转弯。西壁贴左边，树干在右截住一小段远路，近处能看清鞋底宽的泥痕。
+黄昏西侧树隙透入斜阳，树根朝东投短影，坡底反射微暖，林内灰暗。统一低饱和灰青与本色木石，受光处保留自然暖色，不作霓虹染色。
+机位须在实际空间内可实现，空间比例自然、材质清晰，保留真实遮挡，不为展示盲区而改变空间结构。
+纯场景空镜，不出现人物、人影、动物、机位标记、站位标记、分格、剖面沙盘、文字、水印或UI。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001001 / SC001001-SH0001 / SC001001-SH0001-A　<a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001001 / SC001001-SH0001 / SC001001-SH0001-A　<a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001001 / SC001001-SH0001 / SC001001-SH0001-A　<a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001001 / SC001001-SH0009 / SC001001-SH0009-A　<a href="#shot-SC001001-SH0009">SC001001-SH0009</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001001 / SC001001-SH0009 / SC001001-SH0009-A　<a href="#shot-SC001001-SH0009">SC001001-SH0009</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001001 / SC001001-SH0009 / SC001001-SH0009-A　<a href="#shot-SC001001-SH0009">SC001001-SH0009</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0001 / SC001002-SH0001-A　<a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0001 / SC001002-SH0001-A　<a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0001 / SC001002-SH0001-A　<a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0008 / SC001002-SH0008-A　<a href="#shot-SC001002-SH0008">SC001002-SH0008</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0008 / SC001002-SH0008-A　<a href="#shot-SC001002-SH0008">SC001002-SH0008</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0008 / SC001002-SH0008-A　<a href="#shot-SC001002-SH0008">SC001002-SH0008</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0010 / SC001002-SH0010-A　<a href="#shot-SC001002-SH0010">SC001002-SH0010</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0010 / SC001002-SH0010-A　<a href="#shot-SC001002-SH0010">SC001002-SH0010</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0010 / SC001002-SH0010-A　<a href="#shot-SC001002-SH0010">SC001002-SH0010</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0001 / SC001004-SH0001-A　<a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0001 / SC001004-SH0001-A　<a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0001 / SC001004-SH0001-A　<a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0004 / SC001004-SH0004-A　<a href="#shot-SC001004-SH0004">SC001004-SH0004</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0004 / SC001004-SH0004-A　<a href="#shot-SC001004-SH0004">SC001004-SH0004</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0004 / SC001004-SH0004-A　<a href="#shot-SC001004-SH0004">SC001004-SH0004</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-1">本集接线</a></p></article><article tabindex="-1" id="fig-2" hidden><h2>图2｜永兴山道｜黄昏五视图</h2><small>场景 · IMG-002 · L01 · 版本 2</small><p><a href="../../../../P10-assets/main/scenes.md#L36">原文 · 第36行</a>　<a href="../../../../records/main/P10/scenes.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E5%9C%BA%E6%99%AF/IMG-002.md">资产卡 MD</a></p><p>用途　继承地标、数量及材料，排除原机位，按新视点重算遮挡</p><p>限制　仅限登记用途，不授权其他状态或实际挂载</p><p>声明　EP0001　来源　<a href="#fig-1">图1</a></p><p>派生　<a href="#fig-38">图38</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版五宫格场景拼接图，全图仅5格。左侧约2/3宽度为一幅高角全景，右侧约1/3宽度纵向排列四个等高小格，依次为正面、背面、左侧、右侧。无黑边、无额外留白，画面填满各区域。
+沿用所附场景的空间拓扑、地标和未指定改变的材质与状态，按本次五个机位和光源重绘。
+五格为同一空间的不同观察方向，建筑结构、地标数量、固定物位置、材质和状态一致，四向视图可与高角全景及共同空间事实交叉定位。各格透视与遮挡符合实际观察位置，不为展示盲区移动地标。
+同一物理光源的位置、照亮区域及阴影方向在空间中一致，随观察方向改变画面投影，不随摄影机移动。各格不强制相同画面左右亮暗关系。
+纯无人场景，不出现人物、人影、动物、额外格子、重复视角、镜像翻转、任意增删移位、剖面沙盘、水印或UI。
+只增加观察方向，保持同一时刻。
+左幅交代纵深，右列依次校准南向北、北向南、朝西、朝东的视线，画面无字。
+高角全景，从东南树冠外斜看缓坡和浅沟。
+正面，自南弯看树在右、石在左。
+背面，立于北端平台回望南弯，树在左前方，石在右后。
+左侧，由东沟内缘朝西看扁石与土壁。
+右侧，从扁石朝东看分叉树根及沟口。
+西面余晖照亮路心，树影向东。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>支撑 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>支撑 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>支撑 · EP0001 / SC001001 / SC001001-SH0001 / SC001001-SH0001-A　<a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>支撑 · EP0001 / SC001001 / SC001001-SH0009 / SC001001-SH0009-A　<a href="#shot-SC001001-SH0009">SC001001-SH0009</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>指定 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0001 / SC001002-SH0001-A　<a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0008 / SC001002-SH0008-A　<a href="#shot-SC001002-SH0008">SC001002-SH0008</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0010 / SC001002-SH0010-A　<a href="#shot-SC001002-SH0010">SC001002-SH0010</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>指定 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0001 / SC001004-SH0001-A　<a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0004 / SC001004-SH0004-A　<a href="#shot-SC001004-SH0004">SC001004-SH0004</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-2">本集接线</a></p></article><article tabindex="-1" id="fig-3" hidden><h2>图3｜永兴山道｜黑风前夜色</h2><small>场景 · IMG-003 · L01 · 版本 2</small><p><a href="../../../../P10-assets/main/scenes.md#L58">原文 · 第58行</a>　<a href="../../../../records/main/P10/scenes.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E5%9C%BA%E6%99%AF/IMG-003.md">资产卡 MD</a></p><p>用途　继承空间和固定陈设，排除旧时段照明与影子</p><p>限制　仅作来源，禁止直接投喂</p><p>声明　EP0001　来源　<a href="#fig-1">图1</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅无人场景母版，不分格。
+沿用所附场景的固定拓扑、地标和未指定改变的材质与状态，按本次机位和观察方向取景。
+机位须在实际空间内可实现，空间比例自然、材质清晰，保留真实遮挡，不为展示盲区而改变空间结构。
+纯场景空镜，不出现人物、人影、动物、机位标记、站位标记、分格、剖面沙盘、文字、水印或UI。
+改为入夜，去尽西侧余晖，东南云隙月光擦亮树根和浮石，树影向西北，枯叶贴地，沟底几乎全暗。
+横幅保留下坡落点和树根间的完整空路，不画风团。
+立在南弯内侧平视。
+沿路北望，树干居右。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-3">本集接线</a></p><p>指定 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-3">本集接线</a></p></article><article tabindex="-1" id="fig-4" hidden><h2>图4｜幽宫门前｜紫灯夜阶母版</h2><small>场景 · IMG-004 · L02 · 版本 2</small><p><a href="../../../../P10-assets/main/scenes.md#L77">原文 · 第77行</a>　<a href="../../../../records/main/P10/scenes.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E5%9C%BA%E6%99%AF/IMG-004.md">资产卡 MD</a></p><p>用途　幽宫门前的紫灯夜阶母版</p><p>限制　仅作来源，禁止直接投喂</p><p>声明　EP0001　来源　—</p><p>派生　<a href="#fig-5">图5</a>、<a href="#fig-39">图39</a>、<a href="#fig-48">图48</a>、<a href="#fig-49">图49</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅无人场景母版，不分格。
+真人实景摄影质感，亮处柔和过渡，暗处仍能分辨材料的细小起伏。
+唐代幽宫外的封闭石阶庭院。南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙。阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路。暗赭漆柱、灰黑瓦檐、浅灰凿石，踏面中央磨亮，纱面可辨细经线。
+从北侧牌坊下朝正北殿门拍摄宽阔全景，展现前景平石、阶面与高处檐口。檐口下门钉暗哑，半开处仅见窄暖光，东西两墙从边缘收向殿门。
+夜，灯芯隔紫纱照亮邻阶，门内微暖光沿中线投向南侧，牌坊之间渐黑。统一低饱和灰青与本色木石，受光处保留自然暖色，不作霓虹染色。
+机位须在实际空间内可实现，空间比例自然、材质清晰，保留真实遮挡，不为展示盲区而改变空间结构。
+纯场景空镜，不出现人物、人影、动物、机位标记、站位标记、分格、剖面沙盘、文字、水印或UI。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-4">本集接线</a></p><p>支撑 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-4">本集接线</a></p><p>支撑 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-4">本集接线</a></p><p>支撑 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-4">本集接线</a></p><p>支撑 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-4">本集接线</a></p><p>支撑 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-4">本集接线</a></p><p>支撑 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-4">本集接线</a></p><p>支撑 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-4">本集接线</a></p><p>支撑 · EP0001 / SC001003 / SC001003-SH0001 / SC001003-SH0001-A　<a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-4">本集接线</a></p><p>支撑 · EP0001 / SC001003 / SC001003-SH0001 / SC001003-SH0001-A　<a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-4">本集接线</a></p><p>支撑 · EP0001 / SC001003 / SC001003-SH0001 / SC001003-SH0001-A　<a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-4">本集接线</a></p><p>支撑 · EP0001 / SC001003 / SC001003-SH0004 / SC001003-SH0004-A　<a href="#shot-SC001003-SH0004">SC001003-SH0004</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-4">本集接线</a></p><p>支撑 · EP0001 / SC001003 / SC001003-SH0004 / SC001003-SH0004-A　<a href="#shot-SC001003-SH0004">SC001003-SH0004</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-4">本集接线</a></p><p>支撑 · EP0001 / SC001003 / SC001003-SH0004 / SC001003-SH0004-A　<a href="#shot-SC001003-SH0004">SC001003-SH0004</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-4">本集接线</a></p></article><article tabindex="-1" id="fig-5" hidden><h2>图5｜幽宫门前｜紫灯夜阶五视图</h2><small>场景 · IMG-005 · L02 · 版本 2</small><p><a href="../../../../P10-assets/main/scenes.md#L93">原文 · 第93行</a>　<a href="../../../../records/main/P10/scenes.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E5%9C%BA%E6%99%AF/IMG-005.md">资产卡 MD</a></p><p>用途　继承地标、数量及材料，排除原机位，按新视点重算遮挡</p><p>限制　仅限登记用途，不授权其他状态或实际挂载</p><p>声明　EP0001　来源　<a href="#fig-4">图4</a></p><p>派生　<a href="#fig-39">图39</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版五宫格场景拼接图，全图仅5格。左侧约2/3宽度为一幅高角全景，右侧约1/3宽度纵向排列四个等高小格，依次为正面、背面、左侧、右侧。无黑边、无额外留白，画面填满各区域。
+沿用所附场景的空间拓扑、地标和未指定改变的材质与状态，按本次五个机位和光源重绘。
+五格为同一空间的不同观察方向，建筑结构、地标数量、固定物位置、材质和状态一致，四向视图可与高角全景及共同空间事实交叉定位。各格透视与遮挡符合实际观察位置，不为展示盲区移动地标。
+同一物理光源的位置、照亮区域及阴影方向在空间中一致，随观察方向改变画面投影，不随摄影机移动。各格不强制相同画面左右亮暗关系。
+纯无人场景，不出现人物、人影、动物、额外格子、重复视角、镜像翻转、任意增删移位、剖面沙盘、水印或UI。
+只增加观察方向，保持同一时刻。
+左幅交代纵深，右列依次校准南向北、北向南、朝西、朝东的视线，画面无字。
+高角全景，从南偏东高处斜看两重坊及殿前七级台阶。
+正面，从坊下看六灯夹阶。
+背面，从门槛内回看两重牌坊，近灯遮下一阶边角。
+左侧，由东向西看西灯列与西墙。
+右侧，由西向东看东灯列及墙脚。
+灯光只在邻近踏面留下淡紫反射，门缝光指向南方。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-5">本集接线</a></p><p>支撑 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-5">本集接线</a></p><p>支撑 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-5">本集接线</a></p><p>支撑 · EP0001 / SC001003 / SC001003-SH0001 / SC001003-SH0001-A　<a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-5">本集接线</a></p><p>支撑 · EP0001 / SC001003 / SC001003-SH0004 / SC001003-SH0004-A　<a href="#shot-SC001003-SH0004">SC001003-SH0004</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-5">本集接线</a></p></article><article tabindex="-1" id="fig-6" hidden><h2>图6｜淑景园外景｜月夜母版</h2><small>场景 · IMG-006 · L03 · 版本 2</small><p><a href="../../../../P10-assets/main/scenes.md#L117">原文 · 第117行</a>　<a href="../../../../records/main/P10/scenes.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E5%9C%BA%E6%99%AF/IMG-006.md">资产卡 MD</a></p><p>用途　淑景园外景的月夜母版</p><p>限制　仅作来源，禁止直接投喂</p><p>声明　EP0001、EP0002、EP0003　来源　—</p><p>派生　<a href="#fig-7">图7</a>、<a href="#fig-40">图40</a>、<a href="#fig-52">图52</a>、<a href="../../index.html#fig-53">图53</a>、<a href="../../index.html#fig-54">图54</a>、<a href="../../index.html#fig-55">图55</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅无人场景母版，不分格。
+真人实景摄影质感，亮处柔和过渡，暗处仍能分辨材料的细小起伏。
+北宋东京淑景园的内庭草地。庭院南北长，南墙正中园门，北侧书房与后房相邻，西为书房南门，东为后房南门。西南一座小亭，东侧一丛假山，中央草地东缘有一块扁平卧石，北廊连通两扇房门，后房门至园门留直视空隙。灰瓦、旧木、斑驳青石和短草，卧石边少量湿草泛银。
+从园门内偏西处朝北面檐廊拍摄宽阔全景，展现近处石径、中景草地与后方两门。左缘亭柱遮住一段廊脚，右缘假山不压住中央落点。
+夜半云隙露月，东南月光斜照草尖，假山影落西北，檐下暗，亭内无灯。统一低饱和灰青与本色木石，受光处保留自然暖色，不作霓虹染色。
+机位须在实际空间内可实现，空间比例自然、材质清晰，保留真实遮挡，不为展示盲区而改变空间结构。
+纯场景空镜，不出现人物、人影、动物、机位标记、站位标记、分格、剖面沙盘、文字、水印或UI。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0006 / SC001004-SH0006-A　<a href="#shot-SC001004-SH0006">SC001004-SH0006</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0006 / SC001004-SH0006-A　<a href="#shot-SC001004-SH0006">SC001004-SH0006</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0006 / SC001004-SH0006-A　<a href="#shot-SC001004-SH0006">SC001004-SH0006</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>指定 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0001 / SC002001-SH0001-A　<a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0001 / SC002001-SH0001-A　<a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0001 / SC002001-SH0001-A　<a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0003 / SC002001-SH0003-A　<a href="../EP0002/index.html#shot-SC002001-SH0003">SC002001-SH0003</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0003 / SC002001-SH0003-A　<a href="../EP0002/index.html#shot-SC002001-SH0003">SC002001-SH0003</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0003 / SC002001-SH0003-A　<a href="../EP0002/index.html#shot-SC002001-SH0003">SC002001-SH0003</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0005 / SC002001-SH0005-A　<a href="../EP0002/index.html#shot-SC002001-SH0005">SC002001-SH0005</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0005 / SC002001-SH0005-A　<a href="../EP0002/index.html#shot-SC002001-SH0005">SC002001-SH0005</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0005 / SC002001-SH0005-A　<a href="../EP0002/index.html#shot-SC002001-SH0005">SC002001-SH0005</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-6">本集接线</a></p></article><article tabindex="-1" id="fig-7" hidden><h2>图7｜淑景园外景｜月夜五视图</h2><small>场景 · IMG-007 · L03 · 版本 2</small><p><a href="../../../../P10-assets/main/scenes.md#L133">原文 · 第133行</a>　<a href="../../../../records/main/P10/scenes.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E5%9C%BA%E6%99%AF/IMG-007.md">资产卡 MD</a></p><p>用途　继承地标、数量及材料，排除原机位，按新视点重算遮挡</p><p>限制　仅限登记用途，不授权其他状态或实际挂载</p><p>声明　EP0001、EP0002、EP0003　来源　<a href="#fig-6">图6</a></p><p>派生　<a href="#fig-40">图40</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版五宫格场景拼接图，全图仅5格。左侧约2/3宽度为一幅高角全景，右侧约1/3宽度纵向排列四个等高小格，依次为正面、背面、左侧、右侧。无黑边、无额外留白，画面填满各区域。
+沿用所附场景的空间拓扑、地标和未指定改变的材质与状态，按本次五个机位和光源重绘。
+五格为同一空间的不同观察方向，建筑结构、地标数量、固定物位置、材质和状态一致，四向视图可与高角全景及共同空间事实交叉定位。各格透视与遮挡符合实际观察位置，不为展示盲区移动地标。
+同一物理光源的位置、照亮区域及阴影方向在空间中一致，随观察方向改变画面投影，不随摄影机移动。各格不强制相同画面左右亮暗关系。
+纯无人场景，不出现人物、人影、动物、额外格子、重复视角、镜像翻转、任意增删移位、剖面沙盘、水印或UI。
+只增加观察方向，保持同一时刻。
+左幅交代纵深，右列依次校准南向北、北向南、朝西、朝东的视线，画面无字。
+高角全景，从东南角上空看南门、草坪、两屋和亭山间距。
+正面，园门北望，两门隔柱并列。
+背面，由后房门南望园门，假山在左、亭在右。
+左侧，从假山前看亭柱重叠。
+右侧，从亭外向东看草地、卧石和假山。
+东南来光，西北侧草地落影。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-7">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-7">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0006 / SC001004-SH0006-A　<a href="#shot-SC001004-SH0006">SC001004-SH0006</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-7">本集接线</a></p><p>指定 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-7">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-7">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-7">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-7">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0001 / SC002001-SH0001-A　<a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-7">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0003 / SC002001-SH0003-A　<a href="../EP0002/index.html#shot-SC002001-SH0003">SC002001-SH0003</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-7">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0005 / SC002001-SH0005-A　<a href="../EP0002/index.html#shot-SC002001-SH0005">SC002001-SH0005</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-7">本集接线</a></p></article><article tabindex="-1" id="fig-16" hidden><h2>图16｜圣姑｜山行四格身份母版</h2><small>角色 · IMG-016 · C02 · 版本 2</small><p><a href="../../../../P10-assets/main/characters/protagonists.md#L20">原文 · 第20行</a>　<a href="../../../../records/main/P10/characters/protagonists.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E8%A7%92%E8%89%B2/C02/IMG-016.md">资产卡 MD</a></p><p>用途　圣姑的山行四格身份母版</p><p>限制　仅作来源，禁止直接投喂</p><p>声明　EP0001　来源　—</p><p>派生　<a href="#fig-17">图17</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版四格人物身份参考板，全图仅四格横向并排：①面部特写、②正面全身、③严格90度侧面全身、④背面全身。
+背景固定为纯白无缝背景（#FFFFFF），采用柔和、均匀的中性棚拍照明；不继承参考图或风格卡中的其他背景颜色及剧情光效。
+真人写实人像，骨相清楚，眼白略暖，皮肤有细微起伏，保持自然年龄感，服装固有色清楚，发丝根部有疏密，织物折面柔和，皮肤与衣料之间反光有别，保留本色。
+同一名宋代中年女性，身量修长，肩线平，颈直，四肢匀称，约七头身，略长的鹅蛋脸，颧峰偏高，下颌收得缓，左眉峰稍高，细长眼尾有浅纹，鼻梁直而鼻头略圆，唇薄、下唇中央饱满，乌发夹少量灰丝，中分顺梳至脑后绾扁圆低髻，一根深木素簪横贯，鬓角细碎，本白交领中衣外罩茶褐直领长衫，宽袖内有一圈浅麻色包边，深松绿长裙垂至鞋面，窄棕腰带，灰袜、褐布翘头鞋，袖口和鞋尖有轻微磨毛；不披羽氅。
+①头部近景，清楚表现五官与皮肤质感；②③④为同一自然站姿的三个观察方向，头顶至鞋底完整入画，头型发型颈肩完整，正侧面不刻画清晰五官，背面自然不见脸。三个全身格尺度一致、头顶及鞋底基准对齐，充分利用纵向空间，不裁头裁鞋；弱化五官细节通过自然景别与简化表现实现，不遮挡、抹除头部或制造无脸怪异效果。
+不增加独立主图、第五格、其他人物、独立道具或剧情背景，不出现像素块、遮挡条、文字、编号、水印或UI。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-16">本集接线</a></p><p>支撑 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-16">本集接线</a></p><p>指定 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-16">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-16">本集接线</a></p><p>指定 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-16">本集接线</a></p><p>支撑 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-16">本集接线</a></p></article><article tabindex="-1" id="fig-17" hidden><h2>图17｜圣姑｜眉眼与手部八格</h2><small>角色 · IMG-017 · C02 · 版本 2</small><p><a href="../../../../P10-assets/main/characters/protagonists.md#L35">原文 · 第35行</a>　<a href="../../../../records/main/P10/characters/protagonists.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E8%A7%92%E8%89%B2/C02/IMG-017.md">资产卡 MD</a></p><p>用途　继承骨相、年龄、发型和衣装，不继承表情、姿势与旧排版</p><p>限制　仅作来源，禁止直接投喂</p><p>声明　EP0001　来源　<a href="#fig-16">图16</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张3:2横版八格人物造型与细节参考板。全图仅八格，左侧约58%宽度为三个并排完整全身视图，右侧约42%宽度为五个局部特写。
+全图固定纯白无缝背景（#FFFFFF），采用统一、均匀的中性棚拍照明；背景和光线不继承参考图或风格卡中的其他设置。
+低髻处木簪与灰发交叠，左眉峰、眼尾浅纹与唇线如实保留。手背有浅筋，手指修长，小指末节自然内收，浅麻包边在茶褐袖缘内折一道，细线密缝。
+保持所附人物的身份特征与体态。左侧①正面全身、②严格90度侧面全身、③背面全身；头顶至鞋底完整入画，三个视图之间变化一致。
+右侧固定排布五个局部特写：④前襟以上正面清晰面部特写，⑤发型轮廓与发质细节，⑥眼眸与眉眼微距，⑦双手与指节细节，⑧领口、配饰及衣料肌理细节。五格分别呈现对应部位，均来自同一人物及本次造型。三个全身视图尺度一致、头顶及鞋底基准对齐，局部特写不替换任何全身格。
+仅呈现人物及身上穿戴配饰，不手持或陈列独立道具，不出现其他人物、剧情背景、额外格子、重复全身视图、裁头裁鞋、文字、编号、水印或UI。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-17">本集接线</a></p><p>指定 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-17">本集接线</a></p><p>指定 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-17">本集接线</a></p></article><article tabindex="-1" id="fig-18" hidden><h2>图18｜媚儿｜山行四格身份母版</h2><small>角色 · IMG-018 · C01 · 版本 2</small><p><a href="../../../../P10-assets/main/characters/protagonists.md#L52">原文 · 第52行</a>　<a href="../../../../records/main/P10/characters/protagonists.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E8%A7%92%E8%89%B2/C01/IMG-018.md">资产卡 MD</a></p><p>用途　媚儿的山行四格身份母版</p><p>限制　仅作来源，禁止直接投喂</p><p>声明　EP0001、EP0002、EP0003　来源　—</p><p>派生　<a href="#fig-19">图19</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版四格人物身份参考板，全图仅四格横向并排：①面部特写、②正面全身、③严格90度侧面全身、④背面全身。
+背景固定为纯白无缝背景（#FFFFFF），采用柔和、均匀的中性棚拍照明；不继承参考图或风格卡中的其他背景颜色及剧情光效。
+真人写实人像，骨相清楚，眼白略暖，皮肤有细微起伏，保持自然年龄感，服装固有色清楚，发丝根部有疏密，织物折面柔和，皮肤与衣料之间反光有别，保留本色。
+同一名北宋十六岁少女，身形轻巧，肩窄微斜，手脚比例自然，近七头身，短鹅蛋脸，颊部略圆，下颌柔和，平直短眉右尾稍高，杏眼黑褐虹膜，眼尾平，鼻梁清秀鼻尖略翘，上唇弓清楚，唇色淡红，额头及腕部完好，乌黑直发中分，耳后两束小髻由灰青窄布带扎牢，右鬓留一绺短发，发尾微毛，浅杏交领短衫，外着灰青窄袖短褙子，米白窄缘，浅褐细褶长裙，裙角右前留两处暗色湿泥，白布袜、青灰软底布鞋；人耳常态，不戴首饰。
+①头部近景，清楚表现五官与皮肤质感；②③④为同一自然站姿的三个观察方向，头顶至鞋底完整入画，头型发型颈肩完整，正侧面不刻画清晰五官，背面自然不见脸。三个全身格尺度一致、头顶及鞋底基准对齐，充分利用纵向空间，不裁头裁鞋；弱化五官细节通过自然景别与简化表现实现，不遮挡、抹除头部或制造无脸怪异效果。
+不增加独立主图、第五格、其他人物、独立道具或剧情背景，不出现像素块、遮挡条、文字、编号、水印或UI。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>支撑 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>指定 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>指定 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>指定 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>指定 · EP0002 / SC002002　场首 <a href="../EP0002/index.html#shot-SC002002-SH0001">SC002002-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>支撑 · EP0002 / SC002002　场首 <a href="../EP0002/index.html#shot-SC002002-SH0001">SC002002-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>指定 · EP0002 / SC002003　场首 <a href="../EP0002/index.html#shot-SC002003-SH0001">SC002003-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>支撑 · EP0002 / SC002003　场首 <a href="../EP0002/index.html#shot-SC002003-SH0001">SC002003-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>指定 · EP0002 / SC002004　场首 <a href="../EP0002/index.html#shot-SC002004-SH0001">SC002004-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>支撑 · EP0002 / SC002004　场首 <a href="../EP0002/index.html#shot-SC002004-SH0001">SC002004-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>指定 · EP0003 / SC003001　场首 <a href="../EP0003/index.html#shot-SC003001-SH0001">SC003001-SH0001</a>　<a href="../EP0003/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>支撑 · EP0003 / SC003001　场首 <a href="../EP0003/index.html#shot-SC003001-SH0001">SC003001-SH0001</a>　<a href="../EP0003/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>指定 · EP0003 / SC003002　场首 <a href="../EP0003/index.html#shot-SC003002-SH0001">SC003002-SH0001</a>　<a href="../EP0003/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>支撑 · EP0003 / SC003002　场首 <a href="../EP0003/index.html#shot-SC003002-SH0001">SC003002-SH0001</a>　<a href="../EP0003/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>指定 · EP0003 / SC003004　场首 <a href="../EP0003/index.html#shot-SC003004-SH0001">SC003004-SH0001</a>　<a href="../EP0003/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p><p>支撑 · EP0003 / SC003004　场首 <a href="../EP0003/index.html#shot-SC003004-SH0001">SC003004-SH0001</a>　<a href="../EP0003/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-18">本集接线</a></p></article><article tabindex="-1" id="fig-19" hidden><h2>图19｜媚儿｜眉眼与手部八格</h2><small>角色 · IMG-019 · C01 · 版本 2</small><p><a href="../../../../P10-assets/main/characters/protagonists.md#L67">原文 · 第67行</a>　<a href="../../../../records/main/P10/characters/protagonists.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E8%A7%92%E8%89%B2/C01/IMG-019.md">资产卡 MD</a></p><p>用途　继承骨相、年龄、发型和衣装，不继承表情、姿势与旧排版</p><p>限制　仅作来源，禁止直接投喂</p><p>声明　EP0001、EP0002、EP0003　来源　<a href="#fig-18">图18</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张3:2横版八格人物造型与细节参考板。全图仅八格，左侧约58%宽度为三个并排完整全身视图，右侧约42%宽度为五个局部特写。
+全图固定纯白无缝背景（#FFFFFF），采用统一、均匀的中性棚拍照明；背景和光线不继承参考图或风格卡中的其他设置。
+重点看右鬓短发根部、灰青发带结与短眉右尾。手指自然微曲，小指指甲修短，指节纤细，手腕干净无伤。领口米白窄缘压住灰青细麻，纤维在折角处分明。
+保持所附人物的身份特征与体态。左侧①正面全身、②严格90度侧面全身、③背面全身；头顶至鞋底完整入画，三个视图之间变化一致。
+右侧固定排布五个局部特写：④前襟以上正面清晰面部特写，⑤发型轮廓与发质细节，⑥眼眸与眉眼微距，⑦双手与指节细节，⑧领口、配饰及衣料肌理细节。五格分别呈现对应部位，均来自同一人物及本次造型。三个全身视图尺度一致、头顶及鞋底基准对齐，局部特写不替换任何全身格。
+仅呈现人物及身上穿戴配饰，不手持或陈列独立道具，不出现其他人物、剧情背景、额外格子、重复全身视图、裁头裁鞋、文字、编号、水印或UI。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-19">本集接线</a></p><p>指定 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-19">本集接线</a></p><p>指定 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-19">本集接线</a></p><p>指定 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-19">本集接线</a></p><p>指定 · EP0002 / SC002002　场首 <a href="../EP0002/index.html#shot-SC002002-SH0001">SC002002-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-19">本集接线</a></p><p>指定 · EP0002 / SC002003　场首 <a href="../EP0002/index.html#shot-SC002003-SH0001">SC002003-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-19">本集接线</a></p><p>指定 · EP0002 / SC002004　场首 <a href="../EP0002/index.html#shot-SC002004-SH0001">SC002004-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-19">本集接线</a></p><p>指定 · EP0003 / SC003001　场首 <a href="../EP0003/index.html#shot-SC003001-SH0001">SC003001-SH0001</a>　<a href="../EP0003/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-19">本集接线</a></p><p>指定 · EP0003 / SC003002　场首 <a href="../EP0003/index.html#shot-SC003002-SH0001">SC003002-SH0001</a>　<a href="../EP0003/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-19">本集接线</a></p><p>指定 · EP0003 / SC003004　场首 <a href="../EP0003/index.html#shot-SC003004-SH0001">SC003004-SH0001</a>　<a href="../EP0003/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-19">本集接线</a></p></article><article tabindex="-1" id="fig-23" hidden><h2>图23｜力士甲｜唐甲四格身份母版</h2><small>角色 · IMG-023 · C05 · 版本 2</small><p><a href="../../../../P10-assets/main/characters/episodic-characters.md#L20">原文 · 第20行</a>　<a href="../../../../records/main/P10/characters/episodic-characters.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E8%A7%92%E8%89%B2/C05/IMG-023.md">资产卡 MD</a></p><p>用途　力士甲的唐甲四格身份母版</p><p>限制　仅作来源，禁止直接投喂</p><p>声明　EP0001　来源　—</p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版四格人物身份参考板，全图仅四格横向并排：①面部特写、②正面全身、③严格90度侧面全身、④背面全身。
+背景固定为纯白无缝背景（#FFFFFF），采用柔和、均匀的中性棚拍照明；不继承参考图或风格卡中的其他背景颜色及剧情光效。
+真人写实人像，骨相清楚，眼白略暖，皮肤有细微起伏，保持自然年龄感，服装固有色清楚，发丝根部有疏密，织物折面柔和，皮肤与衣料之间反光有别，保留本色。
+同一名成年男性力士，身材高大，斜方肌发达，长臂，肩背厚，约七头半身，长窄脸，额高，浓眉上挑，眼窝深，鹰钩鼻，唇线平直，下颌棱角鲜明，颏下短硬须，黑发紧束入低沿铁胄，高起的纵脊两端收细，颊边系带贴紧，唐制暗赭窄袖袍外覆黑铁札甲，横排圆角甲叶以褐绳穿联，肩吞叠片，腰带下两片护裙，深灰绑腿、黑革短靴，边角有细小擦亮处，无兵器。
+①头部近景，清楚表现五官与皮肤质感；②③④为同一自然站姿的三个观察方向，头顶至鞋底完整入画，头型发型颈肩完整，正侧面不刻画清晰五官，背面自然不见脸。三个全身格尺度一致、头顶及鞋底基准对齐，充分利用纵向空间，不裁头裁鞋；弱化五官细节通过自然景别与简化表现实现，不遮挡、抹除头部或制造无脸怪异效果。
+不增加独立主图、第五格、其他人物、独立道具或剧情背景，不出现像素块、遮挡条、文字、编号、水印或UI。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-23">本集接线</a></p></article><article tabindex="-1" id="fig-24" hidden><h2>图24｜力士乙｜唐甲四格身份母版</h2><small>角色 · IMG-024 · C06 · 版本 2</small><p><a href="../../../../P10-assets/main/characters/episodic-characters.md#L37">原文 · 第37行</a>　<a href="../../../../records/main/P10/characters/episodic-characters.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E8%A7%92%E8%89%B2/C06/IMG-024.md">资产卡 MD</a></p><p>用途　力士乙的唐甲四格身份母版</p><p>限制　仅作来源，禁止直接投喂</p><p>声明　EP0001　来源　—</p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版四格人物身份参考板，全图仅四格横向并排：①面部特写、②正面全身、③严格90度侧面全身、④背面全身。
+背景固定为纯白无缝背景（#FFFFFF），采用柔和、均匀的中性棚拍照明；不继承参考图或风格卡中的其他背景颜色及剧情光效。
+真人写实人像，骨相清楚，眼白略暖，皮肤有细微起伏，保持自然年龄感，服装固有色清楚，发丝根部有疏密，织物折面柔和，皮肤与衣料之间反光有别，保留本色。
+同一名成年男性力士，身形敦实，肩宽腿短，重心偏低，约六头半身，脸宽而下颌圆，平浓眉，眼距稍宽，圆眼单睑，鼻梁低直，宽鼻头，厚下唇，鬓须沿下颌连成短弧，黑发紧束入低沿铁胄，纵脊收细，系带压在耳下鬓须外侧，唐制暗赭窄袖袍外覆黑铁札甲，横排圆角甲叶以褐绳穿联，肩吞叠片，腰带下两片护裙，深灰绑腿、黑革短靴，边角有细小擦亮处，无兵器。
+①头部近景，清楚表现五官与皮肤质感；②③④为同一自然站姿的三个观察方向，头顶至鞋底完整入画，头型发型颈肩完整，正侧面不刻画清晰五官，背面自然不见脸。三个全身格尺度一致、头顶及鞋底基准对齐，充分利用纵向空间，不裁头裁鞋；弱化五官细节通过自然景别与简化表现实现，不遮挡、抹除头部或制造无脸怪异效果。
+不增加独立主图、第五格、其他人物、独立道具或剧情背景，不出现像素块、遮挡条、文字、编号、水印或UI。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-24">本集接线</a></p></article><article tabindex="-1" id="fig-25" hidden><h2>图25｜侍女｜唐宫四格身份母版</h2><small>角色 · IMG-025 · C07 · 版本 2</small><p><a href="../../../../P10-assets/main/characters/episodic-characters.md#L54">原文 · 第54行</a>　<a href="../../../../records/main/P10/characters/episodic-characters.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E8%A7%92%E8%89%B2/C07/IMG-025.md">资产卡 MD</a></p><p>用途　侍女的唐宫四格身份母版</p><p>限制　仅作来源，禁止直接投喂</p><p>声明　EP0001　来源　—</p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版四格人物身份参考板，全图仅四格横向并排：①面部特写、②正面全身、③严格90度侧面全身、④背面全身。
+背景固定为纯白无缝背景（#FFFFFF），采用柔和、均匀的中性棚拍照明；不继承参考图或风格卡中的其他背景颜色及剧情光效。
+真人写实人像，骨相清楚，眼白略暖，皮肤有细微起伏，保持自然年龄感，服装固有色清楚，发丝根部有疏密，织物折面柔和，皮肤与衣料之间反光有别，保留本色。
+同一名唐代青年女侍，身量中等，窄肩直背，约七头身，细长瓜子脸，颧部平顺，弧眉细而长，眼尾微垂，鼻背低直，嘴小，下唇略厚，唇色浅朱，乌发向后梳净，头顶偏前一束高环髻，左侧小银梳平贴髻根，浅赭短襦、黛绿齐胸长裙、淡灰披帛绕过双臂，裙带垂直，细绢柔光，素白袜、深绿绣边履，双手空置。
+①头部近景，清楚表现五官与皮肤质感；②③④为同一自然站姿的三个观察方向，头顶至鞋底完整入画，头型发型颈肩完整，正侧面不刻画清晰五官，背面自然不见脸。三个全身格尺度一致、头顶及鞋底基准对齐，充分利用纵向空间，不裁头裁鞋；弱化五官细节通过自然景别与简化表现实现，不遮挡、抹除头部或制造无脸怪异效果。
+不增加独立主图、第五格、其他人物、独立道具或剧情背景，不出现像素块、遮挡条、文字、编号、水印或UI。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-25">本集接线</a></p></article><article tabindex="-1" id="fig-26" hidden><h2>图26｜蓝布包袱｜束紧单件</h2><small>道具 · IMG-026 · P01 · 版本 2</small><p><a href="../../../../P10-assets/main/props.md#L20">原文 · 第20行</a>　<a href="../../../../records/main/P10/props.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E9%81%93%E5%85%B7/IMG-026.md">资产卡 MD</a></p><p>用途　蓝布包袱的束紧单件</p><p>限制　仅限登记用途，不授权其他状态或实际挂载</p><p>声明　EP0001、EP0002、EP0003　来源　—</p><p>派生　<a href="#fig-43">图43</a>、<a href="#fig-44">图44</a>、<a href="#fig-45">图45</a>、<a href="#fig-46">图46</a>、<a href="#fig-47">图47</a>、<a href="#fig-50">图50</a>、<a href="#fig-51">图51</a>、<a href="#fig-52">图52</a>、<a href="../../index.html#fig-54">图54</a>、<a href="../../index.html#fig-55">图55</a>、<a href="../../index.html#fig-56">图56</a>、<a href="../../index.html#fig-57">图57</a>、<a href="../../index.html#fig-58">图58</a>、<a href="../../index.html#fig-59">图59</a>、<a href="../../index.html#fig-62">图62</a>、<a href="../../index.html#fig-63">图63</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅单体道具设定图，不分格。
+写实器物摄影，比例可信，高光保留纹理，轮廓与背景清楚分离。
+唯一一件北宋旅途用的蓝布包袱，内含干粮，外形略扁，能以两臂抱在胸前，宽约高的一倍半，方布四角内叠，上方一对斜角打成平结，左尾短、右尾长，底部略鼓，右下角压出方形硬边，褪靛蓝粗麻，斜拉纹由结向四角发散，右长尾一道淡色手缝边，当前为闭合完好，底部略沾干土，无肩带，不露食物。
+背景选用浅灰无缝台面与同色背景。
+纯净无接缝中性背景，柔和均匀中性照明，固有色、结构与材质清晰可辨。
+采用从正前方略高处轻微俯视。
+完整居中展示该物体，边缘不裁切，保留自然接触阴影或合理独立展示方式。
+仅此一件物体，不出现其他道具、人物、人手、肢体、剪影、倒影中的人、手持展示、额外视角、拼格、水印或UI。
+不加题签、尺寸线、解说文字或图标。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001001 / SC001001-SH0001 / SC001001-SH0001-A　<a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001001 / SC001001-SH0009 / SC001001-SH0009-A　<a href="#shot-SC001001-SH0009">SC001001-SH0009</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>指定 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0001 / SC001002-SH0001-A　<a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0008 / SC001002-SH0008-A　<a href="#shot-SC001002-SH0008">SC001002-SH0008</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0010 / SC001002-SH0010-A　<a href="#shot-SC001002-SH0010">SC001002-SH0010</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>指定 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0001 / SC001004-SH0001-A　<a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0004 / SC001004-SH0004-A　<a href="#shot-SC001004-SH0004">SC001004-SH0004</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0006 / SC001004-SH0006-A　<a href="#shot-SC001004-SH0006">SC001004-SH0006</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>指定 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0003 / SC002001-SH0003-A　<a href="../EP0002/index.html#shot-SC002001-SH0003">SC002001-SH0003</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0005 / SC002001-SH0005-A　<a href="../EP0002/index.html#shot-SC002001-SH0005">SC002001-SH0005</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>指定 · EP0002 / SC002002　场首 <a href="../EP0002/index.html#shot-SC002002-SH0001">SC002002-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0002 / SC002002　场首 <a href="../EP0002/index.html#shot-SC002002-SH0001">SC002002-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0002 / SC002002　场首 <a href="../EP0002/index.html#shot-SC002002-SH0001">SC002002-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0002 / SC002002 / SC002002-SH0001 / SC002002-SH0001-A　<a href="../EP0002/index.html#shot-SC002002-SH0001">SC002002-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0002 / SC002002 / SC002002-SH0007 / SC002002-SH0007-A　<a href="../EP0002/index.html#shot-SC002002-SH0007">SC002002-SH0007</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>指定 · EP0002 / SC002003　场首 <a href="../EP0002/index.html#shot-SC002003-SH0001">SC002003-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0002 / SC002003　场首 <a href="../EP0002/index.html#shot-SC002003-SH0001">SC002003-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0002 / SC002003 / SC002003-SH0001 / SC002003-SH0001-A　<a href="../EP0002/index.html#shot-SC002003-SH0001">SC002003-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>指定 · EP0002 / SC002004　场首 <a href="../EP0002/index.html#shot-SC002004-SH0001">SC002004-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0002 / SC002004　场首 <a href="../EP0002/index.html#shot-SC002004-SH0001">SC002004-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0002 / SC002004 / SC002004-SH0001 / SC002004-SH0001-A　<a href="../EP0002/index.html#shot-SC002004-SH0001">SC002004-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>指定 · EP0003 / SC003001　场首 <a href="../EP0003/index.html#shot-SC003001-SH0001">SC003001-SH0001</a>　<a href="../EP0003/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0003 / SC003001　场首 <a href="../EP0003/index.html#shot-SC003001-SH0001">SC003001-SH0001</a>　<a href="../EP0003/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0003 / SC003001　场首 <a href="../EP0003/index.html#shot-SC003001-SH0001">SC003001-SH0001</a>　<a href="../EP0003/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0003 / SC003001 / SC003001-SH0001 / SC003001-SH0001-A　<a href="../EP0003/index.html#shot-SC003001-SH0001">SC003001-SH0001</a>　<a href="../EP0003/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p><p>支撑 · EP0003 / SC003001 / SC003001-SH0003 / SC003001-SH0003-A　<a href="../EP0003/index.html#shot-SC003001-SH0003">SC003001-SH0003</a>　<a href="../EP0003/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-26">本集接线</a></p></article><article tabindex="-1" id="fig-27" hidden><h2>图27｜侍女手灯｜提灯点亮</h2><small>道具 · IMG-027 · P02 · 版本 2</small><p><a href="../../../../P10-assets/main/props.md#L40">原文 · 第40行</a>　<a href="../../../../records/main/P10/props.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E9%81%93%E5%85%B7/IMG-027.md">资产卡 MD</a></p><p>用途　侍女手灯的提灯点亮</p><p>限制　仅限登记用途，不授权其他状态或实际挂载</p><p>声明　EP0001　来源　—</p><p>派生　<a href="#fig-48">图48</a>、<a href="#fig-49">图49</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅单体道具设定图，不分格。
+写实器物摄影，比例可信，高光保留纹理，轮廓与背景清楚分离。
+唯一一件唐代宫内手提紫纱灯，直立展示，灯身高约两掌，提梁弧高约半个灯身，八棱竹篾框，上小下宽，顶环连半圆提梁，底部窄木座托灯芯，紫纱绷紧，棱线深褐，薄纱经纬透出细小暖芯，当前为灯纱完好，中央微亮，光收在纱内，背景维持中性。
+背景选用浅灰无缝台面与同色背景。
+纯净无接缝中性背景，柔和均匀中性照明，固有色、结构与材质清晰可辨。
+采用从正前方略高处轻微俯视。
+完整居中展示该物体，边缘不裁切，保留自然接触阴影或合理独立展示方式。
+仅此一件物体，不出现其他道具、人物、人手、肢体、剪影、倒影中的人、手持展示、额外视角、拼格、水印或UI。
+不加题签、尺寸线、解说文字或图标。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-27">本集接线</a></p><p>支撑 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-27">本集接线</a></p><p>支撑 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-27">本集接线</a></p><p>支撑 · EP0001 / SC001003 / SC001003-SH0001 / SC001003-SH0001-A　<a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-27">本集接线</a></p><p>支撑 · EP0001 / SC001003 / SC001003-SH0004 / SC001003-SH0004-A　<a href="#shot-SC001003-SH0004">SC001003-SH0004</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-27">本集接线</a></p></article><article tabindex="-1" id="fig-37" hidden><h2>图37｜黑风｜夜风遮蔽瞬间</h2><small>静态特效 · IMG-037 · V01 · 版本 2</small><p><a href="../../../../P10-assets/main/static-vfx.md#L20">原文 · 第20行</a>　<a href="../../../../records/main/P10/static-vfx.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E9%9D%99%E6%80%81%E7%89%B9%E6%95%88/IMG-037.md">资产卡 MD</a></p><p>用途　黑风的夜风遮蔽瞬间</p><p>限制　仅限登记用途，不授权其他状态或实际挂载</p><p>声明　EP0001　来源　—</p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">16:9 横幅，真人实景静态特效参考。夜间山道的局部，画面下缘只留一条灰褐土面和右侧粗树根。贴地的细砂与碎叶在树根西侧形成一束倾斜的炭灰风带，底缘密实，顶端散成两股薄而不规则的纤维状尘层。最浓处遮掉远处半截路面，边缘可透见碎石，近处两片弯曲的枯叶轮廓锐利。东南侧微弱月光只擦亮叶缘和粗砂颗粒，背光侧细尘几乎融入夜色，地面投影松散。风本身不发光，无人物、兽形、火焰、符文、闪电、光圈、文字、分格或水印。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-37">本集接线</a></p><p>指定 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-37">本集接线</a></p></article><article tabindex="-1" id="fig-38" hidden><h2>图38｜永兴山道｜几何空场</h2><small>空镜 · IMG-038 · L01 · 版本 3</small><p><a href="../../../../P10-assets/main/white-blocks.md#L24">原文 · 第24行</a>　<a href="../../../../records/main/P10/white-blocks.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E7%A9%BA%E9%95%9C/IMG-038.md">资产卡 MD</a></p><p>用途　继承外轮廓、层级与通道尺度，排除实景光、颜色与纹理、核对背向遮挡、固定物位置和边界，排除实景光、颜色与纹理</p><p>限制　仅作来源，禁止直接投喂</p><p>声明　EP0001　来源　<a href="#fig-1">图1</a>、<a href="#fig-2">图2</a></p><p>派生　<a href="#fig-43">图43</a>、<a href="#fig-44">图44</a>、<a href="#fig-45">图45</a>、<a href="#fig-46">图46</a>、<a href="#fig-47">图47</a>、<a href="#fig-50">图50</a>、<a href="#fig-51">图51</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅建筑空间白模参考图。采用约45度斜俯视正交轴测、平行投影，不使用广角透视畸变。
+保持所附空间几何拓扑，按指定范围剖切，保留真实边界及必要门洞，不继承真实材质及摄影透视。
+建筑、家具及道具统一为无纹理哑光浅灰白模型，纯白无缝背景，均匀中性光，结构和遮挡清楚。
+仅一个空间，无人偶、人物、动物、额外物件、文字、箭头、水印或分格。
+仅提取体块与高差，去掉颜色、实景纹理和戏剧阴影。
+北端置于画面远侧。南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟。坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西。
+从西南上方观察，保留坡折、树干、可穿行树下净空和沟底，不剖地形。</pre><h3>场镜反查</h3><p>支撑 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-38">本集接线</a></p><p>支撑 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-38">本集接线</a></p><p>支撑 · EP0001 / SC001001 / SC001001-SH0001 / SC001001-SH0001-A　<a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-38">本集接线</a></p><p>支撑 · EP0001 / SC001001 / SC001001-SH0009 / SC001001-SH0009-A　<a href="#shot-SC001001-SH0009">SC001001-SH0009</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-38">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-38">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-38">本集接线</a></p><p>支撑 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-38">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0001 / SC001002-SH0001-A　<a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-38">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0008 / SC001002-SH0008-A　<a href="#shot-SC001002-SH0008">SC001002-SH0008</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-38">本集接线</a></p><p>支撑 · EP0001 / SC001002 / SC001002-SH0010 / SC001002-SH0010-A　<a href="#shot-SC001002-SH0010">SC001002-SH0010</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-38">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-38">本集接线</a></p><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-38">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0001 / SC001004-SH0001-A　<a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-38">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0004 / SC001004-SH0004-A　<a href="#shot-SC001004-SH0004">SC001004-SH0004</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-38">本集接线</a></p></article><article tabindex="-1" id="fig-39" hidden><h2>图39｜幽宫门前｜几何空场</h2><small>空镜 · IMG-039 · L02 · 版本 3</small><p><a href="../../../../P10-assets/main/white-blocks.md#L44">原文 · 第44行</a>　<a href="../../../../records/main/P10/white-blocks.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E7%A9%BA%E9%95%9C/IMG-039.md">资产卡 MD</a></p><p>用途　继承外轮廓、层级与通道尺度，排除实景光、颜色与纹理、核对背向遮挡、固定物位置和边界，排除实景光、颜色与纹理</p><p>限制　仅作来源，禁止直接投喂</p><p>声明　EP0001　来源　<a href="#fig-4">图4</a>、<a href="#fig-5">图5</a></p><p>派生　<a href="#fig-48">图48</a>、<a href="#fig-49">图49</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅建筑空间白模参考图。采用约45度斜俯视正交轴测、平行投影，不使用广角透视畸变。
+保持所附空间几何拓扑，按指定范围剖切，保留真实边界及必要门洞，不继承真实材质及摄影透视。
+建筑、家具及道具统一为无纹理哑光浅灰白模型，纯白无缝背景，均匀中性光，结构和遮挡清楚。
+仅一个空间，无人偶、人物、动物、额外物件、文字、箭头、水印或分格。
+仅提取体块与高差，去掉颜色、实景纹理和戏剧阴影。
+北端置于画面远侧。南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙。阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路。
+从西南上方看，保留坊梁、台阶与门槛，去除挡视线的悬枝，不切开殿门。</pre><h3>场镜反查</h3><p>支撑 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-39">本集接线</a></p><p>支撑 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-39">本集接线</a></p><p>支撑 · EP0001 / SC001003 / SC001003-SH0001 / SC001003-SH0001-A　<a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-39">本集接线</a></p><p>支撑 · EP0001 / SC001003 / SC001003-SH0004 / SC001003-SH0004-A　<a href="#shot-SC001003-SH0004">SC001003-SH0004</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-39">本集接线</a></p></article><article tabindex="-1" id="fig-40" hidden><h2>图40｜淑景园外景｜几何空场</h2><small>空镜 · IMG-040 · L03 · 版本 3</small><p><a href="../../../../P10-assets/main/white-blocks.md#L64">原文 · 第64行</a>　<a href="../../../../records/main/P10/white-blocks.json">机器记录</a>　<a href="../../%E8%B5%84%E4%BA%A7%E5%8D%A1/%E7%A9%BA%E9%95%9C/IMG-040.md">资产卡 MD</a></p><p>用途　继承外轮廓、层级与通道尺度，排除实景光、颜色与纹理、核对背向遮挡、固定物位置和边界，排除实景光、颜色与纹理</p><p>限制　仅作来源，禁止直接投喂</p><p>声明　EP0001、EP0002、EP0003　来源　<a href="#fig-6">图6</a>、<a href="#fig-7">图7</a></p><p>派生　<a href="#fig-52">图52</a>、<a href="../../index.html#fig-53">图53</a>、<a href="../../index.html#fig-54">图54</a>、<a href="../../index.html#fig-55">图55</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅建筑空间白模参考图。采用约45度斜俯视正交轴测、平行投影，不使用广角透视畸变。
+保持所附空间几何拓扑，按指定范围剖切，保留真实边界及必要门洞，不继承真实材质及摄影透视。
+建筑、家具及道具统一为无纹理哑光浅灰白模型，纯白无缝背景，均匀中性光，结构和遮挡清楚。
+仅一个空间，无人偶、人物、动物、额外物件、文字、箭头、水印或分格。
+仅提取体块与高差，去掉颜色、实景纹理和戏剧阴影。
+北端置于画面远侧。庭院南北长，南墙正中园门，北侧书房与后房相邻，西为书房南门，东为后房南门。西南一座小亭，东侧一丛假山，中央草地东缘有一块扁平卧石，北廊连通两扇房门，后房门至园门留直视空隙。
+从东南上方观察，保留屋檐、卧石和通道，假山不透明。</pre><h3>场镜反查</h3><p>支撑 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-40">本集接线</a></p><p>支撑 · EP0001 / SC001004 / SC001004-SH0006 / SC001004-SH0006-A　<a href="#shot-SC001004-SH0006">SC001004-SH0006</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-40">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-40">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-40">本集接线</a></p><p>支撑 · EP0002 / SC002001　场首 <a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-40">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0001 / SC002001-SH0001-A　<a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-40">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0003 / SC002001-SH0003-A　<a href="../EP0002/index.html#shot-SC002001-SH0003">SC002001-SH0003</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-40">本集接线</a></p><p>支撑 · EP0002 / SC002001 / SC002001-SH0005 / SC002001-SH0005-A　<a href="../EP0002/index.html#shot-SC002001-SH0005">SC002001-SH0005</a>　<a href="../EP0002/01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-40">本集接线</a></p></article><article tabindex="-1" id="fig-43" hidden><h2>图43｜永兴山道｜回望</h2><small>站位 · IMG-043 · L01 · 版本 3</small><p><a href="../../../../P10-assets/main/white-blocks.md#L122">原文 · 第122行</a>　<a href="../../../../records/main/P10/white-blocks.json">机器记录</a>　<a href="%E8%B5%84%E4%BA%A7%E5%8D%A1/%E7%AB%99%E4%BD%8D/IMG-043.md">资产卡 MD</a></p><p>用途　只继承结构和通道，排除旧人位、只核尺度与朝向，排除实景材质、只取蓝布包袱的轮廓和体量，排除颜色与材质</p><p>限制　只控入口位置、朝向与遮挡，不控材质、终态与运动</p><p>声明　EP0001　来源　<a href="#fig-38">图38</a>、<a href="#fig-1">图1</a>、<a href="#fig-26">图26</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅正交轴测空间站位示意图，约45度斜俯视、平行投影。
+保持所附空间几何拓扑，不继承真实材质及摄影透视。按指定总人数、逐人唯一颜色、位置、姿态、身体与头部朝向及关键道具落点表现简化无五官人偶。
+建筑、家具及道具统一为无纹理哑光浅灰白模型，纯白无缝背景，均匀中性光，结构和遮挡清楚。
+每名角色仅一个人偶，不在旧位置保留复制体。不呈现真实演员面貌或服装纹理，不增加其他人偶、文字、箭头、分格、水印。
+在原几何空场仅增加本刻人偶和道具。
+南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟。坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西。
+总人数2人。
+黄色圣姑在平台南缘直立，身体向北，头眼朝叶尖。蓝色媚儿在南弯上方跛行，身体向北，头眼朝母背。
+蓝布包袱在媚儿双手胸前。
+仅剖去挡住人偶的近侧墙或树冠，保留门槛、落脚面和承重点。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-43">本集接线</a></p><p>指定 · EP0001 / SC001001 / SC001001-SH0001 / SC001001-SH0001-A　<a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-43">本集接线</a></p></article><article tabindex="-1" id="fig-44" hidden><h2>图44｜永兴山道｜等勾</h2><small>站位 · IMG-044 · L01 · 版本 3</small><p><a href="../../../../P10-assets/main/white-blocks.md#L141">原文 · 第141行</a>　<a href="../../../../records/main/P10/white-blocks.json">机器记录</a>　<a href="%E8%B5%84%E4%BA%A7%E5%8D%A1/%E7%AB%99%E4%BD%8D/IMG-044.md">资产卡 MD</a></p><p>用途　只继承结构和通道，排除旧人位、只核尺度与朝向，排除实景材质、只取蓝布包袱的轮廓和体量，排除颜色与材质</p><p>限制　只控入口位置、朝向与遮挡，不控材质、终态与运动</p><p>声明　EP0001　来源　<a href="#fig-38">图38</a>、<a href="#fig-1">图1</a>、<a href="#fig-26">图26</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅正交轴测空间站位示意图，约45度斜俯视、平行投影。
+保持所附空间几何拓扑，不继承真实材质及摄影透视。按指定总人数、逐人唯一颜色、位置、姿态、身体与头部朝向及关键道具落点表现简化无五官人偶。
+建筑、家具及道具统一为无纹理哑光浅灰白模型，纯白无缝背景，均匀中性光，结构和遮挡清楚。
+每名角色仅一个人偶，不在旧位置保留复制体。不呈现真实演员面貌或服装纹理，不增加其他人偶、文字、箭头、分格、水印。
+在原几何空场仅增加本刻人偶和道具。
+南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟。坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西。
+总人数2人。
+黄色圣姑在扁石东侧微俯右手垂，身体向南，头眼朝女儿小指。蓝色媚儿在树根西侧伸右小指，身体向北，头眼朝母右手。
+蓝布包袱在媚儿左臂肋前。
+仅剖去挡住人偶的近侧墙或树冠，保留门槛、落脚面和承重点。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001001　场首 <a href="#shot-SC001001-SH0001">SC001001-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-44">本集接线</a></p><p>指定 · EP0001 / SC001001 / SC001001-SH0009 / SC001001-SH0009-A　<a href="#shot-SC001001-SH0009">SC001001-SH0009</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-44">本集接线</a></p></article><article tabindex="-1" id="fig-45" hidden><h2>图45｜永兴山道｜护身</h2><small>站位 · IMG-045 · L01 · 版本 3</small><p><a href="../../../../P10-assets/main/white-blocks.md#L160">原文 · 第160行</a>　<a href="../../../../records/main/P10/white-blocks.json">机器记录</a>　<a href="%E8%B5%84%E4%BA%A7%E5%8D%A1/%E7%AB%99%E4%BD%8D/IMG-045.md">资产卡 MD</a></p><p>用途　只继承结构和通道，排除旧人位、只核尺度与朝向，排除实景材质、只取蓝布包袱的轮廓和体量，排除颜色与材质</p><p>限制　只控入口位置、朝向与遮挡，不控材质、终态与运动</p><p>声明　EP0001　来源　<a href="#fig-38">图38</a>、<a href="#fig-1">图1</a>、<a href="#fig-26">图26</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅正交轴测空间站位示意图，约45度斜俯视、平行投影。
+保持所附空间几何拓扑，不继承真实材质及摄影透视。按指定总人数、逐人唯一颜色、位置、姿态、身体与头部朝向及关键道具落点表现简化无五官人偶。
+建筑、家具及道具统一为无纹理哑光浅灰白模型，纯白无缝背景，均匀中性光，结构和遮挡清楚。
+每名角色仅一个人偶，不在旧位置保留复制体。不呈现真实演员面貌或服装纹理，不增加其他人偶、文字、箭头、分格、水印。
+在原几何空场仅增加本刻人偶和道具。
+南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟。坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西。
+总人数4人。
+黄色圣姑在树北半步扣女右腕，身体向北，头眼朝来风。蓝色媚儿在树旁屈膝，身体向北，头眼朝母肩。紫色力士甲在北折口内迈步未显，身体向南，头眼朝圣姑。橙色力士乙在北折口西后隐于风，身体向南，头眼朝中路。
+蓝布包袱在媚儿左臂胸前。
+仅剖去挡住人偶的近侧墙或树冠，保留门槛、落脚面和承重点。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-45">本集接线</a></p><p>指定 · EP0001 / SC001002 / SC001002-SH0001 / SC001002-SH0001-A　<a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-45">本集接线</a></p></article><article tabindex="-1" id="fig-46" hidden><h2>图46｜永兴山道｜擦发前</h2><small>站位 · IMG-046 · L01 · 版本 3</small><p><a href="../../../../P10-assets/main/white-blocks.md#L179">原文 · 第179行</a>　<a href="../../../../records/main/P10/white-blocks.json">机器记录</a>　<a href="%E8%B5%84%E4%BA%A7%E5%8D%A1/%E7%AB%99%E4%BD%8D/IMG-046.md">资产卡 MD</a></p><p>用途　只继承结构和通道，排除旧人位、只核尺度与朝向，排除实景材质、只取蓝布包袱的轮廓和体量，排除颜色与材质</p><p>限制　只控入口位置、朝向与遮挡，不控材质、终态与运动</p><p>声明　EP0001　来源　<a href="#fig-38">图38</a>、<a href="#fig-1">图1</a>、<a href="#fig-26">图26</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅正交轴测空间站位示意图，约45度斜俯视、平行投影。
+保持所附空间几何拓扑，不继承真实材质及摄影透视。按指定总人数、逐人唯一颜色、位置、姿态、身体与头部朝向及关键道具落点表现简化无五官人偶。
+建筑、家具及道具统一为无纹理哑光浅灰白模型，纯白无缝背景，均匀中性光，结构和遮挡清楚。
+每名角色仅一个人偶，不在旧位置保留复制体。不呈现真实演员面貌或服装纹理，不增加其他人偶、文字、箭头、分格、水印。
+在原几何空场仅增加本刻人偶和道具。
+南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟。坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西。
+总人数4人。
+紫色力士甲在平台南口伸手将扣臂，身体向南，头眼朝圣姑左臂。橙色力士乙在甲西后压步，身体向南，头眼朝坡中。黄色圣姑在树北站稳右掌翻起，身体向南，头眼朝女颊。蓝色媚儿在树旁右手抓襟，身体向北，头眼朝母眼。
+蓝布包袱在媚儿左臂胸前。
+仅剖去挡住人偶的近侧墙或树冠，保留门槛、落脚面和承重点。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-46">本集接线</a></p><p>指定 · EP0001 / SC001002 / SC001002-SH0008 / SC001002-SH0008-A　<a href="#shot-SC001002-SH0008">SC001002-SH0008</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-46">本集接线</a></p></article><article tabindex="-1" id="fig-47" hidden><h2>图47｜永兴山道｜失衡</h2><small>站位 · IMG-047 · L01 · 版本 3 · 待核</small><p><a href="../../../../P10-assets/main/white-blocks.md#L198">原文 · 第198行</a>　<a href="../../../../records/main/P10/white-blocks.json">机器记录</a>　<a href="%E8%B5%84%E4%BA%A7%E5%8D%A1/%E7%AB%99%E4%BD%8D/IMG-047.md">资产卡 MD</a></p><p>用途　只继承结构和通道，排除旧人位、只核尺度与朝向，排除实景材质、只取蓝布包袱的轮廓和体量，排除颜色与材质</p><p>限制　只控入口位置、朝向与遮挡，不控材质、终态与运动</p><p>声明　EP0001　来源　<a href="#fig-38">图38</a>、<a href="#fig-1">图1</a>、<a href="#fig-26">图26</a></p><p class="warn">待核 · 禁止复制　入口人物、持物或姿态不符，复核动作前态</p><h3>场镜反查</h3><p>指定 · EP0001 / SC001002　场首 <a href="#shot-SC001002-SH0001">SC001002-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-47">本集接线</a></p><p>指定 · EP0001 / SC001002 / SC001002-SH0010 / SC001002-SH0010-A　<a href="#shot-SC001002-SH0010">SC001002-SH0010</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-47">本集接线</a></p></article><article tabindex="-1" id="fig-48" hidden><h2>图48｜幽宫门前｜落阶</h2><small>站位 · IMG-048 · L02 · 版本 3</small><p><a href="../../../../P10-assets/main/white-blocks.md#L217">原文 · 第217行</a>　<a href="../../../../records/main/P10/white-blocks.json">机器记录</a>　<a href="%E8%B5%84%E4%BA%A7%E5%8D%A1/%E7%AB%99%E4%BD%8D/IMG-048.md">资产卡 MD</a></p><p>用途　只继承结构和通道，排除旧人位、只核尺度与朝向，排除实景材质、只取侍女手灯的轮廓和体量，排除颜色与材质</p><p>限制　只控入口位置、朝向与遮挡，不控材质、终态与运动</p><p>声明　EP0001　来源　<a href="#fig-39">图39</a>、<a href="#fig-4">图4</a>、<a href="#fig-27">图27</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅正交轴测空间站位示意图，约45度斜俯视、平行投影。
+保持所附空间几何拓扑，不继承真实材质及摄影透视。按指定总人数、逐人唯一颜色、位置、姿态、身体与头部朝向及关键道具落点表现简化无五官人偶。
+建筑、家具及道具统一为无纹理哑光浅灰白模型，纯白无缝背景，均匀中性光，结构和遮挡清楚。
+每名角色仅一个人偶，不在旧位置保留复制体。不呈现真实演员面貌或服装纹理，不增加其他人偶、文字、箭头、分格、水印。
+在原几何空场仅增加本刻人偶和道具。
+南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙。阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路。
+总人数2人。
+黄色圣姑在第七级偏西踉跄，身体向南，头眼朝双坊。粉色侍女在第五级东沿提灯，身体向西，头眼朝圣姑。
+侍女手灯在侍女右手右膝外。
+仅剖去挡住人偶的近侧墙或树冠，保留门槛、落脚面和承重点。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-48">本集接线</a></p><p>指定 · EP0001 / SC001003 / SC001003-SH0001 / SC001003-SH0001-A　<a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-48">本集接线</a></p></article><article tabindex="-1" id="fig-49" hidden><h2>图49｜幽宫门前｜停指</h2><small>站位 · IMG-049 · L02 · 版本 3</small><p><a href="../../../../P10-assets/main/white-blocks.md#L236">原文 · 第236行</a>　<a href="../../../../records/main/P10/white-blocks.json">机器记录</a>　<a href="%E8%B5%84%E4%BA%A7%E5%8D%A1/%E7%AB%99%E4%BD%8D/IMG-049.md">资产卡 MD</a></p><p>用途　只继承结构和通道，排除旧人位、只核尺度与朝向，排除实景材质、只取侍女手灯的轮廓和体量，排除颜色与材质</p><p>限制　只控入口位置、朝向与遮挡，不控材质、终态与运动</p><p>声明　EP0001　来源　<a href="#fig-39">图39</a>、<a href="#fig-4">图4</a>、<a href="#fig-27">图27</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅正交轴测空间站位示意图，约45度斜俯视、平行投影。
+保持所附空间几何拓扑，不继承真实材质及摄影透视。按指定总人数、逐人唯一颜色、位置、姿态、身体与头部朝向及关键道具落点表现简化无五官人偶。
+建筑、家具及道具统一为无纹理哑光浅灰白模型，纯白无缝背景，均匀中性光，结构和遮挡清楚。
+每名角色仅一个人偶，不在旧位置保留复制体。不呈现真实演员面貌或服装纹理，不增加其他人偶、文字、箭头、分格、水印。
+在原几何空场仅增加本刻人偶和道具。
+南低北高，南端两重牌坊依次向北，北端一段七级阔石阶通往一对半开殿门，东西各一堵院墙。阶沿东西各三盏紫纱座灯，成对置于首、中、末级之外，石阶中轴足容两人错身，两重坊间不设岔路。
+总人数2人。
+黄色圣姑在第六级中线右手探出，身体向南，头眼朝灯罩。粉色侍女在第五级横挡，身体向北，头眼朝圣姑手。
+侍女手灯在侍女右手阶心胸下。
+仅剖去挡住人偶的近侧墙或树冠，保留门槛、落脚面和承重点。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001003　场首 <a href="#shot-SC001003-SH0001">SC001003-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-49">本集接线</a></p><p>指定 · EP0001 / SC001003 / SC001003-SH0004 / SC001003-SH0004-A　<a href="#shot-SC001003-SH0004">SC001003-SH0004</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-49">本集接线</a></p></article><article tabindex="-1" id="fig-50" hidden><h2>图50｜永兴山道｜追风</h2><small>站位 · IMG-050 · L01 · 版本 3</small><p><a href="../../../../P10-assets/main/white-blocks.md#L255">原文 · 第255行</a>　<a href="../../../../records/main/P10/white-blocks.json">机器记录</a>　<a href="%E8%B5%84%E4%BA%A7%E5%8D%A1/%E7%AB%99%E4%BD%8D/IMG-050.md">资产卡 MD</a></p><p>用途　只继承结构和通道，排除旧人位、只核尺度与朝向，排除实景材质、只取蓝布包袱的轮廓和体量，排除颜色与材质</p><p>限制　只控入口位置、朝向与遮挡，不控材质、终态与运动</p><p>声明　EP0001　来源　<a href="#fig-38">图38</a>、<a href="#fig-1">图1</a>、<a href="#fig-26">图26</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅正交轴测空间站位示意图，约45度斜俯视、平行投影。
+保持所附空间几何拓扑，不继承真实材质及摄影透视。按指定总人数、逐人唯一颜色、位置、姿态、身体与头部朝向及关键道具落点表现简化无五官人偶。
+建筑、家具及道具统一为无纹理哑光浅灰白模型，纯白无缝背景，均匀中性光，结构和遮挡清楚。
+每名角色仅一个人偶，不在旧位置保留复制体。不呈现真实演员面貌或服装纹理，不增加其他人偶、文字、箭头、分格、水印。
+在原几何空场仅增加本刻人偶和道具。
+南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟。坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西。
+总人数1人。
+蓝色媚儿在树南两步前倾，身体向北，头眼朝北折口。
+蓝布包袱在媚儿双手胸前。
+仅剖去挡住人偶的近侧墙或树冠，保留门槛、落脚面和承重点。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-50">本集接线</a></p><p>指定 · EP0001 / SC001004 / SC001004-SH0001 / SC001004-SH0001-A　<a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-50">本集接线</a></p></article><article tabindex="-1" id="fig-51" hidden><h2>图51｜永兴山道｜扣树</h2><small>站位 · IMG-051 · L01 · 版本 3</small><p><a href="../../../../P10-assets/main/white-blocks.md#L274">原文 · 第274行</a>　<a href="../../../../records/main/P10/white-blocks.json">机器记录</a>　<a href="%E8%B5%84%E4%BA%A7%E5%8D%A1/%E7%AB%99%E4%BD%8D/IMG-051.md">资产卡 MD</a></p><p>用途　只继承结构和通道，排除旧人位、只核尺度与朝向，排除实景材质、只取蓝布包袱的轮廓和体量，排除颜色与材质</p><p>限制　只控入口位置、朝向与遮挡，不控材质、终态与运动</p><p>声明　EP0001　来源　<a href="#fig-38">图38</a>、<a href="#fig-1">图1</a>、<a href="#fig-26">图26</a></p><div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div><pre tabindex="0">生成一张16:9横版单幅正交轴测空间站位示意图，约45度斜俯视、平行投影。
+保持所附空间几何拓扑，不继承真实材质及摄影透视。按指定总人数、逐人唯一颜色、位置、姿态、身体与头部朝向及关键道具落点表现简化无五官人偶。
+建筑、家具及道具统一为无纹理哑光浅灰白模型，纯白无缝背景，均匀中性光，结构和遮挡清楚。
+每名角色仅一个人偶，不在旧位置保留复制体。不呈现真实演员面貌或服装纹理，不增加其他人偶、文字、箭头、分格、水印。
+在原几何空场仅增加本刻人偶和道具。
+南低北高，南端窄弯向北延伸至缓坡平台，路宽容三人错身，西侧土壁，东侧浅沟。坡中东沿一株分叉老树，根盘入路，西壁下一块扁石与树错开半步，二者之间留通路，北端路折向西。
+总人数1人。
+蓝色媚儿在树西紧贴两手环干，身体向东，头眼朝枝杈。
+蓝布包袱在媚儿胸腹胸与树干间夹紧。
+仅剖去挡住人偶的近侧墙或树冠，保留门槛、落脚面和承重点。</pre><h3>场镜反查</h3><p>指定 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-51">本集接线</a></p><p>指定 · EP0001 / SC001004 / SC001004-SH0004 / SC001004-SH0004-A　<a href="#shot-SC001004-SH0004">SC001004-SH0004</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-51">本集接线</a></p></article><article tabindex="-1" id="fig-52" hidden><h2>图52｜淑景园外景｜落草</h2><small>站位 · IMG-052 · L03 · 版本 3 · 待核</small><p><a href="../../../../P10-assets/main/white-blocks.md#L293">原文 · 第293行</a>　<a href="../../../../records/main/P10/white-blocks.json">机器记录</a>　<a href="%E8%B5%84%E4%BA%A7%E5%8D%A1/%E7%AB%99%E4%BD%8D/IMG-052.md">资产卡 MD</a></p><p>用途　只继承结构和通道，排除旧人位、只核尺度与朝向，排除实景材质、只取蓝布包袱的轮廓和体量，排除颜色与材质</p><p>限制　只控入口位置、朝向与遮挡，不控材质、终态与运动</p><p>声明　EP0001　来源　<a href="#fig-40">图40</a>、<a href="#fig-6">图6</a>、<a href="#fig-26">图26</a></p><p class="warn">待核 · 禁止复制　入口几何不符，复核地标和空间版本</p><h3>场镜反查</h3><p>指定 · EP0001 / SC001004　场首 <a href="#shot-SC001004-SH0001">SC001004-SH0001</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-52">本集接线</a></p><p>指定 · EP0001 / SC001004 / SC001004-SH0006 / SC001004-SH0006-A　<a href="#shot-SC001004-SH0006">SC001004-SH0006</a>　<a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#fig-52">本集接线</a></p></article><article tabindex="-1" id="shot-SC001001-SH0001" hidden><h2>SC001001-SH0001</h2><small>脚跟止切</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L23">原文 · 第23行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001001">本场接线</a></div><p><a href="#fig-1">图1</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-43">图43</a> 场级指定　<a href="#fig-44">图44</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-43">图43</a> 镜头指定</p><pre>## SC001001-SH0001｜镜头 01
+
+时间预算：2200毫秒（估算，集内 00:00.0–00:02.2），相位SC001001-SH0001-A
+
+叙事任务：让观众看清圣姑脚跟先止才回头
+
+摄影：特写 · 65mm · 低机位 · 固定，落在圣姑脚跟先止才回头
+
+构图：叶尖顶住左侧鞋尖，右空出坡线。坡西望东，北左南右
+
+调度：黄色圣姑在平台南缘直立，身体向北，头眼朝叶尖。蓝色媚儿在南弯上方跛行，身体向北，头眼朝母背。蓝布包袱在媚儿双手胸前。 取图43。
+
+表演与动作：叶逆坡滚停，圣姑脚跟先止才回头
+
+光影：落日从西上方擦过湿泥，树影留眼神
+
+声音：叶刮砂
+
+台词：无
+
+剪辑：脚跟止切</pre></article><article tabindex="-1" id="shot-SC001001-SH0002" hidden><h2>SC001001-SH0002</h2><small>肘接力切</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L45">原文 · 第45行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001001">本场接线</a></div><p><a href="#fig-1">图1</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-43">图43</a> 场级指定　<a href="#fig-44">图44</a> 场级指定</p><pre>## SC001001-SH0002｜镜头 02
+
+时间预算：3200毫秒（估算，集内 00:02.2–00:05.4），相位SC001001-SH0002-A
+
+叙事任务：让观众看清圣姑折返扶肘
+
+摄影：全景 · 35mm · 平视 · 横摇，落在圣姑折返扶肘
+
+构图：母左高回望，女右低双臂抱蓝包。坡西望东，北左南右
+
+调度：媚儿右足避重，沿用坡西望东，北左南右。
+
+表演与动作：媚儿右足避重，左脚补近，圣姑折返扶肘
+
+光影：落日从西上方擦过湿泥，树影留眼神
+
+声音：鞋拖地
+
+台词：媚儿：“娘，等等我。”（主重音等等｜VOICE-C01｜镜内220–1239毫秒｜4字，按4.5字/秒加停连估算）
+
+剪辑：肘接力切</pre></article><article tabindex="-1" id="shot-SC001001-SH0003" hidden><h2>SC001001-SH0003</h2><small>切躲开的膝</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L67">原文 · 第67行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001001">本场接线</a></div><p><a href="#fig-1">图1</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-43">图43</a> 场级指定　<a href="#fig-44">图44</a> 场级指定</p><pre>## SC001001-SH0003｜镜头 03
+
+时间预算：4400毫秒（估算，集内 00:05.4–00:09.8），相位SC001001-SH0003-A、SC001001-SH0003-B、SC001001-SH0003-C
+
+叙事任务：让观众看清媚儿把右膝往后藏
+
+摄影：中景 · 50mm · 平视 · 下降，落在媚儿把右膝往后藏
+
+构图：两人合到坡中，包在两腰之间。坡西望东，北左南右
+
+调度：圣姑接稳才掂，沿用坡西望东，北左南右。
+
+表演与动作：圣姑接稳才掂，蹲下拂膝，媚儿把右膝往后藏。分相位 女双手托包，母手刚触底 → 母双手承重，女松指 → 母托包蹲下以一手拂膝
+
+光影：落日从西上方擦过湿泥，树影留眼神
+
+声音：两下拂土
+
+台词：圣姑：“脚不疼了？上来这段路，你歇了三回。”（主重音三回｜VOICE-C02｜镜内220–3592毫秒｜14字，按4.5字/秒加停连估算）
+
+剪辑：切躲开的膝</pre></article><article tabindex="-1" id="shot-SC001001-SH0004" hidden><h2>SC001001-SH0004</h2><small>顺托势</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L89">原文 · 第89行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001001">本场接线</a></div><p><a href="#fig-1">图1</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-43">图43</a> 场级指定　<a href="#fig-44">图44</a> 场级指定</p><pre>## SC001001-SH0004｜镜头 04
+
+时间预算：4500毫秒（估算，集内 00:09.8–00:14.3），相位SC001001-SH0004-A
+
+叙事任务：让观众看清话说完才用力
+
+摄影：近景 · 55mm · 微俯 · 固定，落在话说完才用力
+
+构图：湿裙占底边，女指向母臂中的结。坡西望东，北左南右
+
+调度：媚儿摇头，沿用坡西望东，北左南右。
+
+表演与动作：媚儿摇头，伸手托包底，话说完才用力
+
+光影：落日从西上方擦过湿泥，树影留眼神
+
+声音：布结响
+
+台词：媚儿：“不是脚疼，是这包袱。您非把干粮都塞给我。”（主重音包袱｜VOICE-C01｜镜内220–4258毫秒｜17字，按4.5字/秒加停连估算）
+
+剪辑：顺托势</pre></article><article tabindex="-1" id="shot-SC001001-SH0005" hidden><h2>SC001001-SH0005</h2><small>眼光亮起</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L111">原文 · 第111行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001001">本场接线</a></div><p><a href="#fig-1">图1</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-43">图43</a> 场级指定　<a href="#fig-44">图44</a> 场级指定</p><pre>## SC001001-SH0005｜镜头 05
+
+时间预算：4500毫秒（估算，集内 00:14.3–00:18.8），相位SC001001-SH0005-A
+
+叙事任务：让观众看清女儿两臂收拢抬眼
+
+摄影：中景 · 40mm · 平视 · 上升，落在女儿两臂收拢抬眼
+
+构图：母起身左，包横过中线。坡西望东，北左南右
+
+调度：圣姑交还包，沿用坡西望东，北左南右。
+
+表演与动作：圣姑交还包，指向上坡，女儿两臂收拢抬眼
+
+光影：落日从西上方擦过湿泥，树影留眼神
+
+声音：远风渐轻
+
+台词：圣姑：“前面就是永兴。进完香，回剑门接你哥哥。”（主重音接｜VOICE-C02｜镜内220–4036毫秒｜16字，按4.5字/秒加停连估算）
+
+剪辑：眼光亮起</pre><p><a href="#seam-1">候选接缝 · SC001001-SH0005 → SC001001-SH0006</a></p></article><article tabindex="-1" id="shot-SC001001-SH0006" hidden><h2>SC001001-SH0006</h2><small>留母亲听</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L133">原文 · 第133行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001001">本场接线</a></div><p><a href="#fig-1">图1</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-43">图43</a> 场级指定　<a href="#fig-44">图44</a> 场级指定</p><pre>## SC001001-SH0006｜镜头 06
+
+时间预算：4400毫秒（估算，集内 00:18.8–00:23.2），相位SC001001-SH0006-A
+
+叙事任务：让观众看清说到庙时眉间又紧
+
+摄影：近景 · 75mm · 平视 · 缓推，落在说到庙时眉间又紧
+
+构图：包压低画框，女看左上。坡西望东，北左南右
+
+调度：媚儿下巴离开布结，沿用坡西望东，北左南右。
+
+表演与动作：媚儿下巴离开布结，说到庙时眉间又紧
+
+光影：落日从西上方擦过湿泥，树影留眼神
+
+声音：气息放平
+
+台词：媚儿：“左黜哥哥一个人守着关王庙，我不放心。”（主重音不放心｜VOICE-C01｜镜内220–3906毫秒｜16字，按4.5字/秒加停连估算）
+
+剪辑：留母亲听</pre><p><a href="#seam-1">候选接缝 · SC001001-SH0005 → SC001001-SH0006</a></p></article><article tabindex="-1" id="shot-SC001001-SH0007" hidden><h2>SC001001-SH0007</h2><small>接顶嘴</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L155">原文 · 第155行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001001">本场接线</a></div><p><a href="#fig-1">图1</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-43">图43</a> 场级指定　<a href="#fig-44">图44</a> 场级指定</p><pre>## SC001001-SH0007｜镜头 07
+
+时间预算：3100毫秒（估算，集内 00:23.2–00:26.3），相位SC001001-SH0007-A
+
+叙事任务：让观众看清媚儿偏开半张脸
+
+摄影：中景 · 50mm · 平视 · 固定，落在媚儿偏开半张脸
+
+构图：母亲与女儿视线同高。坡西望东，北左南右
+
+调度：圣姑微俯，沿用坡西望东，北左南右。
+
+表演与动作：圣姑微俯，眼尾先弯，媚儿偏开半张脸
+
+光影：落日从西上方擦过湿泥，树影留眼神
+
+声音：轻鼻息
+
+台词：圣姑：“你才十六，倒先惦记别人。”（主重音十六｜VOICE-C02｜镜内220–2573毫秒｜10字，按4.5字/秒加停连估算）
+
+剪辑：接顶嘴</pre></article><article tabindex="-1" id="shot-SC001001-SH0008" hidden><h2>SC001001-SH0008</h2><small>跟指下移</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L177">原文 · 第177行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001001">本场接线</a></div><p><a href="#fig-1">图1</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-43">图43</a> 场级指定　<a href="#fig-44">图44</a> 场级指定</p><pre>## SC001001-SH0008｜镜头 08
+
+时间预算：4000毫秒（估算，集内 00:26.3–00:30.3），相位SC001001-SH0008-A
+
+叙事任务：让观众看清女左臂夹包腾右手
+
+摄影：近景 · 65mm · 平视 · 横移，落在女左臂夹包腾右手
+
+构图：右脸迎画左伸来的手，散发隔在中间。坡西望东，北左南右
+
+调度：媚儿抿嘴，沿用坡西望东，北左南右。
+
+表演与动作：媚儿抿嘴，圣姑笑出声用右手别发，女左臂夹包腾右手
+
+光影：落日从西上方擦过湿泥，树影留眼神
+
+声音：笑压尾气
+
+台词：媚儿：“您训我的时候，也没人替我说话。”（主重音替我｜VOICE-C01｜镜内220–3239毫秒｜13字，按4.5字/秒加停连估算）
+
+剪辑：跟指下移</pre><p><a href="#seam-2">候选接缝 · SC001001-SH0008 → SC001001-SH0009</a></p></article><article tabindex="-1" id="shot-SC001001-SH0009" hidden><h2>SC001001-SH0009</h2><small>接触后留半拍</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L199">原文 · 第199行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001001">本场接线</a></div><p><a href="#fig-1">图1</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-43">图43</a> 场级指定　<a href="#fig-44">图44</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-44">图44</a> 镜头指定</p><pre>## SC001001-SH0009｜镜头 09
+
+时间预算：3300毫秒（估算，集内 00:30.3–00:33.6），相位SC001001-SH0009-A
+
+叙事任务：让观众看清母亲低头后右小指才勾实
+
+摄影：特写 · 85mm · 平视 · 固定，落在母亲低头后右小指才勾实
+
+构图：小指伸在胸前，母指尚隔一寸。坡西望东，北左南右
+
+调度：黄色圣姑在扁石东侧微俯右手垂，身体向南，头眼朝女儿小指。蓝色媚儿在树根西侧伸右小指，身体向北，头眼朝母右手。蓝布包袱在媚儿左臂肋前。 取图44。
+
+表演与动作：女儿右小指停等，母亲低头后右小指才勾实
+
+光影：落日从西上方擦过湿泥，树影留眼神
+
+声音：风窄下来
+
+台词：媚儿：“（伸出小指）说好了，一个都不能少。”（主重音少｜VOICE-C01｜镜内220–2350毫秒｜9字，按4.5字/秒加停连估算｜伸出小指）
+
+剪辑：接触后留半拍</pre><p><a href="#seam-2">候选接缝 · SC001001-SH0008 → SC001001-SH0009</a></p></article><article tabindex="-1" id="shot-SC001001-SH0010" hidden><h2>SC001001-SH0010</h2><small>笑还挂着切</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L221">原文 · 第221行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001001">本场接线</a></div><p><a href="#fig-1">图1</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-43">图43</a> 场级指定　<a href="#fig-44">图44</a> 场级指定</p><pre>## SC001001-SH0010｜镜头 10
+
+时间预算：2400毫秒（估算，集内 00:33.6–00:36.0），相位SC001001-SH0010-A
+
+叙事任务：让观众看清女儿轻轻回勾
+
+摄影：近景 · 50mm · 平视 · 固定，落在女儿轻轻回勾
+
+构图：勾指虚在下沿，母笑清晰。坡西望东，北左南右
+
+调度：圣姑看着孩子复述，沿用坡西望东，北左南右。
+
+表演与动作：圣姑看着孩子复述，女儿轻轻回勾
+
+光影：落日从西上方擦过湿泥，树影留眼神
+
+声音：风骤停
+
+台词：圣姑：“一个都不能少。”（主重音少｜VOICE-C02｜镜内220–1554毫秒｜6字，按4.5字/秒加停连估算）
+
+剪辑：笑还挂着切</pre></article><article tabindex="-1" id="shot-SC001001-SH0011" hidden><h2>SC001001-SH0011</h2><small>压声后硬切夜色</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L243">原文 · 第243行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001001">本场接线</a></div><p><a href="#fig-1">图1</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-43">图43</a> 场级指定　<a href="#fig-44">图44</a> 场级指定</p><pre>## SC001001-SH0011｜镜头 11
+
+时间预算：3700毫秒（估算，集内 00:36.0–00:39.7），相位SC001001-SH0011-A、SC001001-SH0011-B、SC001001-SH0011-C
+
+叙事任务：让观众看清解勾顺掌滑至女右腕扣紧
+
+摄影：近景 · 65mm · 俯拍 · 拉开，落在解勾顺掌滑至女右腕扣紧
+
+构图：落叶掠过交手处，焦点回到母眼。坡西望东，北左南右
+
+调度：叶齐落，沿用坡西望东，北左南右。
+
+表演与动作：叶齐落，圣姑收笑，解勾顺掌滑至女右腕扣紧。分相位 小指互勾，笑意仍在 → 落叶垂直，母掌沿女手下移 → 母五指扣住女右腕
+
+光影：落日从西上方擦过湿泥，树影留眼神
+
+声音：只剩两口气
+
+台词：圣姑：“（压低声音）别松手。”（主重音松｜VOICE-C02｜镜内1850–2817毫秒｜3字，按4.5字/秒加停连估算｜压低声音）
+
+剪辑：压声后硬切夜色
+
+场出口与衔接：母左女右，母右手扣女右腕，包归女左臂</pre><p><a href="#seam-3">候选接缝 · SC001001-SH0011 → SC001002-SH0001</a></p></article><article tabindex="-1" id="shot-SC001002-SH0001" hidden><h2>SC001002-SH0001</h2><small>切领头</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L23">原文 · 第23行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001002">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-23">图23</a> 场级指定　<a href="#fig-24">图24</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-45">图45</a> 场级指定　<a href="#fig-46">图46</a> 场级指定　<a href="#fig-47">图47</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-45">图45</a> 镜头指定</p><pre>## SC001002-SH0001｜镜头 01
+
+时间预算：2700毫秒（估算，集内 00:39.7–00:42.4），相位SC001002-SH0001-A
+
+叙事任务：让观众看清甲乙并步出风
+
+摄影：全景 · 32mm · 低机位 · 后退，落在甲乙并步出风
+
+构图：母左女右，左上两双靴刚显。坡西守轴，北左南右，升离向左上
+
+调度：黄色圣姑在树北半步扣女右腕，身体向北，头眼朝来风。蓝色媚儿在树旁屈膝，身体向北，头眼朝母肩。紫色力士甲在北折口内迈步未显，身体向南，头眼朝圣姑。橙色力士乙在北折口西后隐于风，身体向南，头眼朝中路。蓝布包袱在媚儿左臂胸前。 取图45。
+
+表演与动作：黑风压眼，圣姑背护女儿退半步，甲乙并步出风
+
+光影：冷天光沿甲片走，风由砂石显形，不盖手
+
+声音：甲叶一碰
+
+台词：无
+
+剪辑：切领头</pre><p><a href="#seam-3">候选接缝 · SC001001-SH0011 → SC001002-SH0001</a></p></article><article tabindex="-1" id="shot-SC001002-SH0002" hidden><h2>SC001002-SH0002</h2><small>等质问</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L45">原文 · 第45行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001002">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-23">图23</a> 场级指定　<a href="#fig-24">图24</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-45">图45</a> 场级指定　<a href="#fig-46">图46</a> 场级指定　<a href="#fig-47">图47</a> 场级指定</p><pre>## SC001002-SH0002｜镜头 02
+
+时间预算：3100毫秒（估算，集内 00:42.4–00:45.5），相位SC001002-SH0002-A
+
+叙事任务：让观众看清乙压住去路
+
+摄影：中景 · 55mm · 平视 · 固定，落在乙压住去路
+
+构图：甲左前乙左后，母肩压右。坡西守轴，北左南右，升离向左上
+
+调度：甲看母亲平声宣令，沿用坡西守轴，北左南右，升离向左上。
+
+表演与动作：甲看母亲平声宣令，乙压住去路
+
+光影：冷天光沿甲片走，风由砂石显形，不盖手
+
+声音：风退到字下
+
+台词：力士甲：“天后有旨，请圣姑相见。”（主重音天后｜VOICE-C05｜镜内220–2350毫秒｜9字，按4.5字/秒加停连估算）
+
+剪辑：等质问</pre></article><article tabindex="-1" id="shot-SC001002-SH0003" hidden><h2>SC001002-SH0003</h2><small>直切答者</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L67">原文 · 第67行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001002">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-23">图23</a> 场级指定　<a href="#fig-24">图24</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-45">图45</a> 场级指定　<a href="#fig-46">图46</a> 场级指定　<a href="#fig-47">图47</a> 场级指定</p><pre>## SC001002-SH0003｜镜头 03
+
+时间预算：1800毫秒（估算，集内 00:45.5–00:47.3），相位SC001002-SH0003-A
+
+叙事任务：让观众看清脚未再退
+
+摄影：近景 · 80mm · 平视 · 固定，落在脚未再退
+
+构图：母脸挡住女眼，望左。坡西守轴，北左南右，升离向左上
+
+调度：圣姑眯眼辨甲，沿用坡西守轴，北左南右，升离向左上。
+
+表演与动作：圣姑眯眼辨甲，脚未再退
+
+光影：冷天光沿甲片走，风由砂石显形，不盖手
+
+声音：吸气短
+
+台词：圣姑：“哪位天后？”（主重音哪位｜VOICE-C02｜镜内220–1109毫秒｜4字，按4.5字/秒加停连估算）
+
+剪辑：直切答者</pre></article><article tabindex="-1" id="shot-SC001002-SH0004" hidden><h2>SC001002-SH0004</h2><small>切震动</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L89">原文 · 第89行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001002">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-23">图23</a> 场级指定　<a href="#fig-24">图24</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-45">图45</a> 场级指定　<a href="#fig-46">图46</a> 场级指定　<a href="#fig-47">图47</a> 场级指定</p><pre>## SC001002-SH0004｜镜头 04
+
+时间预算：2400毫秒（估算，集内 00:47.3–00:49.7），相位SC001002-SH0004-A
+
+叙事任务：让观众看清圣姑肩线一震
+
+摄影：近景 · 70mm · 低机位 · 固定，落在圣姑肩线一震
+
+构图：甲正侧脸对右，乙肩露边。坡西守轴，北左南右，升离向左上
+
+调度：甲念全名不躬身，沿用坡西守轴，北左南右，升离向左上。
+
+表演与动作：甲念全名不躬身，圣姑肩线一震
+
+光影：冷天光沿甲片走，风由砂石显形，不盖手
+
+声音：甲片余响
+
+台词：力士甲：“大唐武则天娘娘。”（主重音武则天｜VOICE-C05｜镜内220–1776毫秒｜7字，按4.5字/秒加停连估算）
+
+剪辑：切震动</pre><p><a href="#seam-4">候选接缝 · SC001002-SH0004 → SC001002-SH0005</a></p></article><article tabindex="-1" id="shot-SC001002-SH0005" hidden><h2>SC001002-SH0005</h2><small>话未尽切乙</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L111">原文 · 第111行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001002">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-23">图23</a> 场级指定　<a href="#fig-24">图24</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-45">图45</a> 场级指定　<a href="#fig-46">图46</a> 场级指定　<a href="#fig-47">图47</a> 场级指定</p><pre>## SC001002-SH0005｜镜头 05
+
+时间预算：5400毫秒（估算，集内 00:49.7–00:55.1），相位SC001002-SH0005-A
+
+叙事任务：让观众看清尾字被截
+
+摄影：中景 · 45mm · 平视 · 横移，落在尾字被截
+
+构图：母右臂往后拢，女藏右后。坡西守轴，北左南右，升离向左上
+
+调度：圣姑先怔再拢，沿用坡西守轴，北左南右，升离向左上。
+
+表演与动作：圣姑先怔再拢，放腕摊掌争取，尾字被截
+
+光影：冷天光沿甲片走，风由砂石显形，不盖手
+
+声音：风碰袖
+
+台词：圣姑：“娘娘召我何事？孩子不能独留山中，容我先安顿她——”（主重音孩子｜VOICE-C02｜镜内220–4925毫秒｜20字，按4.5字/秒加停连估算）
+
+剪辑：话未尽切乙</pre><p><a href="#seam-4">候选接缝 · SC001002-SH0004 → SC001002-SH0005</a></p></article><article tabindex="-1" id="shot-SC001002-SH0006" hidden><h2>SC001002-SH0006</h2><small>听者接</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L133">原文 · 第133行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001002">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-23">图23</a> 场级指定　<a href="#fig-24">图24</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-45">图45</a> 场级指定　<a href="#fig-46">图46</a> 场级指定　<a href="#fig-47">图47</a> 场级指定</p><pre>## SC001002-SH0006｜镜头 06
+
+时间预算：2300毫秒（估算，集内 00:55.1–00:57.4），相位SC001002-SH0006-A
+
+叙事任务：让观众看清媚儿从母右肩旁露眼
+
+摄影：近景 · 75mm · 平视 · 固定，落在媚儿从母右肩旁露眼
+
+构图：乙从甲后探半身。坡西守轴，北左南右，升离向左上
+
+调度：乙截住话头，沿用坡西守轴，北左南右，升离向左上。
+
+表演与动作：乙截住话头，媚儿从母右肩旁露眼
+
+光影：冷天光沿甲片走，风由砂石显形，不盖手
+
+声音：硬字头
+
+台词：力士乙：“娘娘只召你一人。”（主重音一人｜VOICE-C06｜镜内220–1776毫秒｜7字，按4.5字/秒加停连估算）
+
+剪辑：听者接</pre></article><article tabindex="-1" id="shot-SC001002-SH0007" hidden><h2>SC001002-SH0007</h2><small>掌未到切</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L155">原文 · 第155行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001002">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-23">图23</a> 场级指定　<a href="#fig-24">图24</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-45">图45</a> 场级指定　<a href="#fig-46">图46</a> 场级指定　<a href="#fig-47">图47</a> 场级指定</p><pre>## SC001002-SH0007｜镜头 07
+
+时间预算：2000毫秒（估算，集内 00:57.4–00:59.4），相位SC001002-SH0007-A
+
+叙事任务：让观众看清圣姑右掌向女颊翻起
+
+摄影：近景 · 65mm · 平视 · 缓推，落在圣姑右掌向女颊翻起
+
+构图：女右手攥母前襟，左肘夹包。坡西守轴，北左南右，升离向左上
+
+调度：媚儿只探出半张脸，沿用坡西守轴，北左南右，升离向左上。
+
+表演与动作：媚儿只探出半张脸，圣姑右掌向女颊翻起
+
+光影：冷天光沿甲片走，风由砂石显形，不盖手
+
+声音：布扯紧
+
+台词：媚儿：“娘，别去。”（主重音别去｜VOICE-C01｜镜内220–1017毫秒｜3字，按4.5字/秒加停连估算）
+
+剪辑：掌未到切</pre><p><a href="#seam-5">候选接缝 · SC001002-SH0007 → SC001002-SH0008</a></p></article><article tabindex="-1" id="shot-SC001002-SH0008" hidden><h2>SC001002-SH0008</h2><small>接发丝</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L177">原文 · 第177行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001002">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-23">图23</a> 场级指定　<a href="#fig-24">图24</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-45">图45</a> 场级指定　<a href="#fig-46">图46</a> 场级指定　<a href="#fig-47">图47</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-46">图46</a> 镜头指定</p><pre>## SC001002-SH0008｜镜头 08
+
+时间预算：4000毫秒（估算，集内 00:59.4–01:03.4），相位SC001002-SH0008-A、SC001002-SH0008-B、SC001002-SH0008-C
+
+叙事任务：让观众看清女松襟踮脚
+
+摄影：中景 · 40mm · 低机位 · 上升，落在女松襟踮脚
+
+构图：甲在左扣母左上臂，母右掌距颊一指。坡西守轴，北左南右，升离向左上
+
+调度：紫色力士甲在平台南口伸手将扣臂，身体向南，头眼朝圣姑左臂。橙色力士乙在甲西后压步，身体向南，头眼朝坡中。黄色圣姑在树北站稳右掌翻起，身体向南，头眼朝女颊。蓝色媚儿在树旁右手抓襟，身体向北，头眼朝母眼。蓝布包袱在媚儿左臂胸前。 取图46。
+
+表演与动作：先扣紧再提，母脚尖离地，掌擦发未贴脸，女松襟踮脚。分相位 甲手距左臂一寸，母右掌靠近女颊 → 甲扣臂上提，母脚跟到脚尖离地 → 母右掌带起鬓发，女右手松襟
+
+光影：冷天光沿甲片走，风由砂石显形，不盖手
+
+声音：压低风给气声
+
+台词：圣姑：“（几乎听不见）好生站着，等娘回来。”（主重音站着｜VOICE-C02｜镜内1450–3358毫秒｜8字，按4.5字/秒加停连估算｜几乎听不见）
+
+剪辑：接发丝</pre><p><a href="#seam-5">候选接缝 · SC001002-SH0007 → SC001002-SH0008</a></p></article><article tabindex="-1" id="shot-SC001002-SH0009" hidden><h2>SC001002-SH0009</h2><small>空指切</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L199">原文 · 第199行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001002">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-23">图23</a> 场级指定　<a href="#fig-24">图24</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-45">图45</a> 场级指定　<a href="#fig-46">图46</a> 场级指定　<a href="#fig-47">图47</a> 场级指定</p><pre>## SC001002-SH0009｜镜头 09
+
+时间预算：2300毫秒（估算，集内 01:03.4–01:05.7），相位SC001002-SH0009-A、SC001002-SH0009-B、SC001002-SH0009-C
+
+叙事任务：让观众看清圣姑回喊
+
+摄影：特写 · 90mm · 低机位 · 固定，落在圣姑回喊
+
+构图：女右指勾右袖角，左上留逃逸线。坡西守轴，北左南右，升离向左上
+
+调度：女指合晚一拍，沿用坡西守轴，北左南右，升离向左上。
+
+表演与动作：女指合晚一拍，布角滑尽，圣姑回喊。分相位 女踮脚右指追袖 → 一截袖角被指尖带紧 → 袖离手指，掌心空
+
+光影：冷天光沿甲片走，风由砂石显形，不盖手
+
+声音：绷布骤松
+
+台词：圣姑：“媚儿！”（主重音媚儿｜VOICE-C02｜镜内220–965毫秒｜2字，按4.5字/秒加停连估算）
+
+剪辑：空指切</pre><p><a href="#seam-6">候选接缝 · SC001002-SH0009 → SC001002-SH0010</a></p></article><article tabindex="-1" id="shot-SC001002-SH0010" hidden><h2>SC001002-SH0010</h2><small>抱实切</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L221">原文 · 第221行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001002">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-23">图23</a> 场级指定　<a href="#fig-24">图24</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-45">图45</a> 场级指定　<a href="#fig-46">图46</a> 场级指定　<a href="#fig-47">图47</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-47">图47</a> 镜头指定</p><pre>## SC001002-SH0010｜镜头 10
+
+时间预算：3900毫秒（估算，集内 01:05.7–01:09.6），相位SC001002-SH0010-A、SC001002-SH0010-B、SC001002-SH0010-C
+
+叙事任务：让观众看清闭眼双手沿地摸到布结抱回
+
+摄影：全景 · 35mm · 俯拍 · 跟拍，落在闭眼双手沿地摸到布结抱回
+
+构图：包向西壁扁石滚，女右膝落后。坡西守轴，北左南右，升离向左上
+
+调度：蓝色媚儿在扁石东侧仰身右手抓空，身体向北，头眼朝远影。蓝布包袱在媚儿左臂肘弯将松未落。 取图47。
+
+表演与动作：砂扑脸，女后错松包，闭眼双手沿地摸到布结抱回。分相位 砂扑脸，包从左臂落下 → 包停扁石边，双手贴地盲摸 → 指碰布结，双臂抱回
+
+光影：冷天光沿甲片走，风由砂石显形，不盖手
+
+声音：砂擦布
+
+台词：无
+
+剪辑：抱实切</pre><p><a href="#seam-6">候选接缝 · SC001002-SH0009 → SC001002-SH0010</a></p></article><article tabindex="-1" id="shot-SC001002-SH0011" hidden><h2>SC001002-SH0011</h2><small>黑影切牌坊</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L243">原文 · 第243行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001002">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-23">图23</a> 场级指定　<a href="#fig-24">图24</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-45">图45</a> 场级指定　<a href="#fig-46">图46</a> 场级指定　<a href="#fig-47">图47</a> 场级指定</p><pre>## SC001002-SH0011｜镜头 11
+
+时间预算：3000毫秒（估算，集内 01:09.6–01:12.6），相位SC001002-SH0011-A
+
+叙事任务：让观众看清身体先冲脚还钉住
+
+摄影：中景 · 55mm · 平视 · 拉开，落在身体先冲脚还钉住
+
+构图：女后脑在右下，左上风隙只露两背。坡西守轴，北左南右，升离向左上
+
+调度：媚儿睁眼向远影喊，沿用坡西守轴，北左南右，升离向左上。
+
+表演与动作：媚儿睁眼向远影喊，身体先冲脚还钉住
+
+光影：冷天光沿甲片走，风由砂石显形，不盖手
+
+声音：喊声拖远
+
+台词：媚儿：“娘——！”（主重音娘｜VOICE-C01｜镜内220–1493毫秒｜1字，按4.5字/秒加停连估算）
+
+剪辑：黑影切牌坊
+
+场出口与衔接：女抱回包朝左上喊，风中仅两道远影</pre><p><a href="#seam-7">候选接缝 · SC001002-SH0011 → SC001003-SH0001</a></p></article><article tabindex="-1" id="shot-SC001003-SH0001" hidden><h2>SC001003-SH0001</h2><small>落脚切</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001003.md#L23">原文 · 第23行</a>　<a href="../../../../records/main/P11/EP0001/SC001003.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001003">本场接线</a></div><p><a href="#fig-4">图4</a> 场级指定　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-5">图5</a> 场级指定　<a href="#fig-5">图5</a> 支撑　<a href="#fig-5">图5</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-25">图25</a> 场级指定　<a href="#fig-27">图27</a> 场级指定　<a href="#fig-27">图27</a> 支撑　<a href="#fig-27">图27</a> 支撑　<a href="#fig-39">图39</a> 支撑　<a href="#fig-39">图39</a> 支撑　<a href="#fig-48">图48</a> 场级指定　<a href="#fig-49">图49</a> 场级指定　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-5">图5</a> 支撑　<a href="#fig-27">图27</a> 支撑　<a href="#fig-39">图39</a> 支撑　<a href="#fig-48">图48</a> 镜头指定</p><pre>## SC001003-SH0001｜镜头 01
+
+时间预算：2700毫秒（估算，集内 01:12.6–01:15.3），相位SC001003-SH0001-A
+
+叙事任务：让观众看清向下冲一级
+
+摄影：全景 · 28mm · 高机位 · 横摇，落在向下冲一级
+
+构图：七阶上圣姑踉跄，两坊重叠无山路。阶西望东，殿门左高牌坊右低
+
+调度：黄色圣姑在第七级偏西踉跄，身体向南，头眼朝双坊。粉色侍女在第五级东沿提灯，身体向西，头眼朝圣姑。侍女手灯在侍女右手右膝外。 取图48。
+
+表演与动作：圣姑站稳猛回身，向下冲一级
+
+光影：紫纱座灯定阶距，手灯照出长影
+
+声音：鞋叩石
+
+台词：无
+
+剪辑：落脚切</pre><p><a href="#seam-7">候选接缝 · SC001002-SH0011 → SC001003-SH0001</a></p></article><article tabindex="-1" id="shot-SC001003-SH0002" hidden><h2>SC001003-SH0002</h2><small>影拉长切</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001003.md#L45">原文 · 第45行</a>　<a href="../../../../records/main/P11/EP0001/SC001003.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001003">本场接线</a></div><p><a href="#fig-4">图4</a> 场级指定　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-5">图5</a> 场级指定　<a href="#fig-5">图5</a> 支撑　<a href="#fig-5">图5</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-25">图25</a> 场级指定　<a href="#fig-27">图27</a> 场级指定　<a href="#fig-27">图27</a> 支撑　<a href="#fig-27">图27</a> 支撑　<a href="#fig-39">图39</a> 支撑　<a href="#fig-39">图39</a> 支撑　<a href="#fig-48">图48</a> 场级指定　<a href="#fig-49">图49</a> 场级指定</p><pre>## SC001003-SH0002｜镜头 02
+
+时间预算：3300毫秒（估算，集内 01:15.3–01:18.6），相位SC001003-SH0002-A
+
+叙事任务：让观众看清圣姑急收膝仍前倾
+
+摄影：中景 · 45mm · 低机位 · 固定，落在圣姑急收膝仍前倾
+
+构图：侍女右下横移截阶，灯在二人之间。阶西望东，殿门左高牌坊右低
+
+调度：侍女右提灯拦中轴，沿用阶西望东，殿门左高牌坊右低。
+
+表演与动作：侍女右提灯拦中轴，圣姑急收膝仍前倾
+
+光影：紫纱座灯定阶距，手灯照出长影
+
+声音：灯环碰响
+
+台词：圣姑：“我女儿还在山里！送我回去！”（主重音回去｜VOICE-C02｜镜内220–2795毫秒｜11字，按4.5字/秒加停连估算）
+
+剪辑：影拉长切</pre></article><article tabindex="-1" id="shot-SC001003-SH0003" hidden><h2>SC001003-SH0003</h2><small>手近切</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001003.md#L67">原文 · 第67行</a>　<a href="../../../../records/main/P11/EP0001/SC001003.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001003">本场接线</a></div><p><a href="#fig-4">图4</a> 场级指定　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-5">图5</a> 场级指定　<a href="#fig-5">图5</a> 支撑　<a href="#fig-5">图5</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-25">图25</a> 场级指定　<a href="#fig-27">图27</a> 场级指定　<a href="#fig-27">图27</a> 支撑　<a href="#fig-27">图27</a> 支撑　<a href="#fig-39">图39</a> 支撑　<a href="#fig-39">图39</a> 支撑　<a href="#fig-48">图48</a> 场级指定　<a href="#fig-49">图49</a> 场级指定</p><pre>## SC001003-SH0003｜镜头 03
+
+时间预算：4400毫秒（估算，集内 01:18.6–01:23.0），相位SC001003-SH0003-A
+
+叙事任务：让观众看清圣姑手从左缘逼近
+
+摄影：近景 · 70mm · 平视 · 固定，落在圣姑手从左缘逼近
+
+构图：灯沿低于侍女下颌，阶上人肩虚左。阶西望东，殿门左高牌坊右低
+
+调度：侍女眼不避让，沿用阶西望东，殿门左高牌坊右低。
+
+表演与动作：侍女眼不避让，圣姑手从左缘逼近
+
+光影：紫纱座灯定阶距，手灯照出长影
+
+声音：阶前短反射
+
+台词：侍女：“娘娘就在殿内。您有话，不妨当面禀告。”（主重音当面｜VOICE-C07｜镜内220–3814毫秒｜15字，按4.5字/秒加停连估算）
+
+剪辑：手近切</pre><p><a href="#seam-8">候选接缝 · SC001003-SH0003 → SC001003-SH0004</a></p></article><article tabindex="-1" id="shot-SC001003-SH0004" hidden><h2>SC001003-SH0004</h2><small>转身接背</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001003.md#L89">原文 · 第89行</a>　<a href="../../../../records/main/P11/EP0001/SC001003.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001003">本场接线</a></div><p><a href="#fig-4">图4</a> 场级指定　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-5">图5</a> 场级指定　<a href="#fig-5">图5</a> 支撑　<a href="#fig-5">图5</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-25">图25</a> 场级指定　<a href="#fig-27">图27</a> 场级指定　<a href="#fig-27">图27</a> 支撑　<a href="#fig-27">图27</a> 支撑　<a href="#fig-39">图39</a> 支撑　<a href="#fig-39">图39</a> 支撑　<a href="#fig-48">图48</a> 场级指定　<a href="#fig-49">图49</a> 场级指定　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-5">图5</a> 支撑　<a href="#fig-27">图27</a> 支撑　<a href="#fig-39">图39</a> 支撑　<a href="#fig-49">图49</a> 镜头指定</p><pre>## SC001003-SH0004｜镜头 04
+
+时间预算：3300毫秒（估算，集内 01:23.0–01:26.3），相位SC001003-SH0004-A、SC001003-SH0004-B、SC001003-SH0004-C
+
+叙事任务：让观众看清望牌坊外黑处再转身
+
+摄影：特写 · 85mm · 侧视 · 横移，落在望牌坊外黑处再转身
+
+构图：指腹与纱罩隔一线暗缝。阶西望东，殿门左高牌坊右低
+
+调度：黄色圣姑在第六级中线右手探出，身体向南，头眼朝灯罩。粉色侍女在第五级横挡，身体向北，头眼朝圣姑手。侍女手灯在侍女右手阶心胸下。 取图49。
+
+表演与动作：圣姑停指收拳，望牌坊外黑处再转身。分相位 指伸向灯纱 → 指腹止在一线暗缝前 → 收指成拳垂在身侧
+
+光影：紫纱座灯定阶距，手灯照出长影
+
+声音：衣袖摩挲
+
+台词：无
+
+剪辑：转身接背</pre><p><a href="#seam-8">候选接缝 · SC001003-SH0003 → SC001003-SH0004</a></p></article><article tabindex="-1" id="shot-SC001003-SH0005" hidden><h2>SC001003-SH0005</h2><small>暗接树干</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001003.md#L111">原文 · 第111行</a>　<a href="../../../../records/main/P11/EP0001/SC001003.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001003">本场接线</a></div><p><a href="#fig-4">图4</a> 场级指定　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-4">图4</a> 支撑　<a href="#fig-5">图5</a> 场级指定　<a href="#fig-5">图5</a> 支撑　<a href="#fig-5">图5</a> 支撑　<a href="#fig-16">图16</a> 场级指定　<a href="#fig-16">图16</a> 支撑　<a href="#fig-17">图17</a> 场级指定　<a href="#fig-25">图25</a> 场级指定　<a href="#fig-27">图27</a> 场级指定　<a href="#fig-27">图27</a> 支撑　<a href="#fig-27">图27</a> 支撑　<a href="#fig-39">图39</a> 支撑　<a href="#fig-39">图39</a> 支撑　<a href="#fig-48">图48</a> 场级指定　<a href="#fig-49">图49</a> 场级指定</p><pre>## SC001003-SH0005｜镜头 05
+
+时间预算：3600毫秒（估算，集内 01:26.3–01:29.9），相位SC001003-SH0005-A
+
+叙事任务：让观众看清阶面最后一线光消失
+
+摄影：全景 · 32mm · 低机位 · 固定，落在阶面最后一线光消失
+
+构图：门缝夹住上阶背影，侍女侧让。阶西望东，殿门左高牌坊右低
+
+调度：圣姑逐级走入，沿用阶西望东，殿门左高牌坊右低。
+
+表演与动作：圣姑逐级走入，双门合严，阶面最后一线光消失
+
+光影：紫纱座灯定阶距，手灯照出长影
+
+声音：门轴沉响
+
+台词：无
+
+剪辑：暗接树干
+
+场出口与衔接：人入门，门合光断，回山道</pre><p><a href="#seam-9">候选接缝 · SC001003-SH0005 → SC001004-SH0001</a></p></article><article tabindex="-1" id="shot-SC001004-SH0001" hidden><h2>SC001004-SH0001</h2><small>喊完仰看</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001004.md#L23">原文 · 第23行</a>　<a href="../../../../records/main/P11/EP0001/SC001004.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001004">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-6">图6</a> 场级指定　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-7">图7</a> 场级指定　<a href="#fig-7">图7</a> 支撑　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-40">图40</a> 支撑　<a href="#fig-50">图50</a> 场级指定　<a href="#fig-51">图51</a> 场级指定　<a href="#fig-52">图52</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-50">图50</a> 镜头指定</p><pre>## SC001004-SH0001｜镜头 01
+
+时间预算：3600毫秒（估算，集内 01:29.9–01:33.5），相位SC001004-SH0001-A
+
+叙事任务：让观众看清双手环干抠紧
+
+摄影：全景 · 35mm · 平视 · 跟拍，落在双手环干抠紧
+
+构图：女沿坡向左冲，分叉树横在前方。坡西取左上
+
+调度：蓝色媚儿在树南两步前倾，身体向北，头眼朝北折口。蓝布包袱在媚儿双手胸前。 取图50。
+
+表演与动作：风推歪两步，女将包挤在胸与树之间，双手环干抠紧
+
+光影：月被云蚀
+
+声音：树皮裂响
+
+台词：媚儿：“把我娘还给我！”（主重音还给我｜VOICE-C01｜镜内1350–2684毫秒｜6字，按4.5字/秒加停连估算）
+
+剪辑：喊完仰看</pre><p><a href="#seam-9">候选接缝 · SC001003-SH0005 → SC001004-SH0001</a></p></article><article tabindex="-1" id="shot-SC001004-SH0002" hidden><h2>SC001004-SH0002</h2><small>留尾音</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001004.md#L45">原文 · 第45行</a>　<a href="../../../../records/main/P11/EP0001/SC001004.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001004">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-6">图6</a> 场级指定　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-7">图7</a> 场级指定　<a href="#fig-7">图7</a> 支撑　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-40">图40</a> 支撑　<a href="#fig-50">图50</a> 场级指定　<a href="#fig-51">图51</a> 场级指定　<a href="#fig-52">图52</a> 场级指定</p><pre>## SC001004-SH0002｜镜头 02
+
+时间预算：4500毫秒（估算，集内 01:33.5–01:38.0），相位SC001004-SH0002-A
+
+叙事任务：让观众看清左右转耳都听不出方位
+
+摄影：近景 · 50mm · 低机位 · 上摇，落在左右转耳都听不出方位
+
+构图：枝杈夹住暗月，女耳在下沿。坡西取左上
+
+调度：云遮月，沿用坡西取左上。
+
+表演与动作：云遮月，媚儿贴树辨向，左右转耳都听不出方位
+
+光影：月被云蚀
+
+声音：神语居中无声源
+
+台词：神语（画外）：“胡家女儿王家后，送与冲霄处士受。”（主重音王家后｜VOICE-ORACLE｜镜内220–3762毫秒｜14字，按4.5字/秒加停连估算）
+
+剪辑：留尾音</pre></article><article tabindex="-1" id="shot-SC001004-SH0003" hidden><h2>SC001004-SH0003</h2><small>碎屑扑来</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001004.md#L67">原文 · 第67行</a>　<a href="../../../../records/main/P11/EP0001/SC001004.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001004">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-6">图6</a> 场级指定　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-7">图7</a> 场级指定　<a href="#fig-7">图7</a> 支撑　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-40">图40</a> 支撑　<a href="#fig-50">图50</a> 场级指定　<a href="#fig-51">图51</a> 场级指定　<a href="#fig-52">图52</a> 场级指定</p><pre>## SC001004-SH0003｜镜头 03
+
+时间预算：3300毫秒（估算，集内 01:38.0–01:41.3），相位SC001004-SH0003-A
+
+叙事任务：让观众看清等不到回复
+
+摄影：近景 · 70mm · 低机位 · 固定，落在等不到回复
+
+构图：脸向上，树皮贴颊。坡西取左上
+
+调度：嘴唇先动才问，沿用坡西取左上。
+
+表演与动作：嘴唇先动才问，眼往暗处找，等不到回复
+
+光影：月被云蚀
+
+声音：风短空
+
+台词：媚儿：“谁在说话？什么……处士？”（主重音处士｜VOICE-C01｜镜内220–2578毫秒｜8字，按4.5字/秒加停连估算）
+
+剪辑：碎屑扑来</pre><p><a href="#seam-10">候选接缝 · SC001004-SH0003 → SC001004-SH0004</a></p></article><article tabindex="-1" id="shot-SC001004-SH0004" hidden><h2>SC001004-SH0004</h2><small>末指松切</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001004.md#L89">原文 · 第89行</a>　<a href="../../../../records/main/P11/EP0001/SC001004.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001004">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-6">图6</a> 场级指定　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-7">图7</a> 场级指定　<a href="#fig-7">图7</a> 支撑　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-40">图40</a> 支撑　<a href="#fig-50">图50</a> 场级指定　<a href="#fig-51">图51</a> 场级指定　<a href="#fig-52">图52</a> 场级指定　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-51">图51</a> 镜头指定</p><pre>## SC001004-SH0004｜镜头 04
+
+时间预算：3500毫秒（估算，集内 01:41.3–01:44.8），相位SC001004-SH0004-A、SC001004-SH0004-B、SC001004-SH0004-C
+
+叙事任务：让观众看清前臂回兜包
+
+摄影：中景 · 40mm · 低机位 · 上升，落在前臂回兜包
+
+构图：脚尖悬空，树与胸间露一角蓝。坡西取左上
+
+调度：蓝色媚儿在树西紧贴两手环干，身体向东，头眼朝枝杈。蓝布包袱在媚儿胸腹胸与树干间夹紧。 取图51。
+
+表演与动作：枝抖屑落，脚离地，十指逐节脱开，前臂回兜包。分相位 包夹胸树间，脚尖尚触地 → 脚悬空，十指自下而上滑脱 → 最后指尖脱离，双臂回兜
+
+光影：月被云蚀
+
+声音：指刮树皮
+
+台词：媚儿：“娘——”（主重音娘｜VOICE-C01｜镜内220–1493毫秒｜1字，按4.5字/秒加停连估算）
+
+剪辑：末指松切</pre><p><a href="#seam-10">候选接缝 · SC001004-SH0003 → SC001004-SH0004</a></p></article><article tabindex="-1" id="shot-SC001004-SH0005" hidden><h2>SC001004-SH0005</h2><small>全遮换空间</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001004.md#L111">原文 · 第111行</a>　<a href="../../../../records/main/P11/EP0001/SC001004.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001004">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-6">图6</a> 场级指定　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-7">图7</a> 场级指定　<a href="#fig-7">图7</a> 支撑　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-40">图40</a> 支撑　<a href="#fig-50">图50</a> 场级指定　<a href="#fig-51">图51</a> 场级指定　<a href="#fig-52">图52</a> 场级指定</p><pre>## SC001004-SH0005｜镜头 05
+
+时间预算：2000毫秒（估算，集内 01:44.8–01:46.8），相位SC001004-SH0005-A
+
+叙事任务：让观众看清黑满幅后让草尖从下沿进入
+
+摄影：全景 · 28mm · 侧视 · 随主体小幅滚转，落在黑满幅后让草尖从下沿进入
+
+构图：横身抱包卷入黑，树退出画边。坡西取左上
+
+调度：躯干随风翻转，沿用坡西取左上。
+
+表演与动作：躯干随风翻转，黑满幅后让草尖从下沿进入
+
+光影：月被云蚀
+
+声音：风抽走
+
+台词：无
+
+剪辑：全遮换空间</pre><p><a href="#seam-11">候选接缝 · SC001004-SH0005 → SC001004-SH0006</a></p></article><article tabindex="-1" id="shot-SC001004-SH0006" hidden><h2>SC001004-SH0006</h2><small>抬眼切</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001004.md#L133">原文 · 第133行</a>　<a href="../../../../records/main/P11/EP0001/SC001004.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001004">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-6">图6</a> 场级指定　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-7">图7</a> 场级指定　<a href="#fig-7">图7</a> 支撑　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-40">图40</a> 支撑　<a href="#fig-50">图50</a> 场级指定　<a href="#fig-51">图51</a> 场级指定　<a href="#fig-52">图52</a> 场级指定　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-7">图7</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-40">图40</a> 支撑　<a href="#fig-52">图52</a> 镜头指定</p><pre>## SC001004-SH0006｜镜头 06
+
+时间预算：3000毫秒（估算，集内 01:46.8–01:49.8），相位SC001004-SH0006-A、SC001004-SH0006-B、SC001004-SH0006-C
+
+叙事任务：让观众看清反弹止住才用右肘支起
+
+摄影：中景 · 35mm · 低机位 · 固定，落在反弹止住才用右肘支起
+
+构图：卧石西侧草陷，包压胸前。园南看北，石右亭左
+
+调度：蓝色媚儿在卧石西侧侧背将触草，身体向西，头眼朝亭顶。蓝布包袱在媚儿双臂胸前。 取图52。
+
+表演与动作：媚儿侧背着草，反弹止住才用右肘支起。分相位 包在胸前，肩背将落 → 草叶压倒，侧背承重 → 右肘撑地抬半身
+
+光影：草地冷月侧光，蓝布留层次
+
+声音：单次闷响
+
+台词：无
+
+剪辑：抬眼切</pre><p><a href="#seam-11">候选接缝 · SC001004-SH0005 → SC001004-SH0006</a></p></article><article tabindex="-1" id="shot-SC001004-SH0007" hidden><h2>SC001004-SH0007</h2><small>回脸</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001004.md#L155">原文 · 第155行</a>　<a href="../../../../records/main/P11/EP0001/SC001004.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001004">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-6">图6</a> 场级指定　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-7">图7</a> 场级指定　<a href="#fig-7">图7</a> 支撑　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-40">图40</a> 支撑　<a href="#fig-50">图50</a> 场级指定　<a href="#fig-51">图51</a> 场级指定　<a href="#fig-52">图52</a> 场级指定</p><pre>## SC001004-SH0007｜镜头 07
+
+时间预算：2700毫秒（估算，集内 01:49.8–01:52.5），相位SC001004-SH0007-A
+
+叙事任务：让观众看清找不到熟悉的灯
+
+摄影：全景 · 32mm · 平视 · 横摇，落在找不到熟悉的灯
+
+构图：亭在西南，假山在东，北廊陌生。园南看北，石右亭左
+
+调度：循媚儿视线扫过亭石，沿用园南看北，石右亭左。
+
+表演与动作：循媚儿视线扫过亭石，找不到熟悉的灯
+
+光影：草地冷月侧光，蓝布留层次
+
+声音：耳鸣消退
+
+台词：无
+
+剪辑：回脸</pre></article><article tabindex="-1" id="shot-SC001004-SH0008" hidden><h2>SC001004-SH0008</h2><small>黑切</small><div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button><a href="../../../../P11-storyboards/main/EP0001/SC001004.md#L177">原文 · 第177行</a>　<a href="../../../../records/main/P11/EP0001/SC001004.json">机器记录</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md#scene-SC001004">本场接线</a></div><p><a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-1">图1</a> 支撑　<a href="#fig-2">图2</a> 场级指定　<a href="#fig-2">图2</a> 支撑　<a href="#fig-2">图2</a> 支撑　<a href="#fig-3">图3</a> 场级指定　<a href="#fig-6">图6</a> 场级指定　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-6">图6</a> 支撑　<a href="#fig-7">图7</a> 场级指定　<a href="#fig-7">图7</a> 支撑　<a href="#fig-18">图18</a> 场级指定　<a href="#fig-18">图18</a> 支撑　<a href="#fig-19">图19</a> 场级指定　<a href="#fig-26">图26</a> 场级指定　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-26">图26</a> 支撑　<a href="#fig-37">图37</a> 场级指定　<a href="#fig-38">图38</a> 支撑　<a href="#fig-38">图38</a> 支撑　<a href="#fig-40">图40</a> 支撑　<a href="#fig-50">图50</a> 场级指定　<a href="#fig-51">图51</a> 场级指定　<a href="#fig-52">图52</a> 场级指定</p><pre>## SC001004-SH0008｜镜头 08
+
+时间预算：3600毫秒（估算，集内 01:52.5–01:56.1），相位SC001004-SH0008-A
+
+叙事任务：让观众看清眼皮随两步缓合
+
+摄影：近景 · 75mm · 俯拍 · 固定，落在眼皮随两步缓合
+
+构图：额头与包结同框，身后空草。园南看北，石右亭左
+
+调度：张口漏气，沿用园南看北，石右亭左。
+
+表演与动作：张口漏气，身体前栽额抵包，眼皮随两步缓合
+
+光影：草地冷月侧光，蓝布留层次
+
+声音：脚步由远而近
+
+台词：无
+
+剪辑：黑切
+
+场出口与衔接：额抵蓝包闭眼，远步逼近，次集回看同一坠落</pre><p><a href="#seam-12">候选接缝 · SC001004-SH0008 → SC002001-SH0001</a></p></article><article tabindex="-1" id="seam-1" hidden><h2>SC001001-SH0005 → SC001001-SH0006</h2><small>镜末</small><p>导演候选 · 执行、媒体和声桥未核　<a href="../../01_%E6%8E%A5%E7%BC%9D%E7%B4%A0%E6%9D%90%E5%8D%95.md#seam-1">接缝原表</a></p><h3>交出　<a href="#shot-SC001001-SH0005">SC001001-SH0005</a></h3><p>SEG000001 · SC001001-SH0005-A · 集内 18800 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L111">原文 · 第111行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a></p><p>表演与动作：圣姑交还包，指向上坡，女儿两臂收拢抬眼</p><p>声音：远风渐轻</p><p>剪辑：眼光亮起</p><h3>接入　<a href="#shot-SC001001-SH0006">SC001001-SH0006</a></h3><p>SEG000002 · SC001001-SH0006-A · 集内 18800 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L133">原文 · 第133行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a></p><p>表演与动作：媚儿下巴离开布结，说到庙时眉间又紧</p><p>声音：气息放平</p><p>剪辑：留母亲听</p></article><article tabindex="-1" id="seam-2" hidden><h2>SC001001-SH0008 → SC001001-SH0009</h2><small>镜末</small><p>导演候选 · 执行、媒体和声桥未核　<a href="../../01_%E6%8E%A5%E7%BC%9D%E7%B4%A0%E6%9D%90%E5%8D%95.md#seam-2">接缝原表</a></p><h3>交出　<a href="#shot-SC001001-SH0008">SC001001-SH0008</a></h3><p>SEG000002 · SC001001-SH0008-A · 集内 30300 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L177">原文 · 第177行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a></p><p>表演与动作：媚儿抿嘴，圣姑笑出声用右手别发，女左臂夹包腾右手</p><p>声音：笑压尾气</p><p>剪辑：跟指下移</p><h3>接入　<a href="#shot-SC001001-SH0009">SC001001-SH0009</a></h3><p>SEG000003 · SC001001-SH0009-A · 集内 30300 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L199">原文 · 第199行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a></p><p>表演与动作：女儿右小指停等，母亲低头后右小指才勾实</p><p>声音：风窄下来</p><p>剪辑：接触后留半拍</p></article><article tabindex="-1" id="seam-3" hidden><h2>SC001001-SH0011 → SC001002-SH0001</h2><small>换场</small><p>导演候选 · 执行、媒体和声桥未核　<a href="../../01_%E6%8E%A5%E7%BC%9D%E7%B4%A0%E6%9D%90%E5%8D%95.md#seam-3">接缝原表</a></p><h3>交出　<a href="#shot-SC001001-SH0011">SC001001-SH0011</a></h3><p>SEG000003 · SC001001-SH0011-C · 集内 39700 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001001.md#L243">原文 · 第243行</a>　<a href="../../../../records/main/P11/EP0001/SC001001.json">机器记录</a></p><p>表演与动作：叶齐落，圣姑收笑，解勾顺掌滑至女右腕扣紧。分相位 小指互勾，笑意仍在 → 落叶垂直，母掌沿女手下移 → 母五指扣住女右腕</p><p>声音：只剩两口气</p><p>剪辑：压声后硬切夜色</p><h3>接入　<a href="#shot-SC001002-SH0001">SC001002-SH0001</a></h3><p>SEG000004 · SC001002-SH0001-A · 集内 39700 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L23">原文 · 第23行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a></p><p>表演与动作：黑风压眼，圣姑背护女儿退半步，甲乙并步出风</p><p>声音：甲叶一碰</p><p>剪辑：切领头</p></article><article tabindex="-1" id="seam-4" hidden><h2>SC001002-SH0004 → SC001002-SH0005</h2><small>镜末</small><p>导演候选 · 执行、媒体和声桥未核　<a href="../../01_%E6%8E%A5%E7%BC%9D%E7%B4%A0%E6%9D%90%E5%8D%95.md#seam-4">接缝原表</a></p><h3>交出　<a href="#shot-SC001002-SH0004">SC001002-SH0004</a></h3><p>SEG000004 · SC001002-SH0004-A · 集内 49700 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L89">原文 · 第89行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a></p><p>表演与动作：甲念全名不躬身，圣姑肩线一震</p><p>声音：甲片余响</p><p>剪辑：切震动</p><h3>接入　<a href="#shot-SC001002-SH0005">SC001002-SH0005</a></h3><p>SEG000005 · SC001002-SH0005-A · 集内 49700 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L111">原文 · 第111行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a></p><p>表演与动作：圣姑先怔再拢，放腕摊掌争取，尾字被截</p><p>声音：风碰袖</p><p>剪辑：话未尽切乙</p></article><article tabindex="-1" id="seam-5" hidden><h2>SC001002-SH0007 → SC001002-SH0008</h2><small>镜末</small><p>导演候选 · 执行、媒体和声桥未核　<a href="../../01_%E6%8E%A5%E7%BC%9D%E7%B4%A0%E6%9D%90%E5%8D%95.md#seam-5">接缝原表</a></p><h3>交出　<a href="#shot-SC001002-SH0007">SC001002-SH0007</a></h3><p>SEG000005 · SC001002-SH0007-A · 集内 59400 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L155">原文 · 第155行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a></p><p>表演与动作：媚儿只探出半张脸，圣姑右掌向女颊翻起</p><p>声音：布扯紧</p><p>剪辑：掌未到切</p><h3>接入　<a href="#shot-SC001002-SH0008">SC001002-SH0008</a></h3><p>SEG000006 · SC001002-SH0008-A · 集内 59400 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L177">原文 · 第177行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a></p><p>表演与动作：先扣紧再提，母脚尖离地，掌擦发未贴脸，女松襟踮脚。分相位 甲手距左臂一寸，母右掌靠近女颊 → 甲扣臂上提，母脚跟到脚尖离地 → 母右掌带起鬓发，女右手松襟</p><p>声音：压低风给气声</p><p>剪辑：接发丝</p></article><article tabindex="-1" id="seam-6" hidden><h2>SC001002-SH0009 → SC001002-SH0010</h2><small>镜末</small><p>导演候选 · 执行、媒体和声桥未核　<a href="../../01_%E6%8E%A5%E7%BC%9D%E7%B4%A0%E6%9D%90%E5%8D%95.md#seam-6">接缝原表</a></p><h3>交出　<a href="#shot-SC001002-SH0009">SC001002-SH0009</a></h3><p>SEG000006 · SC001002-SH0009-C · 集内 65700 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L199">原文 · 第199行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a></p><p>表演与动作：女指合晚一拍，布角滑尽，圣姑回喊。分相位 女踮脚右指追袖 → 一截袖角被指尖带紧 → 袖离手指，掌心空</p><p>声音：绷布骤松</p><p>剪辑：空指切</p><h3>接入　<a href="#shot-SC001002-SH0010">SC001002-SH0010</a></h3><p>SEG000007 · SC001002-SH0010-A · 集内 65700 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L221">原文 · 第221行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a></p><p>表演与动作：砂扑脸，女后错松包，闭眼双手沿地摸到布结抱回。分相位 砂扑脸，包从左臂落下 → 包停扁石边，双手贴地盲摸 → 指碰布结，双臂抱回</p><p>声音：砂擦布</p><p>剪辑：抱实切</p></article><article tabindex="-1" id="seam-7" hidden><h2>SC001002-SH0011 → SC001003-SH0001</h2><small>换场</small><p>导演候选 · 执行、媒体和声桥未核　<a href="../../01_%E6%8E%A5%E7%BC%9D%E7%B4%A0%E6%9D%90%E5%8D%95.md#seam-7">接缝原表</a></p><h3>交出　<a href="#shot-SC001002-SH0011">SC001002-SH0011</a></h3><p>SEG000007 · SC001002-SH0011-A · 集内 72600 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001002.md#L243">原文 · 第243行</a>　<a href="../../../../records/main/P11/EP0001/SC001002.json">机器记录</a></p><p>表演与动作：媚儿睁眼向远影喊，身体先冲脚还钉住</p><p>声音：喊声拖远</p><p>剪辑：黑影切牌坊</p><h3>接入　<a href="#shot-SC001003-SH0001">SC001003-SH0001</a></h3><p>SEG000008 · SC001003-SH0001-A · 集内 72600 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001003.md#L23">原文 · 第23行</a>　<a href="../../../../records/main/P11/EP0001/SC001003.json">机器记录</a></p><p>表演与动作：圣姑站稳猛回身，向下冲一级</p><p>声音：鞋叩石</p><p>剪辑：落脚切</p></article><article tabindex="-1" id="seam-8" hidden><h2>SC001003-SH0003 → SC001003-SH0004</h2><small>镜末</small><p>导演候选 · 执行、媒体和声桥未核　<a href="../../01_%E6%8E%A5%E7%BC%9D%E7%B4%A0%E6%9D%90%E5%8D%95.md#seam-8">接缝原表</a></p><h3>交出　<a href="#shot-SC001003-SH0003">SC001003-SH0003</a></h3><p>SEG000008 · SC001003-SH0003-A · 集内 83000 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001003.md#L67">原文 · 第67行</a>　<a href="../../../../records/main/P11/EP0001/SC001003.json">机器记录</a></p><p>表演与动作：侍女眼不避让，圣姑手从左缘逼近</p><p>声音：阶前短反射</p><p>剪辑：手近切</p><h3>接入　<a href="#shot-SC001003-SH0004">SC001003-SH0004</a></h3><p>SEG000009 · SC001003-SH0004-A · 集内 83000 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001003.md#L89">原文 · 第89行</a>　<a href="../../../../records/main/P11/EP0001/SC001003.json">机器记录</a></p><p>表演与动作：圣姑停指收拳，望牌坊外黑处再转身。分相位 指伸向灯纱 → 指腹止在一线暗缝前 → 收指成拳垂在身侧</p><p>声音：衣袖摩挲</p><p>剪辑：转身接背</p></article><article tabindex="-1" id="seam-9" hidden><h2>SC001003-SH0005 → SC001004-SH0001</h2><small>换场</small><p>导演候选 · 执行、媒体和声桥未核　<a href="../../01_%E6%8E%A5%E7%BC%9D%E7%B4%A0%E6%9D%90%E5%8D%95.md#seam-9">接缝原表</a></p><h3>交出　<a href="#shot-SC001003-SH0005">SC001003-SH0005</a></h3><p>SEG000009 · SC001003-SH0005-A · 集内 89900 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001003.md#L111">原文 · 第111行</a>　<a href="../../../../records/main/P11/EP0001/SC001003.json">机器记录</a></p><p>表演与动作：圣姑逐级走入，双门合严，阶面最后一线光消失</p><p>声音：门轴沉响</p><p>剪辑：暗接树干</p><h3>接入　<a href="#shot-SC001004-SH0001">SC001004-SH0001</a></h3><p>SEG000010 · SC001004-SH0001-A · 集内 89900 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001004.md#L23">原文 · 第23行</a>　<a href="../../../../records/main/P11/EP0001/SC001004.json">机器记录</a></p><p>表演与动作：风推歪两步，女将包挤在胸与树之间，双手环干抠紧</p><p>声音：树皮裂响</p><p>剪辑：喊完仰看</p></article><article tabindex="-1" id="seam-10" hidden><h2>SC001004-SH0003 → SC001004-SH0004</h2><small>镜末</small><p>导演候选 · 执行、媒体和声桥未核　<a href="../../01_%E6%8E%A5%E7%BC%9D%E7%B4%A0%E6%9D%90%E5%8D%95.md#seam-10">接缝原表</a></p><h3>交出　<a href="#shot-SC001004-SH0003">SC001004-SH0003</a></h3><p>SEG000010 · SC001004-SH0003-A · 集内 101300 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001004.md#L67">原文 · 第67行</a>　<a href="../../../../records/main/P11/EP0001/SC001004.json">机器记录</a></p><p>表演与动作：嘴唇先动才问，眼往暗处找，等不到回复</p><p>声音：风短空</p><p>剪辑：碎屑扑来</p><h3>接入　<a href="#shot-SC001004-SH0004">SC001004-SH0004</a></h3><p>SEG000011 · SC001004-SH0004-A · 集内 101300 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001004.md#L89">原文 · 第89行</a>　<a href="../../../../records/main/P11/EP0001/SC001004.json">机器记录</a></p><p>表演与动作：枝抖屑落，脚离地，十指逐节脱开，前臂回兜包。分相位 包夹胸树间，脚尖尚触地 → 脚悬空，十指自下而上滑脱 → 最后指尖脱离，双臂回兜</p><p>声音：指刮树皮</p><p>剪辑：末指松切</p></article><article tabindex="-1" id="seam-11" hidden><h2>SC001004-SH0005 → SC001004-SH0006</h2><small>镜末</small><p>导演候选 · 执行、媒体和声桥未核　<a href="../../01_%E6%8E%A5%E7%BC%9D%E7%B4%A0%E6%9D%90%E5%8D%95.md#seam-11">接缝原表</a></p><h3>交出　<a href="#shot-SC001004-SH0005">SC001004-SH0005</a></h3><p>SEG000011 · SC001004-SH0005-A · 集内 106800 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001004.md#L111">原文 · 第111行</a>　<a href="../../../../records/main/P11/EP0001/SC001004.json">机器记录</a></p><p>表演与动作：躯干随风翻转，黑满幅后让草尖从下沿进入</p><p>声音：风抽走</p><p>剪辑：全遮换空间</p><h3>接入　<a href="#shot-SC001004-SH0006">SC001004-SH0006</a></h3><p>SEG000012 · SC001004-SH0006-A · 集内 106800 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001004.md#L133">原文 · 第133行</a>　<a href="../../../../records/main/P11/EP0001/SC001004.json">机器记录</a></p><p>表演与动作：媚儿侧背着草，反弹止住才用右肘支起。分相位 包在胸前，肩背将落 → 草叶压倒，侧背承重 → 右肘撑地抬半身</p><p>声音：单次闷响</p><p>剪辑：抬眼切</p></article><article tabindex="-1" id="seam-12" hidden><h2>SC001004-SH0008 → SC002001-SH0001</h2><small>跨集</small><p>导演候选 · 执行、媒体和声桥未核　<a href="../../01_%E6%8E%A5%E7%BC%9D%E7%B4%A0%E6%9D%90%E5%8D%95.md#seam-12">接缝原表</a></p><h3>交出　<a href="#shot-SC001004-SH0008">SC001004-SH0008</a></h3><p>SEG000012 · SC001004-SH0008-A · 集内 116100 ms　<a href="../../../../P11-storyboards/main/EP0001/SC001004.md#L177">原文 · 第177行</a>　<a href="../../../../records/main/P11/EP0001/SC001004.json">机器记录</a></p><p>表演与动作：张口漏气，身体前栽额抵包，眼皮随两步缓合</p><p>声音：脚步由远而近</p><p>剪辑：黑切</p><h3>接入　<a href="../EP0002/index.html#shot-SC002001-SH0001">SC002001-SH0001</a></h3><p>SEG000001 · SC002001-SH0001-A · 集内 0 ms　<a href="../../../../P11-storyboards/main/EP0002/SC002001.md#L23">原文 · 第23行</a>　<a href="../../../../records/main/P11/EP0002/SC002001.json">机器记录</a></p><p>表演与动作：踱步遇云影停脚，抬头自语，仍看天</p><p>声音：复用遮月风底</p><p>剪辑：落声抢切</p></article><article tabindex="-1" id="ref-77" hidden><h2>SC001001｜action_previs｜第01页</h2><small>6 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001001/action_previs.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001001/action_previs.json">机器记录</a></p></article><article tabindex="-1" id="ref-78" hidden><h2>SC001001｜director_previs｜第01页</h2><small>15 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001001/director_previs.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001001/director_previs.json">机器记录</a></p></article><article tabindex="-1" id="ref-79" hidden><h2>SC001001｜line_art｜第01页</h2><small>11 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001001/line_art.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001001/line_art.json">机器记录</a></p></article><article tabindex="-1" id="ref-80" hidden><h2>SC001001｜story_deduction｜第01页</h2><small>3 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001001/story_deduction.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001001/story_deduction.json">机器记录</a></p></article><article tabindex="-1" id="ref-81" hidden><h2>SC001002｜action_previs｜第01页</h2><small>9 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001002/action_previs.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001002/action_previs.json">机器记录</a></p></article><article tabindex="-1" id="ref-82" hidden><h2>SC001002｜director_previs｜第01页</h2><small>17 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001002/director_previs.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001002/director_previs.json">机器记录</a></p></article><article tabindex="-1" id="ref-83" hidden><h2>SC001002｜line_art｜第01页</h2><small>11 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001002/line_art.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001002/line_art.json">机器记录</a></p></article><article tabindex="-1" id="ref-84" hidden><h2>SC001002｜story_deduction｜第01页</h2><small>3 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001002/story_deduction.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001002/story_deduction.json">机器记录</a></p></article><article tabindex="-1" id="ref-85" hidden><h2>SC001003｜action_previs｜第01页</h2><small>3 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001003/action_previs.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001003/action_previs.json">机器记录</a></p></article><article tabindex="-1" id="ref-86" hidden><h2>SC001003｜director_previs｜第01页</h2><small>7 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001003/director_previs.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001003/director_previs.json">机器记录</a></p></article><article tabindex="-1" id="ref-87" hidden><h2>SC001003｜line_art｜第01页</h2><small>5 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001003/line_art.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001003/line_art.json">机器记录</a></p></article><article tabindex="-1" id="ref-88" hidden><h2>SC001003｜story_deduction｜第01页</h2><small>3 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001003/story_deduction.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001003/story_deduction.json">机器记录</a></p></article><article tabindex="-1" id="ref-89" hidden><h2>SC001004｜action_previs｜第01页</h2><small>6 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001004/action_previs.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001004/action_previs.json">机器记录</a></p></article><article tabindex="-1" id="ref-90" hidden><h2>SC001004｜director_previs｜第01页</h2><small>12 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001004/director_previs.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001004/director_previs.json">机器记录</a></p></article><article tabindex="-1" id="ref-91" hidden><h2>SC001004｜line_art｜第01页</h2><small>8 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001004/line_art.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001004/line_art.json">机器记录</a></p></article><article tabindex="-1" id="ref-92" hidden><h2>SC001004｜story_deduction｜第01页</h2><small>3 格 · 预演附件</small><p><a href="../../../../P11-storyboards/main/EP0001/panels/SC001004/story_deduction.md#L14">原文 · 第14行</a>　<a href="../../../../records/main/P11/EP0001/panels/SC001004/story_deduction.json">机器记录</a></p></article><article tabindex="-1" id="ref-93" hidden><h2>声景</h2><small>前置声景</small><p><a href="../../../../P13-audio-prompts/main/voice-profiles.md#L9">原文 · 第9行</a>　<a href="../../../../records/main/P13/voice-profiles.json">机器记录</a></p></article><article tabindex="-1" id="ref-94" hidden><h2>VOICE-C01｜媚儿</h2><small>前置声线</small><p><a href="../../../../P13-audio-prompts/main/voice-profiles.md#L13">原文 · 第13行</a>　<a href="../../../../records/main/P13/voice-profiles.json">机器记录</a></p></article><article tabindex="-1" id="ref-95" hidden><h2>VOICE-C02｜圣姑</h2><small>前置声线</small><p><a href="../../../../P13-audio-prompts/main/voice-profiles.md#L29">原文 · 第29行</a>　<a href="../../../../records/main/P13/voice-profiles.json">机器记录</a></p></article><article tabindex="-1" id="ref-96" hidden><h2>VOICE-C03｜张鸾</h2><small>前置声线</small><p><a href="../../../../P13-audio-prompts/main/voice-profiles.md#L45">原文 · 第45行</a>　<a href="../../../../records/main/P13/voice-profiles.json">机器记录</a></p></article><article tabindex="-1" id="ref-97" hidden><h2>VOICE-C04｜雷允恭</h2><small>前置声线</small><p><a href="../../../../P13-audio-prompts/main/voice-profiles.md#L61">原文 · 第61行</a>　<a href="../../../../records/main/P13/voice-profiles.json">机器记录</a></p></article><article tabindex="-1" id="ref-98" hidden><h2>VOICE-C05｜力士甲</h2><small>前置声线</small><p><a href="../../../../P13-audio-prompts/main/voice-profiles.md#L77">原文 · 第77行</a>　<a href="../../../../records/main/P13/voice-profiles.json">机器记录</a></p></article><article tabindex="-1" id="ref-99" hidden><h2>VOICE-C06｜力士乙</h2><small>前置声线</small><p><a href="../../../../P13-audio-prompts/main/voice-profiles.md#L93">原文 · 第93行</a>　<a href="../../../../records/main/P13/voice-profiles.json">机器记录</a></p></article><article tabindex="-1" id="ref-100" hidden><h2>VOICE-C07｜侍女</h2><small>前置声线</small><p><a href="../../../../P13-audio-prompts/main/voice-profiles.md#L109">原文 · 第109行</a>　<a href="../../../../records/main/P13/voice-profiles.json">机器记录</a></p></article><article tabindex="-1" id="ref-101" hidden><h2>VOICE-ORACLE｜神语</h2><small>前置声线</small><p><a href="../../../../P13-audio-prompts/main/voice-profiles.md#L125">原文 · 第125行</a>　<a href="../../../../records/main/P13/voice-profiles.json">机器记录</a></p></article></main>
+<footer class="row"><a href="../../00_%E5%85%A8%E5%89%A7%E8%B5%84%E4%BA%A7%E7%B4%A2%E5%BC%95.md">全剧索引 MD</a><a href="../../01_%E6%8E%A5%E7%BC%9D%E7%B4%A0%E6%9D%90%E5%8D%95.md">接缝单</a><a href="../../index.json">JSON</a><a href="00_%E5%88%B6%E4%BD%9C%E5%AF%BC%E8%88%AA.md">第1集导航</a><a href="01_%E7%B4%A0%E6%9D%90%E6%8E%A5%E7%BA%BF%E5%8D%95.md">第1集接线</a></footer></div><script>
+const $=id=>document.getElementById(id), list=$('list'), q=$('search'), scene=$('scene'), category=$('category');
+const entries=Array.from(list.querySelectorAll('a')), tabs=Array.from(document.querySelectorAll('nav button'));
+let group='asset', shown=[], current=null;
+function choose(a,focus=false){
+  if(current){current.removeAttribute('aria-current');$(current.hash.slice(1)).hidden=true}
+  current=a;
+  $('nothing').hidden=!!a;
+  if(!a)return;
+  a.setAttribute('aria-current','true');
+  const panel=$(a.hash.slice(1));
+  panel.hidden=false;panel.scrollTop=0;
+  if(focus){panel.focus({preventScroll:true});if(innerWidth<=800)panel.scrollIntoView()}
+  if(a.offsetTop-list.scrollTop<list.offsetTop || a.offsetTop+a.offsetHeight>list.offsetTop+list.scrollTop+list.clientHeight)
+    list.scrollTop=a.offsetTop-list.offsetTop;
+}
+function filter(wanted,focus=false){
+  tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.group===group));
+  category.hidden=group!=='asset';
+  const term=q.value.trim().toLowerCase();
+  shown=entries.filter(a=>{
+    const match=a.dataset.group===group && (!scene.value||a.dataset.scenes.split(' ').includes(scene.value))
+      && (category.hidden||!category.value||a.dataset.kind===category.value)
+      && (/^图[0-9]+$/.test(term)?a.hash==='#fig-'+term.slice(1):
+        (a.textContent+' '+$(a.hash.slice(1)).textContent).toLowerCase().includes(term));
+    a.hidden=!match;return match;
+  });
+  $('count').textContent=shown.length+' 项';
+  choose(shown.includes(wanted)?wanted:shown[0],focus);
+}
+function go(a,focus=true){
+  if(!a)return;
+  if(a.hidden){group=a.dataset.group;q.value=scene.value=category.value='';filter(a,focus)}
+  else choose(a,focus);
+}
+function route(){
+  const a=entries.find(x=>x.hash===location.hash);
+  if(a)go(a);else{group='asset';q.value=category.value=scene.value='';filter()}
+}
+function move(step){
+  const a=shown[shown.indexOf(current)+step];
+  if(a){history.pushState(null,'',a.hash);go(a)}
+}
+$('unit').onchange=e=>{if(e.target.value)location.href=e.target.value};
+tabs.forEach(b=>b.onclick=()=>{group=b.dataset.group;q.value=scene.value=category.value='';filter()});
+for(const el of [q,scene,category])el.oninput=()=>filter();
+window.addEventListener('popstate',route);
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('a[href^="#"]');
+  if(a){
+    const target=entries.find(x=>x.hash===a.hash);
+    if(target){e.preventDefault();history.pushState(null,'',a.hash);go(target)}
+  }
+  if(e.target.dataset.step)move(Number(e.target.dataset.step));
+  if(e.target.classList.contains('copy')){
+    const button=e.target, block=button.closest('article').querySelector('pre');
+    try{await navigator.clipboard.writeText(block.textContent);button.textContent='已复制'}
+    catch{
+      const selection=getSelection(), range=document.createRange();
+      range.selectNodeContents(block);selection.removeAllRanges();selection.addRange(range);
+      button.textContent='已选中，请手动复制';
+    }
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+  if(e.key==='Escape'){e.preventDefault();if(q.value){q.value='';filter(current)}(current||q).focus();return}
+  if(['INPUT','SELECT'].includes(e.target.tagName))return;
+  if(e.key==='/'){e.preventDefault();q.focus();q.select()}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+});
+route();
+</script></html>
