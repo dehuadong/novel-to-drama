@@ -470,9 +470,41 @@ def _dependencies(roots, resolve, project, units, grants):
     return list(visited.values()), issues
 
 
+def task_records(roots, rows, units, grants, selected, scenes):
+    """Resolve declared dependencies with the same authority as scoped reads."""
+    if not roots:
+        return []
+    project = roots[0]["scope"]["project"]
+    def resolve(ref):
+        return reference_targets(ref, project, rows)
+    reached, issues = _dependencies(roots, resolve, project, list(units), grants)
+    if issues:
+        raise ConfigError(issues[0]["code"], str(issues[0]))
+    if not selected:
+        return reached
+
+    # The inventory is an index, not an instruction to send the entire library.
+    assets = {r["payload"].get("asset_id") for r in reached}
+    images = {r["id"] for r in reached if r["kind"] == "image_target"}
+    result = []
+    for row in reached:
+        if row["kind"] == "inventory" and row["id"] not in selected:
+            inv = row["payload"]
+            mapping = inv.get("scene_unit_map", {})
+            payload = dict(id=row["id"], kind="inventory",
+                asset_names={k:v for k,v in inv.get("asset_names", {}).items() if k in assets},
+                image_figures=[f for f in inv.get("image_figures", [])
+                               if f["image_target_ref"]["record_id"] in images],
+                scene_unit_map={k:v for k,v in mapping.items() if k in scenes},
+                white_block_checks=[c for c in inv.get("white_block_checks", []) if c["scene_id"] in scenes])
+            row = dict(row, payload=payload)
+        result.append(row)
+    return result
+
+
 class ReadScope:
     """Read-only diagnostic projection. It is never an acceptance grant."""
-    def __init__(self, config, wl, requested, scene=None, phase=None):
+    def __init__(self, config, wl, requested, scene=None, phase=None, record_id=None):
         from audit_contract import catalog, check_unit_decisions
         from production_contract import select
         from production_records import AuditView
@@ -502,6 +534,7 @@ class ReadScope:
         self.views = {}
         self.issues = []
         roots, cache, grants = {}, {}, {}
+        coverage_rows = []
         registered = {(a["workline"], a["artifact_id"]): a for a in state["artifacts"]}
 
         def load(a):
@@ -540,6 +573,12 @@ class ReadScope:
             except ConfigError as exc:
                 self.issues.append(dict(code=exc.code, unit=uid))
                 selected = local
+            coverage_rows.extend(selected)
+            if record_id:
+                selected = [r for r in selected if r["id"] == record_id
+                            and uid in r["payload"].get("usage_units", [uid])]
+                if not selected:
+                    raise ConfigError("MISSING_INPUT", record_id)
             seeds = []
             for row in selected:
                 if scene and _scene_of(row) != scene and row["kind"] not in ("inventory", "style"):
@@ -549,6 +588,8 @@ class ReadScope:
                 roots[wl, row["id"]] = row
                 seeds.append(row)
             reached, missing = _dependencies(seeds, resolve, data["production_project_id"], list(units), grants)
+            if record_id and not seeds:
+                raise ConfigError("MISSING_INPUT", record_id)
             view.support = [r for r in reached if r["scope"]["workline"] != wl or _unit_of(r, units) not in (None, uid)]
             view.support_grants = grants
             all_rows.update(((r["scope"]["workline"], r["id"]), r) for r in reached)
@@ -556,7 +597,7 @@ class ReadScope:
         self.grants = grants
         self.roots = set(roots)
         self.rows = list(all_rows.values())
-        inventory = next((r["payload"] for r in roots.values() if r["kind"] == "inventory"), {})
+        inventory = next((r["payload"] for r in coverage_rows if r["kind"] == "inventory"), {})
         mapping = inventory.get("scene_unit_map", {})
 
         def covered(s):
@@ -564,7 +605,7 @@ class ReadScope:
                     and mapping.get(s["scene_id"], s["unit"]) == s["unit"])
 
         absent = [s for s in full["scenes"] if not covered(s)]
-        boards = {(_unit_of(r, units), _scene_of(r)) for r in roots.values() if r["kind"] == "storyboard"}
+        boards = {(_unit_of(r, units), _scene_of(r)) for r in coverage_rows if r["kind"] == "storyboard"}
         for s in scenes:
             if s["scene_id"] and not covered(s):
                 self.issues.append(dict(code="SOURCE_SCENE_MISSING", location=s))

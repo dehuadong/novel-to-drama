@@ -168,6 +168,55 @@ class TaskContract(unittest.TestCase):
         self.assertRaises(st.Error, parts, {"id":"EP0002"}, "a\nb", False, "all")
         self.assertRaises(st.Error, pack, one, 10, {"limit":100})
 
+    def test_actual_task_payload_and_exact_boundary(self):
+        tid = "N2D-P10-T03"
+        job = dict(self.image, objects=[dict(id="CHAR-1-T", kind="image_target", basis="图2")])
+        result = self.run_task(tid, job, estimate=True)
+        budget = result["budget"]
+        assembly = budget["assembly"]
+        batch, = budget["batches"]
+        self.assertEqual(len(assembly["shared"]), batch["shared"])
+        self.assertEqual(batch["shared"], budget["context_size"] + budget["method_size"]
+                         + sum(budget["upstream"].values()))
+        self.assertEqual(batch["input"], len(assembly["shared"] + "".join(
+            assembly["parts"][k] for k in batch["parts"])))
+        self.assertIn("CHAR-1-T", assembly["shared"])
+        self.assertEqual(self.run_task(tid, job)["budget"], budget)
+        for n in (batch["input"], batch["input"]-1, batch["shared"]-1):
+            request = dict(job, budget=dict(limit=n+3, reserve=1, output=2))
+            actual = self.run_task(tid, request, estimate=True)
+            self.assertEqual(actual["budget"]["shared_over_limit"], n < batch["shared"])
+            self.assertEqual("PART_OVER_LIMIT" in actual["failures"], n < batch["input"])
+            self.assertEqual("assembly" in actual["budget"], n == batch["input"])
+        self.assertIn("MISSING_INPUT", str(self.run_task(tid, dict(job, inputs=["absent"]))["failures"]))
+
+    def test_selected_blocks_in_one_pair_and_real_new_dependency(self):
+        from slice_context import material
+        from production_project import task_records
+        path = self.root / "sample.md"
+        path.write_text("## 主角\n正文🌿\n## 配角\n无关内容", encoding="utf-8")
+        def row(key):
+            return dict(id=key, scope=dict(project="p", workline="main"), kind="asset",
+                        source_locator=dict(artifact_id="a", path=path.name, record_path="sample.json",
+                                            locator=dict(heading=key, block=0)),
+                        version=dict(revision="1"), payload=dict(id=key, uses=[]))
+        a, b = row("主角"), row("配角")
+        def sent():
+            rows = task_records([a,a], [a,b], ["EP0001"], {}, {"主角"}, set())
+            return "".join(text for _, text in material(self.root, rows))
+        first = sent()
+        self.assertEqual(first.count("正文🌿"), 1)
+        self.assertNotIn("配角", first)
+        b["payload"]["note"] = "其他字段"
+        path.write_text(path.read_text(encoding="utf-8") + "无关追加", encoding="utf-8")
+        self.assertEqual(sent(), first)
+        a["payload"]["uses"] = [dict(scope=b["scope"], record_id="配角", artifact_id="a", revision="1")]
+        self.assertIn("无关追加", sent())
+        self.assertIn("其他字段", sent())
+        a["payload"]["uses"][0]["revision"] = "2"
+        with self.assertRaises(st.Error):
+            sent()
+
     def test_char_four_real_templates_missing_record_and_recovery(self):
         tid = "N2D-P10-T03"
         self.image["objects"] = [{"id":"CHAR-1-T", "kind":"image_target", "basis":"图2身份母版"}]

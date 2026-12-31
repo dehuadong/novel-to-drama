@@ -189,7 +189,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --phase P1
 
 核销命令二选一，阶段改为实际值，初始化任务用 P0-B。总控 audit --estimate 也可估算。写入时在相同命令后加 `--preview-id TOKEN --apply`。0 仅表明本次预算可装入或本组对象已执行所列检查，1 为错误，2 为未核。分别看 checks、professional、pending、failures、index；OBJECTS_CHECKED 不等于阶段验收。索引更新中断用原分集建档命令预览并恢复。
 
-预算以 Unicode 字符计数，不能直接填模型 token 上限。limit 是每批总额，reserve 是每批保留，output 是每批预计输出。每批重计方法全文、请求上下文和本集适用的上游正文及记录。全读量以整份输入剧本为参照，切片量只计授权行。单元无法放入时，按已核实的场或段边界补齐分界，不截断方法或剧本。
+预算以 Unicode 字符计数，不能直接填模型 token 上限。limit 是每批总额，reserve 是每批保留，output 是每批预计输出。实际投料用 budget.assembly.shared 原串，按该批 batches[].parts 顺序直接拼接 assembly.parts 中的原串。共享串含任务条件、决定、实读方法和所需上游块，每批重计。正文按登记定位，记录按依赖选择，整份发送才计整份。按解码后的串计 Unicode 码点，已含包装与换行。context_size、method_size、upstream 各路径之和为 shared，另加本批各段 size 得 input。可用量 available = limit − reserve − output。PART_OVER_LIMIT 时不返回发送串。若 reason 为 SHARED_OVER_LIMIT，拆场无效，先核实范围和可用量。读取配对文件作完整性校验的字节与 Agent 输入分开统计，模型正文、媒体和时长仍按各自硬限制核查。全读量以整份输入剧本为参照，切片量只计授权行。单元无法放入时，按已核实的场或段边界补齐分界，不截断方法或剧本。
 
 ### 任务资源锚点边界
 
@@ -201,7 +201,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --phase P1
 
 ### 独立总审、跨集复验和离线交付
 
-直接进入专业阶段和恢复原任务时，先读 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT，按上节复算预算与对象。阶段收口按启用顺序核到本阶段，单集终审核其全部到期内容，全片终审另按每条工作线的授权集序复核集间承接。以下命令默认只读，production.py audit 与独立入口使用同一参数。带单元且不带任务的 production.py check 也执行独立核查。
+直接进入专业阶段和恢复原任务时，先读 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT，核对原条件、对象和来源。仅在重新执行任务时按本次额度估算。阶段收口按启用顺序核到本阶段，单集终审核其全部到期内容，全片终审另按每条工作线的授权集序复核集间承接。以下命令默认只读，production.py audit 与独立入口使用同一参数。带单元且不带任务的 production.py check 也执行独立核查。
 
 ```bash
 python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --config FILE --workline WL --unit UNIT --phase P11
@@ -210,9 +210,16 @@ python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --config FIL
 python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --self-test
 ```
 
-读 reports 中每个单元的 issues、objects、tasks、edges、user 和 recovery。0 仅表示声明范围机械通过，1 有明确错误，2 缺证、未核完或输入不可读。自测只查预算、邻接和离线读回，不签收项目。获准保存时向原命令追加 `--apply --preview-id TOKEN`，写集档后刷新索引。缺档或索引中断先按分集建档步骤修复。原任务没有复算输入时，用原条件、预算和对象重跑任务核销。
+只读查阅可用以下命令。第一条只取指定记录和它引用的依赖，保留授权单元剧本及覆盖信息。第二条按同版核验分组，units 列出涉及单元，coverage 仍按原检查计数。去掉 --brief 可逐集展开图号、修订、定位与诊断。两者均不授予签收权限。
 
-发现失败时按对象和责任方法回源，复查该对象、原阶段及 recheck 所列下游，重跑原范围。授权、预算、阶段门仍有效且有原定位时才继续。横向任务按本文件的实例恢复步骤走，原有专项恢复按其原入口走。待决、缺外部输入、变更已批准事实或需要重开时保留断点。缺定位先重定位，不自动改状态或签收。
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project context --config FILE --workline WL --units UNIT --id RECORD
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --workline WL --phase P10 --units EP0001,EP0002 --brief
+```
+
+独立复验中 tasks 的 budget 为 null，表示本次没有安排发送。历史额度不决定实物结论。读 reports 中每个单元的 issues、objects、tasks、edges、user 和 recovery。0 仅表示声明范围机械通过，1 有明确错误，2 缺证、未核完或输入不可读。自测只查预算、邻接和离线读回，不签收项目。获准保存时向原命令追加 `--apply --preview-id TOKEN`，写集档后刷新索引。缺档或索引中断先按分集建档步骤修复。原任务没有复算输入时，以原条件和对象、当次可用额度重跑任务核销。
+
+发现失败时按对象和责任方法回源，复查该对象、原阶段及 recheck 所列下游，重跑原范围。授权、当次执行额度、阶段门仍有效且有原定位时才继续。横向任务按本文件的实例恢复步骤走，原有专项恢复按其原入口走。待决、缺外部输入、变更已批准事实或需要重开时保留断点。缺定位先重定位，不自动改状态或签收。
 
 仅用户点名导出时，在单集终审命令末尾按交付顺序逐个加 `--export RECORD_ID`。先核同版清单、复核与签收。由原决定数组记录 delivery_export，scope 恰含 project、workline、phase（P14）、revision（剧本修订）、unit，value.records 是有序执行记录 ID 数组，value.versions 将各 ID 映射到对应 record_sha256。沿用原用户证据、时间与版本。未获准的依赖列缺口，不自动扩大选择。仅导出清单内可定位的执行文本块及相对索引。整节、上下文、机检记录和原稿不外发。获准写入后离线打开交付索引和各引用，对照图号、顺序及正文。断链、版本变动或目标含未知文件时停止，保留原包。未要求导出时不检查是否有包。
 

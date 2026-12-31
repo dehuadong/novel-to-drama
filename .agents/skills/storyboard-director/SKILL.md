@@ -62,7 +62,7 @@ director_segments_v1 按场交导演人工预演，整单元只读复核后由 s
 
 获准开工时必须按 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 核集目，按 references/production-cli.md 的分集建档步骤运行 scripts/audit_contract.py --init。首集也单独建档。回读七节立项包、集档及总索引，未核项保留，回原任务。
 
-恢复、阶段收口、单集或全片验收及指定导出时，除预算核销外，另读 `references/production-cli.md` 的「独立总审、跨集复验和离线交付」。按授权集序核同版实物与跨集承接，回补复验后返回原定位。未指定导出时原位交付。
+开工按本次实际装配计量，超额先重排任务。恢复、阶段收口、单集或全片验收及指定导出时，不用历史执行预算判定成品。另读 `references/production-cli.md` 的「独立总审、跨集复验和离线交付」。按授权集序核同版实物与跨集承接，回补复验后返回原定位。未指定导出时原位交付。
 
 ## P10—P14 阶段路由
 
