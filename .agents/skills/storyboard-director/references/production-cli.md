@@ -158,6 +158,10 @@ python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --init --con
 写入时先核输入及锁，最后刷新索引。仅在标记区外补人工内容。遇预览变化或中断先重读，不覆盖人工记录；重复标识、基准不符、旧稿混放时保留原件并回来源核实。独立运行 scripts/audit_contract.py --init --legacy FILE 只列旧文标题、建议归属及回执疑点，返回 2，不支持写入；逐项核首集混排、跨集变体和原始机检记录后再按授权建档。
 
 ### N2D-TASK-DELIVERY-AUDIT｜任务开工预算与逐对象核销
+查阅已登记成果时，运行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project views --config FILE --workline WL --views-root TEMP`。TEMP 选作品外独立临时目录。默认只比对，先看 changed、obsolete 和 diagnostics。需要重建时在同一命令加 `--apply`，再去掉该参数复查。输入或输出变化时暂停使用旧副本。手改、路径冲突或格式不兼容时保留原目录，另选空目录。缺登记对时回原版本补证，不能用查阅件恢复正式记录。
+
+从 `TEMP/查阅/WL/00_全剧资产索引.md` 按图号进入卡片，核原题、原块与版本，按集进入制作导航、素材接线单和接缝素材单。保留查阅目录与正本的相对位置。读 index.json 时按工作线、工件、记录及修订回源。候选不算指定，支撑不算挂载。沿接缝核前段交出和后段接入，缺端保留未核。PARTIAL 时逐条查证，未核卡片不得复制。出图文本不授权视频投喂，查阅结果不代替阶段验收。
+
 
 先运行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project context --config FILE --workline WL`，无登记也从 coverage.source 列出授权内场次和每次发言。尚未登记范围与授权时，配置全稿的只读查询仍可核对输入，coverage.source 保持 UNVERIFIED，不得据此开工或签收。登记损坏另修原错误。阶段复验运行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase PHASE --workline WL`。按 PRODUCTION-SOURCE-COVERAGE 的原行、次序、最早责任阶段核实际去向。缺失或错指须修复，未决须补证。没有引用边也须从该段重列下游义务，复查原失败项、同工作线和受影响的后续阶段，回到原任务断点。单条预览不能代替整阶段签收。
 
