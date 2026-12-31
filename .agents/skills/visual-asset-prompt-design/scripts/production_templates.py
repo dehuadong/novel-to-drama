@@ -339,10 +339,7 @@ def check_image_body(prompt, template_id, mode, *, evidence=None, layout=None, b
         view = dict((layout or _layout(template_id))[mode])["view"]
         if ("21:9" in text and "21:9" not in view) or ("16:9" in text and "16:9" not in view):
             reject("view")
-    if template_id in ("WHITE-EMPTY", "WHITE-BLOCK") and re.search(r"实景等轴测站位图|保留真实材质|真实材质与光照", text):
-        reject("surface")
-    if template_id == "SCENE-FUSED" and re.search(r"无纹理哑光|纯白无缝背景|灰白模型|白模材质|均匀中性光", text):
-        reject("surface")
+    # Match fixed surfaces through the selected layout. Free prose can negate a material.
     layout = layout or _layout(template_id)
     parts = layout[mode]
     if mode == "derivative":
