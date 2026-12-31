@@ -15,6 +15,7 @@ _REGISTERED_MODULES = {
     "production_migration": ("storyboard-director", "production_migration.py"),
     "production_resources": ("storyboard-director", "production_resources.py"),
     "production_project": ("storyboard-director", "production_project.py"),
+    "production_views": ("storyboard-director", "production_views.py"),
     "production_recovery": ("storyboard-director", "production_recovery.py"),
     "production_validation": ("storyboard-director", "production_validation.py"),
     "production_storyboard": ("storyboard-development", "production_storyboard.py"),

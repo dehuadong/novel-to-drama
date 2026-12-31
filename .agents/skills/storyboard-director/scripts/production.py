@@ -52,7 +52,8 @@ def main(argv=None):
     prompt = sub.add_parser("prompt-check")
     prompt.add_argument("--input", required=True)
     project = sub.add_parser("project")
-    project.add_argument("action", choices=["query", "context", "affected", "handoff", "resume", "batch", "migrate-layout"])
+    project.add_argument("action", choices=["query", "context", "affected", "handoff", "resume", "batch", "migrate-layout", "views"])
+    project.add_argument("--views-root")
     project.add_argument("--config", required=True)
     project.add_argument("--workline")
     project.add_argument("--apply", action="store_true")
@@ -617,7 +618,12 @@ def main(argv=None):
                 code = 2
         elif args.operation == "project":
             from production_project import query, context, affected
-            if args.action == "batch":
+            if args.action == "views":
+                from production_views import generate
+                if any((args.id, args.kind, args.at, args.input, args.upstream_complete, args.impact_reviewed)):
+                    raise ConfigError("INVALID_ARGUMENTS", "views uses the authorized roster")
+                result = generate(args.config, args.workline, args.views_root, args.apply)
+            elif args.action == "batch":
                 from production_state import batch_command
                 if not args.input:
                     raise ConfigError("MISSING_FIELD", "batch request")
