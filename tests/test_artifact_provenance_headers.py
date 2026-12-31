@@ -14,6 +14,17 @@ class ArtifactProvenanceHeaderContractTests(unittest.TestCase):
                        "`audio-editing-design` voice-profiles.md", "`ai-production-prompt-development` delivery.md"):
             self.assertIn(phrase, content)
 
+    def test_assembled_contract_separates_header_checks_from_professional_review(self):
+        section = resource("production-delivery-contract")["content"].split("制作产物文档头（人读）")[1]
+        section = section.split("\n## ")[0]
+        self.assertNotIn("机械检查词项", section)
+        for field in ("类型信息", "专业审查", "覆盖范围", "盲区", "实际采用", "复验"):
+            self.assertIn(field, section)
+        for category in ("inventory", "style.md", "出图稿", "白模目标", "场分镜", "面板与预演附件",
+                         "专业审查", "UNIT-video.md", "UNIT-wiring.md", "UNIT-previs.md",
+                         "voice-profiles.md", "UNIT-audio.md", "delivery.md", "review.md"):
+            self.assertIn(category, section)
+
     def test_each_production_stage_skill_points_to_the_shared_header_contract(self):
         for skill in ("visual-asset-prompt-design", "storyboard-development", "shot-prompt-design",
                       "audio-editing-design", "ai-production-prompt-development"):
