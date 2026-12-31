@@ -45,6 +45,18 @@ class Impact(Inputs):
         result = self.cli("impact", clean)["result"]
         self.assertEqual([x["record"] for x in result["review"]], ["HELD"])
 
+    def test_unmodified_neighbor_with_broken_handover_is_traced(self):
+        use = rec("DOOR", "asset", dict(asset_id="DOOR", category="props", template_id="PROP-MASTER",
+                  reference_roles=[], source_refs=[self.edge(9, aspect="钥匙")]))
+        artifact = pair(self.root, "P10", "asset_supplement", "props", "props.md", [use])
+        dump(self.status, dict(state.read(self.status), artifacts=[artifact]))
+        request = self.inspect([self.one, self.hold, self.three], "v003")
+        result = self.cli("impact", request, code=2)["result"]
+        hit, = result["review"]
+        self.assertEqual(hit["record"], "DOOR")
+        self.assertEqual(hit["references"][0]["unit"], "EP0003")
+        self.assertEqual(hit["version"]["sha256"], artifact["sha256"])
+
     def test_bound_shot_and_professional_responsibility(self):
         data = self.data(self.old)
         before = state.read_script(self.root, data)

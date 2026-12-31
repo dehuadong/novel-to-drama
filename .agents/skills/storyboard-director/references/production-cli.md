@@ -321,6 +321,6 @@ recover 返回 horizontal_context，包括实例、原任务、范围、条件�
 
 以下命令另带 `--config production-project.json --workline 工作线 --input request.json`：
 
-- `script read` 输入 `{"select":["EP0003"]}`。按已选位置读取，loaded_bytes 为正文读盘字节，returned_chars 为返回正文字符。origins 给原件行号及对应返回行号。局部查阅不证明未读范围有效，正式校验重读完整获准组合。
+- `script read` 输入 `{"select":["EP0003"]}`。按已选位置读取，loaded_bytes 为正文读盘字节，returned_chars 为返回正文字符。origins 给原件行号及对应返回行号。scope 为单元清单时仅可读其中的单元，行级等较窄范围改用 project context。局部查阅不证明未读范围有效，正式校验重读完整获准组合。
 - `script impact` 输入含候选 script_input。仅比较用户指定稿，changes 给场次及前后行文，adjacent 给相邻边界，review 给实际引用与传递依赖，unverified 给待定位项。按临近场次核因果和交接。可在单元来源上用 provides 与 requires 指明正文已证实的退出和进入事实键值，joint 列共同改动的单元号。跨集冲突回原文提请补交接、调整后场或保留旧版，不猜事件。
 - `script select` 输入同上，补齐用户决定。保持同域，提交完整有效组合并使用新的组合 revision。先检查差异、旧授权、受影响记录和未定位项，已验收阶段先按原机制取得重开许可。预览后用同一请求加 `--apply --preview-id 预览值` 才切换。切换只更新本制作项目的配置和状态，旧制作产物不自动变为新版证据。中断沿用 recover 的事务恢复，缺失原件先恢复同版再验。

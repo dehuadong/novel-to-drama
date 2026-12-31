@@ -255,6 +255,11 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.assertFalse((repo / "project" / "screenplay-project.json").exists())
         self.assertFalse((repo / "project" / "screenplay-state.json").exists())
         invoke("task", "N2D-P6-T01", code=1)
+        task = invoke("task", "N2D-P0B-T01")["result"]
+        entry, = [item for item in task["resources"] if item["id"] == "n2d-p0b-t01"]
+        package = (cli.parents[1] / "SKILL.md").read_text(encoding="utf-8")
+        section = package[package.index("### N2D-P0B-T01"):package.index("### N2D-P0B-T02")]
+        self.assertEqual(entry["content"].strip(), section.strip())
         source_request = self.root / "sources.json"
         source_request.write_text(json.dumps(dict(scope="all", revision="v1", sources=[
             dict(path=str(self.script), unit="film", revision="v1")])), encoding="utf-8")

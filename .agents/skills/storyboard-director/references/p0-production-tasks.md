@@ -1,5 +1,5 @@
 # P0-B 任务契约
-- N2D-P0B-T01：确认制作项目身份及用户指定的全部来源、修订/版本、适用范围和只读边界。按 references/p0-production-contract.md 的剧本输入契约逐段评估成稿，列可用范围、缺口、建议与用户取舍。
+- N2D-P0B-T01：确认制作项目身份及用户指定的全部来源、修订/版本、适用范围和只读边界。按 SKILL.md 同任务判据逐段评估成稿，列可用范围、缺口、建议与用户取舍。
 - N2D-P0B-T02：核阶段、工作线及授权。director_segments_v1 不在初始化询问板、专项、预算或模型，不代填决定。画幅和表现形式分别由用户确认；真人写实默认待确认，禁止推断或代选。
 - N2D-P0B-T03：规划独立制作根、输出路径、production-project.json 和 production-state.json。
 - N2D-P0B-T04：逐一核原件可读与只读保护、具体选版或回签，和已有制作成果的真实引用。按 references/production-cli.md 试算变化，断点回原范围复验。

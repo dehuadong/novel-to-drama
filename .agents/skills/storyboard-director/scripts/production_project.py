@@ -1292,9 +1292,11 @@ def _script_changes(before, after):
     return changes
 
 
-def script_impact(data, before, after, rows, grants, diagnostics):
+def script_impact(data, before, after, rows, grants, diagnostics, boundaries=()):
     """Trace selected source lines and actual record dependencies, preserving unlocated edges."""
     changes = _script_changes(before, after)
+    broken = {d["unit"] for d in boundaries if d["code"] == "SCRIPT_CONTINUITY"}
+    seams = [o for o in before.get("origins", []) if o["unit"] in broken]
     project = data["production_project_id"]
     graph = build_graph(rows, project, diagnostics, grants=grants)
     direct, uncertain = {}, []
@@ -1313,9 +1315,15 @@ def script_impact(data, before, after, rows, grants, diagnostics):
                     or selector.get("shot_id") and selector["shot_id"] not in shots):
                 uncertain.append(dict(code="SCRIPT_REFERENCE_UNLOCATED", record=key))
                 continue
+            for origin in seams:
+                if (origin["lines"][0] <= span[1] and origin["lines"][1] >= span[0]
+                        and any(selector.get("aspect") == d.get("fact") for d in boundaries
+                                if d["unit"] == origin["unit"] and d.get("fact"))):
+                    direct.setdefault(key, []).append(dict(lines=span, scene=_scene_of(row), unit=origin["unit"],
+                        shot=selector.get("shot_id"), responsibility=selector["aspect"], reason="SCRIPT_CONTINUITY"))
             for change in changes:
                 if (any(span[0] <= n <= span[1] for n, _ in change["before"]) or
-                        not change["before"] and change["scene"] == _scene_of(row)):
+                        not change["before"] and change["scene"] and change["scene"] == _scene_of(row)):
                     direct.setdefault(key, []).append(dict(lines=span, scene=change["scene"],
                         unit=change["unit"], shot=selector.get("shot_id"), responsibility=selector.get("aspect")))
         scene = _scene_of(row)
@@ -1331,8 +1339,10 @@ def script_impact(data, before, after, rows, grants, diagnostics):
         affected.update(more)
     order = list(dict.fromkeys(o["unit"] for o in after.get("origins", [])))
     changed = {c["unit"] for c in changes}
+    indexed = {(r["scope"]["workline"], r["id"]): r for r in rows}
     return dict(changes=changes, adjacent=[[a, b] for a, b in zip(order, order[1:]) if {a, b} & changed],
-                review=[dict(workline=w, record=k, references=direct.get((w,k), []))
+                review=[dict(workline=w, record=k, references=direct.get((w,k), []),
+                             locator=indexed[w,k]["source_locator"], version=indexed[w,k].get("version"))
                         for w,k in sorted(affected)], unverified=uncertain,
                 dependencies=diagnostics, professional="NOT_EVALUATED")
 
@@ -1364,16 +1374,23 @@ def script_request(args, request):
             (root / data["production_root"]).resolve() != root or data["state_file"] != "production-state.json"):
         raise ConfigError("CONFIG_LOCATION", str(path))
     state_path = inside(root, data["state_file"])
+    if state_path != root / data["state_file"]:
+        raise ConfigError("STATE_LOCATION", str(state_path))
     state = checked_state(data, read_json(state_path))
     for pinned in (data["scope"].get("workline"), state.get("workline")):
         if pinned and pinned != wl:
             raise ConfigError("PROJECT_SCOPE_MISMATCH", wl)
     old = data["script_input"]
     if args.action == "read":
-        if not request.get("select"):
+        if not isinstance(request.get("select"), list) or not request["select"]:
             raise ConfigError("SCRIPT_UNIT_REQUIRED", "select")
         if "sources" not in old:
             raise ConfigError("SCRIPT_INDEX_REQUIRED", "inspect or use project context")
+        from production_state import _unit
+        if old["scope"] not in _ALL:
+            allowed = {_unit(s) for s in re.split(r"[,，、\s]+", old["scope"])}
+            if not {_unit(s) for s in request["select"]} <= allowed:
+                raise ConfigError("UNIT_NOT_AUTHORIZED", "use project context for narrower ranges")
         return selected_script(root, data, request["select"])
     config(path, data)
     checked_state(data, state, root, wl)
@@ -1387,9 +1404,10 @@ def script_request(args, request):
     guards = script_guards(root, data) + script_guards(root, proposal)
     grants = {}
     _, _, rows, diagnostics = records(path, wl, grants=grants)
-    result = script_impact(data, before, after, rows, grants, diagnostics)
+    boundaries = _continuity(ref["sources"], old.get("sources", []))
+    result = script_impact(data, before, after, rows, grants, diagnostics, boundaries)
     result.update(applied=False, previous=_snapshot([data, state]), candidate=_snapshot(ref),
-                  diagnostics=_continuity(ref["sources"], old.get("sources", [])))
+                  diagnostics=boundaries)
     if args.action == "impact":
         return result
     if result["diagnostics"]:

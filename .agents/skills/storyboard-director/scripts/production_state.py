@@ -146,8 +146,11 @@ def inspect_sources(request, base):
     for idx, src in enumerate(request["sources"]):
         label = src.get("path") or src.get("message")
         try:
-            if ("text" in src and not isinstance(src["text"], str)):
+            if "text" in src and not isinstance(src["text"], str):
                 raise Error("SCRIPT_UNREADABLE", "message")
+            if any(not isinstance(src.get(field, {}), dict) for field in ("requires", "provides")) or not (
+                    isinstance(src.get("joint", []), list) and all(_nonempty(v) for v in src.get("joint", []))):
+                raise Error("SCRIPT_BOUNDARY_INVALID", label)
             if not _nonempty(label) or not _nonempty(src.get("revision")):
                 raise Error("SCRIPT_REQUIRED", "path/message and revision")
             inline = "message" in src
@@ -173,7 +176,7 @@ def inspect_sources(request, base):
             _, _, markers, _ = script_lines("".join(lines[first-1:last]))
             starts = {n+first-1: _unit(v) for n, v in markers.items()}
             if not starts:
-                stem = Path(name).stem
+                stem = Path(label).stem
                 match = re.fullmatch(r"(?:EP)?(\d+)(?:_SCRIPT)?", stem, re.I)
                 starts[first] = _unit(src.get("unit", match[1] if match else stem))
             if "unit" in src and list(starts.values()) != [_unit(src["unit"])]:

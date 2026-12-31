@@ -112,3 +112,10 @@ class Sources(Inputs):
         with self.assertRaises(state.Error):
             self.start(result["script_input"])
         self.assertFalse(self.root.exists())
+
+    def test_restricted_scope_cannot_read_other_indexed_units(self):
+        scenes = self.source("合集", "第一集\n车站。\n第二集\n渡口。")
+        inspected = state.inspect_sources(dict(scope="EP0002", revision="r2", sources=[scenes]), self.base)
+        self.start(self.chosen(inspected))
+        self.cli("read", dict(select=[1]), code=1)
+        self.assertEqual(self.cli("read", dict(select=[2]))["result"]["content"], "第二集\n渡口。")

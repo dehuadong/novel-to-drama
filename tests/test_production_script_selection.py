@@ -76,3 +76,21 @@ class Selection(Inputs):
             script_request(args, request)
         self.assertEqual(state.read(self.config)["script_input"], self.old)
         state.checked_state(self.data(self.old), state.read(self.status), self.root)
+
+    def test_real_registered_compile_and_validation_cover_both_inputs(self):
+        from test_production_layout_v2 import LayoutTests
+        from production_records import publish_pairs
+        from production_compile import compile_registered
+        from production_validation import validate_configured
+        self.staging = self.base / "staging"
+        artifacts = LayoutTests.fixtures(self)
+        updated = dict(state.read(self.status), artifacts=artifacts)
+        self.assertTrue(publish_pairs(self.config, updated, self.staging, True)["applied"])
+        _, guards = compile_registered("image", self.config, "line-a", "scenes", "TARGET")
+        self.assertTrue({str(p) for p in self.files[:2]} <= {g["path"] for g in guards})
+        report = validate_configured(self.config, "production", "P10", "line-a")
+        check, = [c for c in report["checks"] if c["id"] == "SCRIPT_INPUT"]
+        self.assertEqual([o["unit"] for o in check["origins"]], ["EP0001", "EP0002"])
+        self.files[1].write_bytes(b"changed")
+        with self.assertRaises(state.Error):
+            state.verify_source_guards(guards)
