@@ -30,6 +30,13 @@ def main(argv=None):
         return state_main(argv)
     parser = JsonArgumentParser(allow_abbrev=False, epilog="Delivery initialization: audit --init. Independent state commands: init, config, state, update-state, recover. Use COMMAND --help for options.")
     sub = parser.add_subparsers(dest="operation", required=True)
+    source = sub.add_parser("script")
+    source.add_argument("action", choices=("inspect", "read", "impact", "select"))
+    source.add_argument("--input", required=True)
+    source.add_argument("--config")
+    source.add_argument("--workline")
+    source.add_argument("--apply", action="store_true")
+    source.add_argument("--preview-id")
     for name in ("task", "resource"):
         command = sub.add_parser(name)
         command.add_argument("id")
@@ -141,6 +148,17 @@ def main(argv=None):
             if not isinstance(data, dict):
                 raise ConfigError("INVALID_JSON", "Expected a JSON object")
             return data
+        if args.operation == "script":
+            from production_project import script_request
+            data = load_input(args.input)
+            result = script_request(args, data)
+            envelope.update(operation="script." + args.action, result=result,
+                            diagnostics=result.get("diagnostics", []))
+            partial = any(d["code"] != "SCRIPT_DUPLICATE" for d in envelope["diagnostics"])
+            envelope["status"] = "PARTIAL" if partial else "OK"
+            print(json.dumps(envelope, ensure_ascii=False))
+            return 2 if partial else 0
+
         def project_model_context(config_data, workline):
             configured_line = config_data["scope"].get("workline")
             if workline is not None and (not workline.strip() or workline == "shared"):
@@ -274,7 +292,7 @@ def main(argv=None):
                 if not args.config or not args.workline:
                     raise ConfigError("MISSING_FIELD", "package project resolution requires both --config and --workline")
                 from production_project import records
-                from production_state import inside, script_path
+                from production_state import inside, script_guards, read_script
                 config_snapshot, config_root = load_config(args.config)
                 state_path = inside(config_root, config_snapshot["state_file"])
                 source_guards = [
@@ -290,9 +308,7 @@ def main(argv=None):
                     })
                 script_ref_for_guard = project_data.get("script_input")
                 if script_ref_for_guard:
-                    script_file = script_path(project_root, project_data)
-                    script_digest = hashlib.sha256(script_file.read_bytes()).hexdigest()
-                    source_guards.append({"path": str(script_file), "sha256": script_digest})
+                    source_guards.extend(script_guards(project_root, project_data))
                 if data.get("scope", {}).get("project") != project_data["production_project_id"] or data.get("scope", {}).get("workline") != args.workline:
                     raise ConfigError("PACKAGE_SCOPE_MISMATCH", "package scope must match --config and --workline")
                 data["source_catalog"] = [{
@@ -302,8 +318,7 @@ def main(argv=None):
                 } for row in indexed]
                 script_ref = project_data.get("script_input")
                 if script_ref:
-                    script_file = script_path(project_root, project_data)
-                    script_bytes = script_file.read_bytes()
+                    script_bytes = read_script(project_root, project_data)["content"].encode()
                     data["source_catalog"].append({
                         "scope": {"project": project_data["production_project_id"]},
                         "artifact_id": script_ref.get("artifact_id", "script-input"),
@@ -332,14 +347,15 @@ def main(argv=None):
                     if not args.config or not args.workline:
                         raise ConfigError("MISSING_FIELD", "image project resolution requires both --config and --workline")
                     from production_project import records, reference_targets
-                    from production_state import inside, script_path
+                    from production_state import inside, script_guards, read_script
                     snapshot, root = load_config(args.config)
                     state_path = inside(root, snapshot["state_file"])
-                    protected = [Path(args.config).resolve(), state_path, script_path(root, snapshot)]
+                    protected = [Path(args.config).resolve(), state_path]
                     state = json.loads(state_path.read_text(encoding="utf-8"))
                     protected.extend(inside(root, a["path"]) for a in state.get("artifacts", []))
                     source_guards = [{"path": str(p), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
                                      for p in protected if p.is_file()]
+                    source_guards.extend(script_guards(root, snapshot))
                     project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
                     if data.get("scope") != {"project": project_data["production_project_id"], "workline": args.workline}:
                         raise ConfigError("IMAGE_SCOPE_MISMATCH", "image scope must match project/workline")
@@ -397,6 +413,8 @@ def main(argv=None):
                 if args.config or args.workline:
                     project_data, indexed, index_diagnostics, model_config_guard, project_state = video_project_context(data)
                     source_guards.append(model_config_guard)
+                    from production_state import script_guards
+                    source_guards.extend(script_guards(Path(args.config).resolve().parent, project_data))
                 data, model_selection = resolve_video_payload(
                     data, project_config=project_data,
                     state=project_state if project_data is not None else None, workline=args.workline,
@@ -447,6 +465,7 @@ def main(argv=None):
                     if not args.config or not args.workline:
                         raise ConfigError("MISSING_FIELD", "audio project resolution requires both --config and --workline")
                     from production_project import records
+                    source_guards.extend(script_guards(root, snapshot))
                     project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
                     if data.get("scope", {}).get("project") != project_data["production_project_id"] or data.get("scope", {}).get("workline") != args.workline:
                         raise ConfigError("PACKAGE_SCOPE_MISMATCH", "audio scope must match --config and --workline")

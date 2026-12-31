@@ -350,6 +350,9 @@ def script_projection(data, state, wl, script, unit=None, *, phase=None):
         from audit_contract import catalog
         roster, _ = catalog(data, state, wl)
     lines, heads, episodes, omitted = script_lines(script["content"])
+    origins = script.get("origins", [])
+    for origin in origins:
+        episodes[origin["lines"][0]] = origin["unit"]
     bounds = source_bounds(request, lines, heads, episodes, roster)
     def valid(pair):
         return (isinstance(pair, (list, tuple)) and len(pair) == 2 and all(type(x) is int for x in pair)
@@ -366,6 +369,9 @@ def script_projection(data, state, wl, script, unit=None, *, phase=None):
                 span = bounds
         if not valid(span) or span[0] < lo or span[1] > hi:
             return unknown("UNIT_SPAN_REQUIRED")
+        if origins and any(o["unit"] != key and o["lines"][0] <= span[1] and o["lines"][1] >= span[0]
+                           for o in origins):
+            return unknown("UNIT_SPAN_CONFLICT")
         ranges[key] = span
         for n in range(span[0], span[1]+1):
             if n in assignment:
@@ -397,6 +403,11 @@ def script_projection(data, state, wl, script, unit=None, *, phase=None):
         current["last_line"] = n
     for scene in result["scenes"]:
         start, end = scene["first_line"], scene["last_line"]
+        if origins:
+            scene["origins"] = [dict(path=o["path"], revision=o["revision"],
+                                     first=o["first"] + max(start-o["lines"][0], 0),
+                                     last=o["first"] + min(end, o["lines"][1])-o["lines"][0])
+                                for o in origins if o["lines"][0] <= end and o["lines"][1] >= start]
         body = "\n".join("" if n in omitted else heads[n][2] if n in heads else lines[n-1]
                          for n in range(start, end+1))
         for speech in speech_candidates(body, start):
@@ -629,6 +640,9 @@ class ReadScope:
                                     first_line=spans[0][0], last_line=spans[-1][1], spans=spans)
         lines = script["content"].splitlines(keepends=True)
         self.script = dict(script, content="".join("".join(lines[a-1:b]) for a, b in spans))
+        if "origins" in script:
+            self.script.update(origins=[o for o in script["origins"] if o["unit"] in keys],
+                               returned_chars=len(self.script["content"]))
         dependencies = [r for r in self.rows if (r["scope"]["workline"], r["id"]) not in roots]
         needed = {(_unit_of(r, units), _scene_of(r)) for r in dependencies if r["scope"]["workline"] == wl}
         for uid in {u for u, _ in needed if u} - set(keys):
@@ -676,6 +690,8 @@ def context(config, workline, *, selection=None):
         script["content"] = ""
     elif bounds["requested"] not in _ALL:
         script["content"] = "\n".join(lines[bounds["first_line"]-1:bounds["last_line"]])
+    if "origins" in script:
+        script["returned_chars"] = len(script["content"])
     try:
         _, _, rows, diagnostics = records(config, workline, state_override=state)
     except (ValueError, OSError) as exc:
@@ -1228,3 +1244,201 @@ def asset_index(data, root, wl, rows, diagnostics, key=None, at=None):
     return dict(scope=scope, records=selected, diagnostics=diagnostics, retired=history,
                 coverage=dict(matched=len(selected), indexed_records=len(rows), assets=len(inventory["asset_ids"]),
                               targets=len(figures), roster=roster, registered=units, by_unit=counts))
+
+
+def _continuity(parts, previous=()):
+    """Compare declared boundary facts only. A missing handover is not an inferred event."""
+    provided, issues = {}, []
+    units = {p["unit"] for p in parts}
+    known = {(p["unit"], p["sha256"]): p for p in previous}
+    for part in parts:
+        key = part["unit"]
+        prior = known.get((key, part["sha256"]))
+        if prior and any(prior.get(k) != part.get(k) for k in ("requires", "provides", "joint")):
+            issues.append(dict(code="SCRIPT_BOUNDARY_CHANGED", unit=key))
+        for peer in part.get("joint", []):
+            if peer not in units:
+                issues.append(dict(code="SCRIPT_GROUP_MISSING", unit=key, peer=peer))
+        for fact, value in part.get("requires", {}).items():
+            if fact not in provided or provided[fact][1] != value:
+                issues.append(dict(code="SCRIPT_CONTINUITY", unit=key, fact=fact,
+                                   expected=value, upstream=provided.get(fact)))
+        for fact, value in part.get("provides", {}).items():
+            provided[fact] = [key, value]
+    return issues
+
+
+def _script_changes(before, after):
+    from difflib import SequenceMatcher
+    def split(script):
+        lines, heads, episodes, _ = script_lines(script["content"])
+        units = {o["lines"][0]: o["unit"] for o in script.get("origins", [])} or episodes
+        unit, scene, result = None, None, {}
+        for n, line in enumerate(lines, 1):
+            if n in units and units[n] != unit:
+                unit, scene = units[n], None
+            if n in heads:
+                scene = heads[n][0] or heads[n][1]
+            result.setdefault((unit, scene), []).append((n, line))
+        return result
+    old, new = split(before), split(after)
+    changes = []
+    for unit, scene in dict.fromkeys([*old, *new]):
+        a, b = old.get((unit, scene), []), new.get((unit, scene), [])
+        for tag, i, j, k, m in SequenceMatcher(None, [v for _, v in a], [v for _, v in b],
+                                                autojunk=False).get_opcodes():
+            if tag != "equal":
+                changes.append(dict(unit=unit, scene=scene, before=a[i:j], after=b[k:m]))
+    return changes
+
+
+def script_impact(data, before, after, rows, grants, diagnostics, boundaries=()):
+    """Trace selected source lines and actual record dependencies, preserving unlocated edges."""
+    changes = _script_changes(before, after)
+    broken = {d["unit"] for d in boundaries if d["code"] == "SCRIPT_CONTINUITY"}
+    seams = [o for o in before.get("origins", []) if o["unit"] in broken]
+    project = data["production_project_id"]
+    graph = build_graph(rows, project, diagnostics, grants=grants)
+    direct, uncertain = {}, []
+    lines = before["content"].split("\n")
+    for row in rows:
+        key = (row["scope"]["workline"], row["id"])
+        shots = {s["shot_id"] for s in row["payload"].get("ordered_shots", [])}
+        for ref, _ in _declared_refs(row):
+            if not is_script_ref(ref, project):
+                continue
+            selector = ref.get("selector", {})
+            span = selector.get("lines") if isinstance(selector, dict) else None
+            if (ref.get("sha256") != before["sha256"] or ref.get("revision") != before["revision"]
+                    or not isinstance(span, list) or len(span) != 2 or not all(type(n) is int for n in span)
+                    or not 1 <= span[0] <= span[1] <= len(lines)
+                    or selector.get("shot_id") and selector["shot_id"] not in shots):
+                uncertain.append(dict(code="SCRIPT_REFERENCE_UNLOCATED", record=key))
+                continue
+            for origin in seams:
+                if (origin["lines"][0] <= span[1] and origin["lines"][1] >= span[0]
+                        and any(selector.get("aspect") == d.get("fact") for d in boundaries
+                                if d["unit"] == origin["unit"] and d.get("fact"))):
+                    direct.setdefault(key, []).append(dict(lines=span, scene=_scene_of(row), unit=origin["unit"],
+                        shot=selector.get("shot_id"), responsibility=selector["aspect"], reason="SCRIPT_CONTINUITY"))
+            for change in changes:
+                if (any(span[0] <= n <= span[1] for n, _ in change["before"]) or
+                        not change["before"] and change["scene"] and change["scene"] == _scene_of(row)):
+                    direct.setdefault(key, []).append(dict(lines=span, scene=change["scene"],
+                        unit=change["unit"], shot=selector.get("shot_id"), responsibility=selector.get("aspect")))
+        scene = _scene_of(row)
+        if scene and key not in direct and any(c["scene"] == scene for c in changes) and not any(
+                is_script_ref(ref, project) for ref, _ in _declared_refs(row)):
+            uncertain.append(dict(code="SCENE_REVIEW_REQUIRED", record=key, scene=scene,
+                                  shots=sorted(shots)))
+    affected = set(direct)
+    while True:
+        more = {key for key, deps in graph.items() if deps & affected} - affected
+        if not more:
+            break
+        affected.update(more)
+    order = list(dict.fromkeys(o["unit"] for o in after.get("origins", [])))
+    changed = {c["unit"] for c in changes}
+    indexed = {(r["scope"]["workline"], r["id"]): r for r in rows}
+    return dict(changes=changes, adjacent=[[a, b] for a, b in zip(order, order[1:]) if {a, b} & changed],
+                review=[dict(workline=w, record=k, references=direct.get((w,k), []),
+                             locator=indexed[w,k]["source_locator"], version=indexed[w,k].get("version"))
+                        for w,k in sorted(affected)], unverified=uncertain,
+                dependencies=diagnostics, professional="NOT_EVALUATED")
+
+
+def script_request(args, request):
+    from pathlib import Path
+    import tempfile
+    from production_state import (inspect_sources, selected_script, _binding, _available, _preview,
+                                  _refresh_questions, config, lock, atomic, schema, _snapshot,
+                                  script_guards, verify_source_guards)
+    from production_records import _commit_pairs, workline
+    if args.action != "select" and args.apply:
+        raise ConfigError("READ_ONLY", args.action)
+    if args.action == "inspect":
+        base = Path.cwd() if args.input == "-" else Path(args.input).resolve().parent
+        result = inspect_sources(request, base)
+        if "script_input" in result:
+            result["diagnostics"].extend(_continuity(result["script_input"]["sources"]))
+        return result
+    if not args.config:
+        raise ConfigError("CONFIG_REQUIRED", args.action)
+    path = Path(args.config).absolute()
+    root = path.parent
+    wl = workline(args.workline)
+    _available(root)
+    data = read_json(path)
+    schema(data, "project")
+    if (path != root / "production-project.json" or path.is_symlink() or
+            (root / data["production_root"]).resolve() != root or data["state_file"] != "production-state.json"):
+        raise ConfigError("CONFIG_LOCATION", str(path))
+    state_path = inside(root, data["state_file"])
+    if state_path != root / data["state_file"]:
+        raise ConfigError("STATE_LOCATION", str(state_path))
+    state = checked_state(data, read_json(state_path))
+    for pinned in (data["scope"].get("workline"), state.get("workline")):
+        if pinned and pinned != wl:
+            raise ConfigError("PROJECT_SCOPE_MISMATCH", wl)
+    old = data["script_input"]
+    if args.action == "read":
+        if not isinstance(request.get("select"), list) or not request["select"]:
+            raise ConfigError("SCRIPT_UNIT_REQUIRED", "select")
+        if "sources" not in old:
+            raise ConfigError("SCRIPT_INDEX_REQUIRED", "inspect or use project context")
+        from production_state import _unit
+        if old["scope"] not in _ALL:
+            allowed = {_unit(s) for s in re.split(r"[,，、\s]+", old["scope"])}
+            if not {_unit(s) for s in request["select"]} <= allowed:
+                raise ConfigError("UNIT_NOT_AUTHORIZED", "use project context for narrower ranges")
+        return selected_script(root, data, request["select"])
+    config(path, data)
+    checked_state(data, state, root, wl)
+    before = read_script(root, data)
+    ref = request["script_input"]
+    proposal = dict(data, script_input=ref)
+    schema(proposal, "project")
+    if not ref.get("sources"):
+        raise ConfigError("SCRIPT_INDEX_REQUIRED", "inspect")
+    after = selected_script(root, proposal)
+    guards = script_guards(root, data) + script_guards(root, proposal)
+    grants = {}
+    _, _, rows, diagnostics = records(path, wl, grants=grants)
+    boundaries = _continuity(ref["sources"], old.get("sources", []))
+    result = script_impact(data, before, after, rows, grants, diagnostics, boundaries)
+    result.update(applied=False, previous=_snapshot([data, state]), candidate=_snapshot(ref),
+                  diagnostics=boundaries)
+    if args.action == "impact":
+        return result
+    if result["diagnostics"]:
+        raise ConfigError("SCRIPT_CONTINUITY", str(result["diagnostics"]))
+    if old.get("choice") and old["choice"]["decision_id"] == ref.get("choice", {}).get("decision_id"):
+        raise ConfigError("SCRIPT_CHOICE_REQUIRED", "new selection needs its own decision")
+    if ref["revision"] == old["revision"] or ref["scope"] != old["scope"]:
+        raise ConfigError("SCRIPT_REVISION_OR_SCOPE", ref["revision"])
+    if old.get("sources") and list(dict.fromkeys(s["unit"] for s in old["sources"])) != list(
+            dict.fromkeys(s["unit"] for s in ref["sources"])):
+        raise ConfigError("SCRIPT_GROUP_MISSING", old["scope"])
+    config(path, proposal)
+    if any(p["lifecycle"] == "accepted" for p in state["phases"]):
+        raise ConfigError("ACCEPTED_RECHECK_REQUIRED", "reopen affected work before switching")
+    new = dict(state, script_input=dict(path=ref["path"], revision=ref["revision"],
+               sha256=after["sha256"], read_only=True, **_binding(proposal)))
+    _refresh_questions(proposal, new)
+    checked_state(proposal, new, root, wl)
+    _preview(result, args.preview_id, args.apply)
+    if not args.apply:
+        return result
+    def guard(final=False):
+        verify_source_guards(guards)
+        if read_json(path) != (proposal if final else data) or read_json(state_path) != state:
+            raise ConfigError("PREVIEW_CHANGED", str(path))
+    with lock(path), tempfile.TemporaryDirectory(dir=root.parent) as temp:
+        stage = Path(temp) / "selection"
+        stage.mkdir()
+        atomic(stage / path.name, proposal)
+        atomic(stage / state_path.name, new)
+        _commit_pairs(path, stage, [path.name, state_path.name], guard,
+                      confirm=lambda: verify_source_guards(guards))
+    result["applied"] = True
+    return result

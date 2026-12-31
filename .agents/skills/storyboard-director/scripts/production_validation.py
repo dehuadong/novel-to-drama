@@ -1174,7 +1174,7 @@ def check_selection(path, selection):
 
 def validate_configured(config_path, part, phase, workline=None, *, project_manifest=None, paired_artifacts=None,
                         state_override=None, audit_unit=None, _audit_cache=None, only_scene=None, image_cache=None):
-    from production_state import ConfigError, inside, load_config, read_json, script_path, checked_state
+    from production_state import ConfigError, inside, load_config, read_json, checked_state
     if _audit_cache is not None and phase in _audit_cache:
         return _audit_cache[phase]
     data, root = load_config(config_path)
@@ -1193,12 +1193,12 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
                                           "detail": "select the P10 workline to verify"}})
     from production_project import source_view
     from production_state import read_script
-    source = source_view(data, state, workline, read_script(root, data), phase, audit_unit) if workline else None
+    script = read_script(root, data)
+    source = source_view(data, state, workline, script, phase, audit_unit) if workline else None
     checked_state(data, state, root, workline)
     if part == "production":
-        script = script_path(root, data)
-        checks.append({"id": "SCRIPT_INPUT", "status": "PASS" if script.stat().st_size else "FAIL",
-                       "path": str(script)})
+        checks.append({"id": "SCRIPT_INPUT", "status": "PASS" if script["content"].strip() else "FAIL",
+                       "path": script["path"], **({"origins": script["origins"]} if "origins" in script else {})})
         # Authorization and scope are user decisions, not inferred from truthy config text.
         from production_decisions import project_readiness
         readiness = project_readiness(data, state, phase, workline)
