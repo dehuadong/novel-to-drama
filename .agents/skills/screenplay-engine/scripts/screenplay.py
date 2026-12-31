@@ -1,4 +1,4 @@
-"""Read-only source selection, task assembly and authorization checks."""
+"""Read-only source selection, task assembly, authorization and story dependency checks."""
 import argparse
 import hashlib
 import json
@@ -8,7 +8,8 @@ from pathlib import Path
 
 RESOURCES = Path(__file__).resolve().parent.parent / "references"
 METHODS = {"source": "source-development.md", "external": "external-script.md",
-           "dialogue": "dialogue.md"}
+           "dialogue": "dialogue.md", "character": "character-development.md",
+           "story": "story-bible.md", "plan": "episode-planning.md"}
 DIGITS = "零一二三四五六七八九"
 EP = re.compile(r"^(?:第\s*([0-9零〇一二两三四五六七八九十百千]+)\s*集|EP0*(\d+))(?=$|[\s·：:._、—\-（(])", re.I)
 FILE = re.compile(r"(?:ep|第)?0*(\d+)(?:集|_script)?", re.I)
@@ -28,7 +29,7 @@ def present(s):
 
 
 def issue(status, field, actual, limit, reason, gate="SOURCE"):
-    method = "source" if gate == "SOURCE" else "dialogue"
+    method = "dialogue" if gate == "AUTHORIZATION" else gate.lower()
     return dict(status=status, gate_id="SCREENPLAY-" + gate, field=field, actual=actual,
                 limit=limit, evidence=field, reason=reason, responsible_owner="screenplay-engine",
                 requirement_source="references/" + METHODS[method],
@@ -170,10 +171,16 @@ def resolve(req, root):
 
 def assemble(req, root):
     task = req["task"]
-    require(task in METHODS, "任务应为 source、external 或 dialogue")
+    require(task in METHODS, "未知任务，请核对入口")
     data = resolve(req, root)
     methods = {}
-    if task == "source":
+    if task == "character":
+        methods[task] = (RESOURCES / "character-development.md").read_text(encoding="utf-8")
+    elif task == "story":
+        methods[task] = (RESOURCES / "story-bible.md").read_text(encoding="utf-8")
+    elif task == "plan":
+        methods[task] = (RESOURCES / "episode-planning.md").read_text(encoding="utf-8")
+    elif task == "source":
         methods["source"] = (RESOURCES / "source-development.md").read_text(encoding="utf-8")
     else:
         methods["external"] = (RESOURCES / "external-script.md").read_text(encoding="utf-8")
@@ -243,6 +250,8 @@ def duration(value):
 
 
 def check(req, root):
+    if req.get("task") in ("character", "story", "plan"):
+        return examine(req, root)
     require(len(labels(req, "select")) == 1, "每次核对一个明确范围")
     data = resolve(req, root)
     issues = data["diagnostics"]
@@ -345,6 +354,174 @@ def check(req, root):
     return data
 
 
+def records(items, root):
+    require(isinstance(items, dict) and items, "需提供有标识的事实片段")
+    result = {}
+    for key, row in items.items():
+        require(present(key) and isinstance(row, dict), "请核对事实标识和内容")
+        require(row.get("kind") in ("source", "character", "event", "scene", "promise")
+                and present(row.get("loc")) and present(row.get("revision")), key + " 缺类型、位置或版本")
+        try:
+            lines, origin, _ = read(row, root)
+        except (OSError, ValueError, TypeError) as exc:
+            raise ValueError(f"{key} {row['loc']} {exc}") from exc
+        require(any(s.strip() for s in lines), key + " 缺正文")
+        uses = row.get("uses", {})
+        require(isinstance(uses, dict) and all(present(k) and present(v) for k, v in uses.items()),
+                key + " 需按标识绑定采用版本")
+        result[key] = dict(row, excerpt=digest("\n".join(lines)), origin=origin, uses=uses)
+    return result
+
+
+def examine(req, root):
+    return audit(req, records(req["facts"], root))
+
+
+def audit(req, facts):
+    task = req["task"]
+    require(task in ("character", "story", "plan"), "请指定人物、故事或分集任务")
+    partial = req.get("partial", False)
+    require(type(partial) is bool, "partial 须为布尔值")
+    problems, landing = [], {}
+    expected = {"character": "character", "story": "event", "plan": "scene"}[task]
+
+    def report(field, actual, limit, reason, status="FAIL"):
+        problems.append(issue(status, field, actual, limit, reason, task.upper()))
+
+    anchored = {k for k, v in facts.items() if v["kind"] == "source"}
+    while True:
+        more = {k for k, v in facts.items() if anchored.intersection(v["uses"])} - anchored
+        if not more:
+            break
+        anchored.update(more)
+    if not any(row["kind"] == expected for row in facts.values()):
+        report("facts", list(facts), expected, "缺当前目标", "UNKNOWN")
+
+    def ref(key, target, kind, field):
+        require(present(target), key + "." + field + " 缺引用标识")
+        if target not in facts[key]["uses"]:
+            report(key + "." + field, target, "uses 中绑定采用版本", "引用未绑定", "UNKNOWN")
+        other = facts.get(target)
+        if other and other["kind"] != kind:
+            report(key + "." + field, target, kind, "引用类型不符")
+            return None
+        return other
+
+    def order(key, earlier, later, axis):
+        if earlier not in facts or later not in facts:
+            return
+        pair = [facts[x].get(axis) for x in (earlier, later)]
+        if not all(type(x) is int for x in pair):
+            report(key + "." + axis, pair, [earlier, later], "先后未明确", "UNKNOWN")
+        elif pair[0] >= pair[1]:
+            report(key + "." + axis, pair, [earlier, later], "应严格先于后项，核实际发生与观众获知顺序")
+
+    for key, row in facts.items():
+        kind = row["kind"]
+        if key not in anchored:
+            report(key, row["loc"], "上游版本与片段", "无法追到来源或已选前提", "UNKNOWN")
+        for target, rev in row["uses"].items():
+            if target not in facts:
+                report(key + ".uses", target, rev, "缺引用片段", "UNKNOWN")
+            elif rev != facts[target]["revision"]:
+                report(key + ".uses." + target, rev, facts[target]["revision"], "版本不符，核用户指定版")
+        for person in labels(row, "actors"):
+            ref(key, person, "character", "actors")
+        if kind == "event":
+            require(type(row.get("selected", True)) is bool, key + " selected 须为布尔值")
+            for person in labels(row, "informs"):
+                ref(key, person, "character", "informs")
+            for cause in labels(row, "after"):
+                ref(key, cause, "event", "after")
+                order(key, cause, key, "time")
+            for person, origins in row.get("knows", {}).items():
+                ref(key, person, "character", "knows")
+                require(isinstance(origins, list) and origins, key + " 缺获知事件")
+                for origin in origins:
+                    prior = ref(key, origin, "event", "knows")
+                    order(key, origin, key, "time")
+                    if prior and person not in prior.get("informs", []):
+                        report(key + ".knows." + person, origin, person, "回查谁实际获得信息",
+                               "FAIL" if "informs" in prior else "UNKNOWN")
+        elif kind == "scene":
+            for field in ("primary", "echo"):
+                events = row.get(field, [])
+                require(isinstance(events, list), key + "." + field + " 须为数组")
+                for event in events:
+                    ref(key, event, "event", field)
+                    if field == "primary":
+                        landing.setdefault(event, []).append(key)
+                    elif event in row.get("primary", []):
+                        report(key + ".echo", event, "主落点或回响", "同处重复归属")
+            for prop, previous in row.get("carry", {}).items():
+                prior = ref(key, previous, "scene", "carry")
+                if prior:
+                    order(key, previous, key, "time")
+                    a = prior.get("outgoing", {}).get(prop)
+                    b = row.get("incoming", {}).get(prop)
+                    if not (present(a) and present(b)):
+                        report(key + ".carry." + prop, [a, b], previous, "缺交接状态", "UNKNOWN")
+                    elif a != b:
+                        report(key + ".incoming." + prop, b, [previous, a], "核实中间转手或修正入口")
+        elif kind == "promise":
+            for field in ("seed", "payoff"):
+                if not row.get(field):
+                    report(key + "." + field, row["loc"], "承诺与兑现位置", "缺场次",
+                           "UNKNOWN" if partial else "FAIL")
+                else:
+                    ref(key, row[field], "scene", field)
+            if row.get("seed") and row.get("payoff") and row["seed"] != row["payoff"]:
+                order(key, row["seed"], row["payoff"], "show")
+
+    for key, row in facts.items():
+        if row["kind"] != "event":
+            continue
+        places = landing.get(key, [])
+        wanted = int(row.get("selected", True))
+        if len(places) > wanted or (task == "plan" and len(places) < wanted):
+            report(key + ".primary", places, wanted, "核总表与各场的主事件",
+                   "UNKNOWN" if partial and not places else "FAIL")
+    return dict(diagnostics=problems, primary=landing, professional="NOT_EVALUATED",
+                evidence={k: [v["loc"], v["revision"], v["excerpt"]] for k, v in facts.items()})
+
+
+def impact(req, root):
+    before = records(req["before"], root)
+    now = records(req["facts"], root)
+    result = audit(req, now)
+    consumers = {}
+    for group in (before, now):
+        for key, row in group.items():
+            for source in row["uses"]:
+                consumers.setdefault(source, set()).add(key)
+
+    def signature(row):
+        if row:
+            return {k: row[k] for k in ("kind", "revision", "loc", "excerpt", "uses", "actors",
+                    "after", "informs", "knows", "selected", "time", "show", "primary", "echo",
+                    "carry", "incoming", "outgoing", "seed", "payoff") if k in row}
+
+    changed = {k for k in before.keys() | now.keys()
+               if signature(before.get(k)) != signature(now.get(k))}
+    seen, todo = set(changed), list(changed)
+    while todo:
+        for user in consumers.get(todo.pop(), ()):
+            if user not in seen:
+                todo.append(user)
+                seen.add(user)
+    if changed - consumers.keys():
+        result["diagnostics"].append(issue("WARN", "unlinked", sorted(changed - consumers.keys()),
+                                           "查使用范围", "无已知使用方，不能推断全局无影响", req["task"].upper()))
+    removed_events = [k for k in changed if k not in now and before[k]["kind"] == "event"
+                      and before[k].get("selected", True)]
+    if removed_events:
+        result["diagnostics"].append(issue("UNKNOWN", "before", sorted(removed_events),
+                                           "核删减依据及替代位置", "原选定事件被删除，需核后文损失", req["task"].upper()))
+    result.update(changed=sorted(changed), affected=sorted(seen - changed),
+                  unlinked=sorted(changed - consumers.keys()), outside=sorted(now.keys() - seen))
+    return result
+
+
 def unique(pairs):
     result = {}
     for key, value in pairs:
@@ -355,10 +532,11 @@ def unique(pairs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    commands = {"resolve": resolve, "assemble": assemble, "check": check}
+    commands = {"resolve": resolve, "assemble": assemble, "check": check, "impact": impact}
     parser.add_argument("command", choices=commands)
     parser.add_argument("request", help="UTF-8 JSON file, or - for stdin")
     args = parser.parse_args()
+    req = None
     try:
         if args.request == "-":
             raw, root = sys.stdin.read(), Path.cwd()
@@ -369,8 +547,9 @@ def main():
         require(isinstance(req, dict), "请求须为对象")
         result = commands[args.command](req, root)
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        task = req.get("task") if isinstance(req, dict) else None
         result = dict(diagnostics=[issue("UNKNOWN", args.command, str(exc), "有效请求与可读依据",
-                                         "无法完成核对")])
+                                         "无法完成核对", task.upper() if task in ("story", "character", "plan") else "SOURCE")])
     states = {x["status"] for x in result["diagnostics"]}
     result["mechanical"] = next((x for x in ("FAIL", "UNKNOWN", "WARN") if x in states), "PASS")
     print(json.dumps(result, ensure_ascii=False, indent=2))
