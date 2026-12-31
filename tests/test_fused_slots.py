@@ -13,6 +13,13 @@ SID = "SEG000001"
 LINK = ref("p10-scenes", "FUSED")
 
 
+def fused_prompt(surface_text, materials="深色木梁，北侧天光"):
+    return image_body("SCENE-FUSED", "中央木桌、北侧门、西窗", materials, surface_text,
+                        "二人", "桌区一人，门区一人",
+                        "林晚青色身体人偶坐姿在中央木桌与西窗之间，朝向北侧门，头朝北侧门看北侧门；周砚灰褐色身体人偶站姿在北侧门与中央木桌之间，面向中央木桌，头朝中央木桌看林晚，相距两米，无遮挡",
+                        "合拢未动的账簿在中央木桌桌面，靠西窗")
+
+
 def fuse(t, outdoor=False):
     data = json.loads((t.root / t.artifact("p10-white")["record_path"]).read_text())
     layout = data["records"][-1]["data"].pop("white_block")
@@ -46,10 +53,7 @@ def fuse(t, outdoor=False):
             asset_ref=master["asset_ref"], asset_id="SCENE-1", category="scenes", template_id="SCENE-FUSED",
             reference_roles=["geometry","blocking"], scene_layout=layout,
             source_refs=[layout["scene_ref"], *layout["prop_refs"]])))
-    prompt = image_body("SCENE-FUSED", "中央木桌、北侧门、西窗", "深色木梁，北侧天光", surface_text,
-                        "二人", "桌区一人，门区一人",
-                        "林晚青色身体人偶坐姿在中央木桌与西窗之间，朝向北侧门，头朝北侧门看北侧门；周砚灰褐色身体人偶站姿在北侧门与中央木桌之间，面向中央木桌，头朝中央木桌看林晚，相距两米，无遮挡",
-                        "合拢未动的账簿在中央木桌桌面，靠西窗")
+    prompt = fused_prompt(surface_text)
     fence = delivery.FENCE
     t.rewrite("p10-scenes", mutate=scene, md_text=t.paired_text("p10-scenes").replace("北门西窗","北侧门、西窗、中央木桌")+
               f"\n## {heading}\n\n{fence}text\n{prompt}\n{fence}\n")
@@ -107,6 +111,32 @@ class FusedSlots(unittest.TestCase):
 
     def compile(self):
         return compile_registered("video", self.t.config, WL, "p12-video", SID)[0]["p12_contract"]
+
+    def test_fused_material_prose_and_registered_facts(self):
+        fuse(self.t)
+        original = self.t.paired_text("p10-scenes")
+
+        def read():
+            return compile_registered("image", self.t.config, WL, "p10-scenes", "FUSED")[0]
+
+        body = read()["prompt"]
+        for note in ("保留木纹", "改成灰白模型", "不采用白模材质，排除均匀中性光"):
+            with self.subTest(note=note):
+                candidate = fused_prompt("木板顶、四壁通顶", "深色木梁，北侧天光，" + note)
+                self.assertIn(note, candidate)
+                self.t.rewrite("p10-scenes", md_text=original.replace(body, candidate))
+                result = read()
+                self.assertEqual(result["prompt"], candidate)
+                self.assertEqual(result["image_body_reviews"][0]["semantic_status"], "NEEDS_REVIEW")
+
+        for fact in ("深色木梁", "北侧天光", "四壁通顶", "相距两米"):
+            with self.subTest(fact=fact):
+                self.t.rewrite("p10-scenes", md_text=original.replace(fact, "未提供"))
+                with self.assertRaises(Error) as caught:
+                    read()
+                self.assertEqual(caught.exception.diagnostic["field"], "image_target.scene_layout")
+                self.t.rewrite("p10-scenes", md_text=original)
+                self.assertIn(fact, read()["prompt"])
 
     def test_entry(self):
         self.assertEqual(self.compile()["reference_usage"]["mounted"]["image"], 0)

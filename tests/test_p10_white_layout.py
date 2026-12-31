@@ -8,10 +8,10 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
 import production  # Register specialist modules.
-from production_compile import compile_prompt
+from production_compile import compile_prompt, compile_registered
 from production_resources import resource
 from production_state import ConfigError
-from production_templates import compile_template, derivative_constraints
+from production_templates import check_image_body, compile_template, derivative_constraints
 
 WHITE = ("WHITE-EMPTY", "WHITE-BLOCK")
 FIXED = "n2d-p10-white-fixed"
@@ -34,6 +34,66 @@ def inputs(name, mode):
 
 
 class WhiteLayoutTests(unittest.TestCase):
+    def test_white_material_prose_round_trips_without_professional_acceptance(self):
+        from test_p12_deliverable_contract import WhiteBlockContractTests, WL
+        case = WhiteBlockContractTests()
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+
+        def bind_images(obj):
+            for row in obj["records"]:
+                if row["kind"] == "image_target":
+                    row["locator"]["block"] = 1
+
+        case.rewrite("p10-scenes", mutate=bind_images)
+        case.rewrite("p10-white", mutate=bind_images)
+        original = case.paired_text("p10-white")
+
+        def read(record):
+            return compile_registered("image", case.config, WL, "p10-white", record)[0]
+
+        records = ("SCENE-1-EMPTY", "SCENE-1-BLOCK")
+        bodies = {record: read(record)["prompt"] for record in records}
+        for name, record in zip(WHITE, records):
+
+            def select_conversion(obj):
+                for row in obj["records"]:
+                    row["data"]["creation_mode"] = "derivative" if row["id"] == record else "base"
+
+            body = bodies[record]
+            data = inputs(name, "derivative")
+            data["values"].update(composition="北侧门、西窗、中央木桌，两凳之间留通道", cutaway="移除屋顶与南侧近墙")
+            if name == "WHITE-BLOCK":
+                data["references"][0]["template_id"] = "WHITE-EMPTY"
+                data["values"].update(blocking="青色坐在西窗与中央木桌之间，身头朝北侧门看灰褐色人偶；"
+                                      "灰褐色站在北侧门与中央木桌之间，身头朝桌看青色人偶，相距两米无遮挡",
+                                      prop_positions="一册账簿合拢在中央木桌桌面")
+            for note in ("去除真实材质", "改用真实木纹和暖色夕照", "不保留真实材质"):
+                with self.subTest(name=name, note=note):
+                    data["values"]["changes"] = note
+                    candidate = compile_prompt("image", data)
+                    self.assertEqual(candidate["acceptance_status"], "NOT_ACCEPTED")
+                    self.assertEqual(candidate["semantic_status"], "NEEDS_REVIEW")
+                    prompt = candidate["prompt"]
+                    self.assertIn(note, prompt)
+                    case.rewrite("p10-white", md_text=original.replace(body, prompt), mutate=select_conversion)
+                    result = read(record)
+                    self.assertEqual(result["prompt"], prompt)
+                    review = result["image_body_reviews"][0]
+                    self.assertEqual(review["output_basis"], "conversion")
+                    self.assertEqual(review["semantic_status"], "NEEDS_REVIEW")
+
+    def test_free_text_cannot_repair_a_damaged_conversion(self):
+        for name in WHITE:
+            prompt = compile_prompt("image", inputs(name, "derivative"))["prompt"]
+            for field in ("inherit", "surface"):
+                fixed = prompt.splitlines()[1 if field == "inherit" else 2]
+                damaged = prompt.replace(fixed, "另作调整。") + fixed
+                with self.subTest(name=name, field=field), self.assertRaises(ConfigError) as caught:
+                    check_image_body(damaged, name, "derivative")
+                self.assertEqual(caught.exception.diagnostic["field"], "image_target." + field)
+                check_image_body(prompt, name, "derivative")
+
     def test_same_block_retains_entry_facts_without_rebuilding_geometry(self):
         data = inputs("WHITE-BLOCK", "derivative")
         data["references"][0]["template_id"] = "WHITE-BLOCK"
