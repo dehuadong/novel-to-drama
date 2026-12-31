@@ -967,17 +967,24 @@ def audit(path, wl=None, uid=None, phase=None, selected=None, apply=False, previ
                                                budget=t["budget"]) for t in report["tasks"]])
             marker = "复核摘要 · " + _snapshot(summary)
             latest = docs[rel].rsplit("\n### ", 1)[-1]
-            if marker in latest.splitlines():
-                continue
             command = f'--workline {wl} --unit {uid}' if uid else '--all'
             if phase:
                 command += " --phase " + phase
             if selected:
                 command += "".join(" --export " + key for key in selected)
+            if marker in latest.splitlines() and f" · audit_contract.py {command} · " in latest.partition("\n")[0]:
+                continue
             note = f'\n### 独立总审 · {stamp} · audit_contract.py {command} · 规则 1 · 退出 {report["exit"]}\n'
             label = phase or ("单集" if uid else "全片")
             note += f'总审索引 · {label} · {report["exit"]} · {len(report["issues"])}\n'
-            note += marker + "\n核查 · " + cell(summary) + "\n"
+            note += marker + "\n"
+            # Keep one locator per issue type. Full evidence stays in the CLI result.
+            seen = set()
+            for issue in report["issues"]:
+                key = (issue["phase"], issue["code"])
+                if key not in seen:
+                    seen.add(key)
+                    note += f'问题 · {key[0]} · {key[1]} · {cell(issue["detail"])[:120]}\n'
             if bundle:
                 note += "离线包摘要 · " + report["export"]["digest"] + "\n"
             updated = docs[rel] + note

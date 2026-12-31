@@ -452,13 +452,21 @@ def has_director_review(text, key):
 def report(result, parents, old):
     tid = result["task"]
     label = "预算" if result["estimate"] else "复验"
+    # The preview binds the old register. Exclude that moving input only
+    # from receipt equality, never from the lock-protected preview check.
+    facts = {k: v for k, v in result.items() if k not in ("inputs_version", "preview_id", "applied")}
+    marker = "任务摘要 · " + _snapshot(facts)
+    prefix = f"### {tid} · {label} · "
+    _, found, latest = old.rpartition("\n" + prefix)
+    if found and marker in latest.partition("\n### ")[0].splitlines():
+        return old
     lines = []
     if "## 任务契约与核销历史" not in old:
         lines.extend(["## 任务契约与核销历史", "开工义务按启用阶段列出。横向任务按实际调用展开。以下仅记检查范围，未核不得签收。",
                       table(["完整任务", "预期记录", "开工状态"],
                             [[k, "、".join(v), "按调用" if HORIZONTAL_ID.fullmatch(k) else "待展开"]
                              for k, (_, v) in parents.items()])])
-    lines.append(f'### {tid} · {label} · {result["status"]} · {datetime.now(timezone.utc).isoformat()}')
+    lines.append(f'{prefix}{result["status"]} · {datetime.now(timezone.utc).isoformat()}')
     lines.append(f'工作线 {result["workline"]} · {result["unit"]} · {result["phase"]} · 仅本任务范围')
     # JSON escapes keep Markdown delimiters and original literal entities distinct.
     if (tid == "N2D-P11-T05" and result.get("director_review_key") and result["review"].strip()
@@ -478,30 +486,15 @@ def report(result, parents, old):
                 lines.append(f"- {label} · {cell(entry)}")
     request = json.dumps(result["request"], ensure_ascii=False).replace("|", r"\u007c").replace("<", r"\u003c")
     lines.append("复算输入 · " + request)
-    budget = result.get("budget")
-    if budget:
-        lines.append("预算报账 · {algorithm} · {unit} · 全读 {full_input} · 切片 {slice_input} · "
-                     "每批上限 {limit} · 预留 {reserve} · 可用输入 {available} · 方法数 {resource_count} · "
-                     "分批累计输入 {total_input} · 预计输出合计 {total_output}".format(**budget))
-        lines.append(table(["分界", "原稿行", "字符"],
-                           [[cell(x["id"]), "—".join(map(str, x["lines"])), str(x["size"])] for x in budget["spans"]]))
-        lines.append(table(["批内单元", "共享", "输入", "预计输出", "余量"],
-                           [[cell("、".join(b["parts"])), str(b["shared"]), str(b["input"]),
-                             str(budget["output"]), str(b["remaining"])] for b in budget["batches"]]))
-        if budget["oversize"]:
-            lines.append("不可切分且超限 · " + cell("、".join(budget["oversize"])))
-    if result.get("methods"):
-        lines.append(table(["实读方法", "定位", "来源", "字符"],
-                           [[cell(m["id"]), cell(m["path"] + "#" + (m["anchor"] or "")), m["source"], str(m["size"])]
-                            for m in result["methods"]]))
-    if result.get("inputs"):
-        lines.append(table(["上游对象", "版本", "正文与行号", "配对记录"],
-                           [[cell(x["record_id"]), cell(x["revision"]), cell(f'{x["path"]}:{x["line"]}'),
-                             cell(x["record_path"])] for x in result["inputs"]]))
+    lines.append(marker)
+    for key, title in (("failures", "失败摘要"), ("pending", "未核摘要")):
+        reasons = result.get(key, [])
+        if reasons:
+            lines.append(f"{title} · {len(reasons)} 项 · {cell(reasons[0])[:160]}")
     for key, title in (("source", "原稿"), ("decisions", "决定"), ("context", "条件"), ("speakers", "发声身份"),
                        ("routes", "接线与承接"),
-                       ("phase_status", "阶段门"), ("checks", "阶段检查"), ("professional", "专业复核状态"), ("warnings", "未明条件"), ("pending", "未核"),
-                       ("failures", "失败"), ("review", "专业依据与回补")):
+                       ("phase_status", "阶段门"), ("professional", "专业复核状态"), ("warnings", "未明条件"),
+                       ("review", "专业依据与回补")):
         if result.get(key) or key == "context":
             lines.append(title + " · " + cell(result[key]))
     rows = [[tid, "对象", cell(o["id"]), o["kind"], cell(o["basis"]),
@@ -879,7 +872,8 @@ def execute(path, wl, uid, tid, phase, request, planning=False, apply=False, pre
         updated = report(result, parents, old)
         if dest.is_symlink() or snapshot(dest) != old:
             raise Error("PREVIEW_CHANGED", str(dest))
-        atomic(dest, updated, replace=True, markdown=True)
+        if updated != old:
+            atomic(dest, updated, replace=True, markdown=True)
         result["applied"] = True
         # The register is authoritative. A failed refresh is recoverable via --init.
         try:

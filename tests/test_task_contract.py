@@ -83,7 +83,10 @@ class TaskContract(unittest.TestCase):
         result = self.run_task("N2D-P11-T04", self.job, estimate=True, save=True)
         self.assertNotIn("NEEDS_DECISION:storyboard_extras", result["pending"])
         self.assertIn("extra",result["decisions"])
-        self.assertIn("N2D-P11-M08-DIRECTOR",self.ledger.read_text(encoding="utf-8"))
+        self.assertIn("N2D-P11-M08-DIRECTOR", [m["anchor"] for m in result["methods"]])
+        receipt = self.ledger.read_text(encoding="utf-8")
+        self.assertIn("extra", receipt)
+        self.assertNotIn("| 实读方法 |", receipt)
 
     def test_director_review_then_plan_then_reread(self):
         from test_p11_panel_delivery_files import PlannedPanels
@@ -185,9 +188,48 @@ class TaskContract(unittest.TestCase):
         self.assertEqual(good["status"], "OBJECTS_CHECKED")
         self.assertEqual(good["objects"][0]["script"], "production.py compile image")
         history = self.ledger.read_text(encoding="utf-8")
-        for v in ("图2身份母版", "复验 · FAIL", "复验 · OBJECTS_CHECKED", "N2D-P10-TPL-CHAR-4"):
+        for v in ("图2身份母版", "复验 · FAIL", "失败摘要 · ", "复验 · OBJECTS_CHECKED", "复算输入 · "):
             self.assertIn(v, history)
         self.assertEqual(audit.initialize(*self.args)["changes"], [])
+
+    def test_compact_receipts_only_write_changed_facts(self):
+        tid = "N2D-P10-T03"
+        with self.ledger.open("a", encoding="utf-8") as stream:
+            stream.write("\n历史回执与人工补充原样保留。\n")
+        original = self.ledger.read_bytes()
+        index = self.root / "交付" / "总索引.md"
+        for planning in (True, False):
+            result = self.run_task(tid, self.image, estimate=planning, save=True)
+            self.assertTrue(result["methods"] and result["inputs"] and result["budget"]["spans"])
+            if not planning:
+                self.assertTrue(result["checks"])
+            before = self.ledger.read_bytes(), index.read_bytes()
+            with patch.object(pc, "atomic", side_effect=AssertionError("duplicate write")):
+                self.run_task(tid, self.image, estimate=planning, save=True)
+            self.assertEqual(before, (self.ledger.read_bytes(), index.read_bytes()))
+        text = self.ledger.read_text(encoding="utf-8")
+        self.assertTrue(self.ledger.read_bytes().startswith(original))
+        self.assertEqual(text.count("复算输入 · "), 2)
+        for label in ("预算报账 ·", "| 分界 |", "| 批内单元 |", "| 实读方法 |", "| 上游对象 |",
+                      "阶段检查 ·", "失败 ·", "N2D-P10-TPL-CHAR-4"):
+            self.assertNotIn(label, text)
+        self.assertIn("CHAR-1-T", pc.previous_objects(text, tid))
+        for review in ("认可第一版", "改为复核", "认可第一版"):
+            self.run_task(tid, dict(self.image, review=review), save=True)
+        self.assertEqual(self.ledger.read_text(encoding="utf-8").count("复验 · OBJECTS_CHECKED"), 4)
+
+    def test_parallel_instances_and_changed_sources_keep_distinct_receipts(self):
+        result = self.run_task("N2D-P10-T03", self.image)
+        result["request"] = dict(self.image, objects=[dict(id="a", kind="professional_review")])
+        history = pc.report(result, {}, self.ledger.read_text(encoding="utf-8"))
+        result["request"]["objects"][0]["id"] = "b"
+        changed = pc.report(result, {}, history)
+        self.assertGreater(len(changed), len(history))
+        result["inputs"][0]["record_sha256"] = "a" * 64
+        revised = pc.report(result, {}, changed)
+        self.assertGreater(len(revised), len(changed))
+        result.update(preview_id="fresh", inputs_version="new-register")
+        self.assertEqual(pc.report(result, {}, revised), revised)
 
     def test_missing_upstream_method_and_oversize_are_not_checked(self):
         tid = "N2D-P10-T03"
