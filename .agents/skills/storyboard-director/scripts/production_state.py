@@ -1030,6 +1030,8 @@ def unit_basis(state, wl, uid, text, *, raw=False):
     basis = state.get("task_basis", {})
     unit = next((u for u in basis.get("units", []) if (u["workline"], u["unit"]) == (wl, uid)), None)
     if unit is None:
+        if text and re.search(r"^任务依据 · N2D-", text, re.M):
+            raise Error("BASIS_INCOMPLETE", f"{wl}/{uid}")
         return None
     if unit["checksum"] != _snapshot({k:v for k,v in unit.items() if k != "checksum"}):
         raise Error("BASIS_INCOMPLETE", f"{wl}/{uid}")
@@ -1095,7 +1097,7 @@ def publish_basis(path, state, candidate, ledger, old, updated, guard):
             if not final:
                 guard()
             if read(path) != data or read(root / names[-1]) != state or (
-                    ledger.read_bytes().decode("utf-8") != (updated if final else old)):
+                    (ledger.read_bytes().decode("utf-8") if ledger.exists() else None) != (updated if final else old)):
                 raise Error("PREVIEW_CHANGED", str(ledger))
 
         def confirm():

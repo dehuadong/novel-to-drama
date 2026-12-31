@@ -170,6 +170,8 @@ def episode_project(case, *, partial=False):
     save(project, cfg)
     args = project, WL, UNITS[0]
     audit.initialize(*args, True, audit.initialize(*args)["preview_id"])
+    from test_delivery_init import legacy_page
+    legacy_page(*args)
     for item in state["artifacts"]:
         for key in ("path","record_path"):
             dest = workspace/item[key]
@@ -317,6 +319,22 @@ class AuditTests(unittest.TestCase):
             with self.assertRaises(Error) as error:
                 publish_pairs(self.path, updated, stage, True, migrate=True)
             self.assertEqual(error.exception.code, "BOARD_PLAN_UNKNOWN", error.exception)
+            # Omit the unopened second page. The historical boards still fail
+            # their own acceptance gate after migration collects the registers.
+            shutil.copytree(self.root / "交付", stage / "交付")
+            with self.assertRaises(Error) as invalid:
+                publish_pairs(self.path, updated, stage, False, migrate=True)
+            self.assertEqual(invalid.exception.code, "ACCEPTANCE_GATE_FAILED")
+            self.assertFalse(self.second.exists())
+            # Once a real task is recorded, omitting that page is an error.
+            (stage / self.first.relative_to(self.root)).unlink()
+            with self.first.open("a", encoding="utf-8") as stream:
+                stream.write("\n### N2D-P11-T05 · 复验 · UNVERIFIED · t\n")
+            with self.assertRaises(Error) as lost:
+                publish_pairs(self.path, updated, stage, False, migrate=True)
+            self.assertEqual(lost.exception.code, "BOARD_PLAN_UNKNOWN")
+            self.assertIn(UNITS[0], str(lost.exception))
+            self.first.write_bytes(before[self.first])
         self.assertEqual(before, {p:p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
 
     def open_unit(self, uid):
@@ -326,6 +344,8 @@ class AuditTests(unittest.TestCase):
     def complete(self):
         import production_contract as pc
         self.open_unit(UNITS[1])
+        from test_delivery_init import legacy_page
+        legacy_page(self.path, WL, UNITS[1])
         self.cross = dict(edge(self.orders[0][-1], self.orders[1][0]),
                           exit="抬眼，杯留在原处", entry="面向西窗，右手持杯",
                           allowed_changes=["第二场另起，甲重新持杯"],
@@ -409,10 +429,13 @@ class AuditTests(unittest.TestCase):
         save(state_path,state)
         code, missing = self.cli(None,"--all")
         self.assertEqual(code,1)
-        self.assertIn("MISSING_UNIT_REGISTER",str(missing["reports"][1]))
+        self.assertNotIn("MISSING_UNIT_REGISTER",str(missing["reports"][1]))
+        self.assertEqual(missing["reports"][1]["progress"], "未制作")
+        self.assertFalse(missing["reports"][1]["tasks"])
         self.assertFalse(self.second.exists())
         self.assertIn("MISSING_SEGMENTS",str(missing["reports"][1]))
         state_path.write_bytes(original_state)
+        self.assertIn("MISSING_UNIT_REGISTER", str(audit.audit(self.path)["reports"][1]["issues"]))
         self.complete()
         result = audit.audit(self.path)
         self.assertIn("BOUNDARY_PAIR_MISSING",str(result["reports"][1]["issues"]))

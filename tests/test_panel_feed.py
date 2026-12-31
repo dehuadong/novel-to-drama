@@ -185,6 +185,7 @@ class DirectorFeed(unittest.TestCase):
             self.assertEqual(res['status'], 'ESTIMATED' if est else 'OBJECTS_CHECKED', (tid, res['pending'], res['failures']))
             if save:
                 pc.execute(*req, True, res['preview_id'])
+                t.state['task_basis'] = st.read(t.root / 'production-state.json')['task_basis']
             return res
         task('11-T05', save=True)
         scene = task('11-T06', True)['director_plan']['scenes'][uid]

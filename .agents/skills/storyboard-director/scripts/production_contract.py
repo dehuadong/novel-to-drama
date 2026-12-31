@@ -7,7 +7,7 @@ from math import gcd
 from pathlib import Path
 
 from audit_contract import (Parser, INDEX, catalog, check_unit_decisions, evidence, cell,
-                            managed, plan, safe, snapshot, table, unit_page)
+                            managed, plan, safe, snapshot, table, unit_page, has_task, required_register, END)
 from production_state import (Error, HORIZONTAL_ID, _refs, atomic, checked_state, load_config, lock, read,
                               read_script, _preview, _snapshot)
 from production_resources import index, ROOT
@@ -626,14 +626,16 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
     rel = f"{wl}/分集登记/{uid}.md"
     dest = safe(root, "交付/" + rel)
     old = snapshot(dest)
-    if not old:
-        raise Error("INIT_REQUIRED", rel)
+    if not has_task(old) and required_register(state, wl, uid, snapshot(safe(root, "交付/" + INDEX))):
+        raise Error("MISSING_UNIT_REGISTER", rel)
     facts = unit_basis(state, wl, uid, old)
     refs = list(dict.fromkeys(d["decision_id"] for d in basis)) + [f"集目见全片 {wl} 工作线"]
     from production_decisions import board_scope
     phases = data["scope"]["enabled_phases"]
     boards = board_scope(data, state, wl, uid) if "P11" in phases else None
-    managed(rel, old, unit_page(wl, units[uid], refs, limit, phases, boards))
+    if old is not None:
+        managed(rel, old, unit_page(wl, units[uid], refs, limit, phases, boards,
+                                    legacy="\n## " in old.partition(END)[0]))
     if not isinstance(request, dict) or set(request) - {"context", "objects", "inputs", "budget", "review", "speakers"}:
         raise Error("INVALID_CONTRACT_INPUT", tid)
     if not isinstance(request.get("speakers", []), list) or any(
@@ -748,7 +750,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                 if tid == "N2D-P11-T05":
                     if not result["context"].get("scene") or len(sources) == 1:
                         result["director_review_key"] = key
-                elif not has_director_review(old, key, facts):
+                elif not has_director_review(old or "", key, facts):
                     result["pending"].append("REVIEW_REQUIRED:N2D-P11-T05")
                 else:
                     source_text = inside(root, first["source_locator"]["path"]).read_text(encoding="utf-8")
@@ -834,7 +836,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
         if not planning:
             result["pending"].extend(d["code"] for d in diagnostics if d["code"] != "NO_INDEXED_RECORDS")
         if not result["failures"]:
-            expand(result, request, rows, scenes, previous_objects(old, tid, result["context"], rows=rows, facts=facts), path, root, source, state)
+            expand(result, request, rows, scenes, previous_objects(old or "", tid, result["context"], rows=rows, facts=facts), path, root, source, state)
             if not planning and phase != "P0-B":
                 from production_provenance import artifact_header_checks
                 for check in artifact_header_checks(root, state, wl, phase, data=data, rows=rows,
@@ -1041,8 +1043,8 @@ def switch_basis(path, wl, uid, apply=False, preview_id=None):
             raise Error("SCRIPT_CHANGED", uid)
         ledger = safe(root, f"交付/{wl}/分集登记/{uid}.md")
         old = snapshot(ledger)
-        if not old:
-            raise Error("INIT_REQUIRED", uid)
+        if not has_task(old):
+            raise Error("TASK_BASIS_REQUIRED", uid)
         current = unit_basis(state, wl, uid, old, raw=True)
         plan(path, wl, uid, single=True)
         _, _, pool, diagnostics = records(path, wl, include_reviews=True, state_override=state)
@@ -1096,24 +1098,38 @@ def execute(path, wl, uid, tid, phase, request, planning=False, apply=False, pre
         data, root = load_config(path)
         state = read(root / data["state_file"])
         facts = unit_basis(state, wl, uid, old, raw=True)
-        if facts is not None:
+        first = facts is None and not has_task(old)
+        if first or facts is not None:
+            facts = facts or []
             revised = revise_facts(facts, result)
+            if first and not revised:
+                return dict(result, applied=True)
             updated = old
+            if first:
+                rel = f"{wl}/分集登记/{uid}.md"
+                units, _ = catalog(data, state, wl)
+                updated = old or managed(rel, None, unit_page(wl, units[uid]))
+                updated += f"\n任务依据 · {tid} · 详见制作状态\n"
+                for manifest in result.get("panel_manifest", []):
+                    for entry in manifest.get("production", []):
+                        updated += f"- 生产板 · {cell(entry)}\n"
             review = result.get("review")
             if review and not planning:
                 note = "专业依据与回补 · " + cell(review)
-                if note not in old.splitlines():
+                if note not in updated.splitlines():
                     updated += f"\n### 专业复核 · {tid}\n{note}\n"
             candidate = state if revised == facts else with_basis(state, wl, uid, updated, revised)
             publish_basis(path, state, candidate, dest, old, updated, preview)
-            return dict(result, applied=True)
-        updated = report(result, parents, old)
-        if dest.is_symlink() or snapshot(dest) != old:
-            raise Error("PREVIEW_CHANGED", str(dest))
-        if updated != old:
-            atomic(dest, updated, replace=True, markdown=True)
+            if not first:
+                return dict(result, applied=True)
+        else:
+            updated = report(result, parents, old)
+            if dest.is_symlink() or snapshot(dest) != old:
+                raise Error("PREVIEW_CHANGED", str(dest))
+            if updated != old:
+                atomic(dest, updated, replace=True, markdown=True)
         result["applied"] = True
-        # The register is authoritative. A failed refresh is recoverable via --init.
+        # The committed evidence survives a failed index refresh. Rebuild via --init.
         try:
             refresh, original = plan(path, wl, uid)
             if INDEX in refresh["changes"]:
