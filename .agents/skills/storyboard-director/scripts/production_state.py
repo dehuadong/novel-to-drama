@@ -357,6 +357,15 @@ def complete_spec(path, additions, apply, preview_id):
 
 def checked_state(data, state, root=None, requested_workline=None):
     schema(state, "state")
+    if "task_basis" in state:
+        basis = state["task_basis"]
+        units = basis["units"]
+        keys = {(u["workline"], u["unit"]) for u in units}
+        if any(not re.fullmatch(r"N2D-[A-Za-z0-9-]+-T[0-9]+", f["task"]) for f in basis["facts"].values()):
+            raise Error("INVALID_TASK_BASIS", "task")
+        if (len(keys) != len(units) or {k for u in units for k in u["refs"]} != set(basis["facts"])
+                or any(_snapshot(v) != k for k,v in basis["facts"].items())):
+            raise Error("INVALID_TASK_BASIS", "unit or fact identity")
     from production_decisions import validate_decisions
     validate_decisions(state.get("decisions", []), state["production_project_id"])
     if state["production_project_id"] != data["production_project_id"]:
@@ -763,6 +772,8 @@ def horizontal_transition(data, root, state, action, request):
 
 def protect_managed_context(old, new):
     """Full-state replacement may register artifacts, not bypass managed transitions."""
+    if old.get("task_basis") != new.get("task_basis"):
+        raise Error("PROTECTED_TASK_BASIS", "use the scoped task preview")
     before, after = _managed(old), _managed(new)
     if before != after:
         raise Error("MANAGED_TASK_TRANSITION_REQUIRED", "use explicit lifecycle or recovery operation")
@@ -1012,6 +1023,85 @@ def batch_command(config_path, wl, request, apply=False):
                 raise Error("PREVIEW_CHANGED", key)
             atomic(target, updated, replace=True)
         return dict(scope=scope, coverage=dict(applied=apply), records=[], diagnostics=[], decision=expected)
+
+
+def unit_basis(state, wl, uid, text, *, raw=False):
+    """A unit switches as a whole. Appended audit notes cannot change its archive."""
+    basis = state.get("task_basis", {})
+    unit = next((u for u in basis.get("units", []) if (u["workline"], u["unit"]) == (wl, uid)), None)
+    if unit is None:
+        return None
+    if unit["checksum"] != _snapshot({k:v for k,v in unit.items() if k != "checksum"}):
+        raise Error("BASIS_INCOMPLETE", f"{wl}/{uid}")
+    size = int(unit["length"])
+    if (text is None or len(text) < size or _snapshot(text[:size]) != unit["archive"]
+            or re.search(r"^(?:### N2D-|复算输入 · |\| N2D-.*? \| 对象 \|)", text[size:], re.M)):
+        raise Error("BASIS_ARCHIVE_CHANGED", f"{wl}/{uid}")
+    facts = [basis["facts"][key] for key in unit["refs"]]
+    # Only a scoped user decision can retire an independent commitment.
+    # Do not delete its evidence or alter independently derived stage gates.
+    if raw or not any(d["key"] == "task_obligation" for d in state.get("decisions", [])):
+        return facts
+    from production_decisions import decision_for
+    def required(task, obj):
+        scope = dict(project=state["production_project_id"], workline=wl, unit=uid,
+                     task=task, object_id=obj["id"])
+        if obj.get("instance_id"):
+            scope["instance_id"] = obj["instance_id"]
+        decision = decision_for(state["decisions"], "task_obligation", scope)
+        return not (decision and decision["scope"] == scope and decision["value"] in ("exempt", "cancelled"))
+    return [dict(f, objects=[o for o in f["objects"] if required(f["task"], o)])
+            if f.get("objects") else f for f in facts]
+
+
+def with_basis(state, wl, uid, text, facts):
+    """Intern identical facts across units. Never copy a project or task log."""
+    basis = state.get("task_basis", {})
+    units = [u for u in basis.get("units", []) if (u["workline"], u["unit"]) != (wl, uid)]
+    pool = dict(basis.get("facts", {}))
+    refs = []
+    for fact in facts:
+        key = _snapshot(fact)
+        pool[key] = fact
+        if key not in refs:
+            refs.append(key)
+    item = dict(workline=wl, unit=uid, length=str(len(text)), archive=_snapshot(text), refs=refs)
+    units.append(dict(item, checksum=_snapshot(item)))
+    units.sort(key=lambda u: (u["workline"], u["unit"]))
+    pool = {k:pool[k] for u in units for k in u["refs"]}
+    return dict(state, task_basis=dict(units=units, facts=pool))
+
+
+def publish_basis(path, state, candidate, ledger, old, updated, guard):
+    """Use the existing recoverable publication; only changed files enter its manifest."""
+    from production_records import _commit_pairs
+    if state == candidate and old == updated:
+        return
+    data, root = load_config(path)
+    checked_state(data, candidate)
+    with tempfile.TemporaryDirectory(dir=root.parent) as tmp:
+        stage = Path(tmp) / "stage"
+        stage.mkdir()
+        names = []
+        if old != updated:
+            name = ledger.relative_to(root).as_posix()
+            (stage / name).parent.mkdir(parents=True)
+            atomic(stage / name, updated, markdown=True)
+            names.append(name)
+        names.append(data["state_file"])
+        atomic(stage / names[-1], candidate)
+
+        def verify(final=False):
+            if not final:
+                guard()
+            if read(path) != data or read(root / names[-1]) != state or (
+                    ledger.read_bytes().decode("utf-8") != (updated if final else old)):
+                raise Error("PREVIEW_CHANGED", str(ledger))
+
+        def confirm():
+            if read(root / names[-1]) != candidate or ledger.read_bytes().decode("utf-8") != updated:
+                raise Error("BASIS_READBACK_FAILED", str(ledger))
+        _commit_pairs(path, stage, names, verify, confirm=confirm)
 
 
 if __name__ == "__main__":

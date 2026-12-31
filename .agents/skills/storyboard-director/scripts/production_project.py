@@ -1,4 +1,5 @@
 """Read-only project record queries over explicitly registered Markdown sources."""
+from production_state import unit_basis
 import hashlib
 import json
 import re
@@ -139,11 +140,17 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
                     continue
                 frozen = registered_director_plan(root,data,state,uid,sources,verify=True)
                 ledger = snapshot(safe(root,f"交付/{workline}/分集登记/{uid}.md")) or ""
-                if not has_director_review(ledger,director_review_key(root,sources,result,state)):
+                facts = unit_basis(state, workline, uid, ledger)
+                if not has_director_review(ledger,director_review_key(root,sources,result,state), facts):
                     raise ConfigError("BOARD_PLAN_UNKNOWN","N2D-P11-T05")
-                receipts = [block for block in ledger.split("\n### ") if block.startswith("N2D-P11-T06 · 复验 · ")]
-                if (not receipts or not receipts[-1].startswith("N2D-P11-T06 · 复验 · OBJECTS_CHECKED · ")
-                        or "导演生成段版本 · " + frozen["director_revision"] not in receipts[-1].splitlines()):
+                if facts is None:
+                    receipts = [b for b in ledger.split("\n### ") if b.startswith("N2D-P11-T06 · 复验 · ")]
+                    verified = (receipts and receipts[-1].startswith("N2D-P11-T06 · 复验 · OBJECTS_CHECKED · ")
+                                and "导演生成段版本 · " + frozen["director_revision"] in receipts[-1].splitlines())
+                else:
+                    verified = next((f.get("plan") for f in reversed(facts)
+                                     if f["task"] == "N2D-P11-T06" and not f.get("planned")), None) == frozen["director_revision"]
+                if not verified:
                     raise ConfigError("BOARD_PLAN_UNKNOWN","N2D-P11-T06")
                 board["director_unit"] = uid
                 board["verified_director_revision"] = frozen["director_revision"]

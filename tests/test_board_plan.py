@@ -436,6 +436,18 @@ class BoardPlanTests(unittest.TestCase):
         with self.assertRaises(Error):
             solve()
 
+    def test_director_basis_rejects_changed_review_key(self):
+        from production_contract import has_director_review, import_facts
+        tid = "N2D-P11-T05"
+        ledger = (f"\n### {tid} · 复验 · OBJECTS_CHECKED · t\n"
+                  '复算输入 · {"context":{},"review":"复核镜序"}\n'
+                  "专业依据与回补 · 复核镜序\n导演源镜复核 · same\n")
+        facts, _, problems = import_facts(ledger, {tid}, [])
+        self.assertFalse(problems)
+        self.assertTrue(has_director_review("", "same", facts))
+        self.assertFalse(has_director_review(ledger, "changed", facts))
+        self.assertFalse(has_director_review(ledger, "same", []))
+
     def test_director_receipts_draft_and_withdrawal(self):
         import audit_contract as audit
         import production_contract as contract

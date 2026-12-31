@@ -271,6 +271,21 @@ class AuthorityResolutionTests(unittest.TestCase):
             self.assertEqual(state_path.read_bytes(),before)
 
 
+    def test_same_condition_separate_returns_after_switch(self):
+        import audit_contract as audit
+        from production_contract import import_facts
+        tid = "N2D-P11-DIR-T01"
+        def receipt(instance):
+            obj = dict(id="scene", kind="storyboard", instance_id=instance,
+                       revision="r2", basis="逐镜", definition_version="v1",
+                       returns=[dict(shot_id="镜1", field="表演", excerpt=instance)])
+            return f"\n### {tid} · 复验 · UNVERIFIED · t\n复算输入 · " + json.dumps(
+                dict(context={}, objects=[obj], budget=dict(limit=20))) + "\n"
+        facts, _, issues = import_facts(receipt("甲")+receipt("乙"), {tid}, [])
+        self.assertFalse(issues)
+        jobs = audit.replay_requests("", {tid}, facts=facts)
+        self.assertEqual({j["objects"][0]["returns"][0]["excerpt"] for j in jobs.values()}, {"甲","乙"})
+
     def test_wrong_unit_cannot_supply_context_or_horizontal_call(self):
         from test_production_audit import AuditTests, audit, save, read
         from test_p12_deliverable_contract import _mutate_pair

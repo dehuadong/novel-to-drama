@@ -13,6 +13,7 @@ from production_state import (Error, HORIZONTAL_ID, _refs, atomic, checked_state
 from production_resources import index, ROOT
 from production_records import CATEGORIES, workline, locator_text
 from slice_context import assemble, estimate
+from production_state import unit_basis, with_basis, publish_basis
 
 
 @lru_cache(maxsize=1)
@@ -396,13 +397,25 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
             result["failures"].append(getattr(exc, "code", "UNREADABLE") + ":" + key)
 
 
-def previous_objects(text, tid, context=None, *, rows=()):
+def previous_objects(text, tid, context=None, *, rows=(), facts=None):
     """Only read obligations. Historical pass/fail values never supply current evidence."""
     import html
     result = {}
     revisions = {r["payload"].get("plan_revision") for r in rows
                  if tid.startswith("N2D-P12-") and r["kind"] == "generation_segment"}
     active = next(iter(revisions)) if len(revisions) == 1 else None
+    if facts is not None:
+        for fact in facts:
+            if fact["task"] != tid or (context is not None and context != fact["context"]):
+                continue
+            for obj in fact.get("objects", []):
+                if (fact.get("execution") and str(active).startswith("exec-") and fact["execution"] != active
+                        and obj["kind"] in ("generation_segment", "reference_plan", "previs_prompt")):
+                    continue
+                if obj["id"] in result and result[obj["id"]][0] != obj["kind"]:
+                    raise Error("BASIS_CONFLICT", obj["id"])
+                result[obj["id"]] = obj["kind"], obj["basis"]
+        return result
     selected = context is None
     revision = None
     for line in text.splitlines():
@@ -444,7 +457,10 @@ def director_review_key(root, boards, rows, state):
     return _snapshot([boards[0]["scope"], phase.get("revision"), state["script_input"], texts, sources, panels])
 
 
-def has_director_review(text, key):
+def has_director_review(text, key, facts=None):
+    if facts is not None:
+        return next((f.get("director") for f in reversed(facts)
+                     if f["task"] == "N2D-P11-T05" and not f.get("planned")), None) == key
     blocks = [b for b in text.split("\n### ") if b.startswith("N2D-P11-T05 · 复验 · ")]
     return bool(blocks and "导演源镜复核 · " + key in blocks[-1].splitlines())
 
@@ -515,14 +531,13 @@ def registered_duties(root, data, state, phase, wl, rows, audit_unit=None):
         if audit_unit and uid != audit_unit:
             continue
         text = snapshot(safe(root, f"交付/{wl}/分集登记/{uid}.md"))
-        if not text:
-            continue
-        if "## 任务契约与核销历史" not in text:
+        facts = unit_basis(state, wl, uid, text)
+        if facts is None and (not text or "## 任务契约与核销历史" not in text):
             continue
         scoped, _ = select(rows, uid, wl, len(units) == 1)
         actual = {(r["id"], r["kind"]) for r in scoped}
         for tid in tasks:
-            expected = previous_objects(text, tid, rows=scoped)
+            expected = previous_objects(text, tid, rows=scoped, facts=facts)
             for key, (kind, basis) in expected.items():
                 if (key, kind) not in actual:
                     checks.append({"id": "PLANNED_OBJECT_MISSING", "status": "FAIL",
@@ -613,6 +628,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
     old = snapshot(dest)
     if not old:
         raise Error("INIT_REQUIRED", rel)
+    facts = unit_basis(state, wl, uid, old)
     refs = list(dict.fromkeys(d["decision_id"] for d in basis)) + [f"集目见全片 {wl} 工作线"]
     from production_decisions import board_scope
     phases = data["scope"]["enabled_phases"]
@@ -732,7 +748,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                 if tid == "N2D-P11-T05":
                     if not result["context"].get("scene") or len(sources) == 1:
                         result["director_review_key"] = key
-                elif not has_director_review(old, key):
+                elif not has_director_review(old, key, facts):
                     result["pending"].append("REVIEW_REQUIRED:N2D-P11-T05")
                 else:
                     source_text = inside(root, first["source_locator"]["path"]).read_text(encoding="utf-8")
@@ -818,7 +834,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
         if not planning:
             result["pending"].extend(d["code"] for d in diagnostics if d["code"] != "NO_INDEXED_RECORDS")
         if not result["failures"]:
-            expand(result, request, rows, scenes, previous_objects(old, tid, result["context"], rows=rows), path, root, source, state)
+            expand(result, request, rows, scenes, previous_objects(old, tid, result["context"], rows=rows, facts=facts), path, root, source, state)
             if not planning and phase != "P0-B":
                 from production_provenance import artifact_header_checks
                 for check in artifact_header_checks(root, state, wl, phase, data=data, rows=rows,
@@ -895,6 +911,176 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
     return result, dest, old, parents
 
 
+
+def task_fact(tid, job, *, planned=False):
+    """Only explicit commitments and non-inferable conditions survive execution."""
+    fact = dict(task=tid, context=job.get("context", {}))
+    if planned:
+        fact["planned"] = True
+    for field in ("inputs", "speakers", "objects"):
+        if field in job:
+            fact[field] = job[field]
+    if job.get("review") and not planned:
+        fact["review"] = _snapshot(cell(job["review"]))
+    return fact
+
+
+def identity(fact):
+    instances = tuple(o["instance_id"] for o in fact.get("objects", []) if o.get("instance_id"))
+    return fact["task"], instances or _snapshot(fact["context"]), fact.get("planned", False)
+
+
+def revise_facts(facts, result):
+    tid = result["task"]
+    new = task_fact(tid, result["request"], planned=result["estimate"])
+    if result["estimate"] and not new.get("objects"):
+        return facts
+    if not result["estimate"]:
+        if result.get("director_review_key") and new.get("review") and result["status"] == "OBJECTS_CHECKED":
+            new["director"] = result["director_review_key"]
+        if result.get("director_plan", {}).get("director_revision") and result["status"] == "OBJECTS_CHECKED":
+            new["plan"] = result["director_plan"]["director_revision"]
+        if result.get("plan_revision"):
+            new["execution"] = result["plan_revision"]
+    revised = []
+    for prior in facts:
+        if identity(prior) != identity(new):
+            revised.append(prior)
+            continue
+        # Omission is never revocation. Keep independent plans, even after delivery.
+        targets = {o["id"]:o for o in prior.get("objects", [])}
+        targets.update({o["id"]:o for o in new.get("objects", [])})
+        if targets:
+            new["objects"] = list(targets.values())
+        if new == prior:
+            return facts
+    return revised + [new]
+
+
+def import_facts(text, tasks, rows):
+    """Check each historical source before any last-write legacy reduction."""
+    from audit_contract import replay_requests
+    facts, lines, problems = {}, [], []
+    for match in re.finditer(r"^### (N2D-[^ \n]+) · (复验|预算) · .*?(?=^### |\Z)", text, re.M | re.S):
+        tid, mode = match.groups()
+        line = text.count("\n", 0, match.start()) + 1
+        block = match[0].splitlines()
+        raw = [s.partition(" · ")[2] for s in block if s.startswith("复算输入 · ")]
+        if tid not in tasks or len(raw) != 1:
+            problems.append([line, tid, "TASK_BASIS_UNRESOLVED"])
+            continue
+        try:
+            job = json.loads(raw[0])
+            if not isinstance(job, dict) or not isinstance(job.get("context", {}), dict):
+                raise ValueError(tid)
+            if any(not isinstance(o, dict) or not all(isinstance(o.get(k), str) and o[k].strip()
+                   for k in ("id", "kind", "basis")) for o in job.get("objects", [])):
+                raise ValueError(tid)
+            fact = task_fact(tid, job, planned=mode == "预算")
+            if fact.get("review") and "专业依据与回补 · " + cell(job["review"]) not in block:
+                problems.append([line, tid, "REVIEW_SOURCE_MISSING"])
+            if mode == "预算" and not fact.get("objects"):
+                continue
+            if mode == "复验":
+                for label, key in (("导演源镜复核", "director"), ("导演生成段版本", "plan"), ("执行计划版本", "execution")):
+                    values = [s.partition(" · ")[2] for s in block if s.startswith(label + " · ")]
+                    if len(values) > 1:
+                        problems.append([line, tid, label])
+                    if values and (key != "plan" or " · OBJECTS_CHECKED · " in block[0]):
+                        fact[key] = values[0]
+            if "director" in fact and (tid != "N2D-P11-T05" or not fact.get("review")):
+                problems.append([line, tid, "REVIEW_SOURCE_MISSING"])
+            key = identity(fact)
+            if key in facts and facts[key] != fact:
+                problems.append([line, tid, "BASIS_CONFLICT", next(n for n,k in lines if k == key)])
+            facts.pop(key, None)
+            facts[key] = fact
+            lines.append((line, key))
+        except (ValueError, KeyError, AttributeError, TypeError):
+            problems.append([line, tid, "INVALID_TASK_CONTEXT"])
+    selected = list(facts.values())
+    for number, line in enumerate(text.splitlines(), 1):
+        if line.startswith("| N2D-") and " | 对象 | " in line and line.split("|")[1].strip() not in tasks:
+            problems.append([number, "UNMAPPED_DUTY"])
+    if not problems:
+        old = replay_requests(text, tasks)
+        new = replay_requests(text, tasks, facts=selected)
+        if {k:task_fact(k[0], v) for k,v in old.items()} != {k:task_fact(k[0], v) for k,v in new.items()}:
+            problems.append(["TASK_CONTEXT_MISMATCH"])
+        for tid in tasks:
+            legacy = previous_objects(text, tid, rows=rows)
+            active = previous_objects(text, tid, rows=rows, facts=selected)
+            # Generated rows have no independent commitment. Account for each
+            # before dropping the duplicate; unknown or missing rows block.
+            for ident, (kind, reason) in legacy.items():
+                if ident in active and active[ident][0] == kind:
+                    continue
+                if (reason == "已登记对象，源侧覆盖另核" or re.fullmatch(r"图[0-9]+", reason)) and any(
+                        r["id"] == ident and r["kind"] == kind for r in rows):
+                    continue
+                problems.append([tid, ident, "UNMAPPED_DUTY"])
+    return selected, [[n, k[0]] for n,k in lines], problems
+
+
+def switch_basis(path, wl, uid, apply=False, preview_id=None):
+    """Explicit single-unit handoff. Reading never upgrades a ledger."""
+    from production_project import records
+    from production_runtime import load_registered_modules
+    load_registered_modules()
+    path = Path(path).absolute()
+
+    def inspect():
+        data, root = load_config(path)
+        state = checked_state(data, read(root / data["state_file"]))
+        units, _ = catalog(data, state, wl)
+        if uid not in units:
+            raise Error("UNIT_NOT_AUTHORIZED", uid)
+        check_unit_decisions(data, state, wl, uid)
+        source = read_script(root, data)
+        if source["sha256"] != state["script_input"].get("sha256", source["sha256"]):
+            raise Error("SCRIPT_CHANGED", uid)
+        ledger = safe(root, f"交付/{wl}/分集登记/{uid}.md")
+        old = snapshot(ledger)
+        if not old:
+            raise Error("INIT_REQUIRED", uid)
+        current = unit_basis(state, wl, uid, old, raw=True)
+        plan(path, wl, uid, single=True)
+        _, _, pool, diagnostics = records(path, wl, include_reviews=True, state_override=state)
+        rows, _ = select(pool, uid, wl, len(units) == 1)
+        lines, problems = [], []
+        switching = current is None
+        if switching:
+            current, lines, problems = import_facts(old, definitions(data["scope"]["enabled_phases"]), rows)
+            if not current and ("## 任务契约与核销历史" in old or rows):
+                problems.append(["TASK_BASIS_REQUIRED", uid])
+        candidate = with_basis(state, wl, uid, old, current) if switching and not problems else state
+        if not problems:
+            checked_state(data, candidate)
+            if lines and unit_basis(candidate, wl, uid, old, raw=True) != current:
+                raise Error("BASIS_READBACK_FAILED", uid)
+        actual = {(r["id"], r["kind"]) for r in rows}
+        missing = [[f["task"], o["id"]] for f in current for o in f.get("objects", [])
+                   if (o["id"], o["kind"]) not in actual]
+        result = dict(workline=wl, unit=uid, archive=_snapshot(old), sources=lines, conflicts=problems,
+                      missing=missing, authorization=[d["decision_id"] for d in state["decisions"]
+                      if d["scope"].get("workline", wl) == wl and d["scope"].get("unit", uid) == uid
+                      and d["key"] in ("scope", "authorization", "delivery_units", "task_obligation")],
+                      resume=[state["current_phase"], state.get("current_task")],
+                      facts=current, changed=candidate != state, applied=False,
+                      inputs=_snapshot([data, state, source["sha256"], pool, diagnostics]))
+        _preview(result, preview_id, apply)
+        return result, state, candidate, ledger, old
+
+    if not apply:
+        return inspect()[0]
+    with lock(path):
+        result, state, candidate, ledger, old = inspect()
+        if result["conflicts"]:
+            raise Error("BASIS_CONFLICT", str(result["conflicts"]))
+        publish_basis(path, state, candidate, ledger, old, old, inspect)
+        return dict(result, applied=True)
+
+
 def execute(path, wl, uid, tid, phase, request, planning=False, apply=False, preview_id=None):
     from production_runtime import load_registered_modules
     load_registered_modules()
@@ -907,6 +1093,20 @@ def execute(path, wl, uid, tid, phase, request, planning=False, apply=False, pre
         return preview()[0]
     with lock(path):
         result, dest, old, parents = preview()
+        data, root = load_config(path)
+        state = read(root / data["state_file"])
+        facts = unit_basis(state, wl, uid, old, raw=True)
+        if facts is not None:
+            revised = revise_facts(facts, result)
+            updated = old
+            review = result.get("review")
+            if review and not planning:
+                note = "专业依据与回补 · " + cell(review)
+                if note not in old.splitlines():
+                    updated += f"\n### 专业复核 · {tid}\n{note}\n"
+            candidate = state if revised == facts else with_basis(state, wl, uid, updated, revised)
+            publish_basis(path, state, candidate, dest, old, updated, preview)
+            return dict(result, applied=True)
         updated = report(result, parents, old)
         if dest.is_symlink() or snapshot(dest) != old:
             raise Error("PREVIEW_CHANGED", str(dest))

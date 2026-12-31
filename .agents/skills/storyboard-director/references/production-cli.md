@@ -157,6 +157,19 @@ python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --init --con
 
 写入时先核输入及锁，最后刷新索引。仅在标记区外补人工内容。遇预览变化或中断先重读，不覆盖人工记录；重复标识、基准不符、旧稿混放时保留原件并回来源核实。独立运行 scripts/audit_contract.py --init --legacy FILE 只列旧文标题、建议归属及回执疑点，返回 2，不支持写入；逐项核首集混排、跨集变体和原始机检记录后再按授权建档。
 
+### 单元任务依据交接
+
+仅在需要交接时操作。保留现有建档要求。先只读预览，核对 archive、sources 的原行与任务、facts 中的承诺和实例、missing、conflicts、决定引用和恢复点。旧单元仍以原登记为准。补齐无法映射的证据，同版冲突须回原责任人确认有效修订，不按行序猜测。对照一致并单独取得该工作线、该单元切换许可后才执行第二条。TOKEN 取本次 preview_id。
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" audit --switch-basis --config FILE --workline WL --unit UNIT
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" audit --switch-basis --config FILE --workline WL --unit UNIT --apply --preview-id TOKEN
+```
+
+回读确认 changed 为 false，再按原任务、阶段和责任范围复验。此后使用原任务命令，只有获准写入且有效事实改变时更新状态，不再追加完整请求。专业说明按摘要回到分集原文。独立承诺的用户决定 task_obligation 使用精确 scope 字段 project、workline、unit、task、object_id，有实例时还须 instance_id。exempt 表示免交，cancelled 表示撤回承诺，撤回免交后重新核对。原稿及阶段硬要求继续有效。
+
+预览过期须重读。发布中断按原 rollback-publication 恢复同批文件，核对旧摘要和断点。遇人工修改或冲突先只读保留双方。旧工具不得回写带新字段的状态，回退工具须整体恢复同版配置、状态、登记及正本对，不能单删字段。
+
 ### N2D-TASK-DELIVERY-AUDIT｜任务开工预算与逐对象核销
 查阅已登记成果时，运行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project views --config FILE --workline WL --views-root TEMP`。TEMP 选作品外独立临时目录。默认只比对，先看 changed、obsolete 和 diagnostics。需要重建时在同一命令加 `--apply`，再去掉该参数复查。输入或输出变化时暂停使用旧副本。手改、路径冲突或格式不兼容时保留原目录，另选空目录。缺登记对时回原版本补证，不能用查阅件恢复正式记录。
 
@@ -171,9 +184,9 @@ python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --init --con
 
 1. 开工先从原稿与任务清单列必交对象，不等已有成品反推。把真实 task 上下文、应交的记录 ID 和依据交给预算命令。每轮只处理一个单元、任务及一组一致的条件。按返回 methods 依次完整阅读；标明未提供的可选条件，不能将未知当作已排除。超额回合法分界修复。
 2. 逐项对照专业方法产出正文，按原路径登记成对文件。提交阶段前以同一任务、对象和条件重算并读实物。review 写具体专业依据、遗漏和处置，不能以机检替代判断。缺输入回上游，缺方法回装配，缺对象回责任技能。修后重跑原命令，查看原失败、复验位置及实际块。
-3. 每次先预览，在获准范围用本次 preview_id 提交。任务和独立总审同版同事实不重复写入，失败与未核保留摘要和定位。预算、方法、上游明细及完整诊断从当次返回读取，不追加到集档。复算输入和应交对象仍按原格式保留。中断先查看是否已有本次回执，再刷新索引；禁止重放旧令牌。完整阶段仍须执行原 check 和用户决定检查。
+3. 每次先预览，在获准范围用本次 preview_id 提交。任务和独立总审同版同事实不重复写入，失败与未核保留摘要和定位。预算、方法、上游明细及完整诊断从当次返回读取，不追加到集档。未切换单元保留原复算输入和应交对象。中断先查看是否已有本次回执，再刷新索引；禁止重放旧令牌。完整阶段仍须执行原 check 和用户决定检查。
 
-核交付来源时，把本次 task 返回的方法路径、锚点与正文逐条对照交付稿。条件依据取本次 context，复验后按既有步骤记入对应集档。横向调用在 objects 指明实际作用的场稿或审查记录。阶段 check 重读当前安装章节并复用集档中的复算输入。查看 ARTIFACT_PROVENANCE_HEADER 的 evidence，按 claims 的条目号与行号找到声明，按 targets 回到同版实物。误引回本任务改正，缺条件回原任务按事实重新装配，安装缺页先修复资源。复跑同一对象、阶段和受影响的总审，再返回中断位置。保持用户决定与专业结论分开。
+核交付来源时，把本次 task 返回的方法路径、锚点与正文逐条对照交付稿。条件依据取本次 context，复验后按既有步骤记入对应集档。横向调用在 objects 指明实际作用的场稿或审查记录。阶段 check 重读当前安装章节，按单元从现行依据取得适用条件。查看 ARTIFACT_PROVENANCE_HEADER 的 evidence，按 claims 的条目号与行号找到声明，按 targets 回到同版实物。误引回本任务改正，缺条件回原任务按事实重新装配，安装缺页先修复资源。复跑同一对象、阶段和受影响的总审，再返回中断位置。保持用户决定与专业结论分开。
 
 TASK 使用完整任务 ID。JOB 是临时 JSON 输入，以下为人物四格示例，额度按实际环境提供，不能照抄。P11 在 JOB 的 speakers 数组列已核实的发声身份 speaker_id，包含已知后续发言者和旁白。确认无发声人时传空数组，缺省保持未核。P13 声线前置任务仅取本阶段基准和上游资产，不等后续场稿。inputs 可额外指定同工作线本单元上游记录，不能省去自动装配的必读内容。
 

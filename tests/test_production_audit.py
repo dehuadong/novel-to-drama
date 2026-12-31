@@ -482,6 +482,23 @@ class AuditTests(unittest.TestCase):
             audit.audit(*args, apply=True, preview_id=again["preview_id"])
         self.assertEqual(before, (self.first.read_bytes(), index.read_bytes()))
 
+    def test_partial_handoff_preserves_neighbor_and_current_gates(self):
+        import production_contract as pc
+        self.complete()
+        args = self.path, WL, UNITS[0]
+        before = audit.audit(*args, "P10")
+        original = self.first.read_bytes(), self.second.read_bytes()
+        preview = pc.switch_basis(*args)
+        self.assertEqual(preview["conflicts"], [])
+        pc.switch_basis(*args, True, preview["preview_id"])
+        self.assertEqual(before["reports"], audit.audit(*args, "P10")["reports"])
+        self.assertEqual(original, (self.first.read_bytes(), self.second.read_bytes()))
+        self.assertIsNone(audit.unit_basis(read(self.root/"production-state.json"), WL,
+                                           UNITS[1], self.second.read_text()))
+        self.first.write_text(self.first.read_text().replace("500000", "700000"))
+        with self.assertRaises(Error):
+            pc.switch_basis(*args)
+
     def test_image_basis_changes_for_actual_overrides_and_unit_decisions(self):
         from production_validation import image_basis
         self.complete()
