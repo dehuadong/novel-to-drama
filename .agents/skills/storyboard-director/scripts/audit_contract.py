@@ -571,10 +571,10 @@ def storyboard_returns(root, data, state, rows, board, *, current_job=None):
     return actual
 
 
-def replay(report, text, rows, scenes, ctx):
+def replay(report, text, rows, scenes, ctx, pool):
     """Replay actual requests. A tick, estimate or old command cannot supply a result."""
     from production_contract import budget_inputs, definitions, previous_objects, RELEASE, routing, outputs_for
-    from slice_context import assemble, estimate
+    from slice_context import assemble
     data, state, root, source, units = ctx
     wl, uid = report["workline"], report["unit"]
     from production_decisions import director_contract
@@ -613,13 +613,12 @@ def replay(report, text, rows, scenes, ctx):
                         finding(report, phase, "MISSING_OBJECT", [tid, obj])
                 context = job.get("context", {})
                 methods, warnings, capacity = assemble(tid, context, data, state, wl, uid)
-                upstream = budget_inputs(rows, job, tid, phase)
+                # Resolve inputs again, but never schedule an old execution.
+                upstream = budget_inputs(rows, job, tid, phase, pool=pool, units=units, state=state, uid=uid)
                 locators = [r["source_locator"] for r in outputs_for(tid, kinds, rows, context)]
-                budget = estimate(root, source["content"], units, uid, state["range"], methods, upstream, job)
-                report["tasks"].append(dict(task=tid, methods=methods, budget=budget, targets=locators,
+                report["tasks"].append(dict(task=tid, methods=methods, budget=None, targets=locators,
+                                             inputs=[r["source_locator"] for r in upstream],
                                              warnings=warnings, review=job.get("review")))
-                if budget["oversize"]:
-                    finding(report, phase, "PART_OVER_LIMIT", [tid, budget["oversize"]])
                 if capacity and capacity != "satisfied":
                     finding(report, phase, "MODEL_CAPACITY", tid, "UNVERIFIED")
                 if phase == "P11" and "speakers" not in job:
@@ -735,6 +734,10 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
         diagnostic = dict(detail=str(exc), evidence=failed) if failed else str(exc)
         checks.append((stage, {"id": getattr(exc, "code", "UNREADABLE"), "diagnostic": diagnostic,
                                  "status": "UNVERIFIED" if isinstance(exc, OSError) else "FAIL"}))
+    # Compile one unchanged image once within this authorized snapshot.
+    from production_validation import image_basis
+    image_results = {}
+    readiness = project_readiness(data, view, "P10", wl) if "P10" in due and not single else None
     previous = []
     edits = [r for r in rows if r["kind"] == "edit_link"]
     for i, uid in enumerate(selected):
@@ -791,23 +794,37 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
                 if isinstance(diag, dict) and diag.get("code") in ("NEEDS_DECISION", "USER_DECISION_RECORD_REQUIRED"):
                     status = "UNVERIFIED"
                 finding(report, phase, c["id"], c, status, owner)
+        basis = image_basis(root, wl, view, uid, None, rows, readiness, data) if readiness and scoped else None
         for r in scoped:
             loc = r["source_locator"]
             stage = loc["path"][:3]
             obj = dict(loc, **r["version"], record_sha256=r["record_sha256"])
             report["objects"].append(obj)
             try:
+                key = (basis, loc["artifact_id"], r["id"]) if basis and r["kind"] == "image_target" else None
+                if key and key in image_results:
+                    cached = image_results[key]
+                    if "diagnostic" in cached:
+                        image_finding(report, cached["detail"], cached["diagnostic"])
+                        obj["reused_from"] = cached["reused_from"]
+                    else:
+                        obj.update(cached)
+                    continue
                 obj["script"], obj["result"] = check_record(path, root, wl, view, r, source)
+                if key:
+                    image_results[key] = dict(script=obj["script"], result=obj["result"], reused_from=uid)
                 if obj["result"].get("findings"):
                     finding(report, stage, "REVIEW_FINDINGS", obj, "UNVERIFIED")
             except (ValueError, OSError) as exc:
                 if getattr(exc, "code", None) == "IMAGE_BODY_INVALID":
+                    if key:
+                        image_results[key] = dict(detail=str(exc), diagnostic=exc.diagnostic, reused_from=uid)
                     image_finding(report, str(exc), exc.diagnostic)
                     continue
                 finding(report, stage, getattr(exc, "code", "UNREADABLE"),
                         dict(object=loc, detail=str(exc), diagnostic=getattr(exc, "diagnostic", None)))
         if text:
-            replay(report, text, scoped, scenes, (data, view, root, source, units))
+            replay(report, text, scoped, scenes, (data, view, root, source, units), rows)
         if "P10" in due and docs.get(f"{wl}/{SHARED}"):
             variants(report, docs[f"{wl}/{SHARED}"], scoped)
         if "P14" not in due:

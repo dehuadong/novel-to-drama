@@ -93,6 +93,7 @@ def main(argv=None):
         reader.add_argument("--scene")
     check.add_argument("--phase", required=True)
     check.add_argument("--workline")
+    check.add_argument("--brief", action="store_true")
     check.add_argument("--project-manifest", help="Project-relative manifest for explicit paired checks")
     check.add_argument("--paired-artifact", action="append", help="Artifact ID to compare in both registries")
     envelope = {"schema_version": 1, "operation": None,
@@ -108,13 +109,18 @@ def main(argv=None):
         selection = None
         if getattr(args, "batch_id", None) is not None and not args.config:
             raise ConfigError("INVALID_PROJECT_COMPILE", "--batch-id requires registered input")
+        if getattr(args, "brief", False) and (not args.units or args.phase != "P10"):
+            raise ConfigError("INVALID_ARGUMENTS", "--brief requires P10 --units")
+        target = args.id if args.operation == "project" and args.action == "context" else None
+        if target is not None and (not target.strip() or not args.units):
+            raise ConfigError("INVALID_ARGUMENTS", "context --id requires --units")
         if getattr(args, "units", None) is not None or getattr(args, "scene", None) is not None:
             from production_project import ReadScope
             if (not args.units or not args.workline or
                     (args.operation == "project" and (args.action not in ("context", "affected") or args.apply))
                     or (args.operation == "check" and (args.project_manifest or args.paired_artifact))):
                 raise ConfigError("INVALID_ARGUMENTS", "read-only --units requires --workline")
-            selection = ReadScope(args.config, args.workline, args.units, args.scene, getattr(args, "phase", None))
+            selection = ReadScope(args.config, args.workline, args.units, args.scene, getattr(args, "phase", None), record_id=target)
         def load_input(path):
             raw = sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8")
             def unique(pairs):
@@ -706,6 +712,19 @@ def main(argv=None):
             envelope["coverage"] = {"checks": len(checks), **{
                 status.lower(): sum(item["status"] == status for item in checks)
                 for status in ("PASS", "FAIL", "UNVERIFIED", "NOT_APPLICABLE")}}
+            if args.brief:
+                grouped, compact = {}, []
+                for item in checks:
+                    if item["id"] != "P10_IMAGE_PROMPT":
+                        compact.append(item)
+                        continue
+                    key = item.get("reused_from", item["unit"]), item["record_id"]
+                    if key not in grouped:
+                        grouped[key] = dict(item, units=[])
+                        compact.append(grouped[key])
+                    grouped[key]["units"].append(item["unit"])
+                envelope["result"]["checks"] = compact
+                envelope["coverage"]["image_groups"] = len(grouped)
             statuses = {item["status"] for item in checks}
             if "FAIL" in statuses:
                 envelope["status"], code = "ERROR", 1

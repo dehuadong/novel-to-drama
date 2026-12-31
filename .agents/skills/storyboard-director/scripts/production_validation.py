@@ -46,7 +46,36 @@ def paired_registration_checks(root, project, state, phase, workline, manifest_p
 
 
 
-def visual_release_checks(root, workline, rows, readiness):
+def image_basis(root, workline, state, unit, scene, rows, readiness, data):
+    """Only share the pure image-body gate, never scope, decisions or acceptance."""
+    from audit_contract import replay_requests, safe, snapshot, SHARED
+    from production_contract import definitions
+    from production_state import _snapshot
+    if not unit or readiness["missing"] or readiness["unconfirmed_spec"]:
+        return None
+    try:
+        ledger = snapshot(safe(root, f"交付/{workline}/分集登记/{unit}.md"))
+        common = snapshot(safe(root, f"交付/{workline}/{SHARED}"))
+        if not ledger or not common or unit in common:
+            return None
+        jobs = replay_requests(ledger, definitions(["P10"]))
+        from slice_context import assemble
+        conditions = []
+        for (task, _), job in jobs.items():
+            if task not in ("N2D-P10-T03", "N2D-P10-T04", "N2D-P10-T05"):
+                continue
+            methods, _, _ = assemble(task, job.get("context", {}), data, state, workline, unit)
+            conditions.append([task, methods, {k:v for k,v in job.items() if k not in ("budget", "review")}])
+    except (OSError, ValueError):
+        return None
+    if not any(task == "N2D-P10-T05" for task, _, _ in conditions):
+        return None
+    grants = [d for d in state["decisions"] if d["scope"].get("phase", "P10") == "P10"
+              and d["scope"].get("unit", unit) == unit and d["scope"].get("unit_id", unit) == unit]
+    return _snapshot([workline, scene, conditions, grants, readiness["confirmed_spec"], rows])
+
+
+def visual_release_checks(root, workline, rows, readiness, *, cache=None, basis=None, unit=None):
     """Check the actual same-line style and each image block without rebuilding the index."""
     from production_compile import image_figures, registered_prompt
     from production_records import confirmed_style_medium, digest
@@ -86,7 +115,12 @@ def visual_release_checks(root, workline, rows, readiness):
     for row in targets:
         loc = row["source_locator"]
         figure = figures.get((loc["artifact_id"], row["id"]))
-        check = {"id": "P10_IMAGE_PROMPT", "record_id": row["id"], "figure_number": figure,
+        key = basis, loc["artifact_id"], row["id"], figure
+        if basis and cache is not None and key in cache:
+            owner, original = cache[key]
+            checks.append(dict(original, reused_from=owner))
+            continue
+        check = {"id": "P10_IMAGE_PROMPT", "version": row["version"], "record_id": row["id"], "figure_number": figure,
                  "source": loc, "status": "PASS"}
         try:
             if loc["path"] not in sources:
@@ -101,14 +135,15 @@ def visual_release_checks(root, workline, rows, readiness):
             if exc.code == "IMAGE_BODY_INVALID":
                 from production_gate_contract import error_diagnostic
                 check.update(status="FAIL", diagnostic=error_diagnostic("compile.image", exc, {}))
-                checks.append(check)
-                continue
-            check.update(status="FAIL", diagnostic={"code": exc.code, "detail": str(exc),
-                         "gate_id": check["id"], "field": "image_target.locator", "actual": loc["locator"],
-                         "limit": {"figure_number": figure, "min_block": 1},
-                         "reason": exc.code, "requirement_source": "N2D-P10-FIGURE-REGISTER",
-                         "evidence": loc, "responsible_owner": "visual-asset-prompt-design",
-                         "required_method": "N2D-P10-M07"})
+            else:
+                check.update(status="FAIL", diagnostic={"code": exc.code, "detail": str(exc),
+                             "gate_id": check["id"], "field": "image_target.locator", "actual": loc["locator"],
+                             "limit": {"figure_number": figure, "min_block": 1},
+                             "reason": exc.code, "requirement_source": "N2D-P10-FIGURE-REGISTER",
+                             "evidence": loc, "responsible_owner": "visual-asset-prompt-design",
+                             "required_method": "N2D-P10-M07"})
+        if basis and cache is not None:
+            cache[key] = unit, check
         checks.append(check)
     return checks
 
@@ -1124,10 +1159,11 @@ def check_selection(path, selection):
     wl, phase = selection.report["workline"], selection.report["phase"]
     checks = [dict(id="SCOPE_DEPENDENCY", status="UNVERIFIED" if issue.get("severity") == "warning" else "FAIL",
                    diagnostic=issue) for issue in selection.issues]
+    images = {}
     for unit, view in selection.views.items():
         try:
             report = validate_configured(path, "production", phase, wl, state_override=view,
-                                         audit_unit=unit, only_scene=selection.report["selected"]["scene"])
+                                         audit_unit=unit, image_cache=images, only_scene=selection.report["selected"]["scene"])
             checks.extend(dict(c, unit=unit) for c in report["checks"])
         except (ValueError, OSError) as exc:
             checks.append(dict(id="UNIT_REVIEW", unit=unit, status="FAIL", diagnostic=dict(
@@ -1136,7 +1172,7 @@ def check_selection(path, selection):
 
 
 def validate_configured(config_path, part, phase, workline=None, *, project_manifest=None, paired_artifacts=None,
-                        state_override=None, audit_unit=None, _audit_cache=None, only_scene=None):
+                        state_override=None, audit_unit=None, _audit_cache=None, only_scene=None, image_cache=None):
     from production_state import ConfigError, inside, load_config, read_json, script_path, checked_state
     if _audit_cache is not None and phase in _audit_cache:
         return _audit_cache[phase]
@@ -1259,7 +1295,10 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
                                "status": "FAIL" if issue["code"] in blocking else "UNVERIFIED",
                                "diagnostic": issue})
             if phase == "P10":
-                checks.extend(visual_release_checks(root, workline, indexed, readiness))
+                basis = (image_basis(root, workline, state, audit_unit, only_scene, indexed, readiness, data)
+                         if image_cache is not None and not diagnostics else None)
+                checks.extend(visual_release_checks(root, workline, indexed, readiness,
+                                                    cache=image_cache, basis=basis, unit=audit_unit))
             if phase == "P11":
                 checks.extend(storyboard_body_checks(root, data, state, workline, scoped, only_scene=only_scene))
                 checks.extend(c for c in storyboard_acceptance_checks(data, state, workline, indexed)

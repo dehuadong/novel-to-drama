@@ -531,18 +531,44 @@ def registered_duties(root, data, state, phase, wl, rows, audit_unit=None):
     return checks
 
 
-def budget_inputs(rows, request, tid, phase):
-    """Use the identical input set for task execution and independent replay."""
+def budget_inputs(rows, request, tid, phase, *, pool, units, state, uid):
+    """Resolve selected inputs without narrowing the list of deliverables."""
     extra = request.get("inputs", [])
     if not isinstance(extra, list) or any(not isinstance(k, str) for k in extra):
         raise Error("INVALID_INPUT_RECORDS", tid)
     missing = set(extra) - {r["id"] for r in rows}
     if missing:
         raise Error("MISSING_INPUT", str(sorted(missing)))
+    from production_project import task_records, shared_with, _scene_of
+    objects = request.get("objects", [])
+    if not isinstance(objects, list) or any(not isinstance(o, dict) or not isinstance(o.get("id"), str)
+                                           for o in objects):
+        raise Error("INVALID_OBJECTS", tid)
+    wanted = {o["id"] for o in objects}
+    context = request.get("context", {})
+    scene = context.get("scene")
+    if scene is not None and (not isinstance(scene, str) or not scene.strip()):
+        raise Error("INVALID_CONTEXT", tid)
+    speakers = request.get("speakers", [])
+
     def needed(row):
         stage = row["source_locator"]["path"][:3]
         if row["id"] in extra:
             return True
+        if row["kind"] in ("inventory", "style") and phase != "P0-B":
+            return True
+        if row["kind"] == "voice_profile" and row["payload"].get("speaker_id") in speakers:
+            return True
+        if wanted:
+            if row["id"] in wanted and scene and _scene_of(row) not in (None, scene):
+                raise Error("SCENE_NOT_AUTHORIZED", row["id"])
+            return row["id"] in wanted
+        if scene and _scene_of(row) != scene:
+            return False
+        if uid not in row["payload"].get("usage_units", [uid]):
+            return False
+        if tid in ("N2D-P10-T03", "N2D-P10-T04"):
+            return any(outputs_for(tid, ["image_target"], [row], context))
         if phase == "P12" and tid.endswith(("T01", "T02", "T03")):
             return (stage < "P12" or row["kind"] == "voice_profile" or
                     (stage == "P12" and row["kind"] != "previs_prompt" and
@@ -551,7 +577,12 @@ def budget_inputs(rows, request, tid, phase):
             return stage == "P10" or row["kind"] == "voice_profile"
         return phase != "P0-B" and (stage <= phase or
                 (phase in ("P11", "P12") and row["kind"] == "voice_profile"))
-    return [r for r in rows if needed(r)]
+    roots = [r for r in rows if needed(r)]
+    grants = {(a["workline"], a["artifact_id"]): shared_with(a) for a in state["artifacts"]}
+    scenes = {_scene_of(r) for r in roots} - {None}
+    if scene:
+        scenes.add(scene)
+    return task_records(roots, pool, units, grants, wanted | set(extra) | scenes, scenes)
 
 
 def evaluate(path, wl, uid, tid, phase, request, planning):
@@ -674,7 +705,8 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             result["context"] = ctx
             request = dict(request,context=ctx)
         result["request"] = request
-        methods, warnings, capacity = assemble(tid, result["context"], data, state, wl, uid)
+        blocks = []
+        methods, warnings, capacity = assemble(tid, result["context"], data, state, wl, uid, blocks=blocks)
         result.update(methods=methods, warnings=warnings)
         if capacity and capacity != "satisfied" and not (
                 tid == "N2D-P12-T01" and director_contract(data) and capacity == "not_evaluated"):
@@ -760,10 +792,16 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                               for r in rows if r["kind"] == kind]
                     if actual != result["segments"]:
                         result["failures"].append("BOARD_PLAN_MISMATCH:" + kind)
-        upstream = budget_inputs(rows, request, tid, phase)
+        upstream = budget_inputs(rows, request, tid, phase, pool=all_rows, units=units, state=state, uid=uid)
         result["inputs"] = [dict(r["source_locator"], **r["version"], record_sha256=r["record_sha256"])
                             for r in upstream]
-        result["budget"] = estimate(root, source["content"], units, uid, state["range"], methods, upstream, request)
+        decisions = {d["decision_id"]: d["value"] for d in basis}
+        decisions[grant["decision_id"]] = units[uid]
+        for d in state["decisions"]:
+            if d["decision_id"] in result["decisions"]:
+                decisions.setdefault(d["decision_id"], d["value"])
+        result["budget"] = estimate(root, source["content"], units, uid, state["range"], methods,
+                                    upstream, request, blocks=blocks, task_id=tid, decisions=decisions)
         if result["budget"]["oversize"]:
             result["failures"].append("PART_OVER_LIMIT")
         if phase != "P0-B" and tid != "N2D-P10-T01":

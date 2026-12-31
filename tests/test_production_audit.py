@@ -261,7 +261,14 @@ class AuditTests(unittest.TestCase):
         change = self.root/"change.json"
         save(change, dict(artifact_id=next(a["artifact_id"] for a in state["artifacts"] if a["kind"] == "storyboard" and UNITS[0] in a["path"]), revision="changed", sha256="0"*64))
         before = {p:p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
-        ctx = run("project", "context")["result"]["coverage"]["projection"]
+        full = run("project", "context")["result"]
+        ctx = full["coverage"]["projection"]
+        target = next(r["id"] for r in full["records"] if r["kind"] == "image_target")
+        focused = run("project", "context", "--id", target)["result"]
+        self.assertIn(target, [r["id"] for r in focused["records"]])
+        self.assertLess(len(focused["records"]), len(full["records"]))
+        self.assertEqual(focused["coverage"]["projection"]["roster"], ctx["roster"])
+        self.assertEqual(run("project", "context", "--id", "absent")["status"], "ERROR")
         check = run("check", "--phase", phase)["result"]["projection"]
         impact = run("project", "affected", "--input", str(change))["result"]
         self.assertEqual(ctx, check)
@@ -460,7 +467,7 @@ class AuditTests(unittest.TestCase):
         preview = audit.audit(*args)
         self.assertEqual(self.first.read_bytes(), old)
         saved = audit.audit(*args, apply=True, preview_id=preview["preview_id"])
-        self.assertTrue(saved["reports"][0]["tasks"][0]["budget"])
+        self.assertIsNone(saved["reports"][0]["tasks"][0]["budget"])
         self.assertEqual(saved["reports"], preview["reports"])
         self.assertTrue(self.first.read_bytes().startswith(old))
         note = self.first.read_bytes()[len(old):].decode()
@@ -475,6 +482,34 @@ class AuditTests(unittest.TestCase):
             audit.audit(*args, apply=True, preview_id=again["preview_id"])
         self.assertEqual(before, (self.first.read_bytes(), index.read_bytes()))
 
+    def test_image_basis_changes_for_actual_overrides_and_unit_decisions(self):
+        from production_validation import image_basis
+        self.complete()
+        state = read(self.root/"production-state.json")
+        rows = records(self.path, WL)[2]
+        ready = dict(missing=[], unconfirmed_spec=[], confirmed_spec={"medium":"live_action"})
+        def key(unit, scene=None):
+            return image_basis(self.root, WL, state, unit, scene, rows, ready, read(self.path))
+        original = key(UNITS[0])
+        self.assertTrue(original)
+        self.assertEqual(original, key(UNITS[1]))
+        self.assertNotEqual(original, key(UNITS[1], "SC000002"))
+        target = next(r for r in rows if r["kind"] == "image_target")
+        target["version"]["revision"] += "-changed"
+        self.assertNotEqual(original, key(UNITS[1]))
+        rows = records(self.path, WL)[2]
+        target = next(r for r in rows if r["kind"] == "image_target")
+        target["payload"]["entry_state"] = "持杯"
+        self.assertNotEqual(original, key(UNITS[1]))
+        rows = records(self.path, WL)[2]
+        state["decisions"].append(user_decision("limited", "authorization", "limited",
+                                               dict(project="p", workline=WL, unit=UNITS[1])))
+        self.assertEqual(original, key(UNITS[0]))
+        self.assertNotEqual(original, key(UNITS[1]))
+        with (self.line/audit.SHARED).open("a", encoding="utf-8") as out:
+            out.write(f"| 变体 | 图1 | 持杯 | {UNITS[1]} | 镜1 | 第二场 |\n")
+        self.assertIsNone(key(UNITS[1]))
+
     def test_single_no_neighbor_reads_and_task_budget(self):
         self.complete()
         self.second.unlink()
@@ -484,12 +519,14 @@ class AuditTests(unittest.TestCase):
             code, result = self.cli(entry,*args)
             self.assertEqual(code,2)
             self.assertEqual([i["code"] for i in result["reports"][0]["issues"]],["BOUNDARY_UNVERIFIED"])
-        self.assertEqual(self.cli(None,*args,"--phase","P10")[0],0)
+        before, original = self.cli(None,*args,"--phase","P10")
+        self.assertEqual(before, 0)
         self.first.write_text(self.first.read_text(encoding="utf-8").replace('"limit": 500000','"limit": 5'),
                               encoding="utf-8")
         code, result = self.cli(None,*args,"--phase","P10")
-        self.assertEqual(code,1)
-        self.assertIn("PART_OVER_LIMIT",str(result))
+        self.assertEqual(code,0)
+        self.assertNotIn("PART_OVER_LIMIT",str(result))
+        self.assertEqual(original["reports"], result["reports"])
         self.assertFalse(self.second.exists())
 
     def test_delivery_recheck_and_publish(self):
@@ -677,7 +714,8 @@ class AuditTests(unittest.TestCase):
         contract.execute(*args,apply=True,preview_id=result["preview_id"])
         view = audit.audit(self.path,WL,UNITS[1],"P10")
         task = next(t for t in view["reports"][0]["tasks"] if t["task"]=="N2D-P10-T01")
-        self.assertEqual(task["budget"],result["budget"])
+        self.assertIsNone(task["budget"])
+        self.assertTrue(result["budget"]["batches"])
         self.assertEqual(task["methods"],result["methods"])
         video = self.root/f"P12-video-prompts/{WL}/EP0002-video.md"
         saved = video.read_bytes()

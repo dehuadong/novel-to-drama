@@ -2,6 +2,8 @@
 
 本规范定义 `visual-asset-prompt-design`—`ai-production-prompt-development` 制作阶段状态与内容审查要求。
 
+核验当前登记实物、引用版本、必读方法和有效授权。旧任务的字符额度不参与验收，缺原始依据仍须补证。每集独立核对范围、入口、站位、相位与相邻承接。同次检查内，仅在图像正文、图号、修订、依赖、方法、条件及授权一致时共用正文核验。存在分集覆盖、变体或依据不明时分开检查。归并结果仍须能逐集定位，不能代替专业复核或用户签收。
+
 ## 状态
 
 阶段状态：pending、in_progress、blocked、ready_for_review、accepted。

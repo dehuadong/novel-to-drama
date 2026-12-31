@@ -21,6 +21,29 @@ from production_state import ConfigError
 
 
 class ProjectAssetTests(unittest.TestCase):
+    def test_image_gate_reuse_requires_equivalent_source_and_scope(self):
+        from production_validation import visual_release_checks
+        from production_records import digest
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "image.md"
+            path.write_bytes(b"body")
+            target = dict(id="image", kind="image_target", scope=dict(workline="main"),
+                          source_locator=dict(path=path.name, artifact_id="A", locator={}),
+                          version=dict(revision="1", sha256=digest(b"body")))
+            cache = {}
+            with patch("production_compile.image_figures", return_value={("A","image"):18}), \
+                    patch("production_compile.registered_prompt") as run:
+                def check(basis):
+                    return visual_release_checks(root, "main", [target], dict(confirmed_spec={}),
+                                                 cache=cache, basis=basis, unit="EP0001")[-1]
+                self.assertEqual(check("shared")["figure_number"], 18)
+                self.assertIn("reused_from", check("shared"))
+                self.assertEqual(run.call_count, 1)
+                for basis in ("new revision", "new entry", "new grant", None, None):
+                    self.assertNotIn("reused_from", check(basis))
+                self.assertEqual(run.call_count, 6)
+
     def test_character_board_templates_freeze_background_and_layout(self):
         for template_id in ("CHAR-4", "CHAR-8"):
             definition = compile_template(template_id)
