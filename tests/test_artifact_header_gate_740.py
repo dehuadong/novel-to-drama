@@ -150,12 +150,24 @@ class TypedProvenanceRequirementTests(unittest.TestCase):
             self.assertTrue(artifact_provenance_issues("输入来源：剧本 r1\n类型信息：" + prose, "storyboard"))
 
     def test_panel_coverage_cannot_override_registered_kind(self):
-        from production_records import Error, _validate_typed_panel_records
-        records = [{"kind": "panel_coverage", "data": {"selection_kind": "line_art"}},
-                   {"kind": "panel", "data": {"selection_kind": "line_art"}}]
-        with self.assertRaises(Error) as caught:
-            _validate_typed_panel_records(records, "action_previs")
-        self.assertEqual(caught.exception.code, "PANEL_COVERAGE_KIND_MISMATCH")
+        from production_records import Error, _validate_typed_panel_records, panel_selection_kind
+        kind = panel_selection_kind("panels/SC000001/line_art.md")
+        self.assertEqual(kind, "line_art")
+        refs = [{"kind": "shot", "id": "shot-1"}]
+        coverage = {"selection_kind": kind, "scope_refs": refs}
+        panel = {"selection_kind": kind, "panel_id": "p1", "source_refs": refs}
+        records = [{"kind": "panel_coverage", "data": coverage},
+                   {"kind": "panel", "id": "p1", "data": panel}]
+        _validate_typed_panel_records(records, kind)
+        for data, code in ((coverage, "PANEL_COVERAGE_KIND_MISMATCH"),
+                           (panel, "PANEL_SELECTION_KIND_MISMATCH")):
+            with self.subTest(code=code):
+                data["selection_kind"] = "action_previs"
+                with self.assertRaises(Error) as caught:
+                    _validate_typed_panel_records(records, kind)
+                self.assertEqual(caught.exception.code, code)
+                data["selection_kind"] = kind
+                _validate_typed_panel_records(records, kind)
 
     def test_cli_check_rejects_missing_type_specific_information(self):
         case = ProvenanceHeaderGateTests()
