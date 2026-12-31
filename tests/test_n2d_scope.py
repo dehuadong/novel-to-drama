@@ -11,6 +11,15 @@ from production_validation import scoped_artifacts, dependency_checks
 
 
 class ScopeTests(unittest.TestCase):
+    def test_unrelated_units_are_not_read_for_local_excerpt(self):
+        from production_state import inspect_sources, selected_script
+        rows = [dict(message=str(i), revision="r1", unit=str(i), text=f"场次 {i}") for i in range(1, 5)]
+        result = inspect_sources(dict(sources=rows, revision="v", scope="all"), Path.cwd())
+        data = dict(script_input=result["script_input"])
+        selected = selected_script(Path.cwd(), data, ["3"])
+        self.assertEqual(selected["content"], "场次 3")
+        self.assertEqual(selected["loaded_bytes"], 0)
+
     def test_explicit_scope_and_dependencies(self):
         records = [
             {"artifact_id": "a", "version": "1", "status": "accepted"},

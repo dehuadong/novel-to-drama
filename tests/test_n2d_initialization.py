@@ -63,6 +63,27 @@ class InitializationTests(unittest.TestCase):
         self.assertEqual(state.read_bytes(), b"unreadable state")
         self.assertTrue((self.root / "production-state.json").is_file())
 
+    def test_all_origins_rechecked_during_initialization(self):
+        import production_state
+        import production  # install production reading modules
+        other = self.base / "另一集.md"
+        other.write_text("下一集", encoding="utf-8")
+        inspected = production_state.inspect_sources(dict(scope="all", revision="v1", sources=[
+            dict(path=str(path), unit=str(i), revision="r1")
+            for i, path in enumerate([self.script, other], 1)]), self.base)
+        choice = dict(source="user", project="id-b", value="use", evidence="采用原文",
+                      decision_id="use", selection_sha256=inspected["selection_sha256"])
+        self.bd["script_input"] = dict(inspected["script_input"], choice=choice)
+        write = production_state.atomic
+        def edit(path, data):
+            write(path, data)
+            if path == self.b:
+                other.write_text("被另一写入者修改", encoding="utf-8")
+        with patch.object(production_state, "atomic", edit), self.assertRaises(production_state.Error):
+            production_state.initialize(self.b, self.bd, apply=True)
+        self.assertFalse(self.b.exists())
+        self.assertFalse((self.root / "production-state.json").exists())
+
     def test_no_overwrite(self):
         target = self.root / "production-state.json"
         target.parent.mkdir()

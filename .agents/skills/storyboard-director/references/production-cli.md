@@ -303,3 +303,24 @@ recover 返回 horizontal_context，包括实例、原任务、范围、条件�
 ## Schema 2 已登记产物执行入口
 
 正常作品项目使用 `compile image|preview|storyboard|video|audio|package --config FILE --workline WL --artifact ARTIFACT_ID --record RECORD_ID`，只读取已登记的独立 JSON 与定位的 Markdown 专业文字，禁止再次复制整份正文到独立 input.json。无配置的 --input 入口保留给开发纯数据夹具；不能作为作品发布路径。旧配置使用 `project migrate-layout --config FILE` 预检，明确授权后加 --apply。候选对的原子发布使用 `update-state --config FILE --input STATE --staging-dir STAGE`，默认 dry-run；授权后 --apply。路径、摘要、定位或结构失败不发布。
+
+## 多来源命令
+
+在本技能 scripts 目录用 `python production.py script inspect --input request.json` 只读受理。首次请求示例：
+
+```json
+{"revision":"set-2","scope":"all","select":["EP0001","EP0002"],"sources":[
+  {"path":"原稿.md","revision":"r1","lines":[4,12],"unit":"EP0001"},
+  {"path":"来稿.md","revision":"r3","unit":"EP0002","kind":"revised"}
+]}
+```
+
+相对路径基于请求文件，标准输入 `--input -` 基于调用目录。消息用 message（稳定标识）和 text 代替 path，仅在用户允许保留原消息时写入配置。文件路径保留实际位置。lines 为从 1 开始的闭区间。合集按自然集头识别，未编号用 unit，分片按同一 unit 的 part 从 1 排序。选集用 select 按授权顺序列出；需要检查缺集必须明确预期集目。scope 是所选正文的制作范围，all 指所选组合。来源 kind 取 original、final、delivery 或 revised，回签类必须用 revised。不要修改返回的字节位置、行号或摘要。首次看 scanned_bytes 与 returned_chars，按 units 阅读；命令不作专业裁决。
+
+核定组合后把结果的 script_input 放入建项输入，并在其内部添加 choice。source 取 user，project 对应 production_project_id，decision_id 与 evidence 指向真实决定及原话，selection_sha256 原样取 inspect 同名结果。value 为 use（明确采用）或 sign（明确回签并采用，须覆盖组合内所有改稿）。原稿采用不意味着自动批准下游任务。保留原有 init 预览、确认及 apply 约束。state 只固定组合摘要和决定绑定，配置持有原件定位。单文件原配置继续可用。
+
+以下命令另带 `--config production-project.json --workline 工作线 --input request.json`：
+
+- `script read` 输入 `{"select":["EP0003"]}`。按已选位置读取，loaded_bytes 为正文读盘字节，returned_chars 为返回正文字符。origins 给原件行号及对应返回行号。局部查阅不证明未读范围有效，正式校验重读完整获准组合。
+- `script impact` 输入含候选 script_input。仅比较用户指定稿，changes 给场次及前后行文，adjacent 给相邻边界，review 给实际引用与传递依赖，unverified 给待定位项。按临近场次核因果和交接。可在单元来源上用 provides 与 requires 指明正文已证实的退出和进入事实键值，joint 列共同改动的单元号。跨集冲突回原文提请补交接、调整后场或保留旧版，不猜事件。
+- `script select` 输入同上，补齐用户决定。保持同域，提交完整有效组合并使用新的组合 revision。先检查差异、旧授权、受影响记录和未定位项，已验收阶段先按原机制取得重开许可。预览后用同一请求加 `--apply --preview-id 预览值` 才切换。切换只更新本制作项目的配置和状态，旧制作产物不自动变为新版证据。中断沿用 recover 的事务恢复，缺失原件先恢复同版再验。
