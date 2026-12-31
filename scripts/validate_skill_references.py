@@ -18,7 +18,15 @@ LOGICAL_REFERENCE = re.compile(
 LEGACY_ORCHESTRATOR_NAME = "ancient-text-to-drama"
 LEGACY_ORCHESTRATOR_PATH = re.compile(r"(?:\.agents/skills/)?ancient-text-to-drama/(?:references/|scripts/|SKILL\.md)")
 HISTORICAL_SOURCE_NAMESPACES = {"short-drama-director", "sd-combat-engine", "sd-real-engine", "sd-xuanhuan-engine"}
-ORCHESTRATORS = {"drama-director": "storyboard-director", "storyboard-director": "drama-director"}
+RETIRED_SKILLS = ("drama-director", "story-mining", "original-work-research",
+                  "drama-adaptation-development", "ai-screenplay-development")
+RETIRED_REFERENCE = re.compile(
+    r"(?<![A-Za-z0-9_-])(?:" + "|".join(RETIRED_SKILLS) + r")(?![A-Za-z0-9_-])|"
+    r"\b(?:drama\.py|screenplay-(?:project|state)\.schema\.json|p0-screenplay-(?:tasks|contract)\.md|"
+    r"screenplay-(?:cli|workflow-anchors|writing)\.md|p9-editorial-pipeline\.md)\b|"
+    r"N2D-(?:(?:ENTRY|EXEC)-)?P(?:0A|[1-9])(?:-|\b(?!\[))"
+)
+ORCHESTRATORS = {"screenplay-engine": "storyboard-director", "storyboard-director": "screenplay-engine"}
 
 
 def display_path(path: Path, root: Path) -> str:
@@ -226,9 +234,10 @@ def validate_repository(root: Path, skills_dir: Path | None = None):
                 cache[key] = None
         return cache[key]
 
-    legacy_dir = skill_root / LEGACY_ORCHESTRATOR_NAME
-    if legacy_dir.exists():
-        errors.append(f"{display_path(legacy_dir, root)}:1: RETIRED_ORCHESTRATOR_DIRECTORY_PRESENT")
+    for name in (LEGACY_ORCHESTRATOR_NAME, *RETIRED_SKILLS):
+        legacy_dir = skill_root / name
+        if legacy_dir.exists():
+            errors.append(f"{display_path(legacy_dir, root)}:1: RETIRED_ORCHESTRATOR_DIRECTORY_PRESENT")
 
     for skill_dir in sorted(skill_root.iterdir()):
         if not skill_dir.is_dir():
@@ -245,6 +254,9 @@ def validate_repository(root: Path, skills_dir: Path | None = None):
             sources.extend(sorted(refs.glob("*.md")))
         for source in sources:
             source_text = source.read_text(encoding="utf-8")
+            if match := RETIRED_REFERENCE.search(source_text):
+                line = source_text.count("\n", 0, match.start()) + 1
+                errors.append(f"{display_path(source, root)}:{line}: RETIRED_SCREENPLAY_REFERENCE: {match.group()}")
             if LEGACY_ORCHESTRATOR_NAME in source_text:
                 errors.append(f"{display_path(source, root)}:1: LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE")
             errors.extend(inspect_reference_text(
@@ -259,6 +271,9 @@ def validate_repository(root: Path, skills_dir: Path | None = None):
             if not source.is_file() or source.suffix.lower() not in runtime_suffixes:
                 continue
             source_text = source.read_text(encoding="utf-8")
+            if match := RETIRED_REFERENCE.search(source_text):
+                line = source_text.count("\n", 0, match.start()) + 1
+                errors.append(f"{display_path(source, root)}:{line}: RETIRED_SCREENPLAY_REFERENCE: {match.group()}")
             if LEGACY_ORCHESTRATOR_NAME in source_text:
                 errors.append(f"{source.relative_to(root)}:1: LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE")
 

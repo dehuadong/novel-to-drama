@@ -310,7 +310,7 @@
         "ACCEPTANCE_WORKLINE_REQUIRED"
       ],
       "requirement_source": "storyboard-director/SKILL.md phase acceptance",
-      "responsible_owner": "storyboard-director/drama-director",
+      "responsible_owner": "storyboard-director",
       "required_method": "recompute each upstream phase from actual registered records; only PASS unlocks; withdrawn authorization is required to change accepted state",
       "judgement": "partial"
     },

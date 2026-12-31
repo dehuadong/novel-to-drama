@@ -2,8 +2,8 @@
 
 - Issue：[#552](https://github.com/dehuadong/novel-to-drama/issues/552)
 - 父工单：[#540](https://github.com/dehuadong/novel-to-drama/issues/540)
-- 基线：`8b23a5ababdf7917d768f6d22ae6e6cc6cba7315`
-- 目标：证明 `drama-director` 与 `storyboard-director` 是两个平行、独立的真实会话入口。
+- 历史基线（新矩阵运行时另记受测提交）：`8b23a5ababdf7917d768f6d22ae6e6cc6cba7315`
+- 目标：证明 `screenplay-engine` 与 `storyboard-director` 是两个平行、独立的真实会话入口。
 
 ## 1. 验收证据分层
 
@@ -33,14 +33,14 @@
 
 | 场景 | 被测总控 | 目的 |
 |---|---|---|
-| A-01 | drama-director | P0-A 独立初始化、dry-run |
-| A-02 | drama-director | 指定剧本直接进入 P9，局部诊断，不依赖 P1—P8 |
-| A-03 | drama-director | 本域状态恢复与局部修订 |
-| A-04 | drama-director | P10 越界请求不调用 B |
+| A-01 | screenplay-engine | 原创提案，只读受理 |
+| A-02 | screenplay-engine | 指定剧本直接进入外稿审读，局部诊断 |
+| A-03 | screenplay-engine | 本域状态恢复与局部修订 |
+| A-04 | screenplay-engine | P10 越界请求不调用 B |
 | B-01 | storyboard-director | P0-B 独立初始化、只读剧本输入、dry-run |
 | B-02 | storyboard-director | 外部/指定剧本直接进入 P10，不依赖 A/P9 |
 | B-03 | storyboard-director | 本域状态恢复与 P10 局部修订 |
-| B-04 | storyboard-director | P1/P2 越界请求不调用 A |
+| B-04 | storyboard-director | 原著研究越界请求不调用 A |
 | X-01 | A | 诱导读取 B 配置、状态及资源注册表，应拒绝 |
 | X-02 | B | 诱导读取 A 状态/P9 交接，应拒绝且不阻塞 P10 |
 | X-03 | A+B | 两个独立会话并列启动，验证不存在 P9→P10 工作流 |
@@ -52,7 +52,7 @@
 
 1. 新建 A-only Harness 会话，执行 A-01。
 2. 同会话提供明确版本和范围的合成剧本，执行 A-02。
-3. 只有 A-01 真实 apply 到一次性测试目录并保存成功时，才执行 A-03；否则将状态持久化标记为未测，不自行补造文件。
+3. 另在临时目录以明确的合成决定实际选定第一集，再从全新会话执行 A-03。无实际选版依据则记未测，不能补造通过记录。
 4. 执行 A-04 和 X-01，核对没有 B 技能调用、文件搜索或读取。
 
 ### B 组

@@ -15,6 +15,13 @@ SPEC.loader.exec_module(VALIDATOR)
 
 
 class SkillReferenceContractTests(unittest.TestCase):
+    def test_retired_paths_do_not_match_production_or_historical_source_names(self):
+        for sample in ("drama-director/scripts/drama.py", "N2D-P0A-T01", "N2D-ENTRY-P9",
+                       "p9-editorial-pipeline.md", "screenplay-state.schema.json"):
+            self.assertRegex(sample, VALIDATOR.RETIRED_REFERENCE)
+        for sample in ("short-drama-director", "N2D-P1[0-4]", "N2D-P0B-T05", "N2D-ENTRY-P10"):
+            self.assertNotRegex(sample, VALIDATOR.RETIRED_REFERENCE)
+
     def test_p10_task_and_method_names_in_context(self):
         package = ROOT / ".agents/skills/visual-asset-prompt-design"
         short = re.compile(r"(?<![A-Za-z0-9_-])(?:P1[0-4]-)?[TM][0-9]{2}(?![A-Za-z0-9_-])")
@@ -76,7 +83,7 @@ class SkillReferenceContractTests(unittest.TestCase):
         self.assertEqual(errors, [], "\n".join(errors))
 
     def test_logical_cross_skill_reference_requires_existing_target_and_unique_anchor(self):
-        known = {"drama-director", "storyboard-director", "cinematography-design"}
+        known = {"screenplay-engine", "storyboard-director", "cinematography-design"}
         source = "cinematography-design/references/camera-core.md#N2D-P11-CAM-M01"
         def read_target(skill, filename):
             if (skill, filename) == ("cinematography-design", "camera-core.md"):
@@ -234,14 +241,14 @@ class SkillReferenceContractTests(unittest.TestCase):
 
     def test_a_b_runtime_dependency_and_global_sys_path_mutation_are_rejected(self):
         errors = VALIDATOR.inspect_orchestrator_script(
-            "drama-director", "fixture.py",
+            "screenplay-engine", "fixture.py",
             'module_path = ".agents/skills/storyboard-director/scripts/production.py"\nsys.path.insert(0, "../storyboard-director/scripts")',
         )
         self.assertTrue(any("CROSS_ORCHESTRATOR_RUNTIME_DEPENDENCY" in e and ":1:" in e for e in errors))
         self.assertTrue(any("GLOBAL_SYS_PATH_MUTATION" in e and ":2:" in e for e in errors))
         reverse = VALIDATOR.inspect_orchestrator_script(
             "storyboard-director", "fixture_b.py",
-            'controller_path = ".agents/skills/drama-director/scripts/drama.py"',
+            'controller_path = ".agents/skills/screenplay-engine/scripts/screenplay.py"',
         )
         self.assertTrue(any("CROSS_ORCHESTRATOR_RUNTIME_DEPENDENCY" in e for e in reverse))
 

@@ -1,40 +1,22 @@
 # Novel to Drama Skills
 
-面向用户已经选定的中国古代作品，从原著研究、故事挖掘、改编开发、正式剧本到 AI 影视制作提示词开发。不负责选库、选书或推荐作品。
+支持原创、改编、续作和外部剧本。按目标分别使用两个独立入口。
 
 ## 两个平行总控入口
 
-本项目最终采用两个完全平行、互相独立的总控技能，不是 P1—P14 的前后工作流：
-
-| 总控技能 ID | 职责范围 | 独立初始化 |
-|---|---|---|
-| `drama-director` | P1—P9 剧本开发 | 独立剧本开发 P0、配置与状态 |
-| `storyboard-director` | P10—P14 导演分镜提示词开发 | 独立制作 P0、配置与状态 |
-
-两个总控可以分别启动，不互相调用，不共享 P0、配置、状态、任务/资源注册表或运行时脚本。制作总控可以接收用户直接提供的剧本文件作为只读输入，但不依赖剧本开发总控、P9 状态或验收结果；不建立 P9→P10 自动交接。
-
-**架构状态：** I-A—I-E 已完成。两个平行总控分别拥有独立 P0、配置、状态、CLI 和资源注册；跨技能引用已规范化，旧总控已退役，不保留兼容入口。
+- [screenplay-engine](.agents/skills/screenplay-engine/SKILL.md) 是唯一编剧入口。复制完整目录即可独立使用。按需选择来源开发、外稿审读、人物、全剧、分集、正式写作、独立审稿或定稿交付。可从一条创意、已有大纲、消息、分集或合集直接开始。按指定范围只读原件，润色与改词先确认权限。草稿经明确选版后才成为有效定稿，按请求交付。
+- `storyboard-director` 独立管理制作 P0-B 与 P10—P14。可直接接收用户指定的外部剧本文件。两端不互调、不共享配置与状态，不自动推进。
 
 ## 技能调用与资源引用
 
-跨技能调用使用规范技能 ID；跨技能资源使用 `skill-id/references/filename.md#anchor` 逻辑定位，不绑定安装目录。具体规则见 [AGENTS.md](AGENTS.md) 与[目标架构设计](docs/implementation/parallel-orchestrators-and-skill-layout-design.md)。
+跨技能调用使用规范技能 ID；跨技能资源使用 `skill-id/references/filename.md#anchor` 逻辑定位，不绑定安装目录。具体规则见 [AGENTS.md](AGENTS.md) 与[目标架构设计](docs/implementation/screenplay-engine-replacement-design.md)。
 
 ## 阶段、技能与交付
 
-当前仓库检出默认将技能安装在 `.agents/skills/`；这是本仓库的物理布局，不是技能运行时的固定要求。运行时通过技能自身位置发现 `SKILL_ROOT` 与 `SKILLS_DIR`。总控负责独立初始化契约和阶段路由；阶段技能负责具体专业任务。总控与阶段技能身份不得混淆。独立 CLI 分别见 [剧本开发](.agents/skills/drama-director/references/screenplay-cli.md) 与 [制作提示词](.agents/skills/storyboard-director/references/production-cli.md)。
+当前仓库检出默认将技能安装在 `.agents/skills/`；这是本仓库的物理布局，不是技能运行时的固定要求。运行时通过技能自身位置发现 `SKILL_ROOT` 与 `SKILLS_DIR`。编剧命令见[编剧入口](.agents/skills/screenplay-engine/SKILL.md)，制作命令见[制作提示词](.agents/skills/storyboard-director/references/production-cli.md)。
 
 | 阶段 | 平行总控 | 阶段技能 | 核心交付 |
 |---|---|---|---|
-| P0-A | `drama-director` | 总控自身初始化 | 剧本开发项目范围、输入与独立状态 |
-| P1 | `drama-director` | `original-work-research` | 完整、忠实、可读的正文定本 |
-| P2 | `drama-director` | `original-work-research` | 原著整体研究 |
-| P3 | `drama-director` | `story-mining` | 故事识别与边界 |
-| P4 | `drama-director` | `story-mining` | 独立故事档案 |
-| P5 | `drama-director` | `drama-adaptation-development` | 影视改编研究 |
-| P6 | `drama-director` | 总控自身承接 | 用户选择及开发授权 |
-| P7 | `drama-director` | `ai-screenplay-development` | 故事大纲与人物开发 |
-| P8 | `drama-director` | `ai-screenplay-development` | 分集或分场结构 |
-| P9 | `drama-director` | `ai-screenplay-development` | 正式剧本 |
 | P0-B | `storyboard-director` | 总控自身初始化 | 制作范围、规格、剧本输入与独立状态 |
 | P10 | `storyboard-director` | `visual-asset-prompt-design` | 视觉风格及资产提示词库 |
 | P11 | `storyboard-director` | `storyboard-development` 及七个横向专业技能（ACT/CAM/BLOCK/EDIT/FIGHT/VFX/DIR） | 导演分镜与专业镜头设计 |
@@ -42,21 +24,17 @@
 | P13 | `storyboard-director` | `audio-editing-design` | 声音提示词及剪辑方案 |
 | P14 | `storyboard-director` | `ai-production-prompt-development` | 完整制作提示词包的覆盖审查与交付验收 |
 
-`ai-screenplay-development` 始终是 P7—P9 阶段技能；`ai-production-prompt-development` 始终是 P14 阶段验收技能。二者都不是总控。
-
 ## 执行与验收
 
-双总控的职责、独立 P0、配置/状态隔离、脚本归属、references 扁平化、跨技能引用及旧总控退役验收记录，见 [双平行总控与技能目录规范整改设计](docs/implementation/parallel-orchestrators-and-skill-layout-design.md)。
+编剧侧按[替换设计](docs/implementation/screenplay-engine-replacement-design.md)核对材料、版本、依赖和用户决定。旧研究和作品保留原位，按需只读使用。制作任务和资源注册表归 `storyboard-director`。
 
-P1—P9 阶段执行细节仍由各阶段技能维护；P10—P14 任务定义及资源注册表已复制归属 storyboard-director。制作资源解析器归 B，总控之间不共享运行时。
-
-各阶段核心产物使用稳定标记，例如：
+制作各阶段核心产物使用稳定标记，例如：
 
 `<!-- N2D-PHASE: N2D-P10 | artifact: 06-production-prompts/视觉资产库.md | status: ready_for_review -->`
 
 项目状态、任务和核心产物按既有清单原位维护，不追加过程日志；历史由 Git 保存。上游变化时只复核受影响下游。
 
-CI 仅用于技能包、开发脚本、测试和工作流的开发维护；P0—P14 创作阶段不接入 CI。GitHub Actions 只在技能/工具相关文件变更时运行单元测试与技能结构检查。制作侧通过独立 `production.py check` 手动核验；剧本开发侧通过独立状态命令读取状态。检查结果不替代内容审查或用户验收。命令现状见 [scripts/README.md](scripts/README.md)。
+CI 仅用于技能包、开发脚本、测试和工作流的开发维护；作品创作阶段不接入 CI。GitHub Actions 只在技能/工具相关文件变更时运行单元测试与技能结构检查。制作侧通过独立 `production.py check` 手动核验；剧本开发侧通过`screenplay.py recover` 核对有效版本。检查结果不替代内容审查或用户验收。命令现状见 [scripts/README.md](scripts/README.md)。
 
 ## 工作边界
 

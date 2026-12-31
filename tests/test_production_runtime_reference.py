@@ -270,23 +270,6 @@ elif mode == "direct":
             raise AssertionError("empty document unexpectedly valid: " + kind)
     task = resources.task(sys.argv[2], context=json.loads(Path(sys.argv[4]).read_text()))
     print(json.dumps(task))
-elif mode == "review":
-    skill = base / "installed/ai-screenplay-development"
-    entry = (skill / "SKILL.md").read_text(encoding="utf-8")
-    task = entry.split("#### N2D-P9-T07")[1].split("#### ")[0]
-    for file in ("screenplay-writing.md", "p9-editorial-pipeline.md"):
-        assert "references/" + file in entry
-        body = (skill / "references" / file).read_text(encoding="utf-8")
-        assert body.strip()
-    for number, rule in (("06", "SIMULATED_REVIEW"), ("07", "BLOCKER")):
-        anchor = "N2D-EXEC-P9-T" + number
-        assert anchor in task and body.count("<!-- " + anchor + " ") == 1
-        section = body.split("<!-- " + anchor + " ")[1].split("<!--")[0]
-        assert rule in section and "独立" in section
-    # Synthetic editorial finding, no simulated approval or automatic semantic verdict.
-    draft = Path(sys.argv[1]).read_text(encoding="utf-8")
-    assert "绝不交信" in draft and ("立刻交信" in draft or "马上交信" in draft)
-    print(json.dumps({"blockers": ["动机矛盾", "SIMULATED_REVIEW"], "revision": "r1"}))
 """
 
 
@@ -326,38 +309,26 @@ class DetachedMethodTests(unittest.TestCase):
                           "except OSError: pass\n", encoding="utf-8")
         self.invoke("cli", script, ROOT, failure="UNDECLARED_READ")
 
-    def test_screenplay_revision_and_gate_consume_finding(self):
-        self.install(["drama-director", "ai-screenplay-development"])
-        cli = self.skills / "drama-director/scripts/drama.py"
+    def test_screenplay_review_and_revision_require_installed_methods(self):
+        self.install(["screenplay-engine"])
+        skill = self.skills / "screenplay-engine"
         external = self.base / "custom input.md"
-        external.write_text("甲：绝不交信。\n下一场，甲无故立刻交信。", encoding="utf-8")
-        config = self.cwd / "screenplay-project.json"
-        data = {"schema_version": 1, "screenplay_project_id": "test", "title": "信",
-                "project_root": ".", "state_file": "screenplay-state.json",
-                "scope": {"enabled_phases": ["P9"]}, "output_paths": {},
-                "inputs": {"existing_screenplay": {"path": str(external), "read_only": True,
-                                                   "revision": "r1"}}}
-        request = self.cwd / "input.json"
-        request.write_text(json.dumps(data), encoding="utf-8")
-        self.invoke("cli", cli, "init", "--config", config, "--input", request, "--apply")
-        args = ("review", cli, external)
-        finding = self.invoke(*args)
-        method = self.skills / "ai-screenplay-development/references/p9-editorial-pipeline.md"
-        backup = method.rename(self.base / "removed")
-        self.invoke(*args, failure=method.name)
-        backup.rename(method)
-        self.assertEqual(self.invoke(*args), finding)
-        draft = self.cwd / "revision.md"
-        draft.write_text(external.read_text(encoding="utf-8").replace("立刻", "马上"), encoding="utf-8")
-        self.assertEqual(self.invoke("review", cli, draft), finding)
-        state = json.loads((self.cwd / data["state_file"]).read_text(encoding="utf-8"))
-        state["phases"][0].update(finding, artifact_refs=[draft.name], lifecycle="blocked",
-                                  review_status="changes_requested")
-        request.write_text(json.dumps(state), encoding="utf-8")
-        self.invoke("cli", cli, "update-state", "--config", config, "--input", request, "--apply")
-        self.invoke("cli", cli, "check", "--config", config, "--phase", "P9",
-                    failure="PHASE_BLOCKERS_PRESENT")
-        self.assertEqual(external.read_text(encoding="utf-8"), "甲：绝不交信。\n下一场，甲无故立刻交信。")
+        original = "甲：绝不交信。\n下一场，甲无故立刻交信。"
+        external.write_text(original, encoding="utf-8")
+        request = self.cwd / "request.json"
+        args = ("cli", skill / "scripts/screenplay.py", "assemble", request)
+        for task, resource in (("review", "roundtable.md"), ("revision", "revision.md")):
+            data = dict(task=task, sources=[dict(file=str(external), revision="r1")])
+            request.write_text(json.dumps(data), encoding="utf-8")
+            result = self.invoke(*args)
+            self.assertEqual(result["units"][0]["text"], original)
+            method = skill / "references" / resource
+            self.assertEqual(result["methods"][task], method.read_text(encoding="utf-8"))
+            backup = method.rename(self.base / "removed")
+            self.invoke(*args, failure=resource)
+            backup.rename(method)
+            self.assertEqual(self.invoke(*args), result)
+        self.assertEqual(external.read_text(encoding="utf-8"), original)
 
     def test_production_task_assembly_and_capacity_recovery(self):
         registry = self.source / "storyboard-director/references/resource-registry.json"

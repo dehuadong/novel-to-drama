@@ -1,0 +1,83 @@
+"""Dialogue permissions, attributed quotations and editorial exceptions."""
+import hashlib
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+CLI = Path(__file__).resolve().parents[1] / ".agents/skills/screenplay-engine/scripts/screenplay.py"
+TEXT = """SC01 调解室 日
+林禾把印泥推过去。
+林禾：周主任，请签收。
+周岚：依规，原件须当面启封。
+SC02 楼梯间 连续
+门合上。周岚伸手，林禾把袋子背到身后。
+林禾：姐，你先告诉我，谁拆过？
+周岚：把袋口给我看看。"""
+
+
+def decision(key, value):
+    return dict(key=key, value=value, scope="2", source="user", decision_id=key,
+                revision=hashlib.sha256(TEXT.encode()).hexdigest(),
+                evidence="合成授权 " + str(value), decided_at="2026-01-01")
+
+
+class Dialogue(unittest.TestCase):
+    def setUp(self):
+        self.rule = dict(unit="2", line=4, speaker="周岚", scene="SC01 调解室 日",
+                         quote="依规，原件须当面启封。")
+        self.req = dict(task="write", mode="改编", episode="standalone",
+                        sources=[dict(text=TEXT, unit="2")], candidate=dict(text=TEXT),
+                        key_lines=[self.rule])
+
+    def check(self, text=TEXT, code=0):
+        self.req["candidate"]["text"] = text
+        p = subprocess.run([sys.executable, "-I", str(CLI), "check", "-"],
+                           input=json.dumps(self.req), capture_output=True, encoding="utf-8")
+        self.assertEqual(p.returncode, code, p.stderr or p.stdout[:500])
+        return json.loads(p.stdout)
+
+    def test_protected_line_and_echo(self):
+        clean = self.check()
+        self.assertEqual(clean["correspondence"][0]["matches"][0]["line"], 4)
+        for change in ("启封！", "开封。"):
+            self.check(TEXT.replace("启封。", change), 1)
+        self.check(TEXT.replace("周岚：依规", "林禾：依规"), 1)
+        self.check(TEXT.replace("SC01", "SC03"), 1)
+        echo = TEXT + "\n林禾：" + self.rule["quote"]
+        self.check(echo, 1)
+        self.rule["echoes"] = [dict(scene="SC02 楼梯间 连续", speaker="林禾")]
+        self.assertEqual(len(self.check(echo)["correspondence"][0]["matches"]), 2)
+        self.rule.pop("echoes")
+        self.rule["line"] = 3
+        self.check(code=2)
+        self.rule["line"] = 4
+        self.assertEqual(self.check(), clean)
+
+    def test_formal_register_is_intentional_but_private_voice_and_knowledge_need_reading(self):
+        # Public rule forces inspection. In private one seeks reassurance, one seeks evidence.
+        # The equal-voice variant loses those strategies. No witness identified the clerk.
+        for variant in (TEXT, TEXT.replace("谁拆过？", "谁动过封口？"),
+                        TEXT.replace("姐，你先告诉我，谁拆过？", "依规，请当面启封。"),
+                        TEXT.replace("谁拆过？", "小郭昨夜拆的，对吧？")):
+            out = self.check(variant)
+            self.assertEqual(out["professional"], "NOT_EVALUATED")
+            self.assertEqual(out["candidate_lines"][2]["words"], variant.splitlines()[6][3:])
+
+    def test_external_permission_and_duration_have_separate_authority(self):
+        self.req.update(mode="外稿", select=["2"], decisions=[decision("action", "只补"),
+                        decision("duration", 2)], protect=[dict(self.rule, kind="逐字")],
+                        reading=[dict(line=3, start_ms=0, end_ms=3000),
+                                 dict(line=7, start_ms=0, end_ms=2000)])
+        self.req.pop("key_lines")
+        out = self.check(code=2)
+        self.assertFalse(out["signed"])
+        self.assertEqual(out["total_ms"], 5000)
+        self.check(TEXT.replace("启封。", "启封！"), 1)
+        self.req["decisions"][0]["revoked"] = True
+        self.assertNotIn("policy", self.check(code=2))
+        self.req["decisions"][0]["revoked"] = False
+        self.assertEqual(self.check(code=2), out)
+        self.req["duration"] = 5
+        self.assertIn("外稿时长", str(self.check(code=2)["diagnostics"]))
