@@ -5,6 +5,8 @@
 
 ## N2D-P10-M01｜1. 资产提取与匹配
 
+逐项判定是否同一可见主体、现态是否有效、画面是否真的变化。相同直接复用，只登记使用。新实体或独立完整委托走基础。并存的新造型或独立时刻才增目标，纠错沿原图号修订。临时状态沿现有场镜追溯起止，未知不补造。没有项目登记的独立委托可按明确来源设计候选，不能宣称已登记。
+
 逐段核实出场者、声音身份、地点和改变后续动作的物件。对发生变化的实体，逐一追查持有、位置、数量、形态或状态的变化，核前态、依据、生效时点及后续沿用范围，分清稳定实体、持续变体和镜头临时状态。把场次、单元、对应资产或复用图号写入盘点说明。仅发声者交声音基准，说明为何无需出图。漏场先补盘点，再核受影响的镜和声音。
 
 ### 1.1 输入与查询
@@ -99,15 +101,15 @@ uses 数组按实际消费登记 Ref：scope、artifact_id、revision、sha256�
 道具逐件填 prop_ref、position、holder_ref 和 hand，未持有时改填 location_anchors。每个关键道具只出现一次。交接未完成仍记原持者，另一方的接触写进 position。用正文原词登记地标、材质光向、恢复依据、逐人站位及道具位置。逐图从实际正文核上述事实与色标，交入口匹配时按同版图号复核。误用纯白模表面退该图，来源失效退登记，补齐后重编再验。
 
 1. 由图号追到本版 image_target 和 asset_ref，核类别与 template_id，按 N2D-P10-M03 读取所选模板。creation_mode 缺省按 base 核完整事实。依据母版只写差异时明确填 derivative，source_refs 指到获准的同一实体母图，变体核 parent_asset_ref，白模另核场景和空场来源。不能凭正文长短切换模式。无固定模板的独立静态特效登记在 static-vfx，template_id 置空值 null。
-2. 候选先核 values，再逐图对照实际 text 块。按所选版式核固定句、视图顺序、棚拍或空间条件、排除项与可分辨的非空内容。换行和排版空白可变。道具四格只允许用背面替换一个获准位置。四格按 N2D-P10-TPL-CHAR-4 逐视图核身份，八格追到唯一同人的四格。只有姓名、借其他图补格、拿图外说明补空槽都要退回。
+2. 候选先核 values，再逐图对照实际 text 块。基础与换版按所选版式核固定句、视图顺序、棚拍或空间条件、排除项与可分辨的非空内容。换行和排版空白可变。道具四格只允许用背面替换一个获准位置。四格按 N2D-P10-TPL-CHAR-4 逐视图核身份，八格追到唯一同人的四格。只有姓名、借其他图补格、拿图外说明补空槽都要退回。
 3. 查看 image_body_reviews 中的 review_fields。对照原始事实逐项辨认自由描述，特别核差异、保持项与构图能否同时成立。白模查真实地标、人数与朝向，特效查附着位置和反光。无法区分的内容留待专业复核。检查信息只留在正文外。
 4. IMAGE_BODY_INVALID 按图号、标题、块序号和缺失部分回本图。选型或依据错误先回 N2D-P10-T03 或 N2D-P10-T04。获权修复同版正文及记录后重跑单图与阶段检查，再查派生图、分镜认人、生成段接线和交付展开，回原任务。不得借其他图通过或自行改用户决定。
 
 ### 衍生目标的编译输入与母版依赖
 
-独立输入用 `compile image` 的 `--input` 参数传文件，填 schema_version=1、creation_mode=derivative 和 template_id。values.changes 写可见增删替换，composition 定构图，按表补齐非空视觉描述。不得混用基础槽。正式登记按上节四参数读取 prompt 与 sources，不带独立输入，不重算变量。
+独立输入用 `compile image` 的 `--input` 参数传文件，填 schema_version=1、creation_mode=derivative 和 template_id。values.changes 写可见增删替换，换版用 composition 定构图，按表补齐非空视觉描述。同版按下文减去未变条件。不得混用基础槽。正式登记按上节四参数读取 prompt 与 sources，不带独立输入，不重算变量。
 
-| 模板 | 额外必要字段 | 适用母版模板 |
+| 模板 | 换版额外必要字段 | 适用母版模板 |
 |---|---|---|
 | N2D-P10-TPL-CHAR-4 | 无 | N2D-P10-TPL-CHAR-4 |
 | N2D-P10-TPL-CHAR-8 | 无 | N2D-P10-TPL-CHAR-4 |
@@ -120,9 +122,15 @@ uses 数组按实际消费登记 Ref：scope、artifact_id、revision、sha256�
 | N2D-P10-TPL-WHITE-EMPTY | cutaway | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-WHITE-EMPTY |
 | N2D-P10-TPL-WHITE-BLOCK | people_count、blocking、prop_positions、cutaway | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-WHITE-EMPTY、N2D-P10-TPL-WHITE-BLOCK |
 
+同版只交有内容的变化。changes 必填，composition 只写构图变化或必要的局部保护。单幅场景显式指定 scene_frame 改画幅按换版核。改场景机位成对填 camera_position 与 view_direction。五格仅换光可填 physical_light，重组机位补全五向。单件改观察角才填 camera_position，换特写才填 detail_target，信息面变化才填 marking。规模变化填 group_size，剖切变化填 cutaway。站位始终填 people_count、blocking、prop_positions。选填项不用就省略，不能交空串或“同上”。按变化实际语义复核应有而缺的内容。
+
+先核同一实体和紧前有效版本。主来源模板与目标一致才可按同版输出，四格转八格、空场转站位、实景融合均核换版。多个兼容来源时以白模的 base_white_ref、其次 scene_ref 或融合图的 scene_ref 定依据。独立候选用 role，登记用对应 reference_roles，需消歧时唯一标为 primary 或主来源，其余只辅助，不能按先后猜。八格仍须唯一同人四格。来源不足、受污染或版本失效先回源，缺图不自动改成基础稿。
+
 template_id 去掉 N2D-P10-TPL- 前缀。PROP-4 换背面只填顶层 back_view_slot（右上或左下），保留关键面。无剖切、无新增道具写实际画面要求。
 
 references 逐项填 asset、template_id、role、status 和实体键。人物核 identity_id，其他核 asset_id，白模核空间。融合图基础稿与衍生稿均须引用同一 asset_id 的实际或计划场景母版。除 CHAR-8 外，衍生稿查 master_dependency_status。独立输入的 DECLARED_ONLY 仅核声明。只有解析实际 image_target、模板和实体相符才可据 RECORD_MATCHED 追查 master_sources 的范围、定位与版本。登记回读核 sources 中的目标、来源和版本，不返回此依赖状态。按 N2D-P10-M10 复核差异。
+
+候选核实际槽位、模板摘要和覆盖。登记核原文、版本、父体与完整引用链，禁止把原文拆成猜测的变量。对照来源全文，整段回填退回。短语重合与等义复述按必要性复核。source_comparison 为 NOT_EVALUATED 时不能宣称查过原稿，PASS 仅说明未直接复制整块。历史按原版本回看，新验收不放宽、不在查阅层改字。结构通过不等于专业合格、图片已挂载或用户签收。模板或正文错误按权限自修，时点或来源错误回源，保留决定冲突交用户，缺证只暂停相关目标。复验本图、依赖、实际场镜与阶段门后回原位置。
 
 ### 无固定模板的静态特效
 

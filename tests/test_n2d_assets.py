@@ -78,11 +78,15 @@ class ProjectAssetTests(unittest.TestCase):
                                references=[] if name == "CHAR-4" and mode == "base" else [master])
                 orig = compile_prompt("image", payload)
                 prompt = orig["prompt"]
-                self.assertEqual(prompt.count("纯白无缝背景（#FFFFFF）"), 1)
-                self.assertIn("均匀的中性棚拍照明", prompt)
+                delta = mode == "derivative" and name == "CHAR-4"
+                self.assertEqual(prompt.count("纯白无缝背景（#FFFFFF）"), int(not delta))
+                self.assertEqual("均匀的中性棚拍照明" in prompt, not delta)
+                self.assertNotIn("风格卡", prompt)
                 self.assertNotRegex(prompt, r"@|N2D-|〔|〕|浅灰白模型|纯灰")
                 self.assertEqual(orig["acceptance_status"], "NOT_ACCEPTED")
-                if name == "CHAR-4":
+                if delta:
+                    self.assertEqual(prompt, "仅换成青灰交领布衣\n完整入画")
+                elif name == "CHAR-4":
                     self.assertIn("不遮挡、抹除头部或制造无脸怪异效果", prompt)
                     self.assertIn("头顶及鞋底基准对齐", prompt)
                     self.assertNotIn("五个局部特写", prompt)
@@ -93,7 +97,7 @@ class ProjectAssetTests(unittest.TestCase):
                     marks = [prompt.index(c) for c in "①②③④⑤⑥⑦⑧"]
                     self.assertEqual(marks, sorted(marks))
 
-                for prefix, applies in (("@fixed studio ", True), ("@derive inherit ", mode == "derivative"),
+                for prefix, applies in (("@fixed studio ", not delta), ("@derive inherit ", mode == "derivative" and not delta),
                                         ("@base style " if name == "CHAR-4" else "@base target ", mode == "base")):
                     with self.subTest(name=name, mode=mode, prefix=prefix):
                         content = entry["content"].replace(prefix, prefix + "隔离标记。")

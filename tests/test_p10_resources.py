@@ -580,9 +580,12 @@ class P10Resources(unittest.TestCase):
             self.assertTrue(end)
             self.assertTrue(prompt.strip())
             self.assertNotRegex(prompt, r"图外接线|CHAR-|N2D-|planned|changes|composition|〔|〕")
+            if letter != "F":
+                self.assertNotRegex(prompt, "沿用所附|沿所附|保持所附|风格卡|无缝背景")
             if letter in "AB":
                 self.assertNotIn("最终投喂正文", before)
-                self.assertIn("不作资产板交付", before)
+                self.assertIn("同版四格差异正文", before)
+                self.assertNotRegex(prompt, "纯白|棚光|姿势不变|面貌不变")
                 if letter == "B":
                     self.assertIn("不同肉身", before)
             else:

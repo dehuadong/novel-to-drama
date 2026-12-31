@@ -39,6 +39,12 @@ class PromptReferences(unittest.TestCase):
                 for key in values:
                     incomplete = values.copy()
                     del incomplete[key]
+                    if (ref["template_id"] == template and key != "changes"
+                            and not (template == "SCENE-5" and key.endswith("_view"))):
+                        result = compile_prompt("image", dict(data, values=incomplete))
+                        self.assertEqual(result["output_basis"], "delta")
+                        self.assertNotIn(key, [slot["name"] for slot in result["slots"] if slot["required"]])
+                        continue
                     with self.assertRaises(ConfigError) as error:
                         compile_prompt("image", dict(data, values=incomplete))
                     self.assertEqual(error.exception.code, "INVALID_DERIVATIVE_VALUES")
@@ -169,8 +175,9 @@ class PromptReferences(unittest.TestCase):
         self.image_cli(dict(data, references=[]), "DERIVATIVE_REFERENCE_REQUIRED")
         self.image_cli(dict(data, references=[dict(ref, template_id="CHAR-8", identity_id="A")]),
                        "IDENTITY_MASTER_REQUIRED")
-        self.image_cli(dict(data, values=dict(data["values"], detail_layout="任意重排")),
-                       "INVALID_DERIVATIVE_VALUES")
+        bad_slot = dict(data, values=dict(data["values"], detail_layout="任意重排"))
+        self.image_cli(bad_slot, "IDENTITY_MASTER_REQUIRED")
+        self.image_cli(dict(bad_slot, references=[dict(ref, identity_id="A")]), "INVALID_DERIVATIVE_VALUES")
         diag = self.image_cli(data, "IDENTITY_MASTER_REQUIRED")
         self.assertEqual(diag["field"], "references[0].identity_id")
         ref["identity_id"] = "A"
@@ -321,7 +328,7 @@ class PromptReferences(unittest.TestCase):
                 self.assertEqual(error.exception.code, code)
                 result = compile_prompt("image", dict(payload, references=[master]))
                 self.assertIn("青色雨披", result["prompt"])
-                self.assertIn("#FFFFFF", result["prompt"])
+                self.assertEqual("#FFFFFF" in result["prompt"], template == "CHAR-8")
                 self.assertNotRegex(result["prompt"], "wearer|impersonated|替身|planned")
                 self.assertEqual(result["references"], [master])
 
@@ -455,9 +462,13 @@ class PromptReferences(unittest.TestCase):
             result = compile_prompt("image", {**data, "back_view_slot": slot})
             self.assertIn(slot + "：背面完整视图", result["prompt"])
             self.assertNotIn(removed, result["prompt"])
-            self.assertIn(retained, result["prompt"])
-            self.assertIn("左上：正面完整视图", result["prompt"])
-            self.assertIn("右下：指定关键结构特写", result["prompt"])
+            self.assertNotIn(retained, result["prompt"])
+            self.assertEqual(result["prompt"].count("背面完整视图"), 1)
+            converted = dict(data, back_view_slot=slot, references=[dict(data["references"][0], template_id="PROP-1")])
+            full = compile_prompt("image", converted)["prompt"]
+            for part in (retained, "左上：正面完整视图", "右下：指定关键结构特写", slot + "：背面完整视图"):
+                self.assertIn(part, full)
+            self.assertNotIn(removed, full)
             self.assertEqual(result["sha256"], base["sha256"])
         for request in ({**data, "back_view_slot": "左上"},
                         {**data, "template_id": "PROP-1", "back_view_slot": "右上",
@@ -493,6 +504,10 @@ class PromptReferences(unittest.TestCase):
                 result = compile_prompt("image", data)
                 for key, value in extra.items():
                     self.assertIn(value, result["prompt"])
+                    if master_type == template and template != "SCENE-MASTER":
+                        shorter = compile_prompt("image", dict(data, values={k: v for k, v in values.items() if k != key}))
+                        self.assertNotIn(value, shorter["prompt"])
+                        continue
                     with self.assertRaises(ConfigError) as error:
                         compile_prompt("image", {**data, "values": {k: v for k, v in values.items() if k != key}})
                     self.assertEqual(error.exception.code, "INVALID_DERIVATIVE_VALUES")
