@@ -51,10 +51,13 @@ class DetachedScreenplayTests(Project):
             saved.rename(self.root)
         self.assertEqual(self.current(A), ["林抛出救生衣。"])
 
-    def test_missing_body_and_changed_bytes_cannot_authorize_selection(self):
+    def test_accepted_phase_requires_real_artifacts_and_user_acceptance_gate(self):
         item = self.source("小何：等我。")
         body = self.root / item["file"]
         items = {A: item}
+        # Stable #728 audit target. Acceptance now selects a concrete version.
+        self.call("publish", 2, items=items, expected=self.rev, apply=True)
+        self.assertFalse((self.root / "定稿/当前.json").exists())
         proof = self.proof("确认原件", items)
         request = dict(items=items, decision=proof, expected=self.rev, apply=True)
         original = body.read_bytes()
@@ -64,4 +67,8 @@ class DetachedScreenplayTests(Project):
         self.call("publish", 2, **request)
         body.write_bytes(original)
         self.call("publish", **request)
+        self.assertEqual(self.current(A), ["小何：等我。"])
+        body.write_bytes(b"")
+        self.call("resolve", 2, select=[A])
+        body.write_bytes(original)
         self.assertEqual(self.current(A), ["小何：等我。"])
