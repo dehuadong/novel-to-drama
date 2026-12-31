@@ -40,17 +40,6 @@ class MultiEpisodeLayoutTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
 
-    def test_natural_headers_and_unit_filenames_resolve_same_order(self):
-        import production
-        from production_state import inspect_sources
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            for number in [2, 1]:
-                (root / f"EP{number:03d}_SCRIPT.md").write_text(f"SC{number:06d} 站台", encoding="utf-8")
-            sources = [dict(path=f"EP{number:03d}_SCRIPT.md", revision="r1") for number in [2, 1]]
-            result = inspect_sources(dict(scope="all", revision="v", sources=sources), root)
-            self.assertEqual([u["unit"] for u in result["units"]], ["EP0001", "EP0002"])
-
     def test_explicit_scene_unit_map_and_unit_p11_paths(self):
         mapping = {"SC000001": "EP0001", "SC000002": "EP0002"}
         inv = inventory_data(["EP0001", "EP0002"], ["SC000001", "SC000002"], mapping)

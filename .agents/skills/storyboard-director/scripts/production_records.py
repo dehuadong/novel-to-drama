@@ -1892,7 +1892,7 @@ def _commit_pairs(path, stage, names, guard, *, confirm=None):
 
 def publish_pairs(config_path, new, staging, apply=False, *, migrate=False):
     """Validate staged pairs and publish one project state transaction under the existing lock."""
-    from production_state import staged_script, _source_paths, script_guards, verify_source_guards
+    from production_state import staged_script, script_path
     from production_state import load_config, checked_state, protect_managed_context, lock, authorize_accepted_changes
     from production_project import records
     path = Path(config_path).absolute()
@@ -1902,10 +1902,8 @@ def publish_pairs(config_path, new, staging, apply=False, *, migrate=False):
         data, root = load_config(path)
         state_file = root / data["state_file"]
         state_bytes = state_file.read_bytes()
-        protected = _source_paths(root, data)
-        guards = script_guards(root, data)
-        script_file = root if "sources" in data["script_input"] else next(iter(protected))
-        snapshot = None if script_file == root else script_file.read_bytes()
+        script_file = script_path(root, data)
+        snapshot = script_file.read_bytes()
         if staging == root or staging.is_relative_to(root):
             fail("STAGING_OUTSIDE_PROJECT_REQUIRED", staging)
         old = checked_state(data, read_json(root / data["state_file"]), root)
@@ -2012,7 +2010,7 @@ def publish_pairs(config_path, new, staging, apply=False, *, migrate=False):
                 outputs.append(path.name)
             outputs.append(data["state_file"])
             for name in outputs:
-                if _destination(root, name) in protected:
+                if _destination(root, name) == script_file:
                     fail("PATH_COLLISION", name)
             with staged_script(stage, script_file, data, snapshot):
                 checked_state(data, new, stage)
@@ -2057,14 +2055,14 @@ def publish_pairs(config_path, new, staging, apply=False, *, migrate=False):
                 expected = next_config if final else config_bytes
                 if (_destination(root, path.name).read_bytes() != expected or
                         _destination(root, state_file.name).read_bytes() != state_bytes or
-                        _source_paths(root, data) != protected or script_guards(root, data) != guards):
+                        script_path(root, data) != script_file or script_file.read_bytes() != snapshot):
                     fail("PUBLICATION_CONFLICT", path)
 
             result = {"state": new, "applied": False, "changed_artifacts": [a["artifact_id"] for a in changed]}
             if not apply:
                 guard()
                 return result
-            _commit_pairs(path, stage, outputs, guard, confirm=lambda: verify_source_guards(guards))
+            _commit_pairs(path, stage, outputs, guard)
             result["applied"] = True
             return result
 

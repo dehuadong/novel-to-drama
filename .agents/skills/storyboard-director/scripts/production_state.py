@@ -102,256 +102,6 @@ def staged_script(stage, source, data, raw):
         _candidate.reset(token)
 
 
-# Explicitly selected excerpts. Offsets refer to original UTF-8 bytes, not a compiled copy.
-def _sha(raw):
-    return hashlib.sha256(raw).hexdigest()
-
-
-def _unit(value):
-    value = str(value)
-    number = re.fullmatch(r"(?:EP|第)?(\d+)(?:集)?", value, re.I)
-    if number:
-        return f"EP{int(number[1]):04d}"
-    if re.fullmatch(r"第[零〇一二两三四五六七八九十百千]+集", value):
-        total = digit = 0
-        for c in value[1:-1].replace("两", "二").replace("〇", "零"):
-            if c in "十百千":
-                total += (digit or 1) * dict(十=10, 百=100, 千=1000)[c]
-                digit = 0
-            else:
-                digit = digit * 10 + "零一二三四五六七八九".index(c)
-        return _unit(total + digit)
-    if not value.strip():
-        raise Error("SCRIPT_UNIT_REQUIRED", value)
-    return value
-
-
-def _selection_id(ref):
-    return _snapshot({k: v for k, v in ref.items() if k != "choice"})
-
-
-def inspect_sources(request, base):
-    """Index explicit files or messages once. Return only requested units, never guessed winners."""
-    from production_project import script_lines
-    groups, issues, cache = {}, [], {}
-    scanned = 0
-    if not isinstance(request.get("sources"), list) or not request["sources"] or not all(
-            isinstance(s, dict) for s in request["sources"]):
-        raise Error("SCRIPT_REQUIRED", "sources")
-    if not isinstance(request.get("select", []), list) or ("select" in request and not request["select"]):
-        raise Error("SCRIPT_UNIT_REQUIRED", "select")
-    expected = [_unit(x) for x in request.get("select", [])]
-    if len(expected) != len(set(expected)):
-        raise Error("SCRIPT_DUPLICATE_UNIT", str(expected))
-    for idx, src in enumerate(request["sources"]):
-        label = src.get("path") or src.get("message")
-        try:
-            if "text" in src and not isinstance(src["text"], str):
-                raise Error("SCRIPT_UNREADABLE", "message")
-            if any(not isinstance(src.get(field, {}), dict) for field in ("requires", "provides")) or not (
-                    isinstance(src.get("joint", []), list) and all(_nonempty(v) for v in src.get("joint", []))):
-                raise Error("SCRIPT_BOUNDARY_INVALID", label)
-            if not _nonempty(label) or not _nonempty(src.get("revision")):
-                raise Error("SCRIPT_REQUIRED", "path/message and revision")
-            inline = "message" in src
-            if inline == ("path" in src) or inline != ("text" in src):
-                raise Error("SCRIPT_REQUIRED", "one source per locator")
-            name = "message:" + label if inline else str((base / label).resolve())
-            if name not in cache:
-                raw = src["text"].encode() if inline else Path(name).read_bytes()
-                scanned += len(raw)
-                lines = raw.decode("utf-8").splitlines(keepends=True)
-                offsets = [0]
-                for line in lines:
-                    offsets.append(offsets[-1] + len(line.encode()))
-                cache[name] = raw, lines, offsets
-            raw, lines, offsets = cache[name]
-            if inline and raw != src["text"].encode():
-                raise Error("SCRIPT_CONFLICT", name)
-            if not raw.strip():
-                raise Error("SCRIPT_EMPTY", name)
-            first, last = src.get("lines", [1, len(lines)])
-            if not (type(first) is type(last) is int and 1 <= first <= last <= len(lines)):
-                raise Error("SCRIPT_RANGE", name)
-            _, _, markers, _ = script_lines("".join(lines[first-1:last]))
-            starts = {n+first-1: _unit(v) for n, v in markers.items()}
-            if not starts:
-                stem = Path(label).stem
-                match = re.fullmatch(r"(?:EP)?(\d+)(?:_SCRIPT)?", stem, re.I)
-                starts[first] = _unit(src.get("unit", match[1] if match else stem))
-            if "unit" in src and list(starts.values()) != [_unit(src["unit"])]:
-                raise Error("SCRIPT_UNIT_MISMATCH", name)
-            for lo, stop in zip(starts, list(starts)[1:]+[last+1]):
-                key = starts[lo]
-                if expected and key not in expected:
-                    continue
-                part = raw[offsets[lo-1]:offsets[stop-1]]
-                text = part.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n").rstrip("\n")
-                if not text.strip():
-                    raise Error("SCRIPT_EMPTY", key)
-                row = dict(unit=key, path=name, first=lo, last=stop-1, offset=offsets[lo-1],
-                           size=len(part), eof=stop-1 == len(lines), sha256=_sha(part), revision=src["revision"],
-                           kind=src.get("kind", "original"))
-                if inline:
-                    row["text"] = part.decode()
-                for field in ("part", "requires", "provides", "joint"):
-                    if field in src:
-                        if len(starts) != 1:
-                            raise Error("SCRIPT_UNIT_REQUIRED", field)
-                        row[field] = src[field]
-                groups.setdefault(key, []).append((row, text))
-        except (Error, OSError, ValueError, TypeError, KeyError) as exc:
-            issues.append(dict(code=getattr(exc, "code", "SCRIPT_UNREADABLE"), source=idx,
-                               unit=src.get("unit"), locator=label, detail=str(exc)))
-    order = expected or sorted(groups, key=lambda s: (not s.startswith("EP"), s))
-    selected, units = [], []
-    for key in dict.fromkeys(order):
-        parts = groups.get(key, [])
-        if not parts:
-            issues.append(dict(code="SCRIPT_MISSING", unit=key))
-            continue
-        unique = {}
-        for row, text in parts:
-            ident = row.get("part", 1)
-            if type(ident) is not int or ident < 1:
-                raise Error("SCRIPT_PART_INVALID", key)
-            if ident in unique:
-                old, prior = unique[ident]
-                same = text == prior and all(row.get(k) == old.get(k) for k in
-                                              ("revision", "kind", "requires", "provides", "joint"))
-                issues.append(dict(code="SCRIPT_DUPLICATE" if same else "SCRIPT_CONFLICT",
-                                   unit=key, paths=[old["path"], row["path"]]))
-            else:
-                unique[ident] = row, text
-        if sorted(unique) != list(range(1, len(unique)+1)):
-            issues.append(dict(code="SCRIPT_PART_GAP", unit=key))
-            continue
-        if len({entry[0]["revision"] for entry in unique.values()}) != 1:
-            issues.append(dict(code="SCRIPT_CONFLICT", unit=key, detail="fragment revisions"))
-            continue
-        if any(i.get("unit") == key and i["code"] == "SCRIPT_CONFLICT" for i in issues):
-            continue
-        ordered = [unique[k] for k in sorted(unique)]
-        selected.extend(row for row, _ in ordered)
-        units.append(dict(unit=key, text="\n".join(text for _, text in ordered)))
-    result = dict(units=units, diagnostics=issues, scanned_bytes=scanned,
-                  returned_chars=sum(len(x["text"]) for x in units))
-    if selected and not any(i["code"] != "SCRIPT_DUPLICATE" for i in issues):
-        ref = dict(path=selected[0]["path"], revision=request["revision"], scope=request["scope"],
-                   external_read_only=True, sources=selected,
-                   sha256=_sha("\n".join(u["text"] for u in units).encode()))
-        result.update(script_input=ref, selection_sha256=_selection_id(ref))
-    return result
-
-
-def _binding(data):
-    ref = data["script_input"]
-    if "sources" not in ref:
-        if "choice" in ref or "selection_sha256" in ref:
-            raise Error("SCRIPT_REQUIRED", "sources")
-        return {}
-    choice = ref.get("choice", {})
-    digest = _selection_id(ref)
-    if (not ref["sources"] or ref["path"] != ref["sources"][0]["path"] or
-            choice.get("selection_sha256") != digest or choice.get("source") != "user" or
-            choice.get("project") != data["production_project_id"] or
-            not all(_nonempty(choice.get(k)) for k in ("decision_id", "evidence")) or
-            choice.get("value") not in ("use", "sign") or choice.get("revoked", False) is not False):
-        raise Error("SCRIPT_CHOICE_REQUIRED", digest)
-    if not re.fullmatch("[a-f0-9]{64}", str(ref.get("sha256", ""))):
-        raise Error("SCRIPT_REQUIRED", "sha256")
-    from production_project import _continuity
-    breaks = _continuity(ref["sources"])
-    if breaks:
-        raise Error("SCRIPT_CONTINUITY", str(breaks))
-    for row in ref["sources"]:
-        if row["kind"] not in ("original", "final", "delivery", "revised"):
-            raise Error("SCRIPT_KIND_INVALID", row["unit"])
-        if row["kind"] == "revised" and choice["value"] != "sign":
-            raise Error("SCRIPT_SIGNATURE_REQUIRED", row["unit"])
-    return dict(selection_sha256=_snapshot(ref))
-
-
-def _source_root(root):
-    candidate = _candidate.get()
-    return candidate[2] if candidate and root == candidate[0] and candidate[3] is None else root
-
-
-def _source_paths(root, data, chosen=None):
-    ref = data["script_input"]
-    if "sources" not in ref:
-        return {_input(root, data)[0]}
-    base = _source_root(root)
-    paths = set()
-    for row in ref["sources"]:
-        if chosen and row["unit"] not in chosen:
-            continue
-        if "text" in row:
-            if not row["path"].startswith("message:"):
-                raise Error("SCRIPT_REQUIRED", "message locator")
-            continue
-        path = base / row["path"]
-        if path.resolve() != path or not path.is_file():
-            raise Error("INPUT_INVALID", str(path))
-        if not path.is_relative_to(base) and ref.get("external_read_only") is not True:
-            raise Error("EXTERNAL_INPUT_NOT_AUTHORIZED", str(path))
-        paths.add(path)
-    return paths
-
-
-def _excerpt(row):
-    if any(type(row[k]) is not int for k in ("offset", "size", "first", "last")) or not (
-            0 <= row["offset"] and 0 < row["size"] and 0 < row["first"] <= row["last"]):
-        raise Error("SCRIPT_RANGE", row["path"])
-    if "text" in row:
-        raw = row["text"].encode()
-    else:
-        with Path(row["path"]).open("rb") as stream:
-            stream.seek(row["offset"])
-            raw = stream.read(row["size"] + int(row.get("eof", False)))
-    if len(raw) != row["size"] or _sha(raw) != row["sha256"]:
-        raise Error("SCRIPT_CHANGED", f'{row["unit"]} {row["path"]}:{row["first"]}')
-    text = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n").rstrip("\n")
-    if not text.strip() or len(raw.decode().splitlines()) != row["last"] - row["first"] + 1:
-        raise Error("SCRIPT_RANGE", row["path"])
-    return text
-
-
-def selected_script(root, data, units=None):
-    ref = data["script_input"]
-    if units is not None and (not isinstance(units, list) or not units):
-        raise Error("SCRIPT_UNIT_REQUIRED", "select")
-    chosen = {_unit(k) for k in units} if units else None
-    _source_paths(root, data, chosen)
-    texts, locations, line, count = [], [], 1, 0
-    for row in ref["sources"]:
-        if chosen and row["unit"] not in chosen:
-            continue
-        text = _excerpt(row)
-        end = line + text.count("\n")
-        locations.append(dict(unit=row["unit"], path=row["path"], revision=row["revision"],
-                              first=row["first"], last=row["last"], lines=[line, end], sha256=row["sha256"]))
-        texts.append(text)
-        line = end + 1
-        if "text" not in row:
-            count += row["size"]
-    if not texts or chosen and chosen != {row["unit"] for row in locations}:
-        raise Error("SCRIPT_UNIT_MISSING", str(units))
-    content = "\n".join(texts)
-    digest = _sha(content.encode())
-    if not chosen and digest != ref["sha256"]:
-        raise Error("SCRIPT_CHANGED", ref["revision"])
-    return dict(content=content, origins=locations, path=ref["path"], revision=ref["revision"],
-                sha256=digest, loaded_bytes=count, returned_chars=len(content))
-
-
-def script_guards(root, data):
-    guards = [dict(path=str(p), sha256=_sha(p.read_bytes())) for p in sorted(_source_paths(root, data))]
-    if "sources" in data["script_input"]:
-        selected_script(root, data)
-    return guards
-
-
 def _input(root, data):
     ref = data["script_input"]
     candidate = _candidate.get()
@@ -390,16 +140,6 @@ def config(path, data):
         workline(data["scope"]["workline"])
     ref = data["script_input"]
     _available(root)
-    _binding(data)
-    if "sources" in ref:
-        base = _source_root(root)
-        reserved = [base / n for n in ("production-project.json", "production-state.json", ROLLBACK,
-                                       "交付", data["records_root"], *data["output_paths"].values())]
-        for source in _source_paths(root, data):
-            if any(source.is_relative_to(p.resolve()) for p in reserved):
-                raise Error("PATH_COLLISION", str(source))
-        selected_script(root, data)
-        return root, state
     src, snapshot = _input(root, data)
     if src in (path, state) or not src.is_file():
         raise Error("INPUT_INVALID", str(src))
@@ -526,7 +266,8 @@ def initialize(path, data, apply=False, *, decisions=None, preview_id=None):
                    status="pending", artifacts=[], open_questions=[])
     if data["scope"].get("workline"):
         initial["workline"] = data["scope"]["workline"]
-    initial["script_input"].update(_binding(data), sha256=read_script(root, data)["sha256"])
+    source = (root / data["script_input"]["path"]).resolve()
+    initial["script_input"]["sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
     if decisions is not None:
         initial["decisions"] = decisions
         from production_decisions import BATCH_KEYS
@@ -559,14 +300,12 @@ def initialize(path, data, apply=False, *, decisions=None, preview_id=None):
         try:
             for directory in reversed(directories):
                 directory.mkdir()
-            if read_script(root, data)["sha256"] != initial["script_input"]["sha256"]:
-                raise Error("SCRIPT_CHANGED", initial["script_input"]["path"])
+            if hashlib.sha256(source.read_bytes()).hexdigest() != initial["script_input"]["sha256"]:
+                raise Error("SCRIPT_CHANGED", str(source))
             atomic(state, initial)
             created.append(state)
             atomic(path, data)
             created.append(path)
-            if "sources" in data["script_input"]:
-                read_script(root, data)
         except BaseException:
             for target in reversed(created):
                 target.unlink(missing_ok=True)
@@ -633,10 +372,6 @@ def checked_state(data, state, root=None, requested_workline=None):
         raise Error("STATE_SCOPE_MISMATCH", "project")
     if any(state["script_input"][key] != data["script_input"][key] for key in ("path", "revision")):
         raise Error("STATE_SCOPE_MISMATCH", "script")
-    if (state["script_input"].get("selection_sha256") != _binding(data).get("selection_sha256")
-            or "sources" in data["script_input"] and
-            state["script_input"].get("sha256") != data["script_input"]["sha256"]):
-        raise Error("STATE_SCOPE_MISMATCH", "script selection")
     from production_decisions import batch_history
     _, receipts = batch_history(state)
     for receipt in receipts.values():
@@ -662,10 +397,13 @@ def checked_state(data, state, root=None, requested_workline=None):
         raise Error("STATE_SCOPE_MISMATCH", "workline")
     if root is not None:
         _available(root)
-        recorded = state["script_input"].get("sha256")
-        if recorded and read_script(root, data)["sha256"] != recorded:
-            raise Error("SCRIPT_CHANGED", data["script_input"]["path"])
-        protected = {root / "production-project.json", root / "production-state.json", *_source_paths(root, data)}
+        actual_script, snapshot = _input(root, data)
+        recorded_script_sha = state["script_input"].get("sha256")
+        if recorded_script_sha:
+            raw = snapshot if snapshot is not None else actual_script.read_bytes()
+            if hashlib.sha256(raw).hexdigest() != recorded_script_sha:
+                raise Error("SCRIPT_CHANGED", str(actual_script))
+        protected = {root / "production-project.json", root / "production-state.json", actual_script}
         for artifact in state["artifacts"]:
             for field in ("path","record_path"):
                 target = inside(root, artifact[field])
@@ -733,8 +471,6 @@ def load_config(path):
 
 
 def script_path(root, data):
-    if "sources" in data.get("script_input", {}):
-        raise Error("SCRIPT_SET_REQUIRES_PROJECTION", "read_script")
     ref = data.get("script_input", {})
     if any(not isinstance(ref.get(k), str) or not ref[k].strip() for k in ("path", "revision")):
         raise Error("SCRIPT_REQUIRED", "path and revision")
@@ -746,9 +482,6 @@ def script_path(root, data):
 
 
 def read_script(root, data):
-    if "sources" in data.get("script_input", {}):
-        _binding(data)
-        return selected_script(root, data)
     path = script_path(root, data)
     _, snapshot = _input(Path(root).resolve(), data)
     try:
