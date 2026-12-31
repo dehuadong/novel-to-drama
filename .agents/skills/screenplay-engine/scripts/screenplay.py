@@ -9,7 +9,8 @@ from pathlib import Path
 RESOURCES = Path(__file__).resolve().parent.parent / "references"
 METHODS = {"source": "source-development.md", "external": "external-script.md",
            "dialogue": "dialogue.md", "character": "character-development.md",
-           "story": "story-bible.md", "plan": "episode-planning.md"}
+           "story": "story-bible.md", "plan": "episode-planning.md",
+           "write": "script-writing.md", "shootability": "shootability.md"}
 DIGITS = "零一二三四五六七八九"
 EP = re.compile(r"^(?:第\s*([0-9零〇一二两三四五六七八九十百千]+)\s*集|EP0*(\d+))(?=$|[\s·：:._、—\-（(])", re.I)
 FILE = re.compile(r"(?:ep|第)?0*(\d+)(?:集|_script)?", re.I)
@@ -174,7 +175,14 @@ def assemble(req, root):
     require(task in METHODS, "未知任务，请核对入口")
     data = resolve(req, root)
     methods = {}
-    if task == "character":
+    if task == "write":
+        writing_context(req, root, data)
+        methods["write"] = (RESOURCES / "script-writing.md").read_text(encoding="utf-8")
+        methods["dialogue"] = (RESOURCES / "dialogue.md").read_text(encoding="utf-8")
+        methods["shootability"] = (RESOURCES / "shootability.md").read_text(encoding="utf-8")
+    elif task == "shootability":
+        methods[task] = (RESOURCES / "shootability.md").read_text(encoding="utf-8")
+    elif task == "character":
         methods[task] = (RESOURCES / "character-development.md").read_text(encoding="utf-8")
     elif task == "story":
         methods[task] = (RESOURCES / "story-bible.md").read_text(encoding="utf-8")
@@ -250,6 +258,8 @@ def duration(value):
 
 
 def check(req, root):
+    if req.get("task") == "write":
+        return check_writing(req, root)
     if req.get("task") in ("character", "story", "plan"):
         return examine(req, root)
     require(len(labels(req, "select")) == 1, "每次核对一个明确范围")
@@ -354,7 +364,7 @@ def check(req, root):
     return data
 
 
-def records(items, root):
+def records(items, root, *, include_text=False):
     require(isinstance(items, dict) and items, "需提供有标识的事实片段")
     result = {}
     for key, row in items.items():
@@ -369,6 +379,8 @@ def records(items, root):
         uses = row.get("uses", {})
         require(isinstance(uses, dict) and all(present(k) and present(v) for k, v in uses.items()),
                 key + " 需按标识绑定采用版本")
+        if include_text:
+            row = dict(row, text="\n".join(lines))
         result[key] = dict(row, excerpt=digest("\n".join(lines)), origin=origin, uses=uses)
     return result
 
@@ -522,6 +534,140 @@ def impact(req, root):
     return result
 
 
+def writing_context(req, root, data):
+    """Return the actual adjacent text and planning evidence to the writer."""
+    diagnostics = data["diagnostics"]
+    data["professional"] = "NOT_EVALUATED"
+    episode = req.get("episode")
+    require(episode == "standalone" or (type(episode) is int and episode > 0),
+            "episode 须为正整数，独立作品或局部诊断用 standalone")
+    if episode != "standalone" and episode > 1:
+        key = str(episode - 1)
+        prior = req.get("previous", {})
+        result = resolve(dict(sources=prior.get("sources", []), select=[key]), root)
+        for problem in result["diagnostics"]:
+            problem["field"] = problem["evidence"] = "previous." + problem["field"]
+            diagnostics.append(problem)
+        unit = next(iter(result["units"]), None)
+        actual = unit and unit["sha256"]
+        headings = [label for label, _, _ in spans({}, unit["text"].split("\n"),
+                                                   {"name": "前集"}) if label.isdecimal()] if unit else []
+        if not unit or actual != prior.get("sha256") or (headings and headings != [key]):
+            diagnostics.append(issue("UNKNOWN", "previous.sha256", actual, prior.get("sha256"),
+                                     f"按选定第{key}集完整正文核对，不能用摘要替代", "WRITE"))
+        else:
+            data["previous"] = unit
+    if "facts" in req:
+        facts = records(req["facts"], root, include_text=True)
+        plan = audit(dict(task="plan", partial=req.get("partial", False)), facts)
+        diagnostics.extend(plan["diagnostics"])
+        data["context"] = facts
+        data["primary"] = plan["primary"]
+
+
+def table_read(entries, lines):
+    """Union timed spans per successive scene. Gaps need their own evidence."""
+    groups = {}
+    scene = 0
+    scene_at = {}
+    for i, line in enumerate(lines, 1):
+        if SCENE.match(line.lstrip("# ")):
+            scene = i
+            groups[scene] = []
+        scene_at[i] = scene
+    require(isinstance(entries, list) and entries, "须给出桌读区间")
+    for i, entry in enumerate(entries):
+        n, start, stop = entry["line"], entry["start_ms"], entry["end_ms"]
+        require(all(type(v) is int for v in (n, start, stop)) and
+                1 <= n <= len(lines) and present(lines[n-1]) and 0 <= start < stop,
+                f"reading[{i}] 核对正文行和起止毫秒")
+        groups.setdefault(scene_at[n], []).append((start, stop))
+    missing = [i for i, intervals in groups.items() if not intervals]
+    require(not missing, f"场头行 {missing} 缺桌读区间")
+    totals = {}
+    for scene, spans_ms in sorted(groups.items()):
+        end = 0
+        for start, stop in sorted(spans_ms):
+            require(start <= end, f"场头行 {scene} 在 {end} 毫秒后缺区间，核反应、静默或转场")
+            end = max(end, stop)
+        totals[str(scene)] = end
+    return totals
+
+
+def check_writing(req, root):
+    mode = req.get("mode")
+    require(mode in ("原创", "改编", "外稿"), "核对 mode 与实际材料，成稿须按外稿授权")
+    lines, origin, _ = read(req["candidate"], root)
+    body = "\n".join(lines).strip("\n")
+    require(present(body), "剧本正文为空")
+    if mode == "外稿":
+        data = check(dict(req, task="external", candidate={"text": body}), root)
+    else:
+        data = resolve(req, root)
+        if mode == "改编":
+            require(data["units"], "改编须有实际原文")
+        require(not req.get("decisions") and not req.get("protect"),
+                "外稿决定及保护请走外稿模式，创作逐字原句用 key_lines")
+    writing_context(req, root, data)
+    problems = data["diagnostics"]
+    rows = data["candidate_lines"] if "candidate_lines" in data else dialogue(body)
+    data.update(candidate_sha256=digest(body), candidate_origin=origin, candidate_lines=rows)
+    prior = dialogue(data.get("previous", {}).get("text", ""))
+    by_words = {}
+    for row in prior:
+        by_words.setdefault(row["words"], []).append(row)
+    data["reprises"] = [dict(previous=by_words[r["words"]], current=r)
+                        for r in rows if r["words"] in by_words]
+    if data["reprises"]:
+        problems.append(issue("WARN", "reprises", data["reprises"], "对读前后场功能",
+                              "同句可能承接或复读，核指向、代价与许可", "WRITE"))
+
+    sources = {u["unit"]: u["text"].split("\n") for u in data["units"]}
+    rules = req.get("key_lines", [])
+    require(isinstance(rules, list), "key_lines 须为数组")
+    data["correspondence"] = []
+    for i, rule in enumerate(rules):
+        source = sources.get(rule["unit"], [])
+        n, quote = rule["line"], rule["quote"]
+        field = f"key_lines[{i}]"
+        require(type(n) is int and present(quote) and present(rule["speaker"])
+                and isinstance(rule["scene"], str), field + " 缺行、原句、说话人或场头")
+        if not 1 <= n <= len(source) or quote not in source[n-1]:
+            problems.append(issue("UNKNOWN", field, [rule["unit"], n], quote,
+                                  "回查原文位置及版本", "WRITE"))
+            continue
+        hits = [r for r in rows if r["words"] == quote]
+        data["correspondence"].append(dict(source=rule, matches=hits))
+        expected = [(rule["scene"], rule["speaker"])]
+        expected.extend((x["scene"], x["speaker"]) for x in rule.get("echoes", []))
+        if sorted((r["scene"], r["speaker"]) for r in hits) != sorted(expected):
+            problems.append(issue("FAIL", field, hits, expected,
+                                  "核逐字主用及获准回响的场次、归属和次数", "WRITE"))
+
+    target = data.get("policy", {}).get("duration") if mode == "外稿" else req.get("duration")
+    require(mode != "外稿" or "duration" not in req, "外稿时长只取同版用户决定")
+    if target is not None:
+        if not duration(target):
+            problems.append(issue("UNKNOWN", "duration", target, "自然、正整数秒或闭区间",
+                                  "核对桌读目标", "SHOOTABILITY"))
+            return data
+        try:
+            totals = table_read(req.get("reading"), body.split("\n"))
+        except (ValueError, KeyError, TypeError) as exc:
+            problems.append(issue("UNKNOWN", "reading", str(exc), target,
+                                  "核实桌读片段后重算", "SHOOTABILITY"))
+        else:
+            total = sum(totals.values())
+            data.update(scene_ms=totals, total_ms=total)
+            if target != "自然":
+                lo, hi = target if isinstance(target, list) else (target, target)
+                gap = total - min(max(total, lo * 1000), hi * 1000)
+                if gap:
+                    problems.append(issue("WARN", "total_ms", total, [lo * 1000, hi * 1000],
+                                          f"与最近边界相差 {gap} 毫秒，按权限调整后复读", "SHOOTABILITY"))
+    return data
+
+
 def unique(pairs):
     result = {}
     for key, value in pairs:
@@ -549,7 +695,7 @@ def main():
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         task = req.get("task") if isinstance(req, dict) else None
         result = dict(diagnostics=[issue("UNKNOWN", args.command, str(exc), "有效请求与可读依据",
-                                         "无法完成核对", task.upper() if task in ("story", "character", "plan") else "SOURCE")])
+                                         "无法完成核对", task.upper() if task in ("story", "character", "plan", "write", "shootability") else "SOURCE")])
     states = {x["status"] for x in result["diagnostics"]}
     result["mechanical"] = next((x for x in ("FAIL", "UNKNOWN", "WARN") if x in states), "PASS")
     print(json.dumps(result, ensure_ascii=False, indent=2))
