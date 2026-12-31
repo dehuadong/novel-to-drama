@@ -172,5 +172,92 @@ class MultiEpisodeLayoutTests(unittest.TestCase):
         validate_state_pairs(self.root, art, {"workline": "main", "phases": []})
 
 
+class AssetLookupTests(unittest.TestCase):
+    def setUp(self):
+        import production
+        from test_production_audit import episode_project, WL, UNITS
+        from production_project import records
+        self.path, _ = episode_project(self)
+        self.wl, self.units = WL, UNITS
+        self.data, self.root, rows, _ = records(self.path, WL)
+        self.rows = [r for r in rows if r["kind"] in ("inventory", "image_target", "storyboard")]
+        self.inv = next(r["payload"] for r in self.rows if r["kind"] == "inventory")
+        self.target = next(r for r in self.rows if r["kind"] == "image_target")
+        self.boards = sorted((r for r in self.rows if r["kind"] == "storyboard"), key=lambda r:r["id"])
+        self.ref = self.inv["image_figures"][0]["image_target_ref"]
+        self.target["payload"].update(usage_units=UNITS[:1], source_refs=[], uses=[])
+        for row in self.boards:
+            row["payload"]["uses"] = []
+
+    def lookup(self, key=None, at=None):
+        from production_project import asset_index
+        return asset_index(self.data, self.root, self.wl, self.rows, [], key, at)
+
+    def test_declaration_is_not_permission_or_use(self):
+        self.boards[1]["payload"]["uses"] = [self.ref]
+        result = self.lookup()
+        a,b = (result["coverage"]["by_unit"][u] for u in self.units)
+        self.assertEqual((a["direct"], a["declared"], b["direct"], b["declared"]), (0,1,1,0))
+        self.assertEqual((a["candidates"], b["candidates"], b["mounted"]), (1,1,0))
+        item = self.lookup(at=self.units[1])["records"][0]
+        self.assertEqual(item["restriction"], "SOURCE_ONLY")
+        self.assertEqual(item["issues"][0]["code"], "ASSET_DECLARATION_CONFLICT")
+        self.assertNotIn("shot", item["first_use"])
+        self.target["payload"]["unit_ids"] = self.units[:1]
+        self.assertIn("ASSET_UNIT_EXCLUDED", str(self.lookup()["diagnostics"]))
+        self.boards[1]["payload"]["uses"] = [dict(self.ref, revision="old")]
+        self.assertIn("STALE_REFERENCE", str(self.lookup()["diagnostics"]))
+
+    def test_distinct_states_indirect_chains_and_file_scope(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        from production_project import affected
+        refs = [self.ref]
+        for n in range(2,5):
+            child = deepcopy(self.target)
+            child["id"] = "STATE-" + str(n)
+            child["source_locator"].update(record_id=child["id"])
+            child["payload"].update(id=child["id"], usage_units=self.units,
+                                    source_refs=refs[-1:] if n<4 else [])
+            refs.append(dict(self.ref, record_id=child["id"]))
+            self.inv["image_figures"].append(dict(figure_number=n, image_target_ref=refs[-1], state="active"))
+            self.rows.append(child)
+        self.boards[0]["payload"]["uses"] = [refs[2], refs[1]]
+        self.boards[1]["payload"]["uses"] = [refs[3]]
+        result = self.lookup(self.target["payload"]["asset_id"])
+        self.assertEqual([t["figure_number"] for t in result["records"]], [1,2,3,4])
+        self.target["payload"]["usage_units"] = self.units[1:]
+        self.boards[0]["payload"]["uses"].append(self.ref)
+        changed = self.lookup()
+        self.assertIn("ASSET_DECLARATION_CONFLICT", str(changed["diagnostics"]))
+        self.assertNotIn("ASSET_SOURCE_UNVERIFIED", str(changed["diagnostics"]))
+        self.boards[0]["payload"]["uses"].pop()
+        self.assertIn([3,2,1], [u["chain"] for u in result["records"][0]["usages"]])
+        counts = result["coverage"]["by_unit"][self.units[0]]
+        self.assertEqual((counts["direct"], counts["indirect"], counts["used"]), (2,2,3))
+        with patch("production_project.records", return_value=(self.data,self.root,self.rows,[])):
+            impact = affected(self.path,self.wl,self.ref["artifact_id"],"new","0"*64,
+                              self.target["id"])["asset_impact"]
+        self.assertEqual(impact["content_review"]["units"], self.units[:1])
+        self.assertEqual(impact["file_rebind"]["units"], self.units)
+        self.target["payload"].update(creation_mode="derivative", source_refs=[])
+        self.assertIn("DERIVATIVE_MASTER_REQUIRED", str(self.lookup()["diagnostics"]))
+        self.target["payload"]["source_refs"] = [refs[2]]
+        with self.assertRaises(Error):
+            self.lookup()
+
+    def test_unverified_mount_or_master_cannot_count_as_bound(self):
+        from production_project import records
+        plans = [r for r in records(self.path, self.wl)[2] if r["kind"]=="reference_plan"]
+        self.rows.extend(plans)
+        self.assertIn("SOURCE_ONLY_REFERENCE", str(self.lookup()["diagnostics"]))
+        self.target["payload"]["template_id"] = "PROP-1"
+        item = plans[0]["payload"]["reference_plan"][0]
+        item.update(status="mounted", actual_slot="@图片1", mount_evidence="unreadable")
+        res = self.lookup()
+        self.assertTrue(res["diagnostics"])
+        self.assertEqual(sum(c["mounted"] for c in res["coverage"]["by_unit"].values()), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

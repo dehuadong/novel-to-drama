@@ -15,6 +15,12 @@
 
 用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project context --config CONFIG --workline LINE` 读剧本与登记。查既有资产必用同入口、同配置和工作线的 project query：--kind required_assets --at 已确认场次，或 --kind asset、alias、variant、image_target 配 --id 实体或别名。逐场核候选与源稿，查场次只返回显式映射。未索引、歧义或空结果不证明缺失。工具不可用时手查并标未验证，恢复后重跑核对，不跳过必读或验收。
 
+已有盘点时先查全剧资产，再决定复用、派生或新增。执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project query --config CONFIG --workline LINE --kind asset_index`。按图号、目标 ID、身份 ID 或已登记查找码加 `--id`，按单集加 `--at`。按集只列声明或有引用的目标，展开后保留跨集用途。coverage.by_unit 按目标去重，候选数不等于实用数。查不到时核对登记范围、版本与缺件，不从未制作集推断无需求。
+
+沿 source_locator 回到原文件、标题和正文块，按 usages 反查指定位置及支撑链。unit_ids 限制候选范围，省略时可在清单范围共享；usage_units 仅作声明。只有场级依据时不补造镜号。遇到声明冲突，保留实际引用并交场镜和资产负责人核对。入口待核时比对原动作前态、持物与地标，不能凭查到白模直接采用。母版用于辨识，追到获准变体再接线；执行选用与已核挂载分列。索引不授予投喂许可。
+
+共享文件变更时，用 project affected 指明 artifact_id、record_id、新 revision 和 sha256。按 asset_impact.file_rebind 核文件版本与直接引用，按 content_review 查目标及传递影响范围。先比对实际改动，再确定需重做的内容。选择器不能证明同文件其余正文未变，缺证回原登记补齐并重查。
+
 ### 1.2 六类扫描与实体匹配
 
 按项目 C/G/L/P/V/M 六族逐场查人物、群像、场景、道具、特效和特殊形态。由称谓和动作追年龄、肉身、换装、交接、子空间、环境变化、特效结果及变形。分记剧本事实、推导和授权设计，说明复用、变体、免建或补写的依据。category_counts 按类别数不同实体，两位主角计2，同人多图只计1。
@@ -168,3 +174,5 @@ CHAR-8 衍生稿的 values 只填 changes 与 composition，遵守固定细节�
 - 初次从图1连续分配：场景母版及五宫格→人物（主角→常驻配角→单集角色→群像→龙套，同人四格→八格→已知造型变体）→道具→静态特效→白模。同类按剧本首现及已确认顺序。
 - 每个独立目标独占一号，四格/八格不按小格编号。同名不同实体加已确认的限定名。修订沿用原号，新造型或视图只取大于历史最大已分配号的新号。停用或删除不回收，不因分集、分段、同名或插入重排。
 - inventory.md 按图号顺序一行一目标：`图号｜资产类别｜中文资产名称｜模板/造型/状态名称｜目标状态｜出图提示词位置`。位置填类别相对路径和完整目标标题。JSON 的 image_figures 按号映射唯一 image_target Ref；获准作模型参考的 `storyboard-development` 生产 panel 对应唯一 panel Ref。已落盘的动作制图目标用 image_target_ref 指同线同版场稿中独立的 trajectory_prompt，位置填场稿路径和图标题。已登记的底图沿号使用；制图备选可有号而不出图，不重复计入静态资产任务。机器 ID 不替代图号，不另建编号册。
+
+- 仅在用户批准启用后，才在 image_figures 对应行追加可选 lookup_code。角色、场景、道具、独立站位、正式生产板分别用 chr、scn、prp、pos、stb 加斜杠和至少三位序号。按工作线分类，首次依原图号顺序从 001 分配，后续按该类含停用项的历史最大值追加。空镜、静态特效保留图号和目标 ID。融合站位随场景，预演源格与接缝媒体不占码。不得重排旧码、推算平台槽位或把查找码写进提示词。冲突时保留原登记，核对身份后重新试发布。

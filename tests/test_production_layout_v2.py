@@ -538,6 +538,56 @@ sys.exit(production.main(sys.argv[3:]))
         self.assertEqual(new_ref["sha256"],digest(self.root/artifacts[1]["path"]))
         self.assertNotEqual(new_ref["sha256"],old[0]["sha256"])
 
+    def test_lookup_publication_history_and_rollback(self):
+        artifacts = self.fixtures()
+        inv = artifacts[0]
+        path = self.staging/inv["record_path"]
+        def assign(code, revision):
+            doc = json.loads(path.read_text())
+            doc["revision"] = revision
+            doc["records"][0]["data"]["image_figures"][0]["lookup_code"] = code
+            dump(path, doc)
+            inv.update(record_sha256=digest(path), revision=revision)
+        for code in ("chr/001", "scn/003", "brg/001", "scn/000"):
+            assign(code, "r1")
+            self.publish(artifacts, expected=1)
+            self.assertFalse((self.root/inv["record_path"]).exists())
+        assign("scn/001", "r1")
+        self.publish(artifacts)
+        before = self.snapshot()
+        assign("scn/002", "r2")
+        self.publish(artifacts, expected=1)
+        self.assertEqual(self.snapshot(), before)
+        for key in ("图1", "scn/001", "TARGET", "ASSET"):
+            result = self.run_cli("project","query","--config",self.config,"--workline","line-a",
+                                  "--kind","asset_index","--id",key,expected=2)["result"]
+            self.assertEqual(result["records"][0]["source_locator"]["record_id"], "TARGET")
+            self.assertEqual(result["records"][0]["lookup_code"], "scn/001")
+            self.assertFalse(result["records"][0]["usages"])
+
+    def test_lookup_allocation_is_class_local_and_append_only(self):
+        from production_records import propose_lookup_codes, lookup_family, validate_data
+        from production_state import Error
+        families = {9:"chr", 6:"pos", 2:"scn", 3:"prp", 5:"stb", 7:"chr", 8:None}
+        codes = propose_lookup_codes({}, families)
+        self.assertEqual(codes, {2:"scn/001", 3:"prp/001", 5:"stb/001", 6:"pos/001", 7:"chr/001", 9:"chr/002"})
+        history = {n:dict(lookup_code=c, state="retired" if n==9 else "active") for n,c in codes.items()}
+        self.assertEqual(propose_lookup_codes(history, {1:"chr", 7:"chr"}), {**codes, 1:"chr/003"})
+        with self.assertRaises(Error):
+            propose_lookup_codes(history, {10:"brg"})
+        self.assertIsNone(lookup_family(dict(kind="panel", payload=dict(selection_kind="manual_previs"))))
+        self.assertEqual(lookup_family(dict(kind="panel", payload=dict(selection_kind="production"))), "stb")
+        self.assertIsNone(lookup_family(dict(kind="image_target", payload=dict(template_id="WHITE-EMPTY"))))
+        inv = self.fixtures()[0]
+        data = json.loads((self.staging/inv["record_path"]).read_text())["records"][0]["data"]
+        first = data["image_figures"][0]
+        first.update(lookup_code="scn/001", state="retired")
+        data["image_figures"].append(dict(first, figure_number=2, state="active",
+                                          image_target_ref=ref("scenes", "OTHER")))
+        with self.assertRaises(Error) as failure:
+            validate_data("inventory", data)
+        self.assertEqual(failure.exception.code, "INVALID_LOOKUP_CODE")
+
     def test_figure_renumbering_is_rejected_without_writes(self):
         artifacts=self.fixtures();self.publish(artifacts)
         prior=digest(self.state)

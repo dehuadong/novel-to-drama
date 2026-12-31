@@ -576,6 +576,10 @@ def validate_data(kind, data, record_id=None):
             if (not isinstance(scope, list) or not scope or len(scope) != len(set(scope))
                     or any(not isinstance(u, str) or not re.fullmatch(UNIT, u) for u in scope)):
                 fail("INVALID_ASSET_UNIT_SCOPE", scope)
+        if "usage_units" in data:
+            declared = data["usage_units"]
+            if not isinstance(declared, list) or not all(isinstance(u, str) and re.fullmatch(UNIT, u) for u in declared):
+                fail("INVALID_USAGE_DECLARATION", record_id)
         for r in data["source_refs"]:
             ref(r)
         if kind in ("variant","image_target"):
@@ -638,9 +642,17 @@ def validate_data(kind, data, record_id=None):
                 fail("INCOMPLETE_SCENE_UNIT_MAP", scene_unit_map)
         elif len(units) > 1:
             fail("SCENE_UNIT_MAP_REQUIRED", scenes)
-        numbers, targets = set(), set()
+        numbers, targets, codes = set(), set(), set()
         for item in data["image_figures"]:
-            exact(item, "figure_number image_target_ref state", "image_figures")
+            fields = "figure_number image_target_ref state"
+            if isinstance(item, dict) and "lookup_code" in item:
+                fields += " lookup_code"
+                code = item["lookup_code"]
+                if (not isinstance(code, str) or not re.fullmatch(r"(chr|scn|prp|pos|stb)/(?!000$)(?:[0-9]{3}|[1-9][0-9]{3,})", code)
+                        or code in codes):
+                    fail("INVALID_LOOKUP_CODE", item)
+                codes.add(code)
+            exact(item, fields, "image_figures")
             n, r = item["figure_number"], item["image_target_ref"]
             ref(r)
             key = (r["scope"].get("workline"), r["artifact_id"], r["record_id"], str(r.get("page")))
@@ -1466,6 +1478,7 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                 if item["state"] == "active":
                     link = item["image_target_ref"]
                     if "page" in link:
+                        check_lookup_type(item, "stb")
                         target = resolve(link,owner,{"reference_plan"})
                         pages = target["payload"].get("pages",[])
                         n = link["page"]
@@ -1476,6 +1489,7 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                             fail("P12_PANEL_FEED_INVALID",item)
                         continue
                     target = resolve(link, owner, {"image_target", "panel", "trajectory_prompt"})
+                    check_lookup_type(item, lookup_family(target))
                     if target["kind"] == "trajectory_prompt":
                         loc = target["source_locator"]["locator"]
                         if (target["scope"] != owner["scope"] or target["version"]["revision"] != item["image_target_ref"]["revision"]
@@ -1646,21 +1660,65 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                         fail("WHITE_BLOCK_WIRING_MISSING",c)
 
 
+def lookup_family(row):
+    """Only registered production images qualify. Empty geometry and effects keep their IDs."""
+    if row["kind"] == "panel" and row["payload"].get("selection_kind") == "production":
+        return "stb"
+    if row["kind"] != "image_target":
+        return None
+    p = row["payload"]
+    if p["template_id"] == "WHITE-EMPTY":
+        return None
+    if p["template_id"] == "WHITE-BLOCK":
+        return "pos"
+    if p["category"] in CATEGORIES[:5]:
+        return "chr"
+    return {"scenes": "scn", "props": "prp"}.get(p["category"])
+
+
+def check_lookup_type(item, family):
+    if "lookup_code" in item and item["lookup_code"].split("/")[0] != family:
+        fail("LOOKUP_CATEGORY_MISMATCH", item)
+
+
+def propose_lookup_codes(history, families):
+    """Pure allocation proposal. History includes retired figures. Never modify the inventory."""
+    codes = {n: f["lookup_code"] for n, f in history.items() if "lookup_code" in f}
+    high = {}
+    for code in codes.values():
+        family, number = code.split("/")
+        high[family] = max(high.get(family, 0), int(number))
+    for n, family in sorted(families.items()):
+        if not family or n in codes:
+            continue
+        if family not in ("chr", "scn", "prp", "pos", "stb"):
+            fail("INVALID_LOOKUP_CODE", family)
+        high[family] = high.get(family, 0) + 1
+        codes[n] = f"{family}/{high[family]:03d}"
+    return codes
+
+
 def verify_figure_history(old_root, old_artifacts, new_root, new_artifacts):
     """A figure cannot be reused, removed, or renumbered after publication."""
     old = {a["workline"]: a for a in old_artifacts if a["kind"] == "asset_inventory"}
     new = {a["workline"]: a for a in new_artifacts if a["kind"] == "asset_inventory"}
-    for wl, artifact in old.items():
+    for wl in old.keys() | new.keys():
         if wl not in new:
             fail("FIGURE_HISTORY_LOST", wl)
         def entries(root, a):
             _, obj = read_pair(root, a)
             return {f["figure_number"]: f for item in obj["records"] for f in item["data"]["image_figures"]}
-        before, after = entries(old_root, artifact), entries(new_root, new[wl])
+        before = entries(old_root, old[wl]) if wl in old else {}
+        after = entries(new_root, new[wl])
+        requested = {n: f["lookup_code"].split("/")[0] for n, f in after.items() if "lookup_code" in f}
+        for n, code in propose_lookup_codes(before, requested).items():
+            if (after.get(n, {}).get("lookup_code") != code or
+                    (after[n]["state"] == "retired" and "lookup_code" not in before.get(n, {}))):
+                fail("LOOKUP_HISTORY_LOST", n)
         for n, f in before.items():
             def identity(x):
                 r = x["image_target_ref"]
-                return (r["scope"], r["artifact_id"], r["record_id"])
+                return (r["scope"], r["artifact_id"], r["record_id"], r.get("page"))
             if n not in after or identity(after[n]) != identity(f) or (f["state"] == "retired" and after[n]["state"] != "retired"):
                 fail("FIGURE_HISTORY_LOST", n)
         if before and any(n <= max(before) for n in after.keys() - before.keys()):
