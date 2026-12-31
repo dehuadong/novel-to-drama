@@ -55,9 +55,3 @@ CI只用于技能包、开发脚本、测试和工作流维护。`visual-asset-p
 从已授权原任务用 project handoff 交回。批次项目用 scope_id 指向原任务的制作授权。给出 original_task、unit、completed_boundary、source_task 及明确的 upstream_authorized。定声线交 N2D-P13-T01，另给 speaker_id，核对同版剧本、唯一基准声线及说明和锁的实物位置。入口站位交 N2D-P10-T04，沿用原镜、入口出现位置与站位检查。已经接受的范围须先获用户重开决定。
 
 原任务暂停期间保留 recovery_id。核实补件完成并复查受影响范围后，按原工作线用 `project resume --config FILE --workline WL --id ID --upstream-complete --impact-reviewed` 返回。核对 resume_locator 和 next_check，回原发言或入口逐项复验，不能将返回动作登记成阶段接受。
-
-## 剧本变更复核
-
-用 references/production-cli.md 的多来源命令核对实际选稿。正式执行以完整有效组合的 revision 和 sha256 为准。工作线内引用 script-input 的 SCRIPT 时，在原有 uses 或 source_refs 的引用上可加 selector，lines 为这版组合的 1 起闭区间，aspect 写实际采用的事实，shot_id 只能指该分镜记录拥有的镜头。依据 origins 回查原件。核实引用的确切场句与使用目的，不把整篇摘要当成行号证据。
-
-先比动作、朝向、持物、对白原句及说话人，再核相邻出入场、站位、对应镜头、声音及已有资产。外观未变可以复用母版，换手重看持物变体和接缝，朝向变化看视线与轴线，换说话人核表演和声线。缺少细定位时列场次及候选镜头待查，不把未定位算作无影响。间接影响沿已登记依赖追踪。只重验已经采用这些事实的工作，未开始的阶段不阻断受理。缺稿、异稿、失效决定或接缝断点先回指定位置，修复后以同范围原命令复验并对照干净重建，完成标志不能替代原件。

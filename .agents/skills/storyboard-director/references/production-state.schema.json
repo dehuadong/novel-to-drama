@@ -201,10 +201,6 @@
         "read_only"
       ],
       "properties": {
-        "selection_sha256": {
-          "type": "string",
-          "pattern": "^[a-f0-9]{64}$"
-        },
         "path": {
           "type": "string"
         },

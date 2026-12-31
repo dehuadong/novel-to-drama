@@ -556,7 +556,7 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
     figure = image_figures(rows, workline).get((artifact, record)) if kind == "image" else None
     from functools import partial
     reviews = {}
-    from production_state import read_json, script_guards
+    from production_state import read_json, script_path
     state = state_override if state_override is not None else read_json(root / data["state_file"])
     readings = registered_readings(root, data, state, rows, row["scope"]) if kind in ("audio", "package") else {}
     extract = partial(registered_prompt, readings=readings, rows=rows, root=root, reviews=reviews, project=data, state=state, current_job=current_job)
@@ -581,7 +581,8 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
             guard = {"path": str(inside(root,a[field])), "sha256": a[sha]}
             if guard not in guards:
                 guards.append(guard)
-    guards.extend(script_guards(root, data))
+    script = script_path(root,data)
+    guards.append({"path":str(script),"sha256":digest(script.read_bytes())})
     for file in (Path(config).resolve(), root / data["state_file"]):
         guards.append({"path": str(file), "sha256": digest(file.read_bytes())})
     source_list=[loc|row["version"]] + [r["source_locator"]|r["version"] for r in relevant if r is not row]
