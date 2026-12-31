@@ -2,6 +2,8 @@
 import hashlib
 import json
 import os
+from base64 import b64encode
+from html import escape
 from pathlib import Path
 import re
 import shutil
@@ -248,7 +250,7 @@ def project(data, root, state, wl, rows, diagnostics, digest):
     order = {u["id"]: u["order"] for u in units}
     usages.sort(key=lambda x: (order.get(x.get("unit"), len(order)+1), x.get("scene") or "", x.get("shot") or "",
                                x["figure_number"], x["relation"]))
-    index = dict(format_version=FORMAT, generator_version="1.0", scope=lookup["scope"], input_sha256=digest,
+    index = dict(format_version=FORMAT, generator_version="1.1", title=data.get("title") or data["production_project_id"], scope=lookup["scope"], input_sha256=digest,
                  authorization=grant["decision_id"], script=state["script_input"]["revision"], phases=state["phases"], sources=source_rows, targets=targets,
                  units=units, usages=usages, seams=seams, diagnostics=diagnostics)
     for row in targets + usages:
@@ -291,7 +293,7 @@ def reason(d):
 
 def render(index, blocks, rows, root, base):
     """Render from one snapshot. Paths in the index stay relative to the production root."""
-    files, links = {}, []
+    files, links, shot_text = {}, [], {}
     wl = index["scope"]["workline"]
     by_id = {r["id"]: r for r in rows if r["scope"]["workline"] == wl}
     figures = {t["figure_number"]: t for t in index["targets"] if t["state"] == "active"}
@@ -382,7 +384,7 @@ def render(index, blocks, rows, root, base):
                  source(loc, f"正文第{loc['line']}行") + " · " + link("登记记录", inside(root, loc["record_path"])),
                  "来源 " + refs(t) + "　派生 " + join(fig(i) for i, x in figures.items() if n in x["sources"]),
                  "用途 " + purpose(t), "限制 " + limit(t), "声明集 " + join(navigation(uid) for uid in t["declared"])]
-        if n in blocks:
+        if t["copyable"] and n in blocks and sha(blocks[n].encode()) == t["block_sha256"]:
             fence = "`" * max(3, 1 + max(map(len, re.findall(r"`+", blocks[n])), default=0))
             lines += ["## 出图提示词原块", fence + "text\n" + blocks[n] + "\n" + fence]
         else:
@@ -445,7 +447,8 @@ def render(index, blocks, rows, root, base):
                          link("接线", u["wiring"], "scene-" + b["scene"]))
             text = inside(root, loc["path"]).read_text(encoding="utf8")
             for shot in row["payload"]["ordered_shots"]:
-                _, line = locator_text(text, shot["locator"])
+                excerpt, line = locator_text(text, shot["locator"])
+                shot_text[shot["shot_id"]] = (uid, b["scene"], dict(loc, line=line), excerpt, shot.get("cut_basis"))
                 lines.append("- " + source(dict(loc, line=line), shot["shot_id"]) + " · " +
                              clean(join(shot.get("present", []))) + " · " + clean(shot.get("cut_basis", "")) +
                              " · 发言 " + clean(join(x.get("speaker") for x in shot.get("speech", []))))
@@ -487,7 +490,304 @@ def render(index, blocks, rows, root, base):
     for dest, fragment in links:
         if dest != "index.json" and (dest not in files or fragment and f'id="{fragment}"'.encode() not in files[dest]):
             raise ConfigError("VIEW_LINK_MISSING", dest)
+    for selected in [None, *units]:
+        name, content = reader(index, blocks, shot_text, base, root, selected)
+        files[name] = content
     return files
+
+
+# Keep all project text in escaped HTML nodes. Only the constant controller is executable.
+_READER_CSS = """
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#1a332e;font:15px/1.65 system-ui,sans-serif}
+[hidden]{display:none!important}header{background:#113e36;color:#fff;border-bottom:3px solid #bc7444}
+.wrap{max-width:1420px;padding:0 4vw;margin:auto}.row,nav,.tools,.meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header .row{padding-block:16px}h1,h2{font-family:serif;line-height:1.4;margin:0}h1{font-size:25px;letter-spacing:2px}
+.mark{background:#ac472f;border:1px solid #efbca6;outline:1px solid #ac472f;padding:0 6px;font:bold 22px/1.5 serif}
+header details{margin-left:auto;font-size:13px;color:#f2dab1}summary{cursor:pointer}code{overflow-wrap:anywhere}
+a{color:#08665b;text-underline-offset:4px}button,select,input{font:inherit;font-size:14px;background:white;color:inherit;
+ border:1px solid #cdd7d0;border-radius:6px;padding:7px 12px;max-width:100%}button,select{cursor:pointer}
+button:hover,a:hover{color:#ab4326}button:disabled{opacity:.6;cursor:default}button[aria-pressed=true],.copy{color:white;background:#13554a}
+:focus-visible{outline:3px solid #da7628;outline-offset:2px}header select{background:#245449;color:white;border-color:#578178}
+.meta{font-size:14px;margin:16px 0;gap:7px 20px}.meta a:first-of-type{margin-left:auto}nav{gap:6px}
+nav button{font-weight:600}.tip,small{font-size:13px;color:#596d66}.tip{margin:10px 0 15px}
+main{display:grid;grid-template-columns:minmax(300px,31%) minmax(0,1fr);gap:18px;padding-bottom:24px}
+aside,article{background:white;border:1px solid #d6ded8;border-radius:10px;overflow:hidden}
+.tools{padding:14px;gap:8px;background:#fbfcfa}input{width:100%}.tools select{flex:1;min-width:0}
+#list,article{overflow:auto;scrollbar-width:thin}aside{display:flex;flex-direction:column}#list{flex:1}
+#list a{display:block;padding:11px 15px;text-decoration:none;color:inherit;border-top:1px solid #e6ebe7}
+#list a:hover{background:#f7f6ed}#list a[aria-current]{box-shadow:inset 4px 0 #137262;background:#e6f2ec}
+#list small{display:block}#list strong{font-weight:550}article{padding:clamp(16px,2vw,32px);overflow-wrap:anywhere}
+h2{font-size:24px;margin-bottom:6px}h3{font-size:16px;border-top:1px solid #dfe6e2;padding-top:16px;margin:18px 0 6px}
+p{margin:8px 0}.warn{background:#fff0e4;color:#913d20;padding:8px 12px;border-radius:6px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;font:16px/1.9 system-ui,sans-serif;background:#f6f6ef;
+ padding:16px;border-left:3px solid #c09158;user-select:text}article .row{margin:12px 0}.copy{margin-left:auto}
+footer{padding:10px 0 24px}#nothing{padding:20px}noscript{display:block;padding:12px}
+@media(min-width:801px){aside,article{height:max(480px,calc(100dvh - 248px))}}
+@media(max-width:800px){main{display:block}aside{margin-bottom:12px}#list{flex:auto;max-height:200px}
+ header details,.meta a:first-of-type{margin-left:0}h2{font-size:20px}nav button{padding:6px 9px}.wrap{padding-inline:14px}}
+"""
+
+_READER_JS = """
+const $=id=>document.getElementById(id), list=$('list'), q=$('search'), scene=$('scene'), category=$('category');
+const entries=Array.from(list.querySelectorAll('a')), tabs=Array.from(document.querySelectorAll('nav button'));
+let group='asset', shown=[], current=null;
+function choose(a,focus=false){
+  if(current){current.removeAttribute('aria-current');$(current.hash.slice(1)).hidden=true}
+  current=a;
+  $('nothing').hidden=!!a;
+  if(!a)return;
+  a.setAttribute('aria-current','true');
+  const panel=$(a.hash.slice(1));
+  panel.hidden=false;panel.scrollTop=0;
+  if(focus){panel.focus({preventScroll:true});if(innerWidth<=800)panel.scrollIntoView()}
+  if(a.offsetTop-list.scrollTop<list.offsetTop || a.offsetTop+a.offsetHeight>list.offsetTop+list.scrollTop+list.clientHeight)
+    list.scrollTop=a.offsetTop-list.offsetTop;
+}
+function filter(wanted,focus=false){
+  tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.group===group));
+  category.hidden=group!=='asset';
+  const term=q.value.trim().toLowerCase();
+  shown=entries.filter(a=>{
+    const match=a.dataset.group===group && (!scene.value||a.dataset.scenes.split(' ').includes(scene.value))
+      && (category.hidden||!category.value||a.dataset.kind===category.value)
+      && (/^图[0-9]+$/.test(term)?a.hash==='#fig-'+term.slice(1):
+        (a.textContent+' '+$(a.hash.slice(1)).textContent).toLowerCase().includes(term));
+    a.hidden=!match;return match;
+  });
+  $('count').textContent=shown.length+' 项';
+  choose(shown.includes(wanted)?wanted:shown[0],focus);
+}
+function go(a,focus=true){
+  if(!a)return;
+  if(a.hidden){group=a.dataset.group;q.value=scene.value=category.value='';filter(a,focus)}
+  else choose(a,focus);
+}
+function route(){
+  const a=entries.find(x=>x.hash===location.hash);
+  if(a)go(a);else{group='asset';q.value=category.value=scene.value='';filter()}
+}
+function move(step){
+  const a=shown[shown.indexOf(current)+step];
+  if(a){history.pushState(null,'',a.hash);go(a)}
+}
+$('unit').onchange=e=>{if(e.target.value)location.href=e.target.value};
+tabs.forEach(b=>b.onclick=()=>{group=b.dataset.group;q.value=scene.value=category.value='';filter()});
+for(const el of [q,scene,category])el.oninput=()=>filter();
+window.addEventListener('popstate',route);
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('a[href^="#"]');
+  if(a){
+    const target=entries.find(x=>x.hash===a.hash);
+    if(target){e.preventDefault();history.pushState(null,'',a.hash);go(target)}
+  }
+  if(e.target.dataset.step)move(Number(e.target.dataset.step));
+  if(e.target.classList.contains('copy')){
+    const button=e.target, block=button.closest('article').querySelector('pre');
+    try{await navigator.clipboard.writeText(block.textContent);button.textContent='已复制'}
+    catch{
+      const selection=getSelection(), range=document.createRange();
+      range.selectNodeContents(block);selection.removeAllRanges();selection.addRange(range);
+      button.textContent='已选中，请手动复制';
+    }
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+  if(e.key==='Escape'){e.preventDefault();if(q.value){q.value='';filter(current)}(current||q).focus();return}
+  if(['INPUT','SELECT'].includes(e.target.tagName))return;
+  if(e.key==='/'){e.preventDefault();q.focus();q.select()}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+});
+route();
+"""
+
+
+def reader(index, blocks, shots, base, root, uid=None):
+    """Render escaped, local-only pages from the same resolved rows and prompt blocks as MD."""
+    scope = index["scope"]
+    units = {u["id"]: u for u in index["units"] if u["registered"]}
+    unit = units.get(uid)
+    page = f"分集/{field(uid)}/index.html" if uid else "index.html"
+    current = (base / page).parent
+    title = index["title"]
+    refs = {s["record_id"]: s for s in index["sources"] if s["workline"] == scope["workline"]}
+    figures = {t["figure_number"]: t for t in index["targets"] if t["state"] == "active"}
+    boards = [b for u in ([unit] if unit else units.values()) for b in u["boards"]]
+    shot_ids = [sid for b in boards for sid in b["shots"]]
+    first_shot = {b["scene"]: b["shots"][0] for u in units.values() for b in u["boards"] if b["shots"]}
+    scene_ids = [b["scene"] for b in boards]
+    usages = [u for u in index["usages"] if not uid or u.get("unit") == uid]
+    entries, panels, sizes = [], [], {}
+
+    def url(path, original=False):
+        if re.search(r"[:\\\x00-\x1f]", path) or path.startswith("/") or ".." in Path(path).parts:
+            raise ConfigError("UNSAFE_VIEW_PATH", path)
+        dest = inside(root, path) if original else base / path.removeprefix(f"查阅/{scope['workline']}/")
+        if original and (not dest.is_file() or dest.suffix.lower() not in (".md", ".json")):
+            raise ConfigError("VIEW_LINK_MISSING", path)
+        return quote(Path(os.path.relpath(dest, current)).as_posix(), safe="/.-_")
+
+    def link(label, href):
+        return f'<a href="{escape(href)}">{escape(str(label))}</a>'
+
+    def original(loc):
+        return (link(f"原文 · 第{loc['line']}行", url(loc["path"], True) + "#L" + str(loc["line"])) + "　"
+                + link("机器记录", url(loc["record_path"], True)))
+
+    def add(group, ident, name, note, content, scenes=(), category=""):
+        ident = field(ident)
+        sizes[group] = sizes.get(group, 0) + 1
+        entries.append(f'<a href="#{ident}" data-group="{group}" data-kind="{escape(category)}" '
+                       f'data-scenes="{escape(" ".join(sorted(set(scenes))))}" hidden>'
+                       f'<strong>{escape(name)}</strong><small>{escape(note)}</small></a>')
+        panels.append(f'<article tabindex="-1" id="{ident}" hidden><h2>{escape(name)}</h2>'
+                      f'<small>{escape(note)}</small>{content}</article>')
+
+    def fig(n):
+        return link("图"+str(n), "#fig-"+str(n) if n in visible else url("index.html")+"#fig-"+str(n))
+
+    def shot_link(sid, owner):
+        path = "" if sid in shot_ids else url(f"分集/{field(owner)}/index.html")
+        return link(sid, path + "#shot-" + field(sid))
+
+    def related(scene, sid):
+        return "　".join(fig(x["figure_number"]) + (" 支撑" if x["relation"] == "indirect" else " 场级指定" if not x.get("shot") else " 镜头指定")
+                        for x in usages if x.get("scene") == scene and x.get("shot", sid) == sid
+                        and x["relation"] in ("direct", "indirect"))
+
+    used = {x["figure_number"] for x in usages if x["relation"] != "candidate"}
+    visible = used if unit else set(figures)
+    categories = set()
+    for n, t in figures.items():
+        if n not in visible:
+            continue
+        category = Path(t["card"]).parent.name if t.get("card") else "未归属"
+        if t.get("card") and "/角色/" in t["card"]:
+            category = "角色"
+        categories.add(category)
+        loc = t["source_locator"]
+        body = '<p>' + original(loc)
+        if t.get("card"):
+            body += "　" + link("资产卡 MD", url(t["card"]))
+        body += "</p><p>用途　" + escape(join(t["reference_roles"])) + "</p><p>限制　" + escape(limit(t)) + "</p>"
+        body += "<p>声明　" + escape(join(t["declared"])) + "　来源　" + join(fig(i) for i in t["sources"]) + "</p>"
+        children = [fig(i) for i, target in figures.items() if n in target["sources"]]
+        if children:
+            body += "<p>派生　" + join(children) + "</p>"
+        if t["copyable"] and n in blocks and sha(blocks[n].encode()) == t["block_sha256"]:
+            body += ('<div class="row"><b>出图提示词 · 原块</b><button class="copy" aria-live="polite">复制原文</button></div>'
+                     '<pre tabindex="0">' + escape(blocks[n]) + '</pre>')
+        else:
+            why = join(reason(d) for d in t["issues"]) if t["issues"] else "来源、正文块或授权未核齐"
+            body += '<p class="warn">待核 · 禁止复制　' + escape(why) + '</p>'
+        body += "<h3>场镜反查</h3>"
+        uses = [x for x in index["usages"] if x["figure_number"] == n and x["relation"] in ("direct", "indirect")]
+        for use in uses:
+            owner = use.get("unit")
+            sid = use.get("shot") or first_shot.get(use.get("scene"))
+            target = original(use["source"])
+            if sid in shots:
+                target = ("" if use.get("shot") else "场首 ") + shot_link(sid, shots[sid][0])
+            body += "<p>" + ("支撑" if use["relation"] == "indirect" else "指定") + " · " + escape(where(use)) + "　" + target
+            if owner in units:
+                body += "　" + link("本集接线", url(units[owner]["wiring"]) + f"#fig-{n}")
+            body += "</p>"
+        if not uses:
+            body += "<p>未引用</p>"
+        note = " · ".join(str(x) for x in (category, t["id"], t.get("identity_id") or t.get("asset_id"),
+                           t.get("lookup_code"), "版本 "+t["version"]["revision"], "待核" if not t["copyable"] else "") if x)
+        add("asset", f"fig-{n}", t["title"], note, body,
+            [x["scene"] for x in uses if x.get("scene") in scene_ids], category)
+
+    for sid in shot_ids:
+        owner, scene, loc, excerpt, cut = shots[sid]
+        body = ('<div class="row"><button data-step="-1">← 前镜</button><button data-step="1">后镜 →</button>'
+                + original(loc) + link("本场接线", url(units[owner]["wiring"])+"#scene-"+scene) + "</div>"
+                + "<p>" + related(scene, sid) + "</p><pre>" + escape(excerpt) + "</pre>")
+        for i, seam in enumerate(index["seams"], 1):
+            if sid in (seam["left"]["shot"], seam["right"]["shot"]):
+                body += "<p>" + link("候选接缝 · " + seam["left"]["shot"]+" → "+seam["right"]["shot"], f"#seam-{i}") + "</p>"
+        add("shot", "shot-"+sid, sid, cut or scene, body, [scene])
+
+    for i, seam in enumerate(index["seams"], 1):
+        left, right = seam["left"], seam["right"]
+        if uid and uid not in (left["unit"], right["unit"]):
+            continue
+        body = "<p>导演候选 · 执行、媒体和声桥未核　" + link("接缝原表", url(SEAMS)+f"#seam-{i}") + "</p>"
+        for label, node in (("交出", left), ("接入", right)):
+            sid = node["shot"]
+            body += (f"<h3>{label}　" + shot_link(sid, node["unit"]) + "</h3><p>"
+                     + escape(f"{node['segment']} · {node['phase']} · 集内 {node['unit_ms']} ms") + "　"
+                     + original(shots[sid][2]) + "</p>")
+            facts = [line for line in shots[sid][3].splitlines() if line.startswith(("表演与动作：", "声音：", "剪辑："))]
+            body += "".join("<p>" + escape(line) + "</p>" for line in facts)
+        add("seam", f"seam-{i}", left["shot"]+" → "+right["shot"], seam["mode"], body, [left["scene"], right["scene"]])
+
+    cells = [r for r in refs.values() if r["kind"] == "panel"]
+    attachments = grid_count = 0
+    for row in refs.values():
+        if row["kind"] not in ("panel_coverage", "voice_profile", "soundscape"):
+            continue
+        loc = row["locator"]
+        scenes = [s for s in scene_ids if s in Path(loc["path"]).parts]
+        if row["kind"] == "panel_coverage":
+            if uid and not scenes:
+                continue
+            attachments += 1
+            total = sum(c["artifact_id"] == row["artifact_id"] for c in cells)
+            grid_count += total
+            note = f"{total} 格 · 预演附件"
+        else:
+            note = "前置声线" if row["kind"] == "voice_profile" else "前置声景"
+        add("extra", "ref-"+str(len(entries)), loc["locator"]["heading"], note, "<p>"+original(loc)+"</p>", scenes)
+
+    options = [f'<option value="{url("index.html")}">全剧 · {len(units)} / {len(index["units"])} 集已登记</option>']
+    for u in index["units"]:
+        name = f"第 {u['order']} 集　{u['title']}"
+        if u["registered"]:
+            dest = url("分集/" + field(u["id"]) + "/index.html")
+            selected = " selected" if u == unit else ""
+            options.append(f'<option value="{dest}"{selected}>{escape(name)}</option>')
+        else:
+            options.append(f'<option disabled>{escape(name)} · 未登记</option>')
+    nav = link("全剧索引 MD", url(HOME)) + link("接缝单", url(SEAMS)) + link("JSON", url("index.json"))
+    for u in ([unit] if unit else units.values()):
+        nav += link(f"第{u['order']}集导航", url(u["navigation"])) + link(f"第{u['order']}集接线", url(u["wiring"]))
+    counts = unit["counts"] if unit else {}
+    banner = (f"共享候选 {counts.get('candidates', '—')} · 声明 {counts.get('declared', '—')} · "
+              f"指定 {counts.get('direct', '—')} · 支撑 {counts.get('indirect', '—')}" if unit else
+              f"现行 {len(figures)} 个目标 · 不含历史稿")
+    banner += f"　{len(boards)} 场 · {len(shot_ids)} 镜 · {sum(b['speech'] for b in boards)} 次发言 · {attachments} 份附件"
+    banner += f" {grid_count} 格"
+    if not any(u["relation"] in ("execution", "mounted") for u in usages):
+        banner += "　未形成执行接线"
+    counts = [sum(r["kind"] == k for r in refs.values()) for k in ("voice_profile", "soundscape")]
+    sound = f"全剧前置资料 · {counts[0]} 条声线 / {counts[1]} 份声景"
+    gaps = [d for d in index["diagnostics"] if not uid or d.get("unit") in (uid, None)]
+    alerts = "".join("<li>" + (fig(d["figure_number"]) if d.get("figure_number") in figures else "")
+                     + " " + escape(where(d) + " · " + reason(d)) + "</li>" for d in gaps)
+    tabs = "".join(f'<button data-group="{k}">{label}　{sizes.get(k, 0)}</button>'
+                   for k, label in (("asset", "资产"), ("shot", "分镜"), ("seam", "接缝"), ("extra", "附件与声音")))
+    categories_html = "".join("<option>"+escape(c)+"</option>" for c in sorted(categories))
+    scenes_html = "".join("<option>"+escape(s)+"</option>" for s in scene_ids)
+    policy = b64encode(hashlib.sha256(_READER_JS.encode()).digest()).decode()
+    return page, f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-{policy}';base-uri 'none';form-action 'none'">
+<title>{escape(title)} · 制作查阅</title><style>{_READER_CSS}</style>
+<header><div class="wrap row"><span class="mark" aria-hidden="true">映</span><h1>{escape(title)}</h1>
+<select id="unit" aria-label="切换集次">{''.join(options)}</select>
+<details><summary>离线未比对 · {index['input_sha256'][:10]}</summary><code>{index['input_sha256']}</code></details></div></header>
+<div class="wrap"><div class="meta">{banner} {link('资产索引 MD',url(HOME))} {link('接缝单',url(SEAMS))}</div>
+<nav aria-label="查阅类别">{tabs}<small>{sound}</small></nav>
+<details><summary>待核与缺件 · {len(gaps)}</summary><ul>{alerts}</ul></details><div class="tip">/ 搜索　← → 前后项　Esc 返回列表　·　计划仅供查阅，复制出图原块不授权投喂或签收。</div>
+<noscript>脚本已禁用，沿下方文档回查原件。<div class="row">{nav}</div></noscript>
+<main><aside><div class="tools"><input id="search" type="search" placeholder="在当前栏目搜索图号、角色或镜号" aria-label="搜索">
+<select id="category" aria-label="资产类别"><option value="">全部资产</option>{categories_html}</select>
+<select id="scene" aria-label="场次"><option value="">全部场次</option>{scenes_html}</select><small id="count" aria-live="polite"></small></div>
+<div id="list">{''.join(entries)}</div></aside>
+<div id="nothing" hidden>未找到匹配条目，请调整筛选条件或核对登记范围。</div>{''.join(panels)}</main>
+<footer class="row">{nav}</footer></div><script>{_READER_JS}</script></html>""".encode()
 
 
 def inspect_tree(base, files, scope):
@@ -579,8 +879,10 @@ def generate(config, wl, output, apply=False):
         raise ConfigError("VIEW_INPUT_CHANGED", wl)
     changed, obsolete = publish(base, files, index["scope"], verify, apply)
     if not apply and (changed or obsolete):
-        diagnostics.append(dict(code="VIEW_REBUILD_REQUIRED", owner="查阅", files=changed, obsolete=obsolete))
+        diagnostics.append(dict(code="VIEW_REBUILD_REQUIRED", owner="查阅", files=changed, obsolete=obsolete,
+                                message="查阅件缺失或过期，重建前禁用当前版复制"))
     return dict(scope=index["scope"], records=[], diagnostics=diagnostics, input_sha256=index["input_sha256"],
-                entry=f"查阅/{wl}/{HOME}", applied=apply, changed=changed, obsolete=obsolete,
+                entry=f"查阅/{wl}/{HOME}", html_entry=f"查阅/{wl}/index.html" if apply or not (changed or obsolete) else None,
+                applied=apply, changed=changed, obsolete=obsolete,
                 coverage=dict(files=len(files), units=len(index["units"]), targets=len(index["targets"]),
                               segments=sum(len(u["segments"]) for u in index["units"]), seams=len(index["seams"])))
