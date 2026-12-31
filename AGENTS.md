@@ -169,21 +169,10 @@
 
 ## 两个平行总控技能入口
 
-本仓库的创作技能体系采用两个完全平行、互相独立的总控入口；二者不是前后工作流，不得互相调用、共享 P0、配置、状态、任务注册表、资源注册表或运行时脚本。
-
-- **`drama-director`：剧本开发总控**，目标职责范围为 P1—P9，拥有独立的剧本开发 P0 初始化、配置、路由和状态。P6 由该总控承接；P7—P9 继续由 `ai-screenplay-development` 阶段技能执行。
-- **`storyboard-director`：导演分镜提示词总控**，目标职责范围为 P10—P14，拥有独立的制作 P0 初始化、配置、路由和状态。P10—P14 分别由现有阶段技能及 P11 专业技能执行；`ai-production-prompt-development` 保持 P14 阶段验收技能身份，不是总控。
-- 两个总控均可独立启动。制作总控可以接收用户直接提供的剧本文件作为只读内容输入，但不得读取或依赖剧本开发总控的配置、状态或 P9 验收结果；不得建立 P9→P10 自动交接。
-- 历史旧总控 `ancient-text-to-drama` 已在 I-E 完成退役；只保留 Git 历史与明确标注的历史研究/审计证据。
-
-正式架构与迁移验收记录见 [双平行总控与技能目录规范整改设计](docs/implementation/parallel-orchestrators-and-skill-layout-design.md)。I-A—I-E 已完成，现行技能入口只保留两个平行总控。
-
-## 两个平行总控技能的实施状态
-
-- `drama-director` 是 P1—P9 剧本开发总控；`storyboard-director` 是 P10—P14 导演分镜提示词总控。两者完全平行，分别拥有独立 P0-A/P0-B、配置 Schema 和状态文件。
-- 两个技能入口及 P0 契约已建立；分别使用各自 scripts/drama.py 和 scripts/production.py，默认 dry-run，用户确认后 apply。不得使用旧统一 CLI 或公共 P0。
-- 制作任务/资源注册表及解析器均归属 storyboard-director，根 scripts 只保留开发工具。各技能 references 仅平级文件；I-D 跨技能资源路径整改、I-E 旧总控退役仍独立实施。
-- `ancient-text-to-drama` 暂保留为迁移源，不是两个新总控的运行时公共服务；完成后续依赖迁移与零引用验收后最后退役。
+- `screenplay-engine` 是唯一编剧入口。按委托直接进入来源开发、外稿审读、人物、全剧、分集、主笔、独立审稿或选版交付。可单独安装完整目录，按需运行 `scripts/screenplay.py`。已有研究与旧稿只按用户指定版本和范围只读使用，不补建旧项目、不自动搬迁。区分草稿、定稿和交付，核对权限、实际正文与选版决定。
+- `storyboard-director` 独立执行制作 P0-B 初始化、工作线管理及 P10—P14 路由，使用自己的 `scripts/production.py`、配置、状态、任务及资源注册表。P11 可调用专业技能，`ai-production-prompt-development` 负责 P14 阶段验收。
+- 两端可分别启动，禁止互调脚本、互读配置、状态或验收记录。仅以用户指定的有效剧本协作，制作也可直接受理用户提供的外部剧本文件。不自动启动另一端。
+- 根 scripts 仅供开发，技能 references 保持平级。历史架构记录不作为运行入口。切换异常时整体回退代码版本，保留作品与签收依据。见[编剧替换设计](docs/implementation/screenplay-engine-replacement-design.md)。
 
 ## 冲突与用户决定
 - 用户明确决定优先；发现与已确认规则冲突时，先定位冲突来源并修正，不新增重复规则掩盖问题。

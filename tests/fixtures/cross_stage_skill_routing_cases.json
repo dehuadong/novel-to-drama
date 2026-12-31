@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "description": "Natural-language routing and task-state contract fixtures. They validate the two independent P0 entries and phase-specific routes, preconditions, preservation, downstream impact and anchors; CI does not by itself prove model semantic understanding.",
+  "description": "Independent screenplay requests and production routes. Static cases and method assembly do not prove model interpretation.",
   "cases": [
     {
       "id": "RT-01",
@@ -738,370 +738,302 @@
     },
     {
       "id": "RT-15",
-      "scenario": "新会话明确启动P1—P9剧本开发项目",
+      "scenario": "仅有创意也可开始",
       "current_phase": null,
-      "intent": "project_initialization",
-      "user_request": "我要开始一个新的古代小说剧本开发项目，先帮我确定项目目录、原著输入和启用路线。",
+      "intent": "direct_request",
+      "user_request": "只有一个创意：暴雨中，失业司机接到一单来自未来的订单。请提一个故事方向。",
       "routes": [
         {
-          "skill": "drama-director",
-          "entry": "N2D-ENTRY-P0A",
-          "tasks": [
-            "N2D-P0A-T01",
-            "N2D-P0A-T02",
-            "N2D-P0A-T03",
-            "N2D-P0A-T04",
-            "N2D-P0A-T05"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-SOURCE",
+          "method": "source"
         }
       ],
       "required_preconditions": [
-        "确认用户选择的作品/剧本输入与项目身份",
-        "确认启用部分、目标、授权及必要规格"
+        "司机可以拒单，接单有何代价"
       ],
       "preserve": [
-        "如为接手项目，保留已有有效文件和成果"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "核对初始化配置与后续入口是否一致"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得擅自固定项目目录名",
-        "不得强制启用用户未选择的部分",
-        "不得把项目初始化等同于开始全部阶段创作"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "按P0完成初始化和配置交付",
-        "目录与文件名由项目实际情况确定"
+        "仅有创意也可开始"
       ]
     },
     {
       "id": "RT-16",
-      "scenario": "用户要求修正原著正文中的实质情节缺漏",
-      "current_phase": "P7",
+      "scenario": "区分异文和推断，不改原件",
+      "current_phase": null,
       "intent": "upstream_source_revision",
       "user_request": "我发现原著正文漏了一段关键情节，请回到原著正文核实并修正，不要直接改下游剧本来绕过。",
       "routes": [
         {
-          "skill": "original-work-research",
-          "entry": "N2D-ENTRY-P1",
-          "tasks": [
-            "N2D-P1-T03",
-            "N2D-P1-T04",
-            "N2D-P1-T05",
-            "N2D-P1-T06"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-SOURCE",
+          "method": "source"
         }
       ],
       "required_preconditions": [
-        "读取当前正文定本及已完成核验和用户裁定",
-        "定位具体缺漏及其对人物行动/因果的影响"
+        "缺段的两份原文和行号"
       ],
       "preserve": [
-        "保留已完成且不受影响的正文核验结论",
-        "保留用户已作出的文本裁定"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "确认修订是否影响P2研究、P3故事边界及已引用的剧本事实"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得因单处问题重做全书正文核验",
-        "不得用下游剧本改写替代原著事实修订"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "只处理实质内容缺漏",
-        "必要时更新受影响的下游事实引用"
+        "区分异文和推断，不改原件"
       ]
     },
     {
       "id": "RT-17",
-      "scenario": "用户要求补充原著人物关系研究",
-      "current_phase": "P8",
+      "scenario": "分清明示与推断",
+      "current_phase": null,
       "intent": "local_revision",
       "user_request": "补一下这几个人物在原著中的关系和前后变化，剧本先不要动。",
       "routes": [
         {
-          "skill": "original-work-research",
-          "entry": "N2D-ENTRY-P2",
-          "tasks": [
-            "N2D-P2-T02"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-SOURCE",
+          "method": "source"
         }
       ],
       "required_preconditions": [
-        "读取已验收的P1正文定本",
-        "定位相关人物和原著章节"
+        "关系改变前后的原句"
       ],
       "preserve": [
-        "保留其他人物档案及既有用户确认结论"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "检查P3/P4故事档案和剧本是否引用本次关系事实"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得把原著人物研究直接改写成剧本新增设定",
-        "不得擅自修改P8/P9剧本"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "修订原著人物关系事实源",
-        "不重做无关世界观或全书研究"
+        "分清明示与推断"
       ]
     },
     {
       "id": "RT-18",
-      "scenario": "用户要求重新划定一个候选故事单元边界",
-      "current_phase": "P4",
+      "scenario": "以选择和后果划界",
+      "current_phase": null,
       "intent": "upstream_source_revision",
       "user_request": "这个故事单元的起止回目划分不合理，重新对照原文判断故事边界。",
       "routes": [
         {
-          "skill": "story-mining",
-          "entry": "N2D-ENTRY-P3",
-          "tasks": [
-            "N2D-P3-T02",
-            "N2D-P3-T03",
-            "N2D-P3-T04"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-SOURCE",
+          "method": "source"
         }
       ],
       "required_preconditions": [
-        "读取已验收P1正文与现有P3故事索引",
-        "确认用户指出的候选故事及当前边界"
+        "相邻回目和未兑现的承诺"
       ],
       "preserve": [
-        "保留其他已确认故事单元和关联关系"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "识别依赖该故事边界的P4档案和P5改编开发文档"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得在P4档案中私自改写P3故事边界",
-        "不得无差别重建全书故事索引"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "回到P3核定边界",
-        "边界变更后标记并复核受影响P4档案"
+        "以选择和后果划界"
       ]
     },
     {
       "id": "RT-19",
-      "scenario": "用户要求补全已确认故事档案中的事件链",
-      "current_phase": "P5",
+      "scenario": "补因果并标出缺证",
+      "current_phase": null,
       "intent": "local_revision",
       "user_request": "这份故事档案里有几段关键事件因果没有写完整，按原文补齐事件链。",
       "routes": [
         {
-          "skill": "story-mining",
-          "entry": "N2D-ENTRY-P4",
-          "tasks": [
-            "N2D-P4-T02",
-            "N2D-P4-T03",
-            "N2D-P4-T05"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-STORY",
+          "method": "story"
         }
       ],
       "required_preconditions": [
-        "确认P3故事边界已验收或用户明确授权按现边界建档",
-        "读取对应原文和现有故事档案"
+        "事件前后原文"
       ],
       "preserve": [
-        "保留其他故事档案与用户已确认的边界"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "检查P5改编开发是否依赖本次补充的事件因果"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得擅自改动P3已确认边界",
-        "不得把摘要或梗概当作完整事件链"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "按原文补齐本故事档案",
-        "只复核依赖本档案的改编成果"
+        "补因果并标出缺证"
       ]
     },
     {
       "id": "RT-20",
-      "scenario": "用户要求重新评估作品的改编边界",
-      "current_phase": "P7",
+      "scenario": "区分可改和保留事实",
+      "current_phase": null,
       "intent": "upstream_source_revision",
       "user_request": "我想重新确认哪些情节可以改编、哪些必须保留，先调整改编策略，不要直接重写剧本。",
       "routes": [
         {
-          "skill": "drama-adaptation-development",
-          "entry": "N2D-ENTRY-P5",
-          "tasks": [
-            "N2D-P5-T02",
-            "N2D-P5-T07"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-STORY",
+          "method": "story"
         }
       ],
       "required_preconditions": [
-        "读取已确认的原著事实与P4故事档案",
-        "读取现有改编决定和用户授权范围"
+        "改编约束与原文"
       ],
       "preserve": [
-        "保留不受本次策略调整影响的改编结论",
-        "保留原著事实源，不以改编策略覆盖原著"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "检查P7大纲、P8结构及P9剧本中受策略变化影响的部分"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得将改编判断写回原著事实",
-        "不得未经授权直接重写剧本"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "先更新P5改编边界与决策",
-        "再确定哪些下游产物需要调整"
+        "区分可改和保留事实"
       ]
     },
     {
       "id": "RT-21",
-      "scenario": "用户确认开发方向并要求形成交接",
-      "current_phase": "P6",
+      "scenario": "只开发选定方案",
+      "current_phase": null,
       "intent": "user_decision_and_handoff",
       "user_request": "方向就按这个方案定下来，请记录我的选择，并准备进入剧本大纲开发。",
       "routes": [
         {
-          "skill": "drama-director",
-          "entry": "N2D-ENTRY-P6",
-          "tasks": [
-            "N2D-P6-T03",
-            "N2D-P6-T04"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-STORY",
+          "method": "story"
         }
       ],
       "required_preconditions": [
-        "读取已完成的P1—P5适用成果与待决事项",
-        "确认用户本轮明确选择的开发方向"
+        "用户选定的方向"
       ],
       "preserve": [
-        "保留其他被暂缓或否决的方案及其决策状态"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "核对交接范围、用户授权和P7所需输入"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得把用户未确认的备选方案写成正式决定",
-        "不得在P6自动代替P7创作大纲"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "记录用户决定与范围",
-        "仅在授权明确后形成P7交接"
+        "只开发选定方案"
       ]
     },
     {
       "id": "RT-22",
-      "scenario": "用户要求调整主角人物弧线",
-      "current_phase": "P9",
+      "scenario": "核对选择与变化",
+      "current_phase": null,
       "intent": "local_revision",
       "user_request": "主角的人物弧线前后不连贯，重新梳理他的欲望、选择和变化，但先不改具体分场。",
       "routes": [
         {
-          "skill": "ai-screenplay-development",
-          "entry": "N2D-ENTRY-P7",
-          "tasks": [
-            "N2D-P7-T03",
-            "N2D-P7-T04"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-CHARACTER",
+          "method": "character"
         }
       ],
       "required_preconditions": [
-        "读取已确认的P5改编边界和P7大纲/人物档案",
-        "确认用户要求调整的人物及具体问题"
+        "人物关键决定及代价"
       ],
       "preserve": [
-        "保留未受影响人物弧线与用户已确认剧情选择"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "检查P8场景结构与P9剧本中依赖该人物弧线的场次"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得跳过P7直接用对白润色掩盖人物动机问题",
-        "不得无差别重做全部人物档案"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "先修正P7人物弧线和因果",
-        "不提前重做P8/P9"
+        "核对选择与变化"
       ]
     },
     {
       "id": "RT-23",
-      "scenario": "用户要求调整部分分集/分场结构",
-      "current_phase": "P9",
+      "scenario": "只调整第三至五集",
+      "current_phase": null,
       "intent": "local_revision",
       "user_request": "第3到第5集的场景结构和节奏不合理，重新安排冲突和转折，其他集先保留。",
       "routes": [
         {
-          "skill": "ai-screenplay-development",
-          "entry": "N2D-ENTRY-P8",
-          "tasks": [
-            "N2D-P8-T02",
-            "N2D-P8-T03"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-PLAN",
+          "method": "plan"
         }
       ],
       "required_preconditions": [
-        "读取已确认P7大纲和当前P8结构版本",
-        "明确需要调整的集/场范围"
+        "第二集出口及第六集入口"
       ],
       "preserve": [
-        "保留未受影响集/场的已验收结构"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "检查P9剧本对应场次及跨集连续性"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得把P8结构修改直接当作P9完整剧本已完成",
-        "不得重做未受影响集/场"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "仅修订指定范围的场景结构",
-        "将必要的P9影响列入复核"
+        "只调整第三至五集"
       ]
     },
     {
       "id": "RT-24",
-      "scenario": "用户要求润色具体场景对白",
-      "current_phase": "P12",
+      "scenario": "保护事实和锁定词",
+      "current_phase": null,
       "intent": "local_revision",
       "user_request": "这场戏的对白太平了，帮我加强人物交锋和潜台词，剧情事实不要擅自改变。",
       "routes": [
         {
-          "skill": "ai-screenplay-development",
-          "entry": "N2D-ENTRY-P9",
-          "tasks": [
-            "N2D-P9-T04"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-EXTERNAL",
+          "method": "dialogue"
         }
       ],
       "required_preconditions": [
-        "读取对应剧本正文、人物声音和场景上下文",
-        "确认本轮只涉及对白/场景表达还是包含实质剧情变更"
+        "原稿与改词权限"
       ],
       "preserve": [
-        "保留已确认的剧情事实、人物关系和未涉及场次"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "检查修订后的行动反应、上下场连续性和P11/P12实际引用"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得只替换词语而不做场景戏剧加工",
-        "不得未经授权改变人物动机或剧情事实"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "调用N2D-P9-T04完整润色方法",
-        "剧情实质变化另按N2D-P9-T03处理"
+        "保护事实和锁定词"
       ]
     },
     {
@@ -1170,318 +1102,242 @@
     },
     {
       "id": "RT-26",
-      "scenario": "用户要求按已确认场景结构完成指定范围初稿",
-      "current_phase": "P9",
-      "intent": "full_phase_rerun",
+      "scenario": "只交初稿",
+      "current_phase": null,
+      "intent": "direct_request",
       "user_request": "按照已经确认的分集大纲和场景结构，把第1至3集写成完整剧本初稿，先不要做审稿。",
       "routes": [
         {
-          "skill": "ai-screenplay-development",
-          "entry": "N2D-ENTRY-P9",
-          "tasks": [
-            "N2D-P9-T01"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-WRITE",
+          "method": "write"
         }
       ],
       "required_preconditions": [
-        "读取对应工作线、指定范围的当前剧本及版本状态",
-        "读取已确认的P7人物/故事基线与P8场景结构",
-        "确认本轮请求的任务类型、修改范围和授权"
+        "已选分集大纲与相邻承诺"
       ],
       "preserve": [
-        "保留未受影响的已验收场次与用户确认决定",
-        "保留原任务范围，不自动升级为全剧重做"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "检查本轮修订实际影响的P9后续任务及已登记下游引用",
-        "只复核受影响场次和产物，不机械重跑整阶段"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得把初稿标记为READY_FOR_HANDOFF",
-        "不得擅自改变P7/P8已确认的故事与场景边界"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "调用P9-T01完成指定范围初稿",
-        "将稿件标记为DRAFT并登记实际覆盖范围",
-        "不自动进入T02—T08，等待后续指令"
+        "只交初稿"
       ]
     },
     {
       "id": "RT-27",
-      "scenario": "用户要求只诊断初稿、不改写",
-      "current_phase": "P9",
+      "scenario": "只诊断，列场句证据",
+      "current_phase": null,
       "intent": "cross_stage_diagnosis",
       "user_request": "先完整检查这三集剧本的问题，重点看人物动机、因果和场景戏剧性，只给我诊断清单，不要直接改正文。",
       "routes": [
         {
-          "skill": "ai-screenplay-development",
-          "entry": "N2D-ENTRY-P9",
-          "tasks": [
-            "N2D-P9-T02"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-EXTERNAL",
+          "method": "external"
         }
       ],
       "required_preconditions": [
-        "读取对应工作线、指定范围的当前剧本及版本状态",
-        "读取已确认的P7人物/故事基线与P8场景结构",
-        "确认本轮请求的任务类型、修改范围和授权"
+        "三集外稿原件"
       ],
       "preserve": [
-        "保留未受影响的已验收场次与用户确认决定",
-        "保留原任务范围，不自动升级为全剧重做"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "检查本轮修订实际影响的P9后续任务及已登记下游引用",
-        "只复核受影响场次和产物，不机械重跑整阶段"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得把T02解释为T06五岗位独立审稿",
-        "不得未经授权直接改写剧本或关闭诊断问题"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "调用P9-T02形成有定位、有文本证据、有优先级及权限标记的诊断清单",
-        "明确诊断覆盖范围和未覆盖部分",
-        "只交付诊断，不修改剧本正文"
+        "只诊断，列场句证据"
       ]
     },
     {
       "id": "RT-28",
-      "scenario": "用户要求修正剧本实质剧情因果",
-      "current_phase": "P9",
+      "scenario": "核对知情先后",
+      "current_phase": null,
       "intent": "local_revision",
       "user_request": "第二集女主已经知道密信内容，但后面行动又像完全不知情。请修正这个因果和相关场景行动，其他集先保留。",
       "routes": [
         {
-          "skill": "ai-screenplay-development",
-          "entry": "N2D-ENTRY-P9",
-          "tasks": [
-            "N2D-P9-T03"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-WRITE",
+          "method": "write"
         }
       ],
       "required_preconditions": [
-        "读取对应工作线、指定范围的当前剧本及版本状态",
-        "读取已确认的P7人物/故事基线与P8场景结构",
-        "确认本轮请求的任务类型、修改范围和授权"
+        "第二集原文和可改范围"
       ],
       "preserve": [
-        "保留未受影响的已验收场次与用户确认决定",
-        "保留原任务范围，不自动升级为全剧重做"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "检查本轮修订实际影响的P9后续任务及已登记下游引用",
-        "只复核受影响场次和产物，不机械重跑整阶段"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得把实质因果修订降格为T04换对白",
-        "不得重写未指定集数或未经授权改动P7/P8基线"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "调用P9-T03处理人物知识状态与事件因果的实质修订",
-        "同步本次修改影响的场次和必要连续性信息",
-        "保留其他未受影响集数"
+        "核对知情先后"
       ]
     },
     {
       "id": "RT-29",
-      "scenario": "用户要求检查人物、道具与时空连续性",
-      "current_phase": "P9",
+      "scenario": "只列矛盾与持有变化",
+      "current_phase": null,
       "intent": "cross_stage_diagnosis",
       "user_request": "检查这几集人物何时知道线索、信件由谁持有、伤势和出入场有没有前后矛盾，先列问题及证据。",
       "routes": [
         {
-          "skill": "ai-screenplay-development",
-          "entry": "N2D-ENTRY-P9",
-          "tasks": [
-            "N2D-P9-T05"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-WRITE",
+          "method": "write"
         }
       ],
       "required_preconditions": [
-        "读取对应工作线、指定范围的当前剧本及版本状态",
-        "读取已确认的P7人物/故事基线与P8场景结构",
-        "确认本轮请求的任务类型、修改范围和授权"
+        "相关集原文"
       ],
       "preserve": [
-        "保留未受影响的已验收场次与用户确认决定",
-        "保留原任务范围，不自动升级为全剧重做"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "检查本轮修订实际影响的P9后续任务及已登记下游引用",
-        "只复核受影响场次和产物，不机械重跑整阶段"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得把连续性问题一概当成文字润色",
-        "不得自动扩大为全剧审查"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "调用P9-T05连续性与制作适配审读",
-        "逐项记录集/场定位、前后状态、证据及影响",
-        "只审读用户指定范围"
+        "只列矛盾与持有变化"
       ]
     },
     {
       "id": "RT-30",
-      "scenario": "用户要求对修订版本进行五岗位独立审稿",
-      "current_phase": "P9",
+      "scenario": "缺独立条件降级",
+      "current_phase": null,
       "intent": "cross_stage_diagnosis",
       "user_request": "这批剧本已经按诊断意见修过了。请冻结当前版本，按五个专业岗位分别独立审稿，再汇总裁决。",
       "routes": [
         {
-          "skill": "ai-screenplay-development",
-          "entry": "N2D-ENTRY-P9",
-          "tasks": [
-            "N2D-P9-T06"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-REVIEW",
+          "method": "review"
         }
       ],
       "required_preconditions": [
-        "读取对应工作线、指定范围的当前剧本及版本状态",
-        "读取已确认的P7人物/故事基线与P8场景结构",
-        "确认本轮请求的任务类型、修改范围和授权"
+        "冻结稿及独立条件"
       ],
       "preserve": [
-        "保留未受影响的已验收场次与用户确认决定",
-        "保留原任务范围，不自动升级为全剧重做"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "检查本轮修订实际影响的P9后续任务及已登记下游引用",
-        "只复核受影响场次和产物，不机械重跑整阶段"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得用T02单人诊断或同一上下文自评替代五岗位",
-        "不得虚构独立Agent或声称模拟审稿已满足独立审稿门槛"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "调用P9-T06，对同一冻结版本开展五岗位独立首审",
-        "记录实际独立执行方式、岗位意见、版本和覆盖范围",
-        "如无法真实隔离执行，明确降级为模拟审稿"
+        "缺独立条件降级"
       ]
     },
     {
       "id": "RT-31",
-      "scenario": "用户要求处理审稿意见并复审",
-      "current_phase": "P9",
+      "scenario": "逐项处理后复审",
+      "current_phase": null,
       "intent": "local_revision",
       "user_request": "请逐条处理这轮五岗位审稿意见，说明采纳与不采纳理由；修订后安排对应岗位复审，确认问题是否真正关闭。",
       "routes": [
         {
-          "skill": "ai-screenplay-development",
-          "entry": "N2D-ENTRY-P9",
-          "tasks": [
-            "N2D-P9-T07"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-REVIEW",
+          "method": "revision"
         }
       ],
       "required_preconditions": [
-        "读取对应工作线、指定范围的当前剧本及版本状态",
-        "读取已确认的P7人物/故事基线与P8场景结构",
-        "确认本轮请求的任务类型、修改范围和授权"
+        "原稿、审稿意见与一次返修授权"
       ],
       "preserve": [
-        "保留未受影响的已验收场次与用户确认决定",
-        "保留原任务范围，不自动升级为全剧重做"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "检查本轮修订实际影响的P9后续任务及已登记下游引用",
-        "只复核受影响场次和产物，不机械重跑整阶段"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得只由编剧自行宣布审稿通过",
-        "不得用润色掩盖结构或因果问题"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "调用P9-T07逐条处置审稿意见并记录理由",
-        "实质问题进入T03、表达问题进入T04",
-        "由原岗位或合格独立复审者核查关闭及回归影响"
+        "逐项处理后复审"
       ]
     },
     {
       "id": "RT-32",
-      "scenario": "用户要求全剧定稿并交付下游",
-      "current_phase": "P9",
-      "intent": "full_phase_rerun",
-      "user_request": "全剧修订和审稿都完成了。请做全剧定稿验收，形成唯一完整剧本、定稿验收摘要和下游交接说明，准备交给P10。",
+      "scenario": "不自动汇编或启动制作",
+      "current_phase": null,
+      "intent": "direct_request",
+      "user_request": "请按我确认的各集版本核验全剧定稿，分集交付，不要生成合集。",
       "routes": [
         {
-          "skill": "ai-screenplay-development",
-          "entry": "N2D-ENTRY-P9",
-          "tasks": [
-            "N2D-P9-T08"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-PUBLISH",
+          "method": "publish"
         }
       ],
       "required_preconditions": [
-        "读取对应工作线、指定范围的当前剧本及版本状态",
-        "读取已确认的P7人物/故事基线与P8场景结构",
-        "确认本轮请求的任务类型、修改范围和授权"
+        "逐集版本与决定"
       ],
       "preserve": [
-        "保留未受影响的已验收场次与用户确认决定",
-        "保留原任务范围，不自动升级为全剧重做"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "检查本轮修订实际影响的P9后续任务及已登记下游引用",
-        "只复核受影响场次和产物，不机械重跑整阶段"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得将分批稿或审稿报告放入定稿目录作为正文",
-        "不得只生成摘要而缺失完整剧本",
-        "不得在未满足T06/T07/T08门槛时标记READY_FOR_HANDOFF"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "调用P9-T08执行全剧定稿验收，不以局部审查代替全剧验收",
-        "通过门槛后在每个作品目录下形成底稿/与定稿/两层归档",
-        "定稿目录包含完整剧本、验收摘要、下游交接说明",
-        "登记唯一READY_FOR_HANDOFF剧本，并在production已启用时更新script_ref"
+        "不自动汇编或启动制作"
       ]
     },
     {
       "id": "RT-33",
-      "scenario": "下游分镜发现剧本因果错误，修正后返回原分镜任务",
+      "scenario": "不自动回到制作或修改剧本",
       "current_phase": "P11",
       "intent": "cross_stage_diagnosis",
-      "user_request": "我在P11分镜第2集第7场发现，剧本前后人物持有的证物不一致。请先回P9修正剧本源头，再回到原来的P11第2集第7场继续分镜，不要重做其他场次。",
+      "user_request": "分镜中发现第二集第七场持物冲突，请单独核对指定剧本源头并说明影响，保留分镜现场。",
       "routes": [
         {
-          "skill": "ai-screenplay-development",
-          "entry": "N2D-ENTRY-P9",
-          "tasks": [
-            "N2D-P9-T03"
-          ],
-          "modules": []
+          "skill": "screenplay-engine",
+          "entry": "N2D-ENTRY-SCREENPLAY-EXTERNAL",
+          "method": "external"
         }
       ],
       "required_preconditions": [
-        "读取原P11任务ID、目标文件、集/场范围、当前镜头位置及已完成边界",
-        "读取当前正式P9剧本及人物/道具状态事实",
-        "确认问题属于剧本事实源，而非分镜表达错误"
+        "用户指定的第二集原稿和冲突位置"
       ],
       "preserve": [
-        "保留未受影响的P11镜头及用户确认的分镜决定",
-        "保留原P11任务ID和恢复位置"
+        "原始材料与授权范围外的内容"
       ],
       "downstream_review": [
-        "修正P9后检查受影响的P11分镜引用及后续P12生成段引用",
-        "回到原P11任务的第2集第7场继续"
+        "仅复核实际引用变化部分的成果"
       ],
       "forbidden_actions": [
-        "不得在P11直接改写剧本事实来绕过P9",
-        "不得丢失原P11任务ID、场次范围和已完成边界",
-        "不得因P9修订而重做全部P11分镜"
+        "擅改原件",
+        "自动启动制作"
       ],
       "checks": [
-        "从P11问题定位回P9-T03修正剧本事实源",
-        "更新P9定稿版本及artifact-manifest登记（若已是正式交付）",
-        "核对P11原任务引用的剧本版本与受影响场次",
-        "返回原P11第2集第7场任务继续，不重做其他场次"
+        "不自动回到制作或修改剧本"
       ]
     },
     {
@@ -1505,7 +1361,7 @@
       ],
       "checks": [
         "只使用用户明确指定的剧本路径、版本和适用范围",
-        "独立创建制作配置与状态，不读取drama-director配置或P9状态",
+        "独立创建制作配置与状态，不读取screenplay-engine配置或P9状态",
         "未经授权不修改只读剧本输入"
       ],
       "user_request": "我已经有一份完整剧本，想独立启动AI影视制作项目，先确认剧本路径、版本、制作范围和项目目录。",
@@ -1523,7 +1379,7 @@
         "不建立P9到P10自动交接"
       ],
       "forbidden_actions": [
-        "不得调用drama-director作为前置总控",
+        "不得调用screenplay-engine作为前置总控",
         "不得扫描目录猜测替代剧本",
         "不得修改只读剧本输入"
       ]

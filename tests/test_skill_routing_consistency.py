@@ -5,27 +5,16 @@ from pathlib import Path
 from anchor_utils import anchor_count, has_anchor, location_count, mapped_headings, section_by_anchor
 
 ROOT = Path(__file__).resolve().parents[1]
-SCREENPLAY_CONTROLLER = ROOT / ".agents/skills/drama-director/SKILL.md"
+SCREENPLAY_CONTROLLER = ROOT / ".agents/skills/screenplay-engine/SKILL.md"
 PRODUCTION_CONTROLLER = ROOT / ".agents/skills/storyboard-director/SKILL.md"
-SCREENPLAY_WORKFLOW = ROOT / ".agents/skills/drama-director/references/screenplay-workflow-anchors.md"
 WORKFLOW = ROOT / ".agents/skills/storyboard-director/references/production-workflow-anchors.md"
 VALIDATION = ROOT / ".agents/skills/storyboard-director/references/production-phase-validation.md"
 SKILL_ROOT = ROOT / ".agents" / "skills"
 
 P0_ROUTES = {
-    "P0A": ("drama-director", "N2D-ENTRY-P0A"),
     "P0B": ("storyboard-director", "N2D-ENTRY-P0B"),
 }
 VERTICAL_ROUTES = {
-    1: ("original-work-research", "N2D-ENTRY-P1"),
-    2: ("original-work-research", "N2D-ENTRY-P2"),
-    3: ("story-mining", "N2D-ENTRY-P3"),
-    4: ("story-mining", "N2D-ENTRY-P4"),
-    5: ("drama-adaptation-development", "N2D-ENTRY-P5"),
-    6: ("drama-director", "N2D-ENTRY-P6"),
-    7: ("ai-screenplay-development", "N2D-ENTRY-P7"),
-    8: ("ai-screenplay-development", "N2D-ENTRY-P8"),
-    9: ("ai-screenplay-development", "N2D-ENTRY-P9"),
     10: ("visual-asset-prompt-design", "N2D-ENTRY-P10"),
     11: ("storyboard-development", "N2D-ENTRY-P11"),
     12: ("shot-prompt-design", "N2D-ENTRY-P12"),
@@ -57,15 +46,13 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
     def setUpClass(cls):
         cls.screenplay_controller = SCREENPLAY_CONTROLLER.read_text(encoding="utf-8")
         cls.production_controller = PRODUCTION_CONTROLLER.read_text(encoding="utf-8")
-        cls.screenplay_workflow = SCREENPLAY_WORKFLOW.read_text(encoding="utf-8")
         cls.workflow = WORKFLOW.read_text(encoding="utf-8")
         cls.validation = VALIDATION.read_text(encoding="utf-8")
         cls.agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
 
     def _phase_rows(self):
         rows = []
-        combined = self.screenplay_workflow + "\n" + self.workflow
-        for line in combined.splitlines():
+        for line in self.workflow.splitlines():
             match = re.match(
                 r"^\| (P(\d+)) \| ([a-z0-9-]+) \| (N2D-ENTRY-P\d+) \| "
                 r"(N2D-P\d+-T\d+)—(?:N2D-P\d+-)?T(\d+) \|",
@@ -79,11 +66,11 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
 
     def test_workflow_and_controller_match_independent_routes(self):
         rows = self._phase_rows()
-        self.assertEqual([int(row[0]) for row in rows], list(range(1, 15)))
-        self.assertEqual(len({row[0] for row in rows}), 14)
+        self.assertEqual([int(row[0]) for row in rows], list(range(10, 15)))
+        self.assertEqual(len({row[0] for row in rows}), 5)
         self.assertEqual({int(p): (s, e) for p, s, e, _, _ in rows}, VERTICAL_ROUTES)
         for phase_key, (slug, entry) in P0_ROUTES.items():
-            controller = SCREENPLAY_CONTROLLER if phase_key == "P0A" else PRODUCTION_CONTROLLER
+            controller = PRODUCTION_CONTROLLER
             content = controller.read_text(encoding="utf-8")
             self.assertEqual(anchor_count(content, f"N2D-ENTRY-{phase_key}"), 1)
             for number in range(1, 6):
@@ -113,12 +100,12 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                     )
 
     def test_controller_workflow_and_validation_have_one_way_responsibilities(self):
-        self.assertIn("P1—P9", self.screenplay_workflow)
+        self.assertNotIn("screenplay-engine", self.workflow)
         self.assertIn("P10—P14", self.workflow)
         self.assertIn("production-workflow-anchors.md", self.production_controller)
         self.assertIn("P10—P14", self.validation)
         self.assertIn("机械检查通过不等于内容审查通过或用户验收", self.validation)
-        self.assertIn("技能名称用于调用", self.screenplay_controller)
+        self.assertIn("name: screenplay-engine", self.screenplay_controller)
         self.assertIn("锚点只定位，不替代技能调用", self.production_controller)
         self.assertIn("先修专业来源", (SKILL_ROOT / "ai-production-prompt-development/SKILL.md").read_text(encoding="utf-8"))
         self.assertNotIn("P10—P14由 ai-production-prompt-development 统筹", self.screenplay_controller + self.production_controller)

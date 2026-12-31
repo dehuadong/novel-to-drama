@@ -5,7 +5,7 @@ from anchor_utils import heading_anchors, mapped_headings
 
 ROOT = Path(__file__).resolve().parents[1]
 BARE_MODULE = re.compile(r"(?<![A-Za-z0-9_-])M[0-9]{2}(?![A-Za-z0-9_-])")
-VERTICAL_TASK_ID = re.compile(r"^N2D-P(?:0[A-B]|[0-9]|1[0-4])-T[0-9]{2}$")
+VERTICAL_TASK_ID = re.compile(r"^N2D-P(?:0B|1[0-4])-T[0-9]{2}$")
 P11_HORIZONTAL_PACKS = ("ACT", "CAM", "BLOCK", "EDIT", "FIGHT", "VFX", "DIR")
 P11_HORIZONTAL_TASK_ID = re.compile(
     r"^N2D-P11-(?:ACT|CAM|BLOCK|EDIT|FIGHT|VFX|DIR)-T[0-9]{2}$"
@@ -48,20 +48,21 @@ class ModuleReferencePolicyTests(unittest.TestCase):
         self.assertEqual(violations, [], "Module references must use full phase-qualified anchors:\\n" + "\\n".join(violations))
 
     def test_workflow_anchor_task_ranges_are_fully_qualified(self):
-        screenplay = (ROOT / ".agents/skills/drama-director/references/screenplay-workflow-anchors.md").read_text(encoding="utf-8")
+        screenplay = (ROOT / ".agents/skills/screenplay-engine/SKILL.md").read_text(encoding="utf-8")
         production = (ROOT / ".agents/skills/storyboard-director/references/production-workflow-anchors.md").read_text(encoding="utf-8")
         p11_row = next(line for line in production.splitlines() if line.startswith("| P11 |"))
-        self.assertIn("N2D-P9-T01—T08", screenplay)
+        self.assertNotRegex(screenplay, r"N2D-P(?:0A|[1-9])-T")
         self.assertIn("N2D-P11-T01—N2D-P11-T05", p11_row)
         self.assertEqual(re.findall(r"N2D-P11-T[0-9]{2}—T[0-9]{2}", p11_row), [])
 
 
     def test_task_id_formats_distinguish_vertical_and_p11_horizontal_tasks(self):
-        valid_vertical = ("N2D-P0-T01", "N2D-P11-T05", "N2D-P14-T99")
+        valid_vertical = ("N2D-P0B-T01", "N2D-P11-T05", "N2D-P14-T99")
         valid_horizontal = tuple(
             f"N2D-P11-{pack}-T01" for pack in P11_HORIZONTAL_PACKS
         )
         invalid = (
+            "N2D-P0A-T01", "N2D-P9-T01",
             "N2D-P11-ACT-T1",
             "N2D-P10-ACT-T01",
             "N2D-ACT-T01",
@@ -100,7 +101,7 @@ class ModuleReferencePolicyTests(unittest.TestCase):
                 self.assertEqual(task["phase"], "P11", task_id)
             else:
                 phase = task_id.split("-")[1]
-                if phase in {"P0A", "P0B"}:
+                if phase == "P0B":
                     phase = f"P0-{phase[-1]}"
                 self.assertEqual(phase, task["phase"], task_id)
             for dependency in task.get("dependencies", []):

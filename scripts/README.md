@@ -42,6 +42,6 @@ python scripts/scan_suspect_glyphs.py --help
 3. `python scripts/validate_skills.py --repo . --report-dir "$RUNNER_TEMP/n2d-skill-report"`
 4. `python "<SKILLS_DIR>/visual-asset-prompt-design/scripts/style_library.py" validate`
 
-引用检查失败时输出源文件、行号和规则代码。CI 仅验证技能包与开发工具，不验证 P0—P14 作品内容或真实对话执行。
+引用检查失败时输出源文件、行号和规则代码。CI 仅验证技能包与开发工具，不验证 作品内容或真实对话执行。
 
-作品创作不接入 CI。独立制作、剧本开发命令分别见 [storyboard-director](../.agents/skills/storyboard-director/references/production-cli.md) 与 [drama-director](../.agents/skills/drama-director/references/screenplay-cli.md)。
+作品创作不接入 CI。独立制作、剧本开发命令分别见 [storyboard-director](../.agents/skills/storyboard-director/references/production-cli.md) 与 [screenplay-engine](../.agents/skills/screenplay-engine/SKILL.md)。
