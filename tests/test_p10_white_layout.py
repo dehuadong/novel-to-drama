@@ -34,6 +34,29 @@ def inputs(name, mode):
 
 
 class WhiteLayoutTests(unittest.TestCase):
+    def test_same_block_retains_entry_facts_without_rebuilding_geometry(self):
+        data = inputs("WHITE-BLOCK", "derivative")
+        data["references"][0]["template_id"] = "WHITE-BLOCK"
+        facts = dict(changes="先清空几面原灯位。", people_count="一人",
+                     blocking="蓝色人偶站在几东，身向北，头朝西看灯。",
+                     prop_positions="唯一一盏灯在蓝色人偶右手。")
+        data["values"] = facts
+        result = compile_prompt("image", data)
+        self.assertEqual(result["prompt"], "\n".join(facts.values()))
+        self.assertEqual(result["output_basis"], "delta")
+        for key in facts:
+            with self.subTest(key=key), self.assertRaises(ConfigError) as error:
+                compile_prompt("image", dict(data, values={k: v for k, v in facts.items() if k != key}))
+            self.assertEqual(error.exception.diagnostic["field"], "values." + key)
+        data["references"][0]["template_id"] = "WHITE-EMPTY"
+        with self.assertRaises(ConfigError):
+            compile_prompt("image", data)
+        facts.update(composition="从西南上方观察", cutaway="东墙保留门洞，近墙剖低")
+        converted = compile_prompt("image", data)
+        self.assertIn("平行投影", converted["prompt"])
+        self.assertEqual(converted["output_basis"], "conversion")
+        self.assertNotIn("不继承", converted["prompt"])
+
     def test_handoff_keeps_geometry_and_renders_only_the_selected_entry(self):
         for mode in ("base", "derivative"):
             data = inputs("WHITE-BLOCK", mode)

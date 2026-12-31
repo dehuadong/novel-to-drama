@@ -15,6 +15,59 @@ import sys as _sys
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
 import production  # Register explicit production specialist module paths.
 class TemplateTests(unittest.TestCase):
+    def test_change_or_conversion_follows_primary_not_list_order(self):
+        from production_compile import compile_prompt
+        from production_state import ConfigError
+        primary = dict(asset="paper", role="primary", status="planned", template_id="PROP-1", asset_id="notice")
+        other = dict(primary, role="edge", asset="detail", template_id="PROP-4")
+        text = "纸张向内折起，外侧只露纸背与旧折痕。"
+        payload = dict(schema_version=1, template_id="PROP-1", asset_id="notice", creation_mode="derivative",
+                       references=[other, primary], values={"changes": text})
+        result = compile_prompt("image", payload)
+        self.assertEqual(result["prompt"], text)
+        self.assertEqual(result["coverage"]["provided_slots"], 1)
+        for refs in ([primary, other], [other, primary]):
+            self.assertEqual(compile_prompt("image", dict(payload, references=refs))["prompt"], text)
+        for refs in ([other, dict(primary, role="edge")], [primary, dict(other, role="primary")],
+                     [dict(primary, asset_id="wrong"), other]):
+            with self.assertRaises(ConfigError) as error:
+                compile_prompt("image", dict(payload, references=refs))
+            self.assertEqual(error.exception.code, "DERIVATIVE_MASTER_REQUIRED")
+        for extra in (dict(composition=""), dict(marking=None), dict(changes="同上。"), dict(unknown="重画")):
+            with self.assertRaises(ConfigError) as error:
+                compile_prompt("image", dict(payload, values=dict(payload["values"], **extra)))
+            self.assertEqual(error.exception.code, "INVALID_DERIVATIVE_VALUES")
+        self.assertEqual(compile_prompt("image", payload), result)
+
+    def test_visual_exclusions_and_source_copy(self):
+        from production_compile import compile_prompt
+        from production_templates import compile_template, check_source_copy, check_image_body
+        from production_state import ConfigError
+        text = "门上保留实物编号十二，檐下无人物，画面无水印。"
+        data = dict(schema_version=1, asset_type="static_vfx", prompt=text)
+        self.assertEqual(compile_prompt("image", data)["prompt"], text)
+        for workflow in ("不继承参考图或风格卡中的其他背景颜色及剧情光效。", "按52号风格卡处理。", "参考职责：照明", "待绑定"):
+            with self.assertRaises(ConfigError):
+                compile_prompt("image", dict(data, prompt=text + workflow))
+        for template in ("CHAR-4", "SCENE-MASTER", "PROP-1"):
+            fields = compile_template(template)["slots"]
+            base = compile_template(template, {s["name"]: "旧痕稳定" for s in fields if s["required"]})["prompt"]
+            with self.assertRaises(ConfigError):
+                check_image_body(text + base, template, "derivative", delta=True)
+        with self.assertRaises(ConfigError):
+            check_source_copy(text + "纸面 露出\n一滴墨。", "纸面露出一滴墨。", {})
+        check_source_copy(text, "同一门上，编号十二，旁边另挂门牌。", {})
+
+    def test_partial_axis_and_light_only(self):
+        from production_compile import compile_prompt
+        from production_state import ConfigError
+        ref = dict(asset="yard", asset_id="yard", template_id="SCENE-5", role="primary", status="planned")
+        data = dict(schema_version=1, template_id="SCENE-5", asset_id="yard", references=[ref],
+                    creation_mode="derivative", values=dict(changes="转入夜色", physical_light="西窗点灯，投影向东。"))
+        self.assertEqual(compile_prompt("image", data)["prompt"], "转入夜色\n西窗点灯，投影向东。")
+        with self.assertRaises(ConfigError):
+            compile_prompt("image", dict(data, values=dict(data["values"], rear_view="从东门看")))
+
     def test_detail_variant_tracks_the_identity_source_separately(self):
         from production_compile import compile_prompt
         from production_state import ConfigError
@@ -92,6 +145,10 @@ class TemplateTests(unittest.TestCase):
                             read(name)
                         self.assertEqual(error.exception.code, "TEMPLATE_CONTRACT_DRIFT")
                 changed = source.replace("@fixed view ", "@fixed view 同源探针。")
+                if name == "SCENE-MASTER":
+                    self.assertIn("无人场景母版", source.split("@fixed view ")[1].splitlines()[0])
+                    self.assertNotIn("母版", derivative_constraints(name))
+                    changed = changed.replace("@derive target-view ", "@derive target-view 同源探针。")
                 values = {s["name"]: "测试" for s in compile_template(name)["slots"] if s["required"]}
                 with patch("production_templates.resource", return_value=dict(entry, content=changed)):
                     for prompt in (compile_template(name, values)["prompt"], derivative_constraints(name)):
@@ -118,8 +175,9 @@ class TemplateTests(unittest.TestCase):
         request = dict(common, creation_mode="derivative", values=values, references=[master])
         result = compile_prompt("image", request)
         self.assertEqual(result["master_dependency_status"], "DECLARED_ONLY")
+        self.assertRegex(base, r"中格：3至5名[^。]*不超过群体总人数")
+        self.assertNotIn("中格：", result["prompt"])
         for body in (base, result["prompt"]):
-            self.assertRegex(body, r"中格：3至5名[^。]*不超过群体总人数")
             self.assertNotIn("#FFFFFF", body)
         self.assertIn("右格共二十人", result["prompt"])
         self.assertNotRegex(result["prompt"], "青布短衣|十二人|改穿")
@@ -147,17 +205,18 @@ class TemplateTests(unittest.TestCase):
         for request in (base, variant):
             initial = compile_prompt("image", request)
             prompt = initial["prompt"]
-            self.assertRegex(prompt, r"(?s)左格：.*穿戴.*中格：3至5名.*完整体态.*右格：.*远景")
+            if request is base:
+                self.assertRegex(prompt, r"(?s)左格：.*穿戴.*中格：3至5名.*完整体态.*右格：.*远景")
             self.assertIn("十二人", prompt)
             self.assertNotRegex(prompt, r"纯白|#FFFFFF")
             self.assertEqual(initial["acceptance_status"], "NOT_ACCEPTED")
             if request is variant:
                 self.assertEqual(initial["master_dependency_status"], "DECLARED_ONLY")
-                self.assertIn("沿用其背景和光影", prompt)
+                self.assertEqual(prompt, "改穿冬衣\n完整入画\n十二人")
             else:
                 self.assertIn("浅灰背景与柔光", prompt)
-            for prefix, active in (("@fixed middle ", True), ("@base style ", request is base),
-                                   ("@derive inherit ", request is variant)):
+            for prefix, active in (("@fixed middle ", request is base), ("@base style ", request is base),
+                                   ("@derive inherit ", False)):
                 changed = source.replace(prefix, prefix + "探针。")
                 with patch("production_templates.resource", return_value=dict(entry, content=changed)):
                     result = compile_prompt("image", request)
@@ -513,7 +572,8 @@ class TemplateTests(unittest.TestCase):
                 for value in values.values():
                     self.assertIn(value, result["prompt"])
                 self.assertIn("平行投影", result["prompt"])
-                self.assertIn("不继承真实材质及摄影透视", result["prompt"])
+                self.assertIn("无纹理哑光浅灰白模型", result["prompt"])
+                self.assertNotIn("不继承", result["prompt"])
                 self.assertNotRegex(result["prompt"], r"N2D-|ROOM-MASTER|\[REF:|〔|〕")
                 self.assertEqual(result["master_dependency_status"], "DECLARED_ONLY")
                 self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
@@ -554,6 +614,10 @@ class TemplateTests(unittest.TestCase):
                 for key in values:
                     incomplete = dict(values)
                     del incomplete[key]
+                    if template == "PROP-1" and key in ("camera_position", "composition", "marking"):
+                        shorter = compile_prompt("image", dict(payload, values=incomplete))
+                        self.assertNotIn(values[key], shorter["prompt"])
+                        continue
                     with self.assertRaises(ConfigError):
                         compile_prompt("image", dict(payload, values=incomplete))
                 if template == "PROP-4":
@@ -588,7 +652,7 @@ class TemplateTests(unittest.TestCase):
             orders = [line for line in entry["content"].splitlines() if line.startswith("@order ")]
             self.assertEqual(orders, {
                 "SCENE-MASTER": ["@order base view style space camera light geometry exclusions",
-                                 "@order derivative view inherit geometry exclusions"],
+                                 "@order derivative target-view inherit geometry exclusions"],
                 "SCENE-5": ["@order base view style space high front rear left right light geometry lighting exclusions marking",
                             "@order derivative view inherit geometry lighting exclusions"],
             }[name])
@@ -605,7 +669,11 @@ class TemplateTests(unittest.TestCase):
                 self.assertNotRegex(prompt, r"@|N2D-|〔|〕|纯白无缝背景|人偶|ROOM-A")
                 self.assertEqual(orig["acceptance_status"], "NOT_ACCEPTED")
                 self.assertEqual(orig["semantic_status"], "NEEDS_REVIEW")
-                if name == "SCENE-MASTER":
+                delta = mode == "derivative" and name == "SCENE-MASTER"
+                if delta:
+                    self.assertNotIn("生成一张", prompt)
+                    self.assertIn("午后转为清晨", prompt)
+                elif name == "SCENE-MASTER":
                     self.assertIn("单幅无人场景母版，不分格", prompt)
                     self.assertIn("不为展示盲区而改变空间结构", prompt)
                     self.assertNotIn("五格", prompt)
@@ -615,8 +683,8 @@ class TemplateTests(unittest.TestCase):
                     if mode == "derivative":
                         offsets = [prompt.index(value) for value in fields.values()]
                         self.assertEqual(offsets, sorted(offsets))
-                for prefix, applies in (("@fixed geometry ", True), ("@base style ", mode == "base"),
-                                        ("@derive inherit ", mode == "derivative")):
+                for prefix, applies in (("@fixed geometry ", not delta), ("@base style ", mode == "base"),
+                                        ("@derive inherit ", mode == "derivative" and not delta)):
                     with self.subTest(name=name, mode=mode, prefix=prefix):
                         edited = entry["content"].replace(prefix, prefix + "隔离标记。")
                         with patch("production_templates.resource", return_value=dict(entry, content=edited)) as read:
@@ -685,6 +753,10 @@ class TemplateTests(unittest.TestCase):
                 for key in values:
                     incomplete = dict(values)
                     del incomplete[key]
+                    if template == "SCENE-MASTER" and key in ("composition",):
+                        shorter = compile_prompt("image", dict(payload, values=incomplete))
+                        self.assertNotIn(values[key], shorter["prompt"])
+                        continue
                     with self.assertRaises(ConfigError):
                         compile_prompt("image", dict(payload, values=incomplete))
                 for refs, expected in (([], "DERIVATIVE_REFERENCE_REQUIRED"),
@@ -900,11 +972,12 @@ class TemplateTests(unittest.TestCase):
                     data["values"] = dict(changes="铜扣弯曲", composition="完整入画", marking="保留铭文")
                     data["values"]["camera_position" if name == "PROP-1" else "detail_target"] = "正面铜扣"
                 original = compile_prompt("image", data)
-                self.assertIn("柔和均匀中性照明", original["prompt"])
+                delta = mode == "derivative" and name == "PROP-1"
+                self.assertEqual("柔和均匀中性照明" in original["prompt"], not delta)
                 self.assertNotRegex(original["prompt"], "纯白无缝背景|@|〔|〕|N2D-")
                 self.assertEqual(original["acceptance_status"], "NOT_ACCEPTED")
-                edits = [("@fixed studio ", True, True), ("@base style ", mode == "base", mode == "base"),
-                         ("@derive inherit ", mode == "derivative", mode == "derivative")]
+                edits = [("@fixed studio ", not delta, not delta), ("@base style ", mode == "base", mode == "base"),
+                         ("@derive inherit ", mode == "derivative" and not delta, mode == "derivative" and not delta)]
                 if name == "PROP-4":
                     edits += [("@back ", True, False), ("@choice side 右上 ", True, True),
                               ("@choice top 左下 ", True, True)]

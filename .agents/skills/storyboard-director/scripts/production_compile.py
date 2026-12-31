@@ -114,7 +114,7 @@ def master_error(code, payload, references):
     elif not references:
         location, reason = "references", "缺少外部母版引用"
     elif len(matches) > 1:
-        location, reason = "references", f"同一身份仅允许一个四格母版，重复引用索引为 {matches}"
+        location, reason = "references", f"需唯一匹配的主来源，重复候选索引为 {matches}"
     else:
         location = paths[0] if len(paths) == 1 else "references"
         reason = f"未满足同一 {field} 的母版要求：" + ", ".join(paths)
@@ -153,32 +153,22 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
         mode = payload.get("creation_mode", "base")
         if mode not in ("base", "derivative"):
             raise ConfigError("INVALID_CREATION_MODE", str(mode))
-        if mode == "derivative":
-            from production_templates import compile_derivative
-            values = payload["values"]
-            if payload["template_id"] not in DERIVATIVE_FIELDS:
-                raise ConfigError("UNKNOWN_TEMPLATE", payload["template_id"])
-            required = ("changes", "composition") + DERIVATIVE_FIELDS[payload["template_id"]]
-            result = compile_derivative(payload["template_id"], required, values, payload.get("back_view_slot"))
-        else:
-            result = compile_template(payload["template_id"], payload["values"])
-        result["creation_mode"] = mode
-        expected = payload.get("template_sha256")
-        if expected is not None and expected != result["sha256"]:
-            raise ConfigError("STALE_TEMPLATE_VERSION", f"{payload['template_id']} ({mode}) 模板摘要不匹配",
-                              diagnostic={"field": "template_sha256", "actual": expected, "limit": result["sha256"]})
-        from production_validation import check_prompt_references
+        from production_templates import select_primary
         references = payload.get("references", [])
+        if not isinstance(references, list) or not all(isinstance(ref, dict) for ref in references):
+            raise ConfigError("IMAGE_REFERENCE_INVALID", "references")
+        if any(isinstance(value, str) and "[REF:" in value for value in payload["values"].values()):
+            raise ConfigError("IMAGE_REFERENCE_INVALID", "reference tokens belong outside image prompt")
+        if payload["template_id"] not in DERIVATIVE_FIELDS:
+            raise ConfigError("UNKNOWN_TEMPLATE", payload["template_id"])
         if mode == "derivative" and not references:
             raise master_error("DERIVATIVE_REFERENCE_REQUIRED", payload, [])
-        checks = check_prompt_references(result["prompt"], references)
-        # Image references are external wiring, never model-facing tokens.
-        import re
-        if re.search(r"\[REF:", result["prompt"]):
-            raise ConfigError("IMAGE_REFERENCE_INVALID", "reference tokens belong outside image prompt")
-        failed = [c["id"] for c in checks if c["status"] == "FAIL"]
-        if failed:
-            raise ConfigError("IMAGE_REFERENCE_INVALID", ", ".join(failed))
+        if any(not isinstance(ref.get("asset"), str) or not ref["asset"].strip() or
+               not isinstance(ref.get("role"), str) or not ref["role"].strip() or
+               not isinstance(ref.get("template_id", ""), str) for ref in references):
+            raise ConfigError("IMAGE_REFERENCE_INVALID", "references")
+        dependencies = {}
+        delta = False
         if (mode == "derivative" and payload["template_id"] != "CHAR-8") or payload["template_id"] == "SCENE-FUSED":
             field, allowed = master_contract(payload["template_id"])
             entity = payload.get(field)
@@ -186,7 +176,12 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
                        and ref.get(field) == entity]
             if not isinstance(entity, str) or not entity.strip() or not masters:
                 raise master_error("DERIVATIVE_MASTER_REQUIRED", payload, references)
-            result["master_dependency_status"] = "DECLARED_ONLY"
+            marked = [ref for ref in references if ref["role"] in ("primary", "主来源")]
+            primary = select_primary(payload["template_id"], masters, marked)
+            if primary is None:
+                raise master_error("DERIVATIVE_MASTER_REQUIRED", payload, references)
+            delta = primary["template_id"] == payload["template_id"] and "scene_frame" not in payload["values"]
+            dependencies["master_dependency_status"] = "DECLARED_ONLY"
             if resolved_records is not None:
                 sources = []
                 for master in masters:
@@ -198,16 +193,18 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
                     if row["kind"] != "image_target" or record.get("template_id") != master["template_id"] or record.get(field) != entity:
                         raise ConfigError("DERIVATIVE_MASTER_MISMATCH", master["asset"])
                     sources.append({k: row[k] for k in ("scope", "source_locator", "version")})
-                result["master_dependency_status"] = "RECORD_MATCHED"
-                result["master_sources"] = sources
+                dependencies["master_dependency_status"] = "RECORD_MATCHED"
+                dependencies["master_sources"] = sources
         if payload["template_id"] == "CHAR-8":
             field, allowed = master_contract(payload["template_id"])
             identity = payload.get(field)
             masters = [ref for ref in references if ref.get("template_id") in allowed
                        and ref.get(field) == identity]
-            if not isinstance(identity, str) or not identity.strip() or len(masters) != 1:
+            marked = [ref for ref in references if ref["role"] in ("primary", "主来源")]
+            if (not isinstance(identity, str) or not identity.strip()
+                    or select_primary("CHAR-8", masters, marked) is None):
                 raise master_error("IDENTITY_MASTER_REQUIRED", payload, references)
-            result["identity_dependency_status"] = "DECLARED_ONLY"
+            dependencies["identity_dependency_status"] = "DECLARED_ONLY"
             if resolved_records is not None:
                 rows = [row for item, row in resolved_records if item == masters[0]]
                 if len(rows) != 1:
@@ -215,8 +212,30 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
                 record = rows[0]["payload"]
                 if rows[0]["kind"] != "image_target" or record.get("template_id") != "CHAR-4" or record.get("identity_id") != identity:
                     raise ConfigError("IDENTITY_MASTER_MISMATCH", masters[0]["asset"])
-                result["identity_dependency_status"] = "RECORD_MATCHED"
-                result["identity_master_source"] = {k: rows[0][k] for k in ("scope", "source_locator", "version")}
+                dependencies["identity_dependency_status"] = "RECORD_MATCHED"
+                dependencies["identity_master_source"] = {k: rows[0][k] for k in ("scope", "source_locator", "version")}
+        if mode == "derivative":
+            from production_templates import compile_derivative
+            values = payload["values"]
+            required = ("changes", "composition") + DERIVATIVE_FIELDS[payload["template_id"]]
+            result = compile_derivative(payload["template_id"], required, values, payload.get("back_view_slot"), delta=delta)
+        else:
+            result = compile_template(payload["template_id"], payload["values"])
+        result["creation_mode"] = mode
+        expected = payload.get("template_sha256")
+        if expected is not None and expected != result["sha256"]:
+            raise ConfigError("STALE_TEMPLATE_VERSION", f"{payload['template_id']} ({mode}) 模板摘要不匹配",
+                              diagnostic={"field": "template_sha256", "actual": expected, "limit": result["sha256"]})
+        from production_validation import check_prompt_references
+        checks = check_prompt_references(result["prompt"], references)
+        # Image references are external wiring, never model-facing tokens.
+        import re
+        if re.search(r"\[REF:", result["prompt"]):
+            raise ConfigError("IMAGE_REFERENCE_INVALID", "reference tokens belong outside image prompt")
+        failed = [c["id"] for c in checks if c["status"] == "FAIL"]
+        if failed:
+            raise ConfigError("IMAGE_REFERENCE_INVALID", ", ".join(failed))
+        result.update(dependencies)
         result["references"] = references
         result["reference_checks"] = checks
         result["coverage"] = {"slots": len(result["slots"]),
@@ -452,7 +471,7 @@ def registered_prompt(source, row, figure=None, *, rows=(), root=None, readings=
     if feed and re.search(r"\[REF:|〔|〕|\{\{.*?\}\}|N2D-RECORD", prompt):
         raise ConfigError("UNRESOLVED_TEMPLATE_SLOT", row["id"])
     if row["kind"] == "image_target":
-        from production_templates import check_registered_image, image_body_error
+        from production_templates import check_registered_image, image_body_error, check_source_copy
         from production_state import inside
         from production_records import digest
         review, masters = check_registered_image(prompt, row, figure, rows)
@@ -468,8 +487,12 @@ def registered_prompt(source, row, figure=None, *, rows=(), root=None, readings=
             raw = inside(root, loc["path"]).read_bytes()
             if digest(raw) != master["version"]["sha256"]:
                 raise ConfigError("STALE_REFERENCE", loc["path"])
-            registered_prompt(raw.decode("utf-8"), master, number, rows=rows, root=root,
-                              reviews=reviews, trail=trail + (key,))
+            source_text = registered_prompt(raw.decode("utf-8"), master, number, rows=rows, root=root,
+                                            reviews=reviews, trail=trail + (key,))
+            if review["creation_mode"] == "derivative":
+                check_source_copy(prompt, source_text, review)
+        if review["creation_mode"] == "derivative":
+            review["source_comparison"] = "PASS"
     return prompt
 
 

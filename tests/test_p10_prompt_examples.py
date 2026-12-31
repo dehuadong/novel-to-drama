@@ -16,6 +16,26 @@ from production_templates import compile_template
 
 
 class P10PromptExamples(unittest.TestCase):
+    def test_same_board_examples_compile_as_changes_only(self):
+        from production_compile import compile_prompt
+        from production_resources import resource
+        from production_templates import master_contract
+        text = resource("n2d-p10-m10")["content"]
+        for letter, template in zip("ABCDE", ("CHAR-4", "CHAR-4", "SCENE-MASTER", "SCENE-MASTER", "PROP-1")):
+            with self.subTest(example=letter):
+                change = text.split("##### 示例" + letter + "：")[1].split("```text")[1].split("```")[0].strip()
+                field, _ = master_contract(template)
+                source = dict(asset="source", template_id=template, role="primary", status="planned")
+                source[field] = "example"
+                request = dict(schema_version=1, template_id=template, references=[source],
+                               creation_mode="derivative", values=dict(changes=change))
+                request[field] = "example"
+                result = compile_prompt("image", request)
+                self.assertEqual(result["prompt"], change)
+                self.assertEqual(result["source_comparison"], "NOT_EVALUATED")
+                self.assertEqual(result["semantic_status"], "NEEDS_REVIEW")
+                self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
+
     def test_tea_shed_reverse_view_preserves_world_axis_and_shadow(self):
         keys = [s["name"] for s in compile_template("SCENE-5")["slots"]]
         facts = ["真人实景暖灰，暗部留木纹", "宋代渡口单间茶棚，北门两柱，中央木桌，西凳东通道，湿砖地",

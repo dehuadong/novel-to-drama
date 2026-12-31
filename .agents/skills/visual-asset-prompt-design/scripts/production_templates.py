@@ -141,13 +141,18 @@ def _layout(template_id):
     for mode, private in (("base", "base"), ("derivative", "derive")):
         keys = orders.get(mode, [])
         expected = {k for k, (kind, _) in parts.items() if kind in ("fixed", "use", "choice", private)}
+        # A single view extracted from a grid is not a new master.
+        if template_id == "SCENE-MASTER" and mode == "derivative":
+            if parts.get("target-view", (None,))[0] != "derive" or keys[:1] != ["target-view"]:
+                reject("target-view")
+            expected.remove("view")
         if set(keys) != expected or len(keys) != len(expected):
             reject(mode + " order")
         if template_id == "PROP-4":
             grid = ["front", "side", "top", "detail" if mode == "base" else "focus"]
             if [key for key in keys if key in grid] != grid:
                 reject(mode + " grid")
-        result[mode] = [(key, parts[key][1]) for key in keys]
+        result[mode] = [("view" if key == "target-view" else key, parts[key][1]) for key in keys]
     return result
 
 
@@ -268,14 +273,47 @@ def _layout_gap(parts, mode, template_id, text, back):
             return pos, key + "." + literal
         pos = end
     if mode == "derivative":
-        if not text[pos:].strip("。，、；："):
+        if _empty_change(text[pos:]):
             return pos, "changes"
     elif pos != len(text):
         return pos, "trailing"
     return pos, None
 
 
-def check_image_body(prompt, template_id, mode, *, evidence=None, layout=None, back=None):
+def select_primary(template_id, candidates, marked):
+    """Never infer authority from the order of references."""
+    if marked:
+        if len(marked) != 1 or marked[0] not in candidates:
+            return None
+        if template_id != "CHAR-8":
+            return marked[0]
+    return candidates[0] if len(candidates) == 1 else None
+
+
+def derivative_slots(template_id, delta):
+    names = ("changes", "composition") + DERIVATIVE_FIELDS[template_id]
+    mandatory = {"changes"}
+    if template_id == "WHITE-BLOCK":
+        mandatory.update(("people_count", "blocking", "prop_positions"))
+    return [{"name": name, "required": not delta or name in mandatory} for name in names]
+
+
+def _delta_parts(parts, target):
+    return [(key, value) for key, value in parts
+            if target and isinstance(value, dict) and value["position"] == target]
+
+
+def _empty_change(text):
+    return _compact(text).strip("。，、；：.!！") in ("", "同上", "无变化", "完全一致", "保持不变", "沿用原图")
+
+
+def check_source_copy(prompt, source, evidence):
+    source = _compact(source)
+    if source and source in _compact(prompt):
+        image_body_error(evidence, "source_copy")
+
+
+def check_image_body(prompt, template_id, mode, *, evidence=None, layout=None, back=None, delta=False):
     """One selected layout, one actual block. Only template literals are compared."""
     details = dict(evidence or {}, template_id=template_id, creation_mode=mode)
 
@@ -285,7 +323,11 @@ def check_image_body(prompt, template_id, mode, *, evidence=None, layout=None, b
     text = _compact(prompt)
     if not text or CONTROL.search(prompt) or re.search(r"〔|〕|N2D-|\{\{.*?\}\}", text):
         reject("body")
-    if mode not in ("base", "derivative"):
+    if re.search(r"\[REF:|(?:按|依照|遵循|不继承|参考图或|根据|采用|照搬|遵守|使用|沿用)(?:第?\d+号)?风格卡|风格卡(?:中的|编号|处理)|"
+                 r"不继承参考图|(?:【变体母版】|【差异】)|(?:待审核|待绑定|待确认|待上传)|"
+                 r"(?:来源图号|接线说明|验收状态|参考职责|source_refs|template_id)[:：]", text):
+        reject("workflow")
+    if mode not in ("base", "derivative") or (delta and mode != "derivative"):
         reject("creation_mode")
     if template_id is None and details.get("category") == "static-vfx" and mode == "base":
         return ["静态特效的单一可见瞬间、依附位置与排除项"]
@@ -301,14 +343,26 @@ def check_image_body(prompt, template_id, mode, *, evidence=None, layout=None, b
         reject("surface")
     if template_id == "SCENE-FUSED" and re.search(r"无纹理哑光|纯白无缝背景|灰白模型|白模材质|均匀中性光", text):
         reject("surface")
-    parts = (layout or _layout(template_id))[mode]
+    layout = layout or _layout(template_id)
+    parts = layout[mode]
+    if mode == "derivative":
+        if delta:
+            if _empty_change(text) or _empty_change(prompt.strip().splitlines()[0]):
+                reject("changes")
+            if any(_compact(dict(value)["view"]) in text for value in layout.values()):
+                reject("source_copy")
+            if back and _compact(_render(_delta_parts(parts, back), back)) not in text:
+                reject("back_view_slot")
+            return [slot["name"] for slot in derivative_slots(template_id, True) if slot["required"]]
+        if text.count(_compact(dict(parts)["view"])) > 1:
+            reject("source_copy")
     choices = (None, *BACK_POSITIONS) if template_id == "PROP-4" and back is None else (back,)
     gaps = []
     for choice in choices:
         gap = _layout_gap(parts, mode, template_id, text, choice)
         if gap[1] is None:
             if mode == "derivative":
-                return ["changes", "composition", *DERIVATIVE_FIELDS[template_id]]
+                return [slot["name"] for slot in derivative_slots(template_id, False)]
             return [name for _, value in parts if isinstance(value, str)
                     for name in SLOT.findall(value) if name != BACK_CONTROL]
         gaps.append(gap)
@@ -385,20 +439,39 @@ def derivative_constraints(template_id, back_view_slot=None):
     return _render(_layout(template_id)["derivative"], target)
 
 
-def compile_derivative(template_id, required, values, back_view_slot):
+def compile_derivative(template_id, required, values, back_view_slot, *, delta=False):
     layout, values = scene_layout_for(template_id, values)
     base, _ = _base(template_id, layout)
     if BACK_CONTROL in values:
         raise invalid_back_view("values." + BACK_CONTROL, values[BACK_CONTROL])
-    validate_slots(values, required, derivative=True)
-    slots = [{"name": key, "required": True} for key in required]
+    slots = derivative_slots(template_id, delta)
+    names = tuple(slot["name"] for slot in slots)
+    if tuple(required) != names:
+        raise ConfigError("TEMPLATE_CONTRACT_DRIFT", template_id + ": derivative fields")
+    optional = {slot["name"] for slot in slots if not slot["required"] and slot["name"] not in values}
+    if delta and template_id in ("SCENE-MASTER", "SCENE-5"):
+        views = set(DERIVATIVE_FIELDS[template_id]) - {"physical_light"}
+        if views.intersection(values):
+            optional.difference_update(views)
+    validate_slots(values, names, optional, derivative=True)
+    if _empty_change(values["changes"]):
+        raise ConfigError("INVALID_DERIVATIVE_VALUES", "values.changes: 需要实际可见变化，未变化直接复用",
+                          diagnostic={"field": "values.changes", "actual": values["changes"], "limit": "可见变化"})
     target = _select(template_id, back_view_slot, "back_view_slot")
-    fixed = _render(layout["derivative"], target)
-    digest = _layout_digest(template_id, "derivative", layout["derivative"], slots)
-    prompt = "\n".join((fixed, *(values[key].strip() for key in required)))
-    check_image_body(prompt, template_id, "derivative", layout=layout, back=target)
+    parts = layout["derivative"]
+    # Both selectable back views belong to the contract. Render only the replacement.
+    contract = [item for item in parts if isinstance(item[1], dict)] if delta else parts
+    digest = _layout_digest(template_id, "delta" if delta else "derivative", contract, slots)
+    if delta:
+        parts = _delta_parts(parts, target)
+    lines = [values[key].strip() for key in names if key in values]
+    if parts:
+        lines.insert(0, _render(parts, target))
+    prompt = "\n".join(lines)
+    check_image_body(prompt, template_id, "derivative", layout=layout, back=target, delta=delta)
     return {"template_id": template_id, "base_template_sha256": base["sha256"], "sha256": digest,
-            "slots": slots, "prompt": _checked_prompt(template_id, prompt), "semantic_status": "NEEDS_REVIEW"}
+            "slots": slots, "prompt": _checked_prompt(template_id, prompt), "semantic_status": "NEEDS_REVIEW",
+            "source_comparison": "NOT_EVALUATED", "output_basis": "delta" if delta else "conversion"}
 
 
 def check_registered_image(prompt, row, figure, rows):
@@ -445,6 +518,7 @@ def check_registered_image(prompt, row, figure, rows):
     if loc["locator"]["block"] != 1:
         reject("block")
     masters = []
+    delta = False
     if mode == "derivative" or template in ("CHAR-8", "SCENE-FUSED"):
         _, compatible = master_contract(template)
         refs = list(data["source_refs"])
@@ -458,8 +532,22 @@ def check_registered_image(prompt, row, figure, rows):
             if (source["kind"] == "image_target" and source["payload"]["template_id"] in compatible
                     and source["payload"]["asset_id"] in basis and source not in masters):
                 masters.append(source)
-        if not masters or (template == "CHAR-8" and len(masters) != 1):
-            reject("source_refs")
+        anchor = white.get("base_white_ref") or white.get("scene_ref") or (data.get("scene_layout") or {}).get("scene_ref")
+        if anchor:
+            primary = resolve(anchor)
+            if primary not in masters:
+                reject("source_refs")
+        else:
+            roles = data.get("reference_roles", [])
+            marked = [resolve(ref) for ref, role in zip(refs, roles) if role in ("primary", "主来源")]
+            primary = select_primary(template, masters, marked)
+            if primary is None:
+                reject("source_refs")
+        if template in ("CHAR-4", "CHAR-8") and data.get("identity_id") != primary["payload"].get("identity_id"):
+            reject("identity_id")
+        delta = mode == "derivative" and primary["payload"]["template_id"] == template
+        if template == "SCENE-MASTER" and "scene_frame" in data:
+            delta = False
     layout = scene_layout_for(template, data)[0] if template is not None else None
     if template == "SCENE-MASTER" and "geometry_anchors" in data and mode == "base":
         anchors = data["geometry_anchors"]
@@ -488,7 +576,7 @@ def check_registered_image(prompt, row, figure, rows):
             if source not in masters:
                 masters.append(source)
     pending = check_image_body(prompt, template, mode, evidence=evidence, layout=layout,
-                               back=data.get("back_view_slot"))
+                               back=data.get("back_view_slot"), delta=delta)
     if template == "CHAR-4" and mode == "base":
         # Names are optional. Flag only an explicit conflict with another registered subject.
         identity = dict(layout[mode])["identity"]
@@ -503,4 +591,6 @@ def check_registered_image(prompt, row, figure, rows):
                 if (candidate.get("template_id") == template and candidate["asset_id"] != data["asset_id"]
                         and isinstance(name, str) and name and _compact(prefix + name + separator) in _compact(prompt)):
                     reject("identity")
+    if mode == "derivative":
+        evidence.update(output_basis="delta" if delta else "conversion", source_comparison="NOT_EVALUATED")
     return dict(evidence, review_fields=pending, semantic_status="NEEDS_REVIEW"), masters
