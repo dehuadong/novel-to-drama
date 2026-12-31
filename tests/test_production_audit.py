@@ -452,6 +452,29 @@ class AuditTests(unittest.TestCase):
                 self.assertEqual(latter["recovery"]["recheck"], ["P12","P13","P14"])
             self.assertEqual(first,self.first.read_bytes())
 
+    def test_compact_audit_repeated_apply_preserves_index_and_replay(self):
+        self.complete()
+        args = self.path, WL, UNITS[0], "P10"
+        old = self.first.read_bytes()
+        index = self.root / "交付/总索引.md"
+        preview = audit.audit(*args)
+        self.assertEqual(self.first.read_bytes(), old)
+        saved = audit.audit(*args, apply=True, preview_id=preview["preview_id"])
+        self.assertTrue(saved["reports"][0]["tasks"][0]["budget"])
+        self.assertEqual(saved["reports"], preview["reports"])
+        self.assertTrue(self.first.read_bytes().startswith(old))
+        note = self.first.read_bytes()[len(old):].decode()
+        self.assertIn("复核摘要 · ", note)
+        self.assertIn("总审索引 · P10", note)
+        self.assertNotIn("核查 · ", note)
+        self.assertNotIn('"budget"', note)
+        before = self.first.read_bytes(), index.read_bytes()
+        again = audit.audit(*args)
+        self.assertEqual(again["reports"], preview["reports"])
+        with patch.object(audit, "atomic", side_effect=AssertionError("duplicate write")):
+            audit.audit(*args, apply=True, preview_id=again["preview_id"])
+        self.assertEqual(before, (self.first.read_bytes(), index.read_bytes()))
+
     def test_single_no_neighbor_reads_and_task_budget(self):
         self.complete()
         self.second.unlink()
