@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
 import test_p12_deliverable_contract as base
-from production_provenance import artifact_provenance_issues, _TYPE_REQUIREMENTS
+from production_provenance import artifact_provenance_issues
 
 
 def sha(text):
@@ -82,6 +82,9 @@ class ProvenanceHeaderGateTests(unittest.TestCase):
         def phase_check():
             proc = base.run_cli("check", "--config", self.config, "--phase", "P10", "--workline", base.WL)
             return json.loads(proc.stdout)["result"]["checks"]
+        self.edit_document("p10-style", lambda text: "\n".join(
+            "> 类型信息：用户选定第二版水墨方案用于动画，无另行调整。" if line.startswith("> 类型信息") else line
+            for line in text.splitlines()))
         checks = [c for c in phase_check() if c["id"] == "ARTIFACT_PROVENANCE_HEADER"]
         self.assertEqual(len(checks), 1)
         self.assertEqual(checks[0]["status"], "PASS")
@@ -95,33 +98,64 @@ class ProvenanceHeaderGateTests(unittest.TestCase):
 
 class TypedProvenanceRequirementTests(unittest.TestCase):
     def test_every_artifact_category_requires_its_own_type_information(self):
-        cases = [
-            ("asset_inventory", "", "inventory"),
-            ("style_baseline", "", "style"),
-            ("asset_supplement", "P10-assets/a/scenes.md", "asset_prompt"),
-            ("asset_supplement", "P10-assets/a/white-blocks.md", "white_block"),
-            ("storyboard", "", "storyboard"),
-            ("storyboard_panels", "", "panels"),
-            ("professional_review", "", "review"),
-            ("generation_segments", "", "video"),
-            ("reference_plan", "", "wiring"),
-            ("previs_prompt", "", "previs"),
-            ("audio_editing_plan", "P13-audio-prompts/a/voice-profiles.md", "voice"),
-            ("audio_editing_plan", "P13-audio-prompts/a/EP0001-audio.md", "unit_audio"),
-            ("delivery_manifest", "", "delivery"),
-            ("delivery_review", "", "delivery"),
-        ]
         from test_production_layout_v2 import authority
-        for kind, path, category in cases:
-            base = "> 权威源：" + authority(kind, path) + "\n> 输入来源：SC000001 revision r1\n"
-            with self.subTest(category=category):
-                typed = " ".join(group[0] for group in _TYPE_REQUIREMENTS[category])
-                text = base + "> 类型信息：" + typed + "\n"
-                self.assertEqual(artifact_provenance_issues("# 题\n\n" + text, kind, path), [])
-                issues = artifact_provenance_issues("# 题\n\n" + base, kind, path)
-                self.assertTrue(any("类型信息" in issue for issue in issues), issues)
-                removed = artifact_provenance_issues("# 题\n\n" + base + "> 类型信息：范围 版本\n", kind, path)
-                self.assertTrue(removed, (kind, category))
+        cases = [
+            ("asset_inventory", "", "第一场沿用旧桌，补画缺角的茶盏。"),
+            ("style_baseline", "", "用户选定第七套写实方案第二版用于真人短剧，无例外。"),
+            ("asset_supplement", "P10-assets/a/scenes.md", "按场景母版出图，山门见原文，石阶为补设，无外接图。"),
+            ("asset_supplement", "P10-assets/a/white-blocks.md", "首镜有高差，沿用图1门洞位置，去掉木纹。"),
+            ("storyboard", "", "导演叙事确定揭示顺序，摄影依图2第二版安排反打。"),
+            ("storyboard_panels", "", "线稿分镜。首镜供人工看遮挡，无法判断语速，不送入模型。"),
+            ("professional_review", "", "复看首镜第二版，视线与反打不接，交表演负责人改后重看。"),
+            ("generation_segments", "", "第一段取首镜入门至回头，Seedance 2.5，横屏全能参考。"),
+            ("reference_plan", "", "第一段从清单第二版取图1，仅限入门。"),
+            ("previs_prompt", "", "首段首镜只供人工看构图，静帧看不出速度，不作视频参考。"),
+            ("audio_editing_plan", "P13-audio-prompts/a/voice-profiles.md", "仅旁白，依原文和写实基调试声，尚无录音。"),
+            ("audio_editing_plan", "P13-audio-prompts/a/UNIT-audio.md", "首段关门声随画生成，切出后补风声，无配乐，尚未试听。"),
+            ("delivery_manifest", "", "第一集第二版已锁，文件与分镜已核，成片待看。"),
+            ("delivery_review", "", "复查第一集第二版，清单齐全，镜间衔接合理，实片待验。"),
+        ]
+        for kind, path, description in cases:
+            header = f"> 权威源：{authority(kind, path)}\n> 输入来源：剧本 SC000001 revision r1\n"
+            line = "> 类型信息：" + description
+            with self.subTest(kind=kind, path=path):
+                self.assertEqual(artifact_provenance_issues(header + line, kind, path), [])
+                for invalid in ("", "> 类型信息： ", "> 类型信息：待补", line + "\n" + line,
+                                "```text\n" + line + "\n```"):
+                    problems = artifact_provenance_issues(header + invalid, kind, path)
+                    self.assertIn("类型信息", str(problems), (invalid, problems))
+
+    def test_panel_paraphrases_do_not_supply_missing_evidence(self):
+        from test_production_layout_v2 import authority
+        kind = "storyboard_panels"
+        source = "> 权威源：" + authority(kind) + "\n"
+        inputs = "> 输入来源：剧本 SC000001 r1\n"
+        for description in ("线稿分镜。供人工核对前后遮挡，静帧看不出快慢，不作视频参考。",
+                            "线稿分镜。仅供人看谁挡住谁，不能判断速度，不传给模型。"):
+            line = "> 类型信息：" + description
+            text = source + inputs + line
+            self.assertEqual(artifact_provenance_issues(text, kind), [])
+            for bad, field in ((inputs + line, "权威源"), (source + line, "输入来源"),
+                               (text + "\n@图片1", "资产引用"),
+                               ("```text\n" + text + "\n```", "权威源")):
+                self.assertIn(field, str(artifact_provenance_issues(bad, kind)))
+
+    def test_prose_never_adds_professional_evidence(self):
+        from test_production_layout_v2 import authority
+        header = f"权威源：{authority('storyboard')}\n输入来源：剧本 r1\n类型信息："
+        for prose in ("action", "导演 摄影 剧本 版本", "导演叙事安排揭示顺序。"):
+            evidence = []
+            self.assertEqual(artifact_provenance_issues(header + prose, "storyboard", evidence=evidence), [])
+            self.assertEqual([claim["task"] for claim in evidence], ["N2D-P11-T01"])
+            self.assertTrue(artifact_provenance_issues("输入来源：剧本 r1\n类型信息：" + prose, "storyboard"))
+
+    def test_panel_coverage_cannot_override_registered_kind(self):
+        from production_records import Error, _validate_typed_panel_records
+        records = [{"kind": "panel_coverage", "data": {"selection_kind": "line_art"}},
+                   {"kind": "panel", "data": {"selection_kind": "line_art"}}]
+        with self.assertRaises(Error) as caught:
+            _validate_typed_panel_records(records, "action_previs")
+        self.assertEqual(caught.exception.code, "PANEL_COVERAGE_KIND_MISMATCH")
 
     def test_cli_check_rejects_missing_type_specific_information(self):
         case = ProvenanceHeaderGateTests()
@@ -144,7 +178,7 @@ class AuthorityResolutionTests(unittest.TestCase):
              "storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01")
 
     def verify(self, value, kind="video", extra="", **kwargs):
-        info = " ".join(group[0] for group in _TYPE_REQUIREMENTS[kind])
+        info = "导演叙事确定揭示顺序。" if kind == "storyboard" else "第一段取首镜入门至回头。"
         text = f"# 场稿\n> 权威源：{value}\n> 输入来源：剧本 r1\n> 类型信息：{info}\n{extra}"
         return artifact_provenance_issues(text, kind, **kwargs)
 

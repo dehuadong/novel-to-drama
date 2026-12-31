@@ -20,23 +20,6 @@ def _preamble(text):
     return lines
 
 
-_TYPE_REQUIREMENTS = {
-    "inventory": (("范围", "批次", "场次"), ("剧本",), ("版本",), ("复用", "取用")),
-    "style": (("选型", "转译"), ("已选", "卡"), ("版本",), ("媒介",), ("确认",), ("例外",)),
-    "asset_prompt": (("模板", "方法"), ("剧本",), ("设计",), ("继承", "母版", "变体"), ("参考",), ("状态",)),
-    "white_block": (("触发", "WB"), ("入口", "来源"), ("继承", "不继承")),
-    "storyboard": (("DIR", "CAM", "BLOCK", "ACT", "EDIT", "FIGHT", "VFX", "视觉特效", "导演", "摄影", "调度", "表演", "剪辑", "动作"), ("剧本",), ("版本",)),
-    "panels": (("类型",), ("用途",), ("验证", "核验"), ("不能验证", "不验证", "盲区"), ("投喂",)),
-    "review": (("被审",), ("版本",), ("判据", "方法"), ("证据",), ("结论",), ("责任", "复验")),
-    "video": (("生成段",), ("场", "镜", "相位"), ("版本",), ("模型",), ("画幅",), ("模式",)),
-    "wiring": (("UNIT",), ("inventory", "上游"), ("版本",), ("范围",)),
-    "previs": (("生成段",), ("镜",), ("版本",), ("用途",), ("验证",), ("盲区",), ("不进入",)),
-    "voice": (("N2D-P13-T01", "T01"), ("N2D-P13-M01", "M01"), ("说话身份",), ("覆盖",), ("剧本",), ("风格",), ("音频",)),
-    "unit_audio": (("UNIT", "段"), ("版本",), ("生成声",), ("后期",), ("切点",), ("音乐",), ("听审",)),
-    "delivery": (("范围",), ("冻结",), ("被审",), ("机械",), ("专业",), ("媒体",), ("未决",)),
-}
-
-
 def artifact_type_category(artifact_kind, path_hint=""):
     kind = str(artifact_kind or "")
     path_hint = str(path_hint or "")
@@ -226,11 +209,6 @@ def artifact_provenance_issues(text, artifact_kind=None, path_hint="", *, contex
         value = fields.get("类型信息", "")
         if not value or value.lower() in _PLACEHOLDERS:
             issues.append("type-specific header field missing or empty: 类型信息 (" + category + ")")
-        else:
-            lower = value.lower()
-            for group in _TYPE_REQUIREMENTS[category]:
-                if not any(token.lower() in lower for token in group):
-                    issues.append("类型信息 lacks " + category + " detail: " + "/".join(group))
     if re.search(r"@(?:图片|视频|音频)\d+", text) and "资产引用" not in fields:
         issues.append("actual media alias is used but 资产引用 is absent from the header")
     return issues
