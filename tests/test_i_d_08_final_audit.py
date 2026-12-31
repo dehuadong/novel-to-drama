@@ -14,8 +14,7 @@ class I_D_08FinalAuditTests(unittest.TestCase):
             cwd=ROOT, text=True, capture_output=True,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("A eight independent screenplay entries", result.stdout)
-        self.assertIn("PASS | A isolated method assembly", result.stdout)
+        self.assertIn("A project phases exactly P1-P9", result.stdout)
         self.assertIn("B project phases exactly P10-P14", result.stdout)
         self.assertIn("P10 task depends only on B P0-B T05", result.stdout)
         self.assertIn("P14 remains stage acceptance skill", result.stdout)

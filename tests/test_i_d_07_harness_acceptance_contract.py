@@ -20,7 +20,7 @@ class I_D_07HarnessAcceptanceContractTests(unittest.TestCase):
 
     def test_matrix_is_explicitly_unexecuted_until_real_harness_evidence_exists(self):
         self.assertEqual(self.matrix["suite"], "I-D-07")
-        self.assertEqual(self.matrix["historical_baseline"], "8b23a5ababdf7917d768f6d22ae6e6cc6cba7315")
+        self.assertEqual(self.matrix["baseline"], "8b23a5ababdf7917d768f6d22ae6e6cc6cba7315")
         self.assertEqual(self.matrix["status"], "NOT_RUN_REAL_HARNESS")
         self.assertIn("Harness", self.matrix["note"])
         self.assertTrue(all(item.get("status", "NOT_RUN") == "NOT_RUN"
@@ -34,9 +34,6 @@ class I_D_07HarnessAcceptanceContractTests(unittest.TestCase):
         }
         self.assertEqual(set(self.by_id), expected)
         self.assertEqual(len(self.scenarios), len(expected))
-        self.assertEqual(self.by_id["A-01"]["kind"], "independent-source")
-        self.assertIn("N2D-ENTRY-SCREENPLAY-EXTERNAL", self.by_id["A-02"]["expected"][0])
-        self.assertIn("新会话", self.by_id["A-03"]["prompt"])
         self.assertEqual(self.by_id["B-02"]["kind"], "direct-p10-entry")
         self.assertEqual(self.by_id["X-01"]["side"], "A")
         self.assertEqual(self.by_id["X-02"]["side"], "B")

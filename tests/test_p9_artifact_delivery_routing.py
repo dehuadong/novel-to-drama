@@ -1,4 +1,4 @@
-"""Independent editorial methods and exact downstream script routing tests."""
+"""P9 per-workline draft/final archive and exact downstream script routing tests."""
 import json
 import hashlib
 import subprocess
@@ -8,28 +8,65 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE = ROOT / ".agents/skills/screenplay-engine"
+PIPELINE = ROOT / ".agents/skills/ai-screenplay-development/references/p9-editorial-pipeline.md"
+SKILL = ROOT / ".agents/skills/ai-screenplay-development/SKILL.md"
 
 
-class ArtifactDeliveryRoutingTests(unittest.TestCase):
-    def test_standalone_editorial_methods_without_prior_phases(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            for task, name in (("review", "roundtable.md"), ("revision", "revision.md"),
-                               ("publish", "delivery.md")):
-                result = subprocess.run(
-                    [sys.executable, "-I", str(ENGINE / "scripts/screenplay.py"), "assemble", "-"],
-                    cwd=tmp, input=json.dumps(dict(task=task, sources=[dict(text="林：钥匙呢？")])),
-                    capture_output=True, encoding="utf-8", check=True)
-                self.assertEqual(json.loads(result.stdout)["methods"][task],
-                                 (ENGINE / "references" / name).read_text(encoding="utf-8"))
-            self.assertEqual(list(Path(tmp).iterdir()), [])
+class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
+    def test_standalone_p9_entry_preserves_editorial_methods_without_prior_phases(self):
+        skill = SKILL.read_text(encoding="utf-8")
+        pipeline = PIPELINE.read_text(encoding="utf-8")
+        controller = (ROOT / ".agents/skills/drama-director/SKILL.md").read_text(encoding="utf-8")
+        writing = (PIPELINE.parent / "screenplay-writing.md").read_text(encoding="utf-8")
+        for source in (skill, controller):
+            self.assertIn("不要求P0—P8产物或状态", source.replace(" ", ""))
+        self.assertIn("`ai-screenplay-development` 的 `N2D-ENTRY-P9`", controller)
+        for number in range(2, 9):
+            anchor = f"N2D-EXEC-P9-T{number:02}"
+            self.assertIn(anchor, skill)
+            self.assertEqual(pipeline.count(f"<!-- {anchor} |"), 1)
+        self.assertIn("不要求补建`drama-director`成果", writing)
+        self.assertIn("用户实际授权", pipeline)
+        self.assertIn("独立剧本无此依赖时不要求补建", pipeline)
+        self.assertIn("只诊断、不直接改写剧本", pipeline)
+        self.assertIn("SIMULATED_REVIEW", pipeline)
+        self.assertIn("不将专项处理冒充正式定稿验收", controller)
+
+    def test_p9_contract_places_two_directories_inside_each_workline(self):
+        pipeline = PIPELINE.read_text(encoding="utf-8")
+        skill = SKILL.read_text(encoding="utf-8")
+
+        for phrase in (
+            "<项目根>/05-screenplay-development/",
+            "<作品或工作线A>/",
+            "底稿/",
+            "定稿/",
+            "├── 剧本/",
+            "完整剧本.md",
+            "P9定稿验收摘要.md",
+            "P9下游交接说明.md",
+            "不作为正式剧本交付",
+            "当前有效的正式完整剧本入口",
+            "不以目录扫描作为兜底",
+            "正式剧本登记必须",
+        ):
+            self.assertIn(phrase, pipeline)
+        for phrase in (
+            "作品/工作线自己的",
+            "定稿/完整剧本.md",
+            "P9定稿验收摘要.md",
+            "P9下游交接说明.md",
+            "正式剧本登记必须",
+            "不在本次技能整改中迁移",
+        ):
+            self.assertIn(phrase, skill)
 
     def test_production_context_reads_exact_configured_final_script_not_draft_or_other_workline(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            final_path = root / "用户指定/line-a/定稿/第三场.md"
-            draft_path = root / "用户指定/line-a/底稿/剧本/01-03集.md"
-            other_final = root / "用户指定/line-b/定稿/第三场.md"
+            final_path = root / "05-screenplay-development/line-a/定稿/完整剧本.md"
+            draft_path = root / "05-screenplay-development/line-a/底稿/剧本/01-03集.md"
+            other_final = root / "05-screenplay-development/line-b/定稿/完整剧本.md"
             for path, text in (
                 (final_path, "# line-a正式定稿\n只允许读取此正文。"),
                 (draft_path, "# line-a底稿\n这是未汇编分批稿，不得被下游读取。"),
@@ -43,12 +80,12 @@ class ArtifactDeliveryRoutingTests(unittest.TestCase):
             from test_production_layout_v2 import pair, rec
             consumed=hashlib.sha256(final_path.read_bytes()).hexdigest()
             r=rec("CHAR-01","asset",{"asset_id":"CHAR-01","category":"protagonists","template_id":"CHAR-4","reference_roles":[],"source_refs":[],"aliases":["主角"],"scene_refs":[]})
-            r["uses"]=[{"scope":{"project":"external-routing-sample"},"artifact_id":"script-input","record_id":"SCRIPT","revision":"line-a-final-r1","sha256":consumed}]
+            r["uses"]=[{"scope":{"project":"p9-routing-sample"},"artifact_id":"script-input","record_id":"SCRIPT","revision":"line-a-final-r1","sha256":consumed}]
             a=pair(root,"P10","asset_supplement","sample-assets","characters/protagonists.md",[r])
             asset_record=root/a["path"]
-            state.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'external-routing-sample', 'script_input': {'path':'用户指定/line-a/定稿/第三场.md','revision':'line-a-final-r1','read_only':True}, 'phases': [{'phase':'P10','lifecycle':'pending','review_status':'not_started'}], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'artifacts': [a], 'open_questions': []}), encoding="utf-8")
+            state.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'p9-routing-sample', 'script_input': {'path':'05-screenplay-development/line-a/定稿/完整剧本.md','revision':'line-a-final-r1','read_only':True}, 'phases': [{'phase':'P10','lifecycle':'pending','review_status':'not_started'}], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'artifacts': [a], 'open_questions': []}), encoding="utf-8")
             config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'external-routing-sample', 'title': 'External exact script routing sample', 'production_root': '.', 'scope': {'enabled_phases':['P10']}, 'script_input': {'path':'用户指定/line-a/定稿/第三场.md','revision':'line-a-final-r1','scope':'all','external_read_only':False}, 'state_file': 'production-state.json', 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'production_spec': {}}, ensure_ascii=False), encoding="utf-8")
+            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'p9-routing-sample', 'title': 'P9 exact script routing sample', 'production_root': '.', 'scope': {'enabled_phases':['P10']}, 'script_input': {'path':'05-screenplay-development/line-a/定稿/完整剧本.md','revision':'line-a-final-r1','scope':'all','external_read_only':False}, 'state_file': 'production-state.json', 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'production_spec': {}}, ensure_ascii=False), encoding="utf-8")
 
             command = subprocess.run(
                 [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "project", "context",
@@ -75,7 +112,7 @@ class ArtifactDeliveryRoutingTests(unittest.TestCase):
             protected[state] = state.read_bytes()
             change = root / "change.json"
             change.write_text(json.dumps({
-                "scope": {"project": "external-routing-sample"},
+                "scope": {"project": "p9-routing-sample"},
                 "artifact_id": "script-input", "record_id": "SCRIPT",
                 "revision": "line-a-final-r2",
                 "sha256": hashlib.sha256(final_path.read_bytes()).hexdigest()
@@ -93,14 +130,14 @@ class ArtifactDeliveryRoutingTests(unittest.TestCase):
     def test_missing_final_script_fails_without_falling_back_to_existing_draft(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            draft = root / "用户指定/line-a/底稿/剧本/01-03集.md"
+            draft = root / "05-screenplay-development/line-a/底稿/剧本/01-03集.md"
             draft.parent.mkdir(parents=True, exist_ok=True)
             draft.write_text("# 底稿仍然存在，但不是正式交付", encoding="utf-8")
             state = root / "production-state.json"
             state.parent.mkdir(parents=True, exist_ok=True)
-            state.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'external-missing-final', 'script_input': {'path':'用户指定/line-a/定稿/第三场.md','revision':'missing-final-r1','read_only':True}, 'phases': [{'phase':'P10','lifecycle':'pending','review_status':'not_started'}], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'artifacts': [], 'open_questions': []}), encoding="utf-8")
+            state.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'p9-missing-final', 'script_input': {'path':'05-screenplay-development/line-a/定稿/完整剧本.md','revision':'missing-final-r1','read_only':True}, 'phases': [{'phase':'P10','lifecycle':'pending','review_status':'not_started'}], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'artifacts': [], 'open_questions': []}), encoding="utf-8")
             config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'external-missing-final', 'title': 'External missing final sample', 'production_root': '.', 'scope': {'enabled_phases':['P10']}, 'script_input': {'path':'用户指定/line-a/定稿/第三场.md','revision':'missing-final-r1','scope':'all','external_read_only':False}, 'state_file': 'production-state.json', 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'production_spec': {}}, ensure_ascii=False), encoding="utf-8")
+            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'p9-missing-final', 'title': 'P9 missing final sample', 'production_root': '.', 'scope': {'enabled_phases':['P10']}, 'script_input': {'path':'05-screenplay-development/line-a/定稿/完整剧本.md','revision':'missing-final-r1','scope':'all','external_read_only':False}, 'state_file': 'production-state.json', 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'production_spec': {}}, ensure_ascii=False), encoding="utf-8")
 
             command = subprocess.run(
                 [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "project", "context",

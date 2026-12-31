@@ -255,7 +255,6 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.assertFalse((repo / "project" / "screenplay-project.json").exists())
         self.assertFalse((repo / "project" / "screenplay-state.json").exists())
         invoke("task", "N2D-P6-T01", code=1)
-        self.assertFalse((skills / "screenplay-engine").exists())
         self.assertFalse((skills / "drama-director").exists())
         self.assertFalse((skills / "ancient-text-to-drama").exists())
         self.assertFalse((repo / "scripts").exists())

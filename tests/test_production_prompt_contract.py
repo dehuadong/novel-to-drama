@@ -23,7 +23,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertNotIn("`visual-asset-prompt-design`—`ai-production-prompt-development`", controller)
         for term in ("用户明确指定的剧本文件", "只读制作输入", "production-project.json", "production-state.json"):
             self.assertIn(term, controller)
-        for term in ("P1—P9", "P9 accepted", "READY_FOR_HANDOFF", "screenplay-engine", "drama-director", "ancient-text-to-drama"):
+        for term in ("P1—P9", "P9 accepted", "READY_FOR_HANDOFF", "drama-director", "ancient-text-to-drama"):
             self.assertNotIn(term, controller)
 
     def test_production_controller_uses_registered_horizontal_routing_resources(self):

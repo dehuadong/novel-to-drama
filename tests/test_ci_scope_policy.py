@@ -74,16 +74,19 @@ class CIScopePolicyTests(unittest.TestCase):
 
     def test_phase_acceptance_depends_on_content_review_not_automated_checks(self):
         policy = self.read(".agents/skills/storyboard-director/references/production-phase-validation.md")
-        screenplay = self.read(".agents/skills/screenplay-engine/SKILL.md")
+        screenplay = self.read(".agents/skills/drama-director/SKILL.md")
         self.assertIn("机械检查通过不等于内容审查通过或用户验收", policy)
         self.assertIn("手动辅助核验不是阶段门禁", policy)
-        self.assertIn("无独立条件只交降级诊断", screenplay)
-        self.assertIn("没有回签的修订不替换当前依据", screenplay)
+        self.assertIn("只有专业内容审查通过并完成必要的用户确认", screenplay)
+        self.assertIn("不补造通过状态", screenplay)
 
-    def test_screenplay_methods_do_not_require_ci(self):
-        folder = ROOT / ".agents/skills/screenplay-engine"
-        for path in folder.rglob("*.md"):
-            self.assertNotRegex(path.read_text(encoding="utf-8"), r"必须通过CI|CI通过后|GitHub Actions", str(path))
+    def test_other_phase_skills_do_not_make_ci_or_automatic_checks_a_gate(self):
+        screenplay = self.read(".agents/skills/ai-screenplay-development/SKILL.md")
+        adaptation = self.read(".agents/skills/drama-adaptation-development/SKILL.md")
+        research = self.read(".agents/skills/original-work-research/SKILL.md")
+        self.assertIn("不属于CI或阶段必需门禁", "".join(screenplay.split()))
+        self.assertIn("尚未完成内容审查", adaptation)
+        self.assertIn("不以CI作为验收门禁", research)
 
 
 if __name__ == "__main__":

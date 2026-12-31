@@ -111,8 +111,10 @@ def validate_skills(root, skills_dir=None):
         name_ok = bool(name_match and name_match.group(1) == f.parent.name)
         r.add("SKILLS.NAME.MATCH", "passed" if name_ok else "failed", "技能 name 与目录名一致" if name_ok else "技能 name 与目录名不一致", subject=rel)
         expected_entries = {
-            "screenplay-engine": tuple("N2D-ENTRY-SCREENPLAY-" + name for name in
-                                       "SOURCE EXTERNAL CHARACTER STORY PLAN WRITE REVIEW PUBLISH".split()),
+            "original-work-research": ("N2D-ENTRY-P1", "N2D-ENTRY-P2"),
+            "story-mining": ("N2D-ENTRY-P3", "N2D-ENTRY-P4"),
+            "drama-adaptation-development": ("N2D-ENTRY-P5",),
+            "ai-screenplay-development": ("N2D-ENTRY-P7", "N2D-ENTRY-P8", "N2D-ENTRY-P9"),
             "visual-asset-prompt-design": ("N2D-ENTRY-P10",),
             "storyboard-development": ("N2D-ENTRY-P11",),
             "shot-prompt-design": ("N2D-ENTRY-P12",),
@@ -121,9 +123,6 @@ def validate_skills(root, skills_dir=None):
         }
         if f.parent.name in expected_entries:
             missing_entries = [a for a in expected_entries[f.parent.name] if a not in text]
-            if f.parent.name == "screenplay-engine":
-                missing_entries = [a for a in expected_entries[f.parent.name]
-                                   if text.splitlines().count("## " + a) != 1]
             if f.parent.name == "storyboard-development":
                 missing_entries = [a for a in expected_entries[f.parent.name]
                                    if entry_counts(f, text, a) != (1, 1)]
@@ -131,7 +130,7 @@ def validate_skills(root, skills_dir=None):
                   "专项阶段入口锚点齐全" if not missing_entries else f"缺少入口锚点：{', '.join(missing_entries)}", subject=rel)
         # Horizontal P11 specialist entries are independent skill entrypoints,
         # not additional vertical phases. Keep this contract separate from
-        # expected_entries so production routing remains unchanged.
+        # expected_entries so P0-P14 routing remains unchanged.
         expected_specialist_entries = {
             "acting-performance-design": "N2D-ENTRY-P11-ACT",
             "cinematography-design": "N2D-ENTRY-P11-CAM",

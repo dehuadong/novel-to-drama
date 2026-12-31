@@ -1,12 +1,11 @@
-import re
 import json
 import pathlib
-from anchor_utils import anchor_count
+from anchor_utils import anchor_count, has_anchor
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SKILLS = ROOT / ".agents" / "skills"
-A = SKILLS / "screenplay-engine"
+A = SKILLS / "drama-director"
 B = SKILLS / "storyboard-director"
 
 class ParallelDirectorContractTests(unittest.TestCase):
@@ -16,36 +15,39 @@ class ParallelDirectorContractTests(unittest.TestCase):
     def test_skill_frontmatter_and_scope(self):
         a = (A / "SKILL.md").read_text(encoding="utf-8")
         b = (B / "SKILL.md").read_text(encoding="utf-8")
-        self.assertTrue(a.startswith("---\nname: screenplay-engine\n"))
+        self.assertTrue(a.startswith("---\nname: drama-director\n"))
         self.assertTrue(b.startswith("---\nname: storyboard-director\n"))
-        self.assertNotRegex(a, r"N2D-P(?:0A|[1-9])-")
+        self.assertIn("P1—P9", a)
         self.assertIn("P10—P14", b)
         self.assertNotIn("ancient-text-to-drama", a + b)
-        self.assertNotIn("storyboard-director", a)
-        self.assertNotIn("screenplay-engine", b)
+        self.assertNotIn(".agents/skills/storyboard-director/", a)
+        self.assertNotIn(".agents/skills/drama-director/", b)
         self.assertNotIn("production-state.json", a)
         self.assertNotIn("screenplay-state.json", b)
 
-    def test_production_schemas(self):
+    def test_separate_schemas(self):
+        ac = self.read_json(A / "references" / "screenplay-project.schema.json")
         bc = self.read_json(B / "references" / "production-project.schema.json")
+        ast = self.read_json(A / "references" / "screenplay-state.schema.json")
         bst = self.read_json(B / "references" / "production-state.schema.json")
+        self.assertIn("screenplay_project_id", ac["properties"])
         self.assertIn("production_project_id", bc["properties"])
+        self.assertNotIn("parts", ac["properties"])
         self.assertNotIn("parts", bc["properties"])
+        self.assertIn("P9", ast["properties"]["phases"]["items"]["properties"]["phase"]["enum"])
         self.assertEqual(bst["properties"]["phases"]["items"]["properties"]["phase"]["enum"], ["P10","P11","P12","P13","P14"])
 
-    def test_production_p0_task_anchors(self):
+    def test_independent_p0_task_anchors(self):
         a = (A / "SKILL.md").read_text(encoding="utf-8")
         b = (B / "SKILL.md").read_text(encoding="utf-8")
         for i in range(1, 6):
-            self.assertEqual(anchor_count(a, f"N2D-P0A-T0{i}"), 0)
+            self.assertEqual(anchor_count(a, f"N2D-P0A-T0{i}"), 1)
             self.assertEqual(anchor_count(b, f"N2D-P0B-T0{i}"), 1)
 
-    def test_retired_packages_have_no_installable_shell(self):
-        for name in ("drama-director", "original-work-research", "story-mining",
-                     "drama-adaptation-development", "ai-screenplay-development"):
-            self.assertFalse((SKILLS / name).exists(), name)
-        for schema in ("screenplay-project.schema.json", "screenplay-state.schema.json"):
-            self.assertFalse((A / "references" / schema).exists())
+    def test_p6_migration(self):
+        a = (A / "SKILL.md").read_text(encoding="utf-8")
+        for task in ("N2D-P6-T01", "N2D-P6-T02", "N2D-P6-T03", "N2D-P6-T04"):
+            self.assertIn(task, a)
 
     def test_production_registry_and_task_dependencies(self):
         tasks = self.read_json(B / "references" / "task-definitions.json")
@@ -67,13 +69,13 @@ class ParallelDirectorContractTests(unittest.TestCase):
         for resource in registry["resources"]:
             self.assertTrue((SKILLS / resource["path"]).is_file(), resource["path"])
 
-    def test_screenplay_entries_have_one_active_owner(self):
-        owners = []
-        for skill in SKILLS.glob("*/SKILL.md"):
-            for entry in re.findall(r"^## N2D-ENTRY-SCREENPLAY-(\w+)$", skill.read_text(encoding="utf-8"), re.M):
-                owners.append((entry, skill.parent))
-        expected = "SOURCE EXTERNAL CHARACTER STORY PLAN WRITE REVIEW PUBLISH".split()
-        self.assertCountEqual(owners, [(entry, A) for entry in expected])
+    def test_p6_task_anchors_have_one_active_owner(self):
+        for task in ("N2D-P6-T01", "N2D-P6-T02", "N2D-P6-T03", "N2D-P6-T04"):
+            owners = []
+            for skill_file in SKILLS.rglob("SKILL.md"):
+                if has_anchor(skill_file.read_text(encoding="utf-8"), task):
+                    owners.append(skill_file)
+            self.assertEqual(owners, [A / "SKILL.md"], f"{task} must be owned only by drama-director")
 
     def test_references_are_flat(self):
         for skill in (A, B):

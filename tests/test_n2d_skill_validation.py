@@ -73,7 +73,7 @@ class SkillValidationTests(unittest.TestCase):
     def test_skills_validator_detects_wrong_skill_name_and_missing_entry(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            skill = root / ".agents/skills/screenplay-engine"
+            skill = root / ".agents/skills/story-mining"
             skill.mkdir(parents=True)
             (skill / "SKILL.md").write_text("---\nname: wrong-name\ndescription: demo skill\n---\n", encoding="utf-8")
             report = validate_skills(root)
@@ -154,12 +154,12 @@ class SkillValidationTests(unittest.TestCase):
     def test_skill_anchor_references_do_not_count_as_duplicate_definitions(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            skill = root / ".agents/skills/sample-research"
+            skill = root / ".agents/skills/original-work-research"
             skill.mkdir(parents=True)
             (skill / "SKILL.md").write_text(
-                "---\nname: sample-research\ndescription: demo\n---\n"
-                "### N2D-P10-T06：示例\n"
-                "T07 depends on N2D-P10-T06 and routes to N2D-P10-T07.\n",
+                "---\nname: original-work-research\ndescription: demo\n---\n"
+                "### N2D-P1-T06：校勘\n"
+                "T07 depends on N2D-P1-T06 and routes to N2D-P1-T07.\n",
                 encoding="utf-8")
             report = validate_skills(root)
             duplicate_checks = [c for c in report.checks if c.check_id == "SKILLS.TASK_ANCHOR.UNIQUE"]
@@ -170,11 +170,11 @@ class SkillValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             skills = root / "extension-packs"
-            skill = skills / "sample-skill"
+            skill = skills / "story-mining"
             skill.mkdir(parents=True)
             (skill / "SKILL.md").write_text(
-                "---\nname: sample-skill\ndescription: custom directory fixture\n---\n"
-                "自定义安装目录\n",
+                "---\\nname: story-mining\\ndescription: custom directory fixture\\n---\\n"
+                "<!-- N2D-ENTRY-P3 -->\\n<!-- N2D-ENTRY-P4 -->\\n",
                 encoding="utf-8",
             )
             report = validate_skills(root, skills)
