@@ -40,6 +40,11 @@ def fixture(root, *, director=False):
     st.atomic(root / "production-state.json", state, replace=True)
     args = (path, WL, "SC000001")
     audit.initialize(*args, True, audit.initialize(*args)["preview_id"])
+    from test_delivery_init import legacy_page
+    legacy_page(*args)
+    ledger = root / "交付" / WL / "分集登记/SC000001.md"
+    with ledger.open("a", encoding="utf-8") as f:
+        f.write("\n## 任务契约与核销历史\n")
     return args
 
 
@@ -61,6 +66,35 @@ class TaskContract(unittest.TestCase):
         if save:
             return pc.execute(*args, True, result["preview_id"])
         return result
+
+    def test_first_commit_without_empty_register(self):
+        self.ledger.unlink()
+        before = self.path.read_bytes()
+        tid = "N2D-P10-T03"
+        job = dict(self.image, objects=[dict(id="future", kind="image_target", basis="待制作")])
+        self.run_task(tid, self.image, save=True, estimate=True)
+        self.assertFalse(self.ledger.exists())
+        replace = os.replace
+        def interrupt(src, dst):
+            if Path(dst) == self.path and "next" in Path(src).parts:
+                raise OSError("interrupted")
+            return replace(src, dst)
+        with patch("os.replace", interrupt), self.assertRaises(OSError):
+            self.run_task(tid, job, estimate=True, save=True)
+        self.assertEqual(before, self.path.read_bytes())
+        self.assertFalse(self.ledger.exists())
+        self.run_task(tid, job, estimate=True, save=True)
+        self.assertNotIn("复算输入", self.ledger.read_text())
+        self.assertIn("MISSING_OBJECT:future", self.run_task(tid, self.image)["failures"])
+        committed = self.path.read_bytes()
+        self.path.write_bytes(before)
+        with self.assertRaises(st.Error) as lost:
+            self.run_task(tid, self.image, save=True)
+        self.assertEqual(lost.exception.code, "BASIS_INCOMPLETE")
+        self.path.write_bytes(committed)
+        self.ledger.unlink()
+        with self.assertRaises(st.Error):
+            self.run_task(tid, self.image, save=True)
 
     def test_director_assembly_and_decision_receipts(self):
         self.root = self.root/"director"

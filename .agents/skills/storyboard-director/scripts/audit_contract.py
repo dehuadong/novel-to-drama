@@ -156,7 +156,10 @@ def brief(data, locks, models):
         "仅在授权范围、预算可用且当前门满足时续跑。遇缺项回补，遇待决保留断点。"])
 
 
-def unit_page(wl, item, refs, limit, phases, boards=None):
+def unit_page(wl, item, refs=(), limit=None, phases=(), boards=None, *, legacy=False):
+    if not legacy:
+        return f'# {wl} / {item["id"]} · {cell(item["range"])}'
+    # Reconstruct the original protected region only to verify historical files.
     obligations = {}
     if boards and boards.get("director_previs"):
         obligations.update(P11="逐场导演人工预演，专项按决定范围", P12="逐段生产板与终稿预演")
@@ -265,6 +268,20 @@ def variant_links(content, units):
     return impacted
 
 
+def has_task(text):
+    return bool(text and re.search(r"^(?:### N2D-|复算输入 · |任务依据 · |## 任务契约与核销历史)", text, re.M))
+
+
+def required_register(state, wl, uid, index):
+    # A prior task locator can signal loss, never grant permission or prove completion.
+    if any((u["workline"], u["unit"]) == (wl, uid) for u in state.get("task_basis", {}).get("units", [])):
+        return True
+    prefix = f"| {wl} | [{uid}]({wl}/分集登记/{uid}.md) | "
+    return any(row.startswith(prefix) and len(cols := row.split(" | ")) == 12
+               and (cols[8].startswith("N2D-") or "机械检查" in cols[8] or cols[8] == "已开工")
+               for row in (index or "").splitlines())
+
+
 def index_status(text, gate, pending, destination, action):
     if "离线包摘要 · " in text:
         destination = destination.replace("（未导出）", "交付索引.md")
@@ -307,6 +324,7 @@ def plan(path, wl, uid, *, single=False, audit=False):
         original[rel] = snapshot(safe(directory, rel))
         return original[rel]
 
+    old_index = load(INDEX)
     for line in sorted(lines):
         if single and line != wl:
             continue
@@ -340,23 +358,24 @@ def plan(path, wl, uid, *, single=False, audit=False):
             if single and key != uid:
                 continue
             old = load(rel)
-            opened = old is not None or (line, key) == (wl, uid)
-            if opened and "P11" in data["scope"]["enabled_phases"]:
+            opened = has_task(old)
+            missing = not opened and required_register(state, line, key, old_index)
+            if missing and not audit:
+                raise Error("MISSING_UNIT_REGISTER", rel)
+            if "P11" in data["scope"]["enabled_phases"]:
                 from production_decisions import board_scope
                 choice = board_scope(data, state, line, key)
                 boards[f"{line}/{key}"] = choice
                 if choice["decision_id"]:
                     locks[choice["decision_id"]] = next(d for d in state["decisions"] if d["decision_id"] == choice["decision_id"])
-            if opened:
+            if old is not None:
                 body = unit_page(line, item, list(dict.fromkeys(refs)), limit, data["scope"]["enabled_phases"],
-                                 boards.get(f"{line}/{key}"))
-                content = managed(rel, old, body, "## 专业依据、例外与回补\n\n## 机检回执与复验")
-                if (line, key) == (wl, uid):
-                    files[rel] = content
-            gate = "已建档" if opened else "未建档"
-            action = "核预算与任务" if opened else "建档"
+                                 boards.get(f"{line}/{key}"), legacy="\n## " in old.partition(END)[0])
+                managed(rel, old, body)
+            gate = "已开工" if opened else "缺依据" if missing else "未制作"
+            action = "核其余义务" if opened else "补核依据" if missing else "核预算与任务"
             if opened:
-                runs = re.findall(r"^### (N2D-[A-Z0-9-]+) · (?:预算|复验) · ([A-Z_]+) · ", content, re.M)
+                runs = re.findall(r"^### (N2D-[A-Z0-9-]+) · (?:预算|复验) · ([A-Z_]+) · ", old, re.M)
                 if runs:
                     task_id, status = runs[-1]
                     gate = task_id + " " + status
@@ -364,7 +383,7 @@ def plan(path, wl, uid, *, single=False, audit=False):
             pending = "待展开"
             destination = f"{line}/对外交付/{key}/（未导出）"
             if opened:
-                gate, pending, destination, action = index_status(content, gate, pending, destination, action)
+                gate, pending, destination, action = index_status(old, gate, pending, destination, action)
             rows.append([line, f"[{key}]({rel})" if opened else key, cell(item.get("title", "待定")),
                          cell(item["range"]), keys[i-1] if i else "—", keys[i+1] if i+1 < len(keys) else "—",
                          f"[承接]({shared})" if previous is not None or line == wl else "未建档",
@@ -374,7 +393,6 @@ def plan(path, wl, uid, *, single=False, audit=False):
     files[BRIEF] = managed(BRIEF, load(BRIEF), brief(data, locks, models), "建项依据与机检回执")
     head = ["工作线", "集档", "标题", "范围", "前集", "后集", "跨集", "变体待核", "当前门", "未核数", "交付位置", "下一步"]
     index = "# 总索引\n\n[全片锁与基准](00_立项包.md)\n\n" + table(head, rows)
-    old_index = load(INDEX)
     if old_index:
         identifiers = set()
         index_body = old_index.split(END)[0]
@@ -422,9 +440,8 @@ def initialize(path, wl, uid, apply=False, preview_id=None):
             if snapshot(dest) != before[rel]:
                 raise Error("PREVIEW_CHANGED", rel)
             content = result["documents"][rel]
-            if before[rel] is None and (rel == BRIEF or "/分集登记/" in rel):
-                scope = "全片立项" if rel == BRIEF else f"--workline {wl} --unit {uid}"
-                content += (f"\n- {created} · audit_contract.py --init {scope} "
+            if before[rel] is None and rel == BRIEF:
+                content += (f"\n- {created} · audit_contract.py --init 全片立项 "
                             f"--apply · 规则 1 · 本文件建档输入检查 0 · 仅本文件，后续阶段待核。\n")
             atomic(dest, content, replace=before[rel] is not None, markdown=True)
             if snapshot(dest) != content:
@@ -762,8 +779,6 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
         report = dict(workline=wl, unit=uid, ledger=rel, due=due, tasks=[], issues=[], objects=[],
                       variants=[], edges=[], user=[], media="NOT_ASSESSED")
         reports.append(report)
-        if not text:
-            finding(report, "P0-B", "MISSING_UNIT_REGISTER", rel)
         if state["current_phase"] in due and state.get("open_questions"):
             finding(report, state["current_phase"], "OPEN_QUESTIONS", state["open_questions"], "UNVERIFIED")
         try:
@@ -771,6 +786,18 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
         except Error as exc:
             finding(report, "P10", exc.code, str(exc))
             scoped, scenes = [], set()
+        started = has_task(text)
+        if not started:
+            # Shared library entries alone do not open every authorized unit.
+            local_output = any(r["kind"] != "inventory" and
+                               (uid in r["payload"].get("unit_ids", []) or
+                                r["source_locator"]["path"][:3] in ("P11", "P12", "P14") or
+                                (r["source_locator"]["path"].startswith("P13") and
+                                 r["kind"] not in ("voice_profile", "soundscape"))) for r in scoped)
+            if local_output or required_register(state, wl, uid, docs.get(INDEX)):
+                finding(report, "P0-B", "MISSING_UNIT_REGISTER", rel)
+            else:
+                report["progress"] = "未制作"
         local[uid] = scoped
         ids = {r["id"] for r in scoped}
         if not single and any(r["kind"] == "inventory" and
@@ -839,7 +866,7 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
                     continue
                 finding(report, stage, getattr(exc, "code", "UNREADABLE"),
                         dict(object=loc, detail=str(exc), diagnostic=getattr(exc, "diagnostic", None)))
-        if text:
+        if started:
             try:
                 replay(report, text, scoped, scenes, (data, view, root, source, units), rows)
             except Error as exc:
@@ -994,7 +1021,7 @@ def audit(path, wl=None, uid=None, phase=None, selected=None, apply=False, previ
         index = docs[INDEX]
         for report in result["reports"]:
             rel = report["ledger"]
-            if not docs.get(rel):
+            if not has_task(docs.get(rel)):
                 continue
             target = safe(root, "交付/" + rel)
             if snapshot(target) != docs[rel]:

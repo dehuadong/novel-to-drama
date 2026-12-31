@@ -1967,12 +1967,14 @@ def publish_pairs(config_path, new, staging, apply=False, *, migrate=False):
                     shutil.copyfile(inside(staging, a[key]), target)
             from production_state import atomic
             if migrate:
-                from audit_contract import BRIEF, INDEX, SHARED
+                from audit_contract import BRIEF, INDEX, SHARED, required_register, snapshot as register_text, has_task
                 atomic(stage / path.name, data, replace=True)
                 if _migration_windows(root, old["artifacts"]) != _migration_windows(stage, new["artifacts"]):
                     fail("BOARD_PLAN_MISMATCH", "按原场、源镜顺序、时窗与相位重建映射")
                 # Only copy the established register files. Validate every receipt again below.
                 names = {BRIEF, INDEX}
+                index_text = register_text(inside(staging, "交付/" + INDEX))
+                live_index = register_text(inside(root, "交付/" + INDEX))
                 for a in new["artifacts"]:
                     if a["kind"] == "asset_inventory":
                         _, obj = read_pair(stage, a)
@@ -1980,7 +1982,16 @@ def publish_pairs(config_path, new, staging, apply=False, *, migrate=False):
                         names.add(wl + "/" + SHARED)
                         for rec in obj["records"]:
                             if rec["kind"] == "inventory":
-                                names.update(f"{wl}/分集登记/{uid}.md" for uid in rec["data"]["unit_ids"])
+                                for uid in rec["data"]["unit_ids"]:
+                                    name = f"{wl}/分集登记/{uid}.md"
+                                    page = register_text(inside(staging, "交付/" + name))
+                                    if not has_task(page) and (
+                                            required_register(new, wl, uid, index_text)
+                                            or required_register(old, wl, uid, live_index)
+                                            or has_task(register_text(inside(root, "交付/" + name)))):
+                                        fail("BOARD_PLAN_UNKNOWN", name)
+                                    if page is not None:
+                                        names.add(name)
                 for name in sorted(names):
                     rel = "交付/" + name
                     registers.append(rel)

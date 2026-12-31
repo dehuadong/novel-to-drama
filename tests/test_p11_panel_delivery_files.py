@@ -334,7 +334,13 @@ class PlannedPanels(unittest.TestCase):
 
     def save(self):
         import json
-        (self.root/"production-state.json").write_text(json.dumps(self.state), encoding="utf-8")
+        path = self.root / "production-state.json"
+        # Changing a paired artifact must not roll back a separately committed task.
+        if path.exists():
+            current = json.loads(path.read_text(encoding="utf-8"))
+            if "task_basis" in current:
+                self.state["task_basis"] = current["task_basis"]
+        path.write_text(json.dumps(self.state), encoding="utf-8")
 
     def compile(self, ident="GRID-1"):
         from production_compile import compile_registered

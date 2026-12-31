@@ -24,6 +24,21 @@ def roster(wl, ids):
                          {"project": "demo", "workline": wl, "revision": "v1"})
 
 
+def legacy_page(path, wl, uid):
+    """Create an old seven-section register explicitly for compatibility tests."""
+    data, root = state.load_config(path)
+    current = state.read(root / data["state_file"])
+    units, _ = audit.catalog(data, current, wl)
+    basis, _, limit = audit.evidence(data, current, wl)
+    refs = [d["decision_id"] for d in basis] + [f"集目见全片 {wl} 工作线"]
+    boards = audit.initialize(path, wl, uid)["boards"].get(f"{wl}/{uid}")
+    rel = f"{wl}/分集登记/{uid}.md"
+    dest = root / "交付" / rel
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    body = audit.unit_page(wl, units[uid], refs, limit, data["scope"]["enabled_phases"], boards, legacy=True)
+    dest.write_text(audit.managed(rel, None, body), encoding="utf-8")
+
+
 class DeliveryInit(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -84,11 +99,9 @@ class DeliveryInit(unittest.TestCase):
         state.initialize(path, data, True, decisions=answers, preview_id=preview["preview_id"])
         self.assertEqual(state.read(path)["production_spec"]["planning_contract"], "director_segments_v1")
         result = audit.initialize(path, "main", "EP0001")
-        for name in (audit.BRIEF, "main/分集登记/EP0001.md"):
-            self.assertIn("N2D-P11-T06", result["documents"][name])
-            self.assertNotIn("至少 4 段", result["documents"][name])
-        self.assertIn("逐场导演人工预演", result["documents"]["main/分集登记/EP0001.md"])
-        self.assertNotIn("NEEDS_DECISION", result["documents"]["main/分集登记/EP0001.md"])
+        self.assertIn("N2D-P11-T06", result["documents"][audit.BRIEF])
+        self.assertTrue(result["boards"]["main/EP0001"]["director_previs"])
+        self.assertNotIn("main/分集登记/EP0001.md", result["documents"])
 
     def test_two_units_keep_receipts_and_rebuild(self):
         plan = self.preview()
@@ -96,7 +109,10 @@ class DeliveryInit(unittest.TestCase):
         self.assertEqual(plan["documents"][audit.BRIEF].count("\n## "), 7)
         self.assertNotIn("递灯", plan["documents"][audit.BRIEF])
         self.apply()
-        self.assertIn("未建档", self.index.read_text(encoding="utf-8"))
+        self.assertFalse(self.first.exists())
+        self.assertEqual(self.index.read_text().count("未制作"), 2)
+        self.assertNotIn("分集登记/", self.index.read_text())
+        legacy_page(self.config, "main", "EP0001")
         self.assertIn("至少 4 段", self.first.read_text(encoding="utf-8"))
         self.assertNotIn("允许制作", self.first.read_text(encoding="utf-8"))
         with self.first.open("a", encoding="utf-8") as f:
@@ -104,7 +120,7 @@ class DeliveryInit(unittest.TestCase):
         before = self.first.read_bytes()
         self.apply("EP0002")
         self.assertNotIn("未建档", self.index.read_text(encoding="utf-8"))
-        self.assertIn("未给时长", self.first.with_name("EP0002.md").read_text(encoding="utf-8"))
+        self.assertFalse(self.first.with_name("EP0002.md").exists())
         self.assertEqual(self.apply()["changes"], [])
         self.index.unlink()
         self.assertEqual(self.apply()["changes"], [audit.INDEX])
@@ -116,13 +132,14 @@ class DeliveryInit(unittest.TestCase):
         self.apply()
         self.apply("EP0001", "other")
         self.apply("SC000001", "movie")
-        self.assertTrue((self.delivery / "movie/分集登记/SC000001.md").exists())
-        self.assertTrue((self.delivery / "other/分集登记/EP0001.md").exists())
+        self.assertFalse((self.delivery / "movie/分集登记/SC000001.md").exists())
+        self.assertFalse((self.delivery / "other/分集登记/EP0001.md").exists())
         self.assertRaisesRegex(state.Error, "EP0002", self.apply, "EP0002", "other")
         self.assertFalse((self.delivery / "other/分集登记/EP0002.md").exists())
 
     def test_variant_addendum_does_not_rewrite_history(self):
         self.apply()
+        legacy_page(self.config, "main", "EP0001")
         before = self.first.read_bytes()
         row = "| 外衣一 | 图3 | 斗篷 | EP0002 | 第二段镜3 | 图18 第三块 |\n"
         body = self.shared.read_text(encoding="utf-8")
@@ -181,6 +198,7 @@ class DeliveryInit(unittest.TestCase):
         preview = state.complete_spec(self.config, additions, False, None)
         state.complete_spec(self.config, additions, True, preview["preview_id"])
         self.apply()
+        legacy_page(self.config, "main", "EP0001")
         before = self.first.read_bytes()
         self.assertNotIn("EP0002", self.index.read_text(encoding="utf-8"))
         self.assertRaises(state.Error, self.apply, "EP0002")
@@ -196,6 +214,7 @@ class DeliveryInit(unittest.TestCase):
         state.atomic(self.config, config, replace=True)
         self.revise(lambda ds: ds.pop(-2))
         self.apply()
+        legacy_page(self.config, "main", "EP0001")
         self.assertIn("单段能力未核", self.first.read_text(encoding="utf-8"))
 
     def test_damaged_or_duplicate_rows_do_not_get_overwritten(self):
@@ -208,6 +227,7 @@ class DeliveryInit(unittest.TestCase):
             self.assertRaises(state.Error, self.apply)
             self.assertEqual(path.read_text(encoding="utf-8"), duplicate)
             path.write_text(body, encoding="utf-8")
+        self.first.parent.mkdir(exist_ok=True)
         self.first.write_text("旧稿与回执", encoding="utf-8")
         self.assertRaises(state.Error, self.apply)
         self.assertEqual(self.first.read_text(encoding="utf-8"), "旧稿与回执")

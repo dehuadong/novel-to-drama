@@ -153,13 +153,13 @@ python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --init --con
 python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --init --config FILE --workline main --unit EP0001 --preview-id TOKEN --apply
 ```
 
-总控等价入口为 scripts/production.py audit，后接相同参数。先核 result.documents、changes 和 export，确认后以本次 result.preview_id 代替 TOKEN。续集更换单元号并重新预览。返回 0 仅说明本次操作成功，1 表示确定错误，2 表示待决或无法核实。未完成预算、核销和专业复核不能报通过。
+总控等价入口为 scripts/production.py audit，后接相同参数。先核 result.documents、changes 和 export，确认后以本次 result.preview_id 代替 TOKEN。例如 EP0001 尚未制作，索引仅列集号与状态，不生成空页或链接。重建仍用上述命令，续集更换单元号重新预览。返回 0 仅说明本次操作成功，1 表示确定错误，2 表示待决或无法核实。未完成预算、核销和专业复核不能报通过。
 
 写入时先核输入及锁，最后刷新索引。仅在标记区外补人工内容。遇预览变化或中断先重读，不覆盖人工记录；重复标识、基准不符、旧稿混放时保留原件并回来源核实。独立运行 scripts/audit_contract.py --init --legacy FILE 只列旧文标题、建议归属及回执疑点，返回 2，不支持写入；逐项核首集混排、跨集变体和原始机检记录后再按授权建档。
 
 ### 单元任务依据交接
 
-仅在需要交接时操作。保留现有建档要求。先只读预览，核对 archive、sources 的原行与任务、facts 中的承诺和实例、missing、conflicts、决定引用和恢复点。旧单元仍以原登记为准。补齐无法映射的证据，同版冲突须回原责任人确认有效修订，不按行序猜测。对照一致并单独取得该工作线、该单元切换许可后才执行第二条。TOKEN 取本次 preview_id。
+仅在需要交接时操作。只切换有实际任务依据的旧档。先只读预览，核对 archive、sources 的原行与任务、facts 中的承诺和实例、missing、conflicts、决定引用和恢复点。旧单元仍以原登记为准。补齐无法映射的证据，同版冲突须回原责任人确认有效修订，不按行序猜测。对照一致并单独取得该工作线、该单元切换许可后才执行第二条。TOKEN 取本次 preview_id。
 
 ```bash
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" audit --switch-basis --config FILE --workline WL --unit UNIT
@@ -230,7 +230,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project context 
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --workline WL --phase P10 --units EP0001,EP0002 --brief
 ```
 
-独立复验中 tasks 的 budget 为 null，表示本次没有安排发送。历史额度不决定实物结论。读 reports 中每个单元的 issues、objects、tasks、edges、user 和 recovery。0 仅表示声明范围机械通过，1 有明确错误，2 缺证、未核完或输入不可读。自测只查预算、邻接和离线读回，不签收项目。获准保存时向原命令追加 `--apply --preview-id TOKEN`，写集档后刷新索引。缺档或索引中断先按分集建档步骤修复。原任务没有复算输入时，以原条件和对象、当次可用额度重跑任务核销。
+独立复验中 tasks 的 budget 为 null，表示本次没有安排发送。历史额度不决定实物结论。读 reports 中每个单元的 issues、objects、tasks、edges、user 和 recovery。0 仅表示声明范围机械通过，1 有明确错误，2 缺证、未核完或输入不可读。自测只查预算、邻接和离线读回，不签收项目。获准保存时向原命令追加 `--apply --preview-id TOKEN`，写集档后刷新索引。索引中断按分集建档步骤重建。已开工缺档时先恢复原证据，不得补空页。原任务没有复算输入时，以原条件和对象、当次可用额度重跑任务核销。
 
 发现失败时按对象和责任方法回源，复查该对象、原阶段及 recheck 所列下游，重跑原范围。授权、当次执行额度、阶段门仍有效且有原定位时才继续。横向任务按本文件的实例恢复步骤走，原有专项恢复按其原入口走。待决、缺外部输入、变更已批准事实或需要重开时保留断点。缺定位先重定位，不自动改状态或签收。
 
