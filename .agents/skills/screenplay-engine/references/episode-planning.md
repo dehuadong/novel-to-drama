@@ -859,12 +859,16 @@ JSON 内字段统一使用小写蛇形命名，含义与逐集卡的大写审稿
 
 ## 独立核对与跨会话续接
 
-从本包入口用 assemble、task 为 plan。直接查方法给 idea 或来源即可。正式规划给 mode（STEPWISE 或 FULL_SCRIPT_PIPELINE）、③采用的 facts 和本轮集数答复 reply。复杂委托先辨明用户原意，只传有关答复，电影或单篇用 format 明示。已定的 episode_count_mode 和 user_requested_episode_count 随同版决定传入，不把每批大小当总数。恢复用 resume 取分集总表的待答原段、范围、版次、摘要与行域。核实仍是该作品的当前问题再读回复，改版先查是否仍适用，不从文件名或上次会话猜。
+先从用户原话和同版待答判断意图。方式菜单的 1、2 是选项；明确自定义后补的 1、2 是总数。批次、时长、建议和批末选择分开处理。先核作品、范围、版本、原问和现有决定；两个问题都能解释同一回复时只问指哪项。无总表时用来源/材料说明.md 交接段，容量争议用当前改编与容量.md，已有规划调整用可写工作版总表。纯聊天就地等待。禁止为了恢复先建总表、试排、写详卡或分配事件。
 
-看 diagnostics 和 planning。AWAITING_CONFIRMATION 只交 question 或待确认的损失。原问题和未决选项留在本版总表，答复后重新装配。NEED_CAPACITY 先找③同版唯一容量，不能提前分集。SEQUENCE 直接按序列工作。区间内由推荐值试排，比较断点后可给区间内的 exact_episode_count 和依据。阶段③的 exact_count_locked 仍为 false。
+从入口 assemble 用 task=plan、mode 和③采用版 facts。resume 传现有待答段及原件定位。Agent 只把明确的方式传 episode_count_mode，把正整数目标传 user_requested_episode_count。reply 仅供简短集数答复。方式菜单可传 1 或 2，追问总数时带 USER_DEFINED。若仅恢复了入口原样发出的方式菜单或补数原问，脚本也能接回这两种短答。问法不同先由 Agent 核实原意并传明确方式；未消歧保留原问。电影和单篇给 format。idea 只承载素材。例：“一共60集”“改为60集”“60集，每集90秒”均传目标 60，后者另核时长；“先写三集”只给范围。“之前定50集，现在改成60集”保留旧决定依据，用新目标重算，撤下旧试排数和旧损失确认。两份有效材料各写不同数且无替换关系，保留原案，只问最终目标，不替用户选。明确拒绝、询问后果或答非所问，不传成确认。
+
+看 diagnostics 和 planning。AWAITING_CONFIRMATION 只交 question 或待确认的损失。原问题和未决选项留在上述相应交接段，答复后重新装配。NEED_CAPACITY 先找③同版唯一容量，不能提前分集。SEQUENCE 直接按序列工作。区间内由推荐值试排，比较断点后可给区间内的 exact_episode_count 和依据。阶段③的 exact_count_locked 仍为 false。
 
 越界先交 CAPACITY_CONFLICT_AUDIT。source_scope 标识作品、范围与采用版本，capacity_conflict_audit 写 compression_or_expansion_cost、must_keep_protection、decision（推荐与替代）及试排是否有解 feasible。无解交 BLOCKED_REPORT，nearest 是容量区间近端，仍须试排确认。可行时把 proposal 的数字、版本和具体损失讲给用户。只有用户明确接受这份取舍，才从真实决定取 confirmation，source 为 user、key 为 CONFIRMED_OVERRIDE、scope 同 source_scope、value 为当时所见 proposal，evidence 定位原话。禁止拿新提案反填旧决定。撤回即移除对应许可。脚本只比已给事实，是否真实、明确、仍有效要回原话判断。
 
 按第三阶段的 facts 读法从事件分配.json 取实际依据。完整分集用一个 kind 为 contract 的规划约定片段，取第六节集数方式、用户目标、精确数和适用的冲突说明与决定，capacity_id 指向实际容量。场次 scene 的 episode 是 EP0001 等编号的正整数部分，show 是全剧呈现序，正文指向分集方案的实际采用段。每场 uses 绑规划约定与所用事件和人物版本。必留事件标 must_keep，回响 echo 不抵 primary。主钩 promise 以 seed、payoff 指场，hook_type 和 status 随账本，payoff_episode 给整数，终局 CLOSURE 用 SELF。next_scene 指次集首场，next_action 与该场 first_action 用同一动作标识，uses 绑定这些场次。长线逐条查提醒、部分进展与最终支付，不能把长问当每集主钩。
 
 用 check 核同版分配，impact 以 before 和 facts 追改数、改归属及欠付对象。已有场次、无集号的局部核对沿入口方式处理。脚本不证明故事好看、首动作真的回答了问题或详卡已写全。主笔用 write 装配同版 facts，核 context 内实际方案、总约、角色与前后场，缺承诺先退回。修后用原请求复验，逐个比较前移、原处、后移或合并，复读受影响集和相邻开场，重验断点七问、全剧十二问及逐集十项。
+
+总数和容量解决后按[五阶门控](screenplay-gate-engine.md)第二至四阶把建立、危机和卡点放到实际行动上。给每场写出目标、阻碍、升级、转折、新局面。试删一场，指出后续哪一次选择或兑现会失效；毫无影响就删并复核相邻桥。若靠超越世界技术或人物权限才成立，回②③查证，再排同一断点。

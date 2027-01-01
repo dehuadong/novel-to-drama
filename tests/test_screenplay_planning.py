@@ -16,7 +16,7 @@ def plan():
 class Planning(Installed):
     def test_plan_without_other_methods(self):
         for path in self.refs.glob("*.md"):
-            if path.name != "episode-planning.md":
+            if path.name not in ("episode-planning.md", "screenplay-gate-engine.md"):
                 path.unlink()
         for idea in ("短剧两集，逐步", "单元剧本案闭合", "电影序列，连续"):
             data = self.call("plan", command="assemble", idea=idea)
@@ -147,6 +147,32 @@ class EpisodeGate(Installed):
         return self.call("plan", command="assemble", facts=kw.pop("facts", bible()),
                          reply=text, **kw)["planning"]
 
+    def test_missing_and_empty_scene_method(self):
+        path = self.refs / "screenplay-gate-engine.md"
+        raw = path.read_text(encoding="utf-8")
+        clean = self.choose("1")
+        start, end = raw.index("### Gate 3:"), raw.index("### Gate 4:")
+        for i in (start, raw.index("\n", start) + 1):
+            path.write_text(raw[:i] + raw[end:], encoding="utf-8")
+            bad = self.call("plan", 2, "assemble", reply="1", facts=bible())
+            self.assertIn("Gate 3", str(bad))
+            self.assertNotIn("planning", bad)
+            path.write_text(raw, encoding="utf-8")
+            self.assertEqual(self.choose("1"), clean)
+
+    def test_story_is_not_the_answer(self):
+        for text in ("2", "60集", "电影票"):
+            out = self.call("plan", command="assemble", facts=bible(), idea=text)
+            self.assertEqual(out["planning"], self.choose(""))
+            self.assertIn("不可逆新局面", out["gates"])
+        for mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"):
+            self.assertEqual(self.choose("", mode=mode, user_requested_episode_count=60),
+                             self.choose("2，60集"))
+            for n in (1, 2):
+                self.assertEqual(self.choose(str(n), mode=mode, episode_count_mode="USER_DEFINED"),
+                                 self.choose(str(n) + "集"))
+            self.assertNotIn("exact_episode_count", self.choose("50或60集", mode=mode))
+
     def test_menu_and_existing_choices(self):
         menu = self.choose("开始")
         self.assertIn("1. 智能推荐集数（推荐）\n2. 用户自定义集数", menu["question"])
@@ -175,9 +201,10 @@ class EpisodeGate(Installed):
             question = conflict["question"]
             resume = dict(unit="全剧", revision="v1", text=question,
                           sha256=hashlib.sha256(question.encode()).hexdigest())
-            self.assertEqual(self.choose("继续", mode=mode, user_requested_episode_count=50,
+            # Conflicting targets stay in the question until the user supplies the effective one.
+            self.assertEqual(self.choose("继续", mode=mode, episode_count_mode="USER_DEFINED",
                                          resume=resume)["status"], "AWAITING_CONFIRMATION")
-            self.assertEqual(self.choose("60", mode=mode, user_requested_episode_count=50,
+            self.assertEqual(self.choose("60", mode=mode, episode_count_mode="USER_DEFINED",
                                          resume=resume), self.choose("60集"))
             self.assertEqual(self.choose("60集", mode=mode, episode_count_mode="SMART_RECOMMENDED"),
                              self.choose("60集"))

@@ -31,6 +31,21 @@ class Source(unittest.TestCase):
         self.assertEqual(result.returncode, code, result.stderr or result.stdout[:600])
         return json.loads(result.stdout)
 
+    def test_premise_available_before_writing(self):
+        req = dict(task="source", idea="船工救人就会失去最后一趟船")
+        path = self.package / "references/screenplay-gate-engine.md"
+        raw = path.read_text(encoding="utf-8")
+        clean = self.run_cli(req, command="assemble")
+        self.assertIn("失败的致命代价", clean["gates"])
+        self.assertIn("视觉奇观钩", clean["gates"])
+        self.assertNotIn("单集三幕", clean["gates"])
+        path.write_text(raw.replace("致命代价", "不可挽回的损失"), encoding="utf-8")
+        self.assertIn("不可挽回的损失", self.run_cli(req, command="assemble")["gates"])
+        path.unlink()
+        self.assertIn(path.name, str(self.run_cli(req, 2, "assemble")))
+        path.write_text(raw, encoding="utf-8")
+        self.assertEqual(self.run_cli(req, command="assemble"), clean)
+
     def save(self, name, text):
         (self.source / name).write_text(text, encoding="utf-8")
 

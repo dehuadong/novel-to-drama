@@ -224,62 +224,56 @@ def pipeline_text(task, full, creative):
 
 
 
-def count_choice(req, question, method):
-    """Resolve the outstanding question first. Never treat a menu number as a plan."""
+def count_choice(req, method, pending=""):
+    """Only short answers to the count question. The caller resolves intent and scope."""
     mode = req.get("mode", "STEPWISE")
     require(mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"), "核对逐步或完整委托")
-    text = req.get("reply", req.get("idea", "")).strip().rstrip("。！")
-    if req.get("format") in ("电影", "单篇") or text.startswith(("电影", "单篇")):
+    if req.get("format") in ("电影", "单篇"):
         return dict(status="SEQUENCE")
     choice = req.get("episode_count_mode")
     require(choice in (None, "SMART_RECOMMENDED", "USER_DEFINED"), "集数方式未识别")
     total = req.get("user_requested_episode_count")
+    text = req.get("reply", "").strip().rstrip("。！")
     ask = "请告诉我想制作的总集数，例如：60集"
     menu = method.split("```text\n", 1)[1].split("\n```", 1)[0]
-    waiting = "总集数" in question and "分集方式" not in question
-    text = re.sub(r"^(?:一步步来|逐步|全部自动做)[，, ]+", "", text)
-    # A fresh reply may contradict the stored decision. Never silently plan either version.
-    if "是否改用智能推荐集数" in question:
-        if text in ("是", "确认", "改用智能推荐", "智能推荐"):
-            return dict(episode_count_mode="SMART_RECOMMENDED", user_requested_episode_count=None)
-        if text not in ("否", "不改", "保留原数"):
-            return dict(status="AWAITING_CONFIRMATION", question=question)
-    if "请确认最终的总集数" in question:
-        total, choice = None, "USER_DEFINED"
-    previous = total
-    if (total is None and choice != "SMART_RECOMMENDED") or req.get("reply"):
-        option = re.fullmatch(r"(?:我)?(?:选(?:择)?(?:第)?)?\s*([12])\s*项?", text)
-        if option and not (text in ("1", "2") and waiting):
-            if option[1] == "1" and total is not None:
-                return dict(status="AWAITING_CONFIRMATION", question=f"此前指定了{total}集，是否改用智能推荐集数？")
-            choice = "USER_DEFINED" if option[1] == "2" else "SMART_RECOMMENDED"
-        elif text in ("智能推荐", "智能推荐集数"):
-            if total is not None:
-                return dict(status="AWAITING_CONFIRMATION", question=f"此前指定了{total}集，是否改用智能推荐集数？")
-            choice = "SMART_RECOMMENDED"
-        else:
-            digits = r"[0-9零〇一二两三四五六七八九十百千]+"
-            answer = re.sub(r"^(?:(?:选)?2\s*[,，]|(?:我)?(?:希望|想要|想)?(?:制作|做|拍)|用户自定义|自定义|共|总计|全剧|总集数[为：:]?)\s*", "", text)
-            insist = re.fullmatch(f"坚持({digits})集(?:[，,].*)?", answer)
-            match = insist or re.fullmatch(f"({digits})\\s*集?", answer)
-            if match:
-                total = int(number(match[1]))
-                if previous is not None and previous != total and total > 0 and not waiting:
-                    return dict(status="AWAITING_CONFIRMATION", question=f"此前指定了{previous}集，这次提到{total}集，请确认最终的总集数。")
-                choice = "USER_DEFINED"
-            elif waiting or "自定义" in text or choice == "USER_DEFINED":
-                choice = "USER_DEFINED"
-            elif (re.search(f"^[-+0-9]|{digits}集", text)
-                  and not re.fullmatch(f"(?:第|先写|每批|每集)?{digits}(?:秒|分钟)|(?:第|先写|每批){digits}集", text)):
-                return dict(status="AWAITING_CONFIRMATION", question=ask)
+
+    def wait(question):
+        return dict(status="AWAITING_CONFIRMATION", question=question)
+
+    # Replay only our two own prompts. Other questions need a resolved decision.
+    if pending and choice is None and total is None:
+        if pending.strip() == ask:
+            choice = "USER_DEFINED"
+        elif pending.strip() != menu:
+            return wait(pending)
+    if text in ("1", "2") and choice is None and total is None:
+        choice = "SMART_RECOMMENDED" if text == "1" else "USER_DEFINED"
+    elif text in ("智能推荐", "智能推荐集数"):
+        if total is not None:
+            return wait(f"此前指定了{total}集，是否改用智能推荐集数？")
+        choice = "SMART_RECOMMENDED"
+    elif text in ("自定义", "用户自定义", "选2", "选择2", "选第2项", "2，"):
+        choice = "USER_DEFINED"
+    elif text not in ("", "继续", "开始"):
+        digits = r"(?:[0-9]+|[零〇一二两三四五六七八九十百千]+)"
+        match = re.fullmatch(rf"(?:2[,，]|自定义|我想做|一步步来，)?\s*({digits})\s*集?", text)
+        if not match:
+            match = re.fullmatch(rf"坚持({digits})集(?:[，,].*)?", text)
+        if match:
+            target = int(number(match[1]))
+            if total is not None and target != total:
+                return wait(f"此前指定了{total}集，这次提到{target}集，请确认最终的总集数。")
+            choice, total = "USER_DEFINED", target
+        elif not re.fullmatch(rf"(?:每集)?{digits}(?:秒|分钟)|(?:第|先写|每批){digits}集", text):
+            return wait(ask)
     if total is not None:
         if type(total) is not int or total < 1 or choice == "SMART_RECOMMENDED":
-            return dict(status="AWAITING_CONFIRMATION", question=ask)
+            return wait(ask)
         choice = "USER_DEFINED"
     elif choice == "USER_DEFINED":
-        return dict(status="AWAITING_CONFIRMATION", episode_count_mode=choice, question=ask)
+        return dict(wait(ask), episode_count_mode=choice)
     elif not choice and mode == "STEPWISE":
-        return dict(status="AWAITING_CONFIRMATION", question=menu)
+        return wait(menu)
     return dict(episode_count_mode=choice or "SMART_RECOMMENDED", user_requested_episode_count=total)
 
 
@@ -318,7 +312,7 @@ def section(text, start, end=None):
     require(text.count(start) == 1 and (not end or text.count(end) == 1),
             f"核对 {start} 的起止标题")
     body = text[text.index(start):text.index(end) if end else None]
-    require(body.count("\n") > 1, f"缺少 {start} 正文")
+    require(body.partition("\n")[2].strip(), f"缺少 {start} 正文")
     return body
 
 
@@ -345,6 +339,26 @@ def external_methods(req, methods, data):
             (RESOURCES / "shootability.md").read_text(encoding="utf-8"),
             "## 有要求才估时")
     data["professional"] = "NOT_EVALUATED"
+
+
+def development_methods(task, data):
+    stages = {"source": "1", "character": "14", "story": "124", "plan": "234",
+              "write": "12345", "revision": "12345", "review": "12345"}
+    if task not in stages:
+        return
+    path = RESOURCES / "screenplay-gate-engine.md"
+    parts = re.split(r"(?=^### Gate \d+:)", path.read_text(encoding="utf-8"), flags=re.M)
+    selected = [parts[0]]
+    for n in stages[task]:
+        blocks = [part for part in parts[1:] if part.startswith(f"### Gate {n}:")]
+        require(len(blocks) == 1 and blocks[0].partition("\n")[2].split("\n## ")[0].strip(),
+                f"{path.name} 核对 Gate {n} 正文")
+        selected.extend(blocks)
+    data["gates"] = "".join(selected)
+    if task == "story":
+        cards = (RESOURCES / "character-development.md").read_text(encoding="utf-8")
+        data["anchors"] = (section(cards, "### ★ WORLD_ANCHOR_CARD", "### ★ CHARACTER_ANCHOR_CARD")
+                           + section(cards, "### ★ CHARACTER_ANCHOR_CARD", "### VISUAL_IDENTITY_SYSTEM"))
 
 
 def assemble(req, root):
@@ -479,7 +493,7 @@ def assemble(req, root):
             require(key in contract["uses"] and facts[key]["kind"] == "capacity", "规划约定未绑定容量")
             data["planning"] = count_gate(contract, facts[key])
         elif not contracts:
-            choice = count_choice(req, question if resume else "", methods["plan"])
+            choice = count_choice(req, methods["plan"], question if resume else "")
             if "status" not in choice:
                 capacities = [v for v in facts.values() if v["kind"] == "capacity"]
                 if len(capacities) == 1:
@@ -487,6 +501,7 @@ def assemble(req, root):
                 else:
                     choice["status"] = "NEED_CAPACITY"
             data["planning"] = choice
+    development_methods(task, data)
     data["methods"] = methods
     require(all(x.strip() for x in data["methods"].values()), "专业方法为空")
     data["idea"] = None if "bodies" in data else req.get("idea")
