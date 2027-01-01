@@ -635,7 +635,7 @@ class Independent(Project):
     def test_original_menu_and_unset_timing_are_read_from_the_installed_methods(self):
         refs = self.install()
         entry = (refs.parent / "SKILL.md").read_text(encoding="utf-8")
-        self.assertNotRegex(entry, "题材、市场与可拍性|与总控和套装的关系|采风|D1[~—]D5|Seedance|AWAITING_USER_DECISION")
+        self.assertNotRegex(entry, "题材、市场与可拍性|与总控和套装的关系|采风|Seedance|short-drama-director|sd-recon-engine")
         request = dict(task="plan", mode="STEPWISE", idea="一张无主车票")
         result = self.call("assemble", **request)
         method = result["methods"]["plan"]
@@ -687,3 +687,47 @@ class Independent(Project):
         self.assertIn("新观众", str(bad["diagnostics"]))
         path.write_text(original, encoding="utf-8")
         self.assertEqual(self.call("assemble", seat="新观众", **scope), clean)
+
+    def test_entry_exposes_role_authority_prewrite_questions_and_resume(self):
+        refs = self.install()
+        entry = (refs.parent / "SKILL.md").read_text(encoding="utf-8")
+        role = entry.split("角色定位", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("文字剧本", role)
+        self.assertIn("只交付剧本开发成果", role)
+        authority = entry.split("来源与事实权威链", 1)[1].split("\n## ", 1)[0]
+        for category in ("FACT", "INFERENCE", "ASSUMPTION", "USER_OVERRIDE", "OPEN_ITEM"):
+            self.assertIn(category, authority)
+        self.assertIn("禁止自由新增关键身份", authority)
+        thinking = entry.split("导演戏核思考单", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("第五道工序后", thinking)
+        self.assertIn("第六道", thinking)
+        self.assertIn("≤150 字", thinking)
+        self.assertIn("【D1~D5 落位核销】", thinking)
+        state = entry.split("### 项目状态", 1)[1].split("\n### ", 1)[0]
+        loaded = self.call("assemble", task="write", idea="写一场无声戏",
+                           episode="standalone", pipeline=True)
+        for stage in ("NOT_STARTED", "IN_PROGRESS", "AWAITING_CONFIRMATION",
+                      "AWAITING_USER_DECISION", "LOCKED", "STALE", "BLOCKED"):
+            self.assertIn(stage, state)
+            self.assertIn(stage, loaded["pipeline"])
+        self.assertIn("未答原话", state)
+        self.assertIn("实际引用", state)
+        self.assertIn(authority.split("`")[1], loaded["pipeline"])
+        for n in range(1, 6):
+            question, = [line for line in thinking.splitlines() if line.startswith(f"- **D{n}｜")]
+            self.assertIn(question, loaded["methods"]["write"])
+
+    def test_original_examples_and_exceptions_reach_the_responsible_task(self):
+        self.install()
+        for task, details in {
+            "character": ("概念图模式", "若下游可以删掉 IP 绑定而剧情完全不变"),
+            "plan": ("隔着窄窗递长剑或大托盘", "收拢捆好的黑伞", "持握部位 + 开合状态 + 物理落点"),
+            "external": ("全部接受", "部分驳回", "全部驳回", "逐条驳回"),
+            "dialogue": ("通道 | 写法 | 受 C14 限制 | 用法", "11 字", "31 字", "不计次数也不计字数"),
+            "review": ("HG-SCRIPT-2026-07-23", "真实反馈，不捧杀", "panel_disagreements", "hard_gate_results"),
+            "publish": ("严禁改剧名", "严禁改主角姓名", "严禁推翻原世界观外壳"),
+        }.items():
+            with self.subTest(task=task):
+                data = self.call("assemble", task=task, idea="核对可用材料")
+                for detail in details:
+                    self.assertIn(detail, data["methods"][task])

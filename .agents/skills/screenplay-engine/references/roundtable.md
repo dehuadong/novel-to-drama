@@ -263,17 +263,43 @@ acceptance_test: "LAST_FRAME_FIRST_ACTION_TEST通过"
 
 不得只写「加强节奏」「增加爽点」「台词更生动」。
 
-## 受托市场比较
+## 1.7 市场基准（受托比较）
 
 只在用户明确要求时核对同赛道、日期、公开来源和适用边界。缺证据标明未评。
+
+以下为有日期的历史比较示例，不能当作当前征稿条件，也不能把一次征稿的集数和画幅推广到所有项目。
+
+- `benchmark_id`：`HG-SCRIPT-2026-07-23`
+- `as_of_date`：`2026-07-23`
+- `basis_type`：`PUBLIC_SOURCE_SYNTHESIS`
+- `official_internal_scorecard`：`false`
+- `prediction_scope`：`SCRIPT_LEVEL_ONLY`
+
+本基准用于评估「红果同赛道剧本层竞争力」，不是红果官方内部评分表。公开资料没有披露统一的 S/A/B 算法、采购阈值、完播率门槛或爆款公式；不得自行编造。
+
+**公开来源**：
+
+1. 湖南省广播电视局与红果短剧真人微短剧项目通知：投稿剧本需完成不少于 40 集；真人项目限定竖屏，并按阶段组织专家评估；鼓励「画风优良、创新探索、立意向上」，用短剧节奏讲积极且有主题表达的故事。
+2. 国家广播电视总局《微短剧发展管理办法（征求意见稿）》：对微短剧的公开定义强调主题主线明确、故事情节连续完整、人物角色突出；强调原创、版权、价值导向和内容规范。
+3. 国家广播电视总局「微短剧精品创作传播计划」：强调内容为本、品质为魂、守正创新；追求思想与艺术交融、网感与美感兼备、通俗质朴、贴近现实；平台承担创作者孵化、原创IP和系列化IP培育、精品审核与传播责任。
+4. 2026「星耀影都」全国微短剧创投季（红果短剧参与承办）：剧本与AI漫剧均设置专项赛道；评价方向包括多元题材创新、城市文化IP表达、主题鲜明、制作精良和创意突出。
 
 **转化为剧本评审维度**——公开基准只能支持以下判断：主线是否明确，故事是否连续完整；角色是否突出且具备系列化IP潜力；是否具有短剧节奏、网感、情绪回报和持续追看机制；创意是否来自人物、题材机制或真实生活，而非低俗猎奇和套路堆砌；是否兼顾通俗表达、主题表达、正向价值与合规；40 集以上项目是否具备长线稳定性，而不是前几集强、后续注水。
 
 **不允许推断**——没有真实平台数据时，不判断：一定会被红果采购或签约；一定成为爆款；具体播放量、完播率、付费率、拉新率和分账；红果内部编辑的真实分数或算法推荐结论。
 
+该日期下的措辞示例：「基于截至2026-07-23的公开资料和本批剧本证据，该项目在剧本层呈现某等级潜力；这不是平台官方结论或实际上线表现预测。」
+
+**更新规则**——以下任一发生时在受托范围内重新核实并更新：距 `as_of_date` 超过 90 天；红果、抖音集团或广电主管部门发布新征集/审核/精品计划；用户要求比较某一具体年度、赛道或平台活动；项目从AI漫剧切换为真人竖屏、横屏精品或其他发行形态。
+
 ## 本轮交回
 
 评审/批次/批号/轮次/ 下用送审清单.json 冻结同版正文。审稿意见.md 分节保留五份原评、合议、报告、返修建议、决定问题和交接。评分.json 保留可复算事实。按轮合读全剧，不复制原评。
+
+### 1.8 双层交付
+
+- 首读层：五席逐份保留各自署名、专长、权重、独立提交时间、正文版本、原话、证据和分数。
+- 合议层：按轮汇编圆桌讨论、最终报告、返修任务、用户决策提示与交接。遇分歧同时保留原评、裁决和理由。全剧按批、轮次引用，不覆盖先前轮次。
 
 ### 个人评审条目
 
@@ -329,6 +355,64 @@ PANEL_MEMBER_REVIEW:
 
 各席原评记录：`member_id`、`role_type`、`specialty`、`panel_weight_percent`、`review_path`、`independent_submission`、十维 `scores`、`weighted_total`、`continue_intent`（主编为 `NOT_APPLICABLE` 并另写 `personal_verdict`）、`evidence`、`strengths`、`must_fix`。
 
+**本轮评审清单与决策记录示例**。主持人核对送审清单、评分和用户决定时按下列字段对读。本例尚未开评，空值须回查，不计入通过。分数由同轮五席原评复算，用户选择只取同版决定。
+
+```json
+{
+  "schema_version": "1.0",
+  "version": "ROUND-TABLE-B001-R1",
+  "review_stage": "SCRIPT_ROUNDTABLE",
+  "panel_type": null,
+  "script_manifest_version": "SCRIPT-SET-V1",
+  "batch_id": "BATCH-001",
+  "review_round": 1,
+  "episode_ids": ["EP0001", "EP0002", "EP0003", "EP0004", "EP0005"],
+  "input_snapshot_version": "SNAPSHOT-B001-R1",
+  "panel_members": [],
+  "dimension_weights": {
+    "source_fidelity": 12,
+    "story_clarity_completeness": 13,
+    "conflict_strategy_progression": 10,
+    "pacing_information_density": 10,
+    "payoff_satisfaction": 10,
+    "hook_next_click": 12,
+    "character_ip_appeal": 10,
+    "dialogue_performance": 8,
+    "standalone_and_continuity": 8,
+    "novelty_market_fit": 7
+  },
+  "hard_gate_results": {
+    "source_authority": null,
+    "narrative_completeness": null,
+    "adjacent_continuity": null,
+    "episode_comprehension": null,
+    "hook_payoff_integrity": null,
+    "value_and_compliance": null
+  },
+  "market_benchmark": null,
+  "composite_score": null,
+  "grade": null,
+  "decision": null,
+  "recommended_action": null,
+  "user_decision": {
+    "status": null,
+    "allowed_actions": ["PROCEED_CURRENT", "REFINE_OR_REWRITE"],
+    "selected_action": "NONE",
+    "risk_acceptance_required": null,
+    "risk_acceptance_recorded": false
+  },
+  "hongguo_script_potential": "NOT_READY_FOR_PLATFORM_COMPARISON",
+  "claim_boundary": "SCRIPT_LEVEL_POTENTIAL_NOT_PERFORMANCE_PREDICTION",
+  "panel_disagreements": [],
+  "blocking_findings": [],
+  "priority_revisions": [],
+  "failure_flags": [],
+  "open_items": []
+}
+```
+
+六门与五份原评齐备后按实际结论填入等级、建议和风险要求，交回时 decision 和 user_decision.status 均为 AWAITING_USER_DECISION。
+
 ### 最终报告与用户决策提示
 
 `BATCH_REVIEW_REPORT` 先写结论：综合分与等级；五席个人总分与继续观看意愿；受托时另列同赛道剧本层潜力；三个最强证据；三个最危险问题；是否进入下一批。最后必须重复预测边界，避免把剧本评审写成平台承诺。
@@ -355,17 +439,17 @@ PANEL_MEMBER_REVIEW:
 
 ## 1.10 圆桌禁止越界
 
-只交独立审稿与建议。禁止倒填评分、代替用户决定或直接改稿。
+不假扮真实人类观众，不编造红果内部指标、官方 S/A/B 标准、播放量或转化率；不因题材热门就判爆款；不以平均分掩盖硬伤；不直接修改小说事实、分集承诺或剧本正文；不读取或执行精修流程；不替用户选择继续或修改；不创建资产、分镜、灯光、剪辑或视频提示词。
 
 ## 1.11 防捧杀硬规则与「会诊一致度过高」警报
 
-> **
+> **核心目的：防止 AI 会诊变成集体说好话。**
 
 ### 1.11.1 六条硬规则
 
 | # | 规则 |
 |---|---|
-先隔离见解再合议，保留反证与原话。
+| 1 | **真实反馈，不捧杀**：每位评委必须给出**至少 1 个真实弱点**；剧本真好时给**未来风险点**。 |
 | 2 | **每条意见必须有证据**：必须引用**至少 1 段剧本原文、大纲条目或明确剧情事实**，不允许空泛判断。 |
 | 3 | **必须有优先级**：问题要区分**高/中/低**优先级，告诉用户**先改什么**。 |
 | 4 | **必须有立场冲突**：如果所有评委意见都很温和 → 主治医生归纳前**触发"会诊一致度过高"警报**，检查是否召集偏差。 |

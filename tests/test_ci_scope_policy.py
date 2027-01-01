@@ -79,7 +79,7 @@ class CIScopePolicyTests(unittest.TestCase):
         self.assertIn("手动辅助核验不是阶段门禁", policy)
         # These are user decisions. The behavioral checks live with review and publication.
         for right in ("AWAITING_USER_DECISION", "USER_ACCEPTED_QUALITY_RISK", "AI_ROLE_SIMULATION"):
-            self.assertNotIn(right, screenplay)
+            self.assertIn(right, screenplay)
             self.assertIn(right, self.read(".agents/skills/screenplay-engine/references/six-stage-pipeline.md"))
         self.assertIn("(references/external-script.md)", screenplay)
         self.assertIn("(references/roundtable.md)", screenplay)
