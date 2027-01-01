@@ -36,6 +36,10 @@ class Review(Project):
                                 (80, "A"), (89.999, "A"), (90, "S")]:
             self.assertEqual(self.score(report(value)), expected)
         for gate in api["GATES"]:
+            incomplete = report(100)
+            incomplete["gates"][gate] = None
+            with self.assertRaises(ValueError):
+                self.score(incomplete)
             r = report(100)
             r["gates"][gate] = "失败"
             self.assertEqual(self.score(r), "NOT_READY")

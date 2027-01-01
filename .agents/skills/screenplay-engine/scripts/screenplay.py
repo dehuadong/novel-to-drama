@@ -1,2269 +1,1355 @@
-"""Screenplay development, review and explicit publication."""
-import argparse
-from graphlib import TopologicalSorter
+"""screenplay-engine: read a bounded screenplay request. Only explicit project operations may write."""
+import contextlib
+from decimal import Decimal
 import hashlib
 import json
 import os
-import tempfile
-from decimal import Decimal, InvalidOperation
-import re
-import sys
 from pathlib import Path
+import re
+import runpy
+import sys
+import tempfile
 
-RESOURCES = Path(__file__).resolve().parent.parent / "references"
-METHODS = {"source": "source-development.md", "external": "external-script.md",
-           "dialogue": "dialogue.md", "character": "character-development.md",
-           "story": "story-bible.md", "plan": "episode-planning.md",
-           "write": "script-writing.md", "shootability": "shootability.md",
-           "review": "roundtable.md", "revision": "revision.md", "publish": "delivery.md"}
-DIGITS = "零一二三四五六七八九"
-EP = re.compile(r"^(?:第\s*([0-9零〇一二两三四五六七八九十百千]+)\s*集|EP0*(\d+)(?![-_]SC\d))(?=$|[\s｜|·：:._、—\-（(])", re.I)
-FILE = re.compile(r"(?:ep|第)?0*(\d+)(?:集|_script)?", re.I)
-
-
-def digest(text):
-    return hashlib.sha256(text.encode()).hexdigest()
+BOOKS = dict(source='source-development', external='external-script', character='character-development',
+             story='story-bible', plan='episode-planning', write='script-writing', dialogue='dialogue',
+             shootability='shootability', review='roundtable', revision='revision', publish='delivery',
+             pipeline='six-stage-pipeline', gates='screenplay-gate-engine')
+LIB = Path(__file__).resolve().parents[1] / 'references'
 
 
-def require(ok, message):
-    if not ok:
-        raise ValueError(message)
+def digest(s):
+    return hashlib.sha256(s if isinstance(s, bytes) else s.encode()).hexdigest()
+
+
+def encoded(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2)
+
+
+def ensure(test, reason):
+    if not test:
+        raise ValueError(reason)
+
+
+def positive(n):
+    return type(n) is int and n > 0
 
 
 def present(s):
     return isinstance(s, str) and bool(s.strip())
 
 
-def issue(status, field, actual, limit, reason, gate="SOURCE"):
-    method = "external" if gate == "AUTHORIZATION" else gate.lower()
-    return dict(status=status, gate_id="SCREENPLAY-" + gate, field=field, actual=actual,
-                limit=limit, evidence=field, reason=reason, responsible_owner="screenplay-engine",
-                requirement_source="references/" + ("six-stage-pipeline.md" if gate == "PIPELINE" else METHODS[method]),
-                required_method="核对所指原件、范围和用户决定，修复后按原请求复验")
+def diagnostic(task, field, actual, limit, reason, status='UNKNOWN'):
+    return dict(status=status, field=field, actual=actual, limit=limit, reason=reason,
+                required_method=task, responsible_owner=task, evidence=field,
+                gate_id='SCREENPLAY-' + task.upper(), requirement_source='references/' + BOOKS[task] + '.md')
+
+
+def section(text, start, end=None):
+    ensure(text.count(start) == 1, '找不到唯一段落 ' + start)
+    i = text.index(start)
+    j = text.index(end, i + len(start)) if end else len(text)
+    ensure(text[i:j].partition('\n')[2].strip(), '空段 ' + start)
+    return text[i:j]
+
+
+def book(key):
+    p = local(LIB, BOOKS[key] + '.md')
+    text = p.read_text(encoding='utf-8')
+    ensure(text.strip(), p.name + ' 为空')
+    return text
 
 
 def number(s):
     if s.isdecimal():
-        return str(int(s))
-    s = s.replace("两", "二").replace("〇", "零")
-    if all(c in DIGITS for c in s):
-        return str(int("".join(str(DIGITS.index(c)) for c in s)))
-    total = place = 0
-    for c in s:
-        if c in DIGITS:
-            place = DIGITS.index(c)
-        else:
-            total += (place or 1) * {"千": 1000, "百": 100, "十": 10}[c]
-            place = 0
-    return str(total + place)
-
-
-def read(item, root):
-    require(isinstance(item, dict) and (("file" in item) != ("text" in item)),
-            "每项指定 file 或 text，二选一")
-    require("revision" not in item or present(item["revision"]), "材料版本不能为空")
-    if "file" in item:
-        require(present(item["file"]), "file 不能为空")
-        path = root / item["file"]
-        require(path.is_file(), "请指定普通文件，目录先盘点并选取实际材料")
-        raw = path.read_bytes()
-        text = raw.decode("utf-8")
-        name = str(path.resolve())
-    else:
-        text = item["text"]
-        require(isinstance(text, str), "text 须为字符串")
-        raw = text.encode()
-        name = item.get("name", "消息")
-        require(present(name), "材料名称无效")
-    require("\0" not in text, "二进制素材需提供可核对片段")
-    lines = text.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    start, end = item.get("lines", [1, len(lines)])
-    require(type(start) is type(end) is int and 1 <= start <= end <= len(lines),
-            "核对原件行区间，首尾均从 1 起")
-    sha = hashlib.sha256(raw).hexdigest()
-    require(item.get("sha256", sha) == sha, "原件内容已变，请重新定位")
-    return lines[start-1:end], dict(name=name, sha256=sha, first=start, last=end,
-                                     revision=item.get("revision", sha)), len(raw)
-
-
-def spans(item, lines, origin):
-    if "unit" in item:
-        require(present(item["unit"]), "unit 须为非空字符串")
-        yield item["unit"], 0, len(lines)
-        return
-    heads = []
-    fence = False
-    for i, line in enumerate(lines):
-        title = line.strip().lstrip("#").strip().strip("*").strip()
-        if title.startswith(chr(96) * 3):
-            fence = not fence
-        match = None if fence else EP.match(title)
-        if match:
-            heads.append((i, number(match[1] or match[2])))
-    if not heads:
-        hint = FILE.fullmatch(Path(origin["name"]).stem)
-        # Nested episode folders are hints only for the actual script.
-        if not hint and "file" in item and Path(item["file"]).stem == "剧本":
-            hint = next((m for part in reversed(Path(item["file"]).parts[:-1])
-                         if (m := re.fullmatch(r"EP0*(\d+)", part, re.I))), None)
-        yield str(int(hint[1])) if hint else origin["name"], 0, len(lines)
-        return
-    if any(x.strip() for x in lines[:heads[0][0]]):
-        yield origin["name"] + "/前置", 0, heads[0][0]
-    for (i, unit), (end, _) in zip(heads, heads[1:] + [(len(lines), None)]):
-        yield unit, i, end
-
-
-def labels(req, key):
-    values = req.get(key, [])
-    require(isinstance(values, list) and all(present(x) for x in values)
-            and len(values) == len(set(values)), key + " 须为不重复的范围字符串列表")
-    return values
-
-
-def resolve(req, root):
-    selected = labels(req, "select")
-    expected = labels(req, "expected")
-    sources = req.get("sources", [])
-    require(isinstance(sources, list), "sources 须为数组")
-    if "idea" in req:
-        require(present(req["idea"]), "创作目标须为非空文字")
-    units, issues, blocked = {}, [], set()
-    scanned = 0
-    for pos, item in enumerate(sources):
-        field = f"sources[{pos}]"
-        try:
-            lines, origin, size = read(item, root)
-            scanned += size
-            if "text" in item and "name" not in item and "unit" not in item and pos:
-                origin["name"] = f"消息[{pos}]"
-
-            part, count = item.get("part", 1), item.get("parts", 1)
-            require(type(part) is type(count) is int and 1 <= part <= count
-                    and (count == 1 or "unit" in item), "分片须指定 unit、part 及 parts")
-            for key, first, last in spans(item, lines, origin):
-                content = "\n".join(lines[first:last]).strip("\n")
-                if not content.strip():
-                    blocked.add(key)
-                    issues.append(issue("UNKNOWN", field, key, "非空原文", "空材料，核实缺页"))
-                    continue
-                loc = dict(origin, source=pos, first=origin["first"] + first,
-                           last=origin["first"] + last - 1, part=part, parts=count)
-                loc["first"] += next(i for i, line in enumerate(lines[first:last]) if line)
-                loc["last"] = loc["first"] + content.count("\n")
-                loc["fragment_sha256"] = digest(content)
-                variants = units.setdefault(key, {}).setdefault(part, {})
-                record = variants.setdefault(loc["fragment_sha256"], {"text": content, "origins": []})
-                record["origins"].append(loc)
-        except (OSError, ValueError, TypeError) as exc:
-            if isinstance(item, dict) and present(item.get("unit")):
-                blocked.add(item["unit"])
-            issues.append(issue("UNKNOWN", field, str(exc), "可读授权范围", "查原件或提供可读摘录"))
-
-    ids = sorted(int(k) for k in units if k.isdecimal())
-    for a, b in zip(ids, ids[1:]):
-        if b > a + 1:
-            issues.append(issue("WARN", "sources", [a, b], "核对指定范围", "编号不连续，可能是选集"))
-    for k in sorted(set(expected + selected) - units.keys()):
-        issues.append(issue("UNKNOWN", k, None, "所需材料", "指定范围缺失"))
-    results = []
-    for key in sorted(units, key=lambda k: (0, int(k)) if k.isdecimal() else (1, 0)):
-        if selected and key not in selected:
-            continue
-        parts = units[key]
-        origins = [loc for i in sorted(parts) for v in parts[i].values() for loc in v["origins"]]
-        if any(len(v) > 1 for v in parts.values()):
-            issues.append(issue("UNKNOWN", key, origins, "每段唯一版本", "同范围异稿，按用户决定消歧"))
-            continue
-        if key in blocked or any(loc["parts"] != len(parts) for loc in origins):
-            issues.append(issue("UNKNOWN", key, origins, "完整有序片段", "片段缺失或总数不符"))
-            continue
-        # Overlap used to inspect a boundary must not duplicate evidence.
-        if len(parts) > 1 and any(a["part"] != b["part"] and a["name"] == b["name"] and
-               a["sha256"] == b["sha256"] and max(a["first"], b["first"]) <= min(a["last"], b["last"])
-               for i, a in enumerate(origins) for b in origins[:i]):
-            issues.append(issue("UNKNOWN", key, origins, "不重复的正文行域", "分片重叠，核对承接后重选范围"))
-            continue
-        body = "\n".join(next(iter(parts[i].values()))["text"] for i in sorted(parts))
-        results.append(dict(unit=key, origins=origins, sha256=digest(body), text=body))
-    if not sources and not present(req.get("idea")):
-        issues.append(issue("UNKNOWN", "sources", None, "材料或创作目标", "缺少可定位输入"))
-    return dict(units=results, diagnostics=issues, scanned_bytes=scanned,
-                returned_chars=sum(len(u["text"]) for u in results))
-
-
-def pipeline_text(task, full, creative):
-    """Read the whole initial brief or just the handoff around the current task."""
-    path = RESOURCES / "six-stage-pipeline.md"
-    text = path.read_text(encoding="utf-8")
-    stages = ("source", "character", "story", "plan", "write", "review")
-    stage = {"external": "source", "dialogue": "write", "shootability": "write",
-             "revision": "review", "publish": "review"}.get(task, task)
-    current = stages.index(stage)
-    wanted = {"二、两种制作模式", "项目状态与同版恢复", "九、全链禁止越界"}
-    for index, mark in enumerate("①②③④⑤⑥"):
-        if full or abs(index - current) <= 1:
-            wanted.add("阶段" + mark)
-    if full or creative:
-        wanted.add("十、反捧杀原则与创作笔记")
-    if full:
-        wanted.update(("一、六阶段总览", "全程路由与规则库索引"))
-    selected = {}
-    for block in re.split(r"(?m)(?=^## )", text):
-        if not block.startswith("## "):
-            continue
-        title, _, body = block[3:].partition("\n")
-        key = title.split(" ", 1)[0]
-        if key in wanted:
-            require(body.strip(), f"{path.name} 缺少正文 {title}")
-            require(key not in selected, f"{path.name} 重复交接段 {key}")
-            selected[key] = block
-    missing = wanted - selected.keys()
-    require(not missing, f"{path.name} 缺少交接段 {sorted(missing)}")
-    return text if full else "".join(selected.values())
-
-
-
-def count_choice(req, method, pending=""):
-    """Only short answers to the count question. The caller resolves intent and scope."""
-    mode = req.get("mode", "STEPWISE")
-    require(mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"), "核对逐步或完整委托")
-    if req.get("format") in ("电影", "单篇"):
-        return dict(status="SEQUENCE")
-    choice = req.get("episode_count_mode")
-    require(choice in (None, "SMART_RECOMMENDED", "USER_DEFINED"), "集数方式未识别")
-    total = req.get("user_requested_episode_count")
-    text = req.get("reply", "").strip().rstrip("。！")
-    ask = "请告诉我想制作的总集数，例如：60集"
-    menu = method.split("```text\n", 1)[1].split("\n```", 1)[0]
-
-    def wait(question):
-        return dict(status="AWAITING_CONFIRMATION", question=question)
-
-    # Replay only our two own prompts. Other questions need a resolved decision.
-    if pending and choice is None and total is None:
-        if pending.strip() == ask:
-            choice = "USER_DEFINED"
-        elif pending.strip() != menu:
-            return wait(pending)
-    if text in ("1", "2") and choice is None and total is None:
-        choice = "SMART_RECOMMENDED" if text == "1" else "USER_DEFINED"
-    elif text in ("智能推荐", "智能推荐集数"):
-        if total is not None:
-            return wait(f"此前指定了{total}集，是否改用智能推荐集数？")
-        choice = "SMART_RECOMMENDED"
-    elif text in ("自定义", "用户自定义", "选2", "选择2", "选第2项", "2，"):
-        choice = "USER_DEFINED"
-    elif text not in ("", "继续", "开始"):
-        digits = r"(?:[0-9]+|[零〇一二两三四五六七八九十百千]+)"
-        match = re.fullmatch(rf"(?:2[,，]|自定义|我想做|一步步来，)?\s*({digits})\s*集?", text)
-        if not match:
-            match = re.fullmatch(rf"坚持({digits})集(?:[，,].*)?", text)
-        if match:
-            target = int(number(match[1]))
-            if total is not None and target != total:
-                return wait(f"此前指定了{total}集，这次提到{target}集，请确认最终的总集数。")
-            choice, total = "USER_DEFINED", target
-        elif not re.fullmatch(rf"(?:每集)?{digits}(?:秒|分钟)|(?:第|先写|每批){digits}集", text):
-            return wait(ask)
-    if total is not None:
-        if type(total) is not int or total < 1 or choice == "SMART_RECOMMENDED":
-            return wait(ask)
-        choice = "USER_DEFINED"
-    elif choice == "USER_DEFINED":
-        return dict(wait(ask), episode_count_mode=choice)
-    elif not choice and mode == "STEPWISE":
-        return wait(menu)
-    return dict(episode_count_mode=choice or "SMART_RECOMMENDED", user_requested_episode_count=total)
-
-
-def count_gate(choice, capacity):
-    """Compare the selected target with the actual story, never infer consent."""
-    mode = choice["episode_count_mode"]
-    target = choice.get("user_requested_episode_count")
-    smart = mode == "SMART_RECOMMENDED"
-    require((smart and target is None) or (mode == "USER_DEFINED" and type(target) is int and target > 0),
-            "核对集数方式与用户目标")
-    low, mid, high = (capacity[k] for k in ("episode_range_min", "recommended_episode_count", "episode_range_max"))
-    exact = choice.get("exact_episode_count", mid if smart else target)
-    require(type(exact) is int and (low <= exact <= high if smart else exact == target), "精确集数与选择不符")
-    result = dict(episode_count_mode=mode, user_requested_episode_count=target)
-    if low <= exact <= high:
-        return dict(result, status="WITHIN_RANGE", exact_episode_count=exact)
-    audit = choice.get("capacity_conflict_audit", {})
-    status = "BELOW_RANGE" if exact < low else "ABOVE_RANGE"
-    result.update(conflict_status=status, nearest=min(high, max(low, exact)))
-    if audit.get("feasible") is False:
-        return dict(result, status="BLOCKED_REPORT")
-    fields = ("compression_or_expansion_cost", "must_keep_protection", "decision")
-    if not present(choice.get("source_scope")) or audit.get("feasible") is not True or not all(present(audit.get(k)) for k in fields):
-        return dict(result, status="CAPACITY_CONFLICT_AUDIT")
-    proposal = dict(target=target, capacity=[low, mid, high, capacity["revision"], capacity["excerpt"]],
-                    uses=capacity["uses"], scope=choice.get("source_scope"), **{k: audit[k] for k in fields})
-    decision = choice.get("confirmation", {})
-    if (decision.get("source") == "user" and decision.get("key") == "CONFIRMED_OVERRIDE"
-            and present(proposal["scope"]) and present(decision.get("evidence"))
-            and decision.get("scope") == proposal["scope"] and identity(decision.get("value")) == identity(proposal)):
-        return dict(result, status="CONFIRMED_OVERRIDE", exact_episode_count=exact)
-    return dict(result, status="AWAITING_CONFIRMATION", proposal=proposal)
-
-
-def section(text, start, end=None):
-    require(text.count(start) == 1 and (not end or text.count(end) == 1),
-            f"核对 {start} 的起止标题")
-    body = text[text.index(start):text.index(end) if end else None]
-    require(body.partition("\n")[2].strip(), f"缺少 {start} 正文")
-    return body
-
-
-def external_methods(req, methods, data):
-    """Only the dependencies of the requested external-script work."""
-    methods["external"] = (RESOURCES / "external-script.md").read_text(encoding="utf-8")
-    for flag in ("dialogue", "timing", "transition"):
-        require(type(req.get(flag, False)) is bool, flag + " 须为布尔值")
-    keys = {d["key"] for d in req.get("decisions", [])
-            if d["scope"] == "*" or not req.get("select") or d["scope"] in req["select"]}
-
-    if req.get("dialogue") or "permission" in keys:
-        methods["dialogue"] = (RESOURCES / "dialogue.md").read_text(encoding="utf-8")
-    elif req.get("protect") or "accept" in keys:
-        methods["dialogue"] = section(
-            (RESOURCES / "dialogue.md").read_text(encoding="utf-8"),
-            "# 对白权限、保护与回签", "## 台词与人物表达")
-    if req.get("transition"):
-        methods["transition"] = section(
-            (RESOURCES / "episode-planning.md").read_text(encoding="utf-8"),
-            "### ★ TRANSITION_AS_BEAT", "## 四、观众理解")
-    if req.get("timing") or "duration" in keys or "duration" in req:
-        methods["shootability"] = section(
-            (RESOURCES / "shootability.md").read_text(encoding="utf-8"),
-            "## 有要求才估时")
-    data["professional"] = "NOT_EVALUATED"
-
-
-def development_methods(task, data):
-    stages = {"source": "1", "character": "14", "story": "124", "plan": "234",
-              "write": "12345", "revision": "12345", "review": "12345"}
-    if task not in stages:
-        return
-    path = RESOURCES / "screenplay-gate-engine.md"
-    parts = re.split(r"(?=^### Gate \d+:)", path.read_text(encoding="utf-8"), flags=re.M)
-    selected = [parts[0]]
-    for n in stages[task]:
-        blocks = [part for part in parts[1:] if part.startswith(f"### Gate {n}:")]
-        require(len(blocks) == 1 and blocks[0].partition("\n")[2].split("\n## ")[0].strip(),
-                f"{path.name} 核对 Gate {n} 正文")
-        selected.extend(blocks)
-    data["gates"] = "".join(selected)
-    if task == "story":
-        cards = (RESOURCES / "character-development.md").read_text(encoding="utf-8")
-        data["anchors"] = (section(cards, "### ★ WORLD_ANCHOR_CARD", "### ★ CHARACTER_ANCHOR_CARD")
-                           + section(cards, "### ★ CHARACTER_ANCHOR_CARD", "### VISUAL_IDENTITY_SYSTEM"))
-
-
-def assemble(req, root):
-    task = req["task"]
-    require(task in METHODS, "未知任务，请核对入口")
-    for flag in ("pipeline", "creative", "adaptation"):
-        require(type(req.get(flag, False)) is bool, flag + " 须为布尔值")
-    resume = req.get("resume")
-    if "resume" in req:
-        require(isinstance(resume, dict) and all(present(resume.get(k))
-                for k in ("unit", "revision", "sha256")), "resume 需范围 unit、revision 和原件 sha256")
-        require(not (task == "review" and "round" in req), "隔离首读不能夹带待答意见")
-        try:
-            lines, origin, _ = read(resume, root)
-            question = "\n".join(lines)
-            require(present(question), "resume 缺少当前问题原段")
-        except (OSError, TypeError, ValueError) as exc:
-            return dict(diagnostics=[issue("UNKNOWN", "resume", str(exc),
-                         [resume["unit"], resume["revision"], resume["sha256"]],
-                         "回查对应范围的待答原段，不沿用异版回复", "PIPELINE")])
-    if task == "review" and "round" in req:
-        project = (root / req["project"]).resolve(strict=True)
-        data = review_request(req, inside(project, "剧本创作"), "assemble")
-    elif ((resume or (task == "plan" and "reply" in req) or (task in ("character", "story", "plan") and "facts" in req))
-          and not {"idea", "sources", "expected", "select"}.intersection(req)):
-        data = dict(diagnostics=[], units=[])
-    else:
-        data = resolve(req, root)
-    if resume:
-        data["resume"] = dict(unit=resume["unit"], origin=origin, text=question)
-    methods = {}
-    if task == "review":
-        method = (RESOURCES / "roundtable.md").read_text(encoding="utf-8")
-        if "seat" in req:
-            role = req["seat"]
-            require("round" in req and role in SEATS and not resume, "首读需指定本轮和单席，不附旧问答")
-            sections = re.split(r"^### (?:EDITOR|VIEWER)-[0-9]+ ", method, flags=re.M)
-            require(len(sections) == 6, "核对五席任务")
-            brief = sections[1 + SEATS.index(role)].split("\n## ")[0].strip()
-            require("\n" in brief and role in brief.splitlines()[0], "核对席位与任务正文")
-            return dict(bodies=data["bodies"], seat=role, brief=brief,
-                        instructions="只凭全文独立复述，记录强弱各三点、至少三处集场短引、追看与弃看位置和原因、三项改法。封存后再回源。",
-                        diagnostics=[])
-        methods[task] = method
-        if "round" in req:
-            writing = (RESOURCES / "script-writing.md").read_text(encoding="utf-8")
-            data["recheck"] = (section(writing, "## 2.5 反碎片化标记总表", "## 2.6 SOURCE_BOUNDED_CLOSURE")
-                               + section(writing, "## 2.9 METADATA_STRIPPED_READ", "## 2.12 合成对照")
-                               + section(writing, "顶层全剧质量门", "### 6.8 台词与人物表达"))
-    elif task == "publish":
-        methods[task] = (RESOURCES / "delivery.md").read_text(encoding="utf-8")
-    elif task in ("write", "revision"):
-        if task == "write" or "episode" in req:
-            writing_context(req, root, data)
-            if "batch" in req:
-                batch_read(req, root, data)
-        if task == "revision":
-            require("episode" in req or not any(k in req for k in ("batch", "previous", "facts")),
-                    "返修批次与相邻材料需要指定起集")
-            if "before" in req:
-                project = (root / req["project"]).resolve(strict=True)
-                folder = inside(project, "剧本创作")
-                grant, _ = revision_grant(req, folder)
-                data["before"] = review_bodies(req["before"], folder)
-                if "readthrough" in data:
-                    window = data["readthrough"][-len(req["batch"]["drafts"]):]
-                    require({f"EP{int(u['unit']):04d}": u["text"] for u in window} == data["before"],
-                            "返修连读正文与授权旧版不符")
-                data["protect"] = grant.get("protect", {})
-                data["ranges"] = grant.get("ranges", {})
-                data["professional"] = "NOT_EVALUATED"
-            methods[task] = (RESOURCES / "revision.md").read_text(encoding="utf-8")
-        methods["write"] = (RESOURCES / "script-writing.md").read_text(encoding="utf-8")
-        methods["dialogue"] = (RESOURCES / "dialogue.md").read_text(encoding="utf-8")
-        methods["shootability"] = (RESOURCES / "shootability.md").read_text(encoding="utf-8")
-        if task == "revision" and req.get("review_last"):
-            require(req.get("before") and req["review_last"] is True and not data["diagnostics"],
-                    "先核本轮前稿、保护和上游，再看意见")
-            data["review_last"] = document(grant["review"], folder)[0]
-    elif task in ("dialogue", "shootability"):
-        if task == "dialogue":
-            # An unclassified brief without a selected excerpt still needs intake.
-            if req.get("mode") == "外稿" or ("mode" not in req and not req.get("sources")):
-                methods["external"] = (RESOURCES / "external-script.md").read_text(encoding="utf-8")
-            methods[task] = (RESOURCES / "dialogue.md").read_text(encoding="utf-8")
-        else:
-            if req.get("mode") == "外稿":
-                methods["external"] = (RESOURCES / "external-script.md").read_text(encoding="utf-8")
-            methods[task] = (RESOURCES / "shootability.md").read_text(encoding="utf-8")
-        if "facts" in req:
-            context = records(req["facts"], root, include_text=True)
-            kinds = {row["kind"] for row in context.values()}
-            stage = "plan" if "scene" in kinds else "story" if "event" in kinds else "character"
-            checked = audit(dict(req, task=stage), context)
-            data["diagnostics"].extend(checked["diagnostics"])
-            data.update(context=context, professional=checked["professional"])
-    elif task in ("character", "story", "plan"):
-        if task == "character":
-            methods[task] = (RESOURCES / "character-development.md").read_text(encoding="utf-8")
-        elif task == "story":
-            methods[task] = (RESOURCES / "story-bible.md").read_text(encoding="utf-8")
-        else:
-            methods[task] = (RESOURCES / "episode-planning.md").read_text(encoding="utf-8")
-        if task != "plan" and (req.get("pipeline") or resume):
-            methods["source"] = (RESOURCES / "source-development.md").read_text(encoding="utf-8")
-        if "facts" in req:
-            context = records(req["facts"], root, include_text=True)
-            # Before any scene exists, the input to planning is the story itself.
-            handoff = task == "plan" and not any(v["kind"] == "scene" for v in context.values())
-            checked = audit(dict(req, task="story") if handoff else req, context)
-            data["diagnostics"].extend(checked["diagnostics"])
-            data.update(context=context, identities=checked["identities"], professional=checked["professional"])
-    elif task == "source":
-        methods["source"] = (RESOURCES / "source-development.md").read_text(encoding="utf-8")
-    else:
-        external_methods(req, methods, data)
-    if (req.get("adaptation") or (task == "write" and req.get("mode") == "改编")) and "source" not in methods:
-        methods["source"] = (RESOURCES / "source-development.md").read_text(encoding="utf-8")
-    if req.get("pipeline") or resume or req.get("creative") or task in ("write", "revision"):
-        try:
-            data["pipeline"] = pipeline_text(task, req.get("pipeline") and not resume,
-                                             req.get("creative") or task in ("write", "revision"))
-        except (OSError, ValueError) as exc:
-            data["diagnostics"].append(issue("UNKNOWN", "pipeline", str(exc), task,
-                                             "补齐当前交接段后再推进，已定位原件仍可核对", "PIPELINE"))
-    if task == "plan" and not data["diagnostics"]:
-        facts = data.get("context", {})
-        contracts = [v for v in facts.values() if v["kind"] == "contract"]
-        if contracts and not any(v["kind"] == "scene" for v in facts.values()):
-            contract, = contracts
-            key = contract["capacity_id"]
-            require(key in contract["uses"] and facts[key]["kind"] == "capacity", "规划约定未绑定容量")
-            data["planning"] = count_gate(contract, facts[key])
-        elif not contracts:
-            choice = count_choice(req, methods["plan"], question if resume else "")
-            if "status" not in choice:
-                capacities = [v for v in facts.values() if v["kind"] == "capacity"]
-                if len(capacities) == 1:
-                    choice = count_gate({**req, **choice}, capacities[0])
-                else:
-                    choice["status"] = "NEED_CAPACITY"
-            data["planning"] = choice
-    development_methods(task, data)
-    data["methods"] = methods
-    require(all(x.strip() for x in data["methods"].values()), "专业方法为空")
-    data["idea"] = None if "bodies" in data else req.get("idea")
-    return data
-
-
-MODES = ("原文锁定", "轻度润色", "导演式影视化改编", "深度改编", "自定义")
-SCENE = re.compile(r"^(?:场景[：:]|第.+?场|(?:EP\d+[-_])?SC\d+|\d+[-–]\d+)", re.I)
-SPEECH = re.compile(r"([^：:\n]+)[：:](.*)")
-
-
-SCRIPT_LABEL = re.compile(r"^(?:出场(?:人物)?|环境氛围|【?音效】?|【?动作描述】?)\s*[:：]")
-
-
-def dialogue(text):
-    """Conservative candidates, not a claim that every spoken line was recognized."""
-    rows = []
-    scene = ""
-    for n, line in enumerate(text.split("\n"), 1):
-        title = line.lstrip("# ").strip()
-        if SCENE.match(title):
-            scene = title
-        elif title.startswith(("△", "▲")) or SCRIPT_LABEL.match(title) or EP.match(title):
-            continue
-        elif (match := SPEECH.fullmatch(line.lstrip())):
-            speaker, words = match[1].strip(), match[2]
-            label = speaker.upper().replace(".", "")
-            if label.startswith(("字幕", "画面字幕", "屏显", "屏幕文字")):
-                channel = "屏显"
-            elif label.startswith(("旁白", "VO", "画外·旁白")) or re.search(r"[（(]VO\b", label):
-                channel = "旁白"
-            elif label.startswith(("独白", "内心", "心声", "OS", "画外·内心")) or re.search(r"[（(](?:OS[·、， ]*)?内心", label):
-                channel = "内心"
-            elif re.search(r"[（(].*(?:门外|场外|电话|听筒|画外实声)", label):
-                channel = "场外实声"
-            elif label.startswith("画外音") or re.search(r"[（(](?:OS|画外)", label):
-                channel = "待辨"
-            else:
-                channel = "开口"
-            # Preserve the original label and words for exact comparisons.
-            spoken = re.sub(r"^[（(][^）)]*[）)]", "", words.strip())
-            breaths = [sum(c.isalnum() for c in part)
-                       for part in re.split(r"[，,。！？；、…—!?;.]", spoken)]
-            rows.append(dict(line=n, scene=scene, speaker=speaker, words=words, separator=match[0][len(match[1])],
-                             channel=channel, breaths=[] if channel == "屏显" else list(filter(None, breaths))))
-    return rows
-
-
-def decisions(req, source, candidate):
-    """Resolve each key separately. Positions always refer to the original."""
-    unit = source["unit"]
-    require(unit != "*", "核对范围不能使用通配符")
-    old, new = source["text"].split("\n"), candidate.split("\n")
-    # A changed line count requires an explicit correspondence for local edits.
-    counts = req.get("line_counts", {})
-    require(isinstance(counts, dict) and all(k.isdecimal() and k == str(int(k))
-            and 1 <= int(k) <= len(old) and type(v) is int and v >= 0 for k, v in counts.items()),
-            "line_counts 须按原行号给出对应候选行数")
-    cuts = [0]
-    scenes = {}
-    for idx, line in enumerate(old):
-        cuts.append(cuts[-1] + counts.get(str(idx + 1), 1))
-        title = line.lstrip("# ").strip()
-        if SCENE.match(title):
-            scenes.setdefault(title, []).append(idx)
-    heads = sorted(n for group in scenes.values() for n in group)
-    layers, proofs, timings = {}, [], []
-    for choice in req.get("decisions", []):
-        require(isinstance(choice, dict) and present(choice.get("scope")), "决定缺适用范围")
-        scope = choice["scope"]
-        if scope not in ("*", unit):
-            continue
-        require(choice.get("source") == "user" and all(present(choice.get(k)) for k in
-                ("decision_id", "key", "evidence", "decided_at")), "缺用户决定原话、来源、时间或标识")
-        require(choice.get("revoked", False) is False and choice["decision_id"] not in proofs,
-                "决定已撤回或标识重复，须核实原始授权")
-        key = choice["key"]
-        require(choice.get("value") is not None, "用户决定缺值")
-        require(key in ("action", "permission", "duration", "accept"), "未知决定字段")
-        require(scope != "*" or (key != "accept" and "scene" not in choice and "line" not in choice),
-                "局部决定和回签必须指定单位")
-        rank, a, b = int(scope == unit), 0, len(old)
-        if "scene" in choice:
-            found = scenes.get(choice["scene"], [])
-            require(len(found) == 1, "场头不存在或重名，请缩小输入范围")
-            rank, a = 2, found[0]
-            b = next((n for n in heads if n > a), len(old))
-        if "line" in choice:
-            n = choice["line"]
-            require(type(n) is int and a < n <= b, "决定行号须落在所指原场或单位内")
-            rank, a, b = 3, n - 1, n
-        if rank >= 2:
-            require(cuts[-1] == len(new), "局部修改增删行须用 line_counts 对齐原件与候选全文")
-        if rank >= 2 and key == "duration":
-            require(cuts[b] > cuts[a], "局部时长缺候选对应行")
-            timings.append(dict(lines=[cuts[a]+1, cuts[b]], duration=choice["value"]))
-        ref = choice["revision"]
-        if isinstance(ref, dict):
-            ref = ref.get(unit)
-        expected = source["sha256"]
-        if key == "accept":
-            expected = digest("\n".join(new[cuts[a]:cuts[b]])) if rank >= 2 else digest(candidate)
-        require(ref == expected, f"{key} 与 {unit} 第{a+1}至{b}行版本不符，须核对原决定")
-        layer = layers.setdefault((rank, a, b), {})
-        require(key not in layer, f"{scope} 第{a+1}至{b}行的 {key} 决定冲突，先消歧")
-        layer[key] = choice
-        proofs.append(choice["decision_id"])
-    base = {}
-    local = []
-    for (rank, a, b), layer in sorted(layers.items()):
-        if rank < 2:
-            base.update(layer)
-        else:
-            local.append((a, b, layer))
-    if not local:
-        return base, proofs, [(0, len(old), 0, len(new), base)], timings
-    effective = [base] * len(old)
-    for a, b, layer in local:
-        for n in range(a, b):
-            effective[n] = {**effective[n], **layer}
-    ranges = []
-    a = 0
-    for b in range(1, len(old) + 1):
-        if b == len(old) or effective[b] != effective[a]:
-            ranges.append((a, b, cuts[a], cuts[b], effective[a]))
-            a = b
-    return base, proofs, ranges, timings
-
-
-def duration(value):
-    def seconds(x):
-        return type(x) is int and x > 0
-    return (value == "自然" or seconds(value) or
-            (isinstance(value, list) and len(value) == 2 and all(map(seconds, value))
-             and value[0] <= value[1]))
-
-
-def check_protection(rules, before, after, flag, constraints=None):
-    require(isinstance(rules, list), "保护项须为数组")
-    for i, rule in enumerate(rules):
-        kind = rule["kind"]
-        require(kind in ("逐字", "语义", "揭示时点"), "未知保护类型")
-        target = rule["quote"]
-        require(present(target) and present(rule.get("speaker")) and isinstance(rule.get("scene"), str),
-                "保护须有场次、说话人和原句")
-
-        def matches(rows):
-            return [r for r in rows if r["scene"] == rule["scene"] and
-                    r["speaker"] == rule["speaker"] and r["words"] == target]
-
-        protected = matches(before)
-        if not protected:
-            flag(f"protect[{i}]", rule, "原句、场次和说话人", "保护原文未定位", "UNKNOWN")
-        elif kind == "逐字":
-            if ([r["separator"] for r in matches(after)] != [r["separator"] for r in protected] or
-                    sum(r["words"] == target for r in after) != sum(r["words"] == target for r in before)):
-                flag(f"protect[{i}]", matches(after), protected, "逐字保护位置或次数不符")
-        else:
-            require(present(rule["constraint"]), "语义及时点保护须说明不可改变的事实或条件")
-            if constraints is not None:
-                constraints.append(rule["constraint"])
-            else:
-                flag(f"protect[{i}]", protected, rule["constraint"], "须逐项回读新稿与前后场", "UNKNOWN")
-
-
-def check(req, root):
-    if req.get("task") == "publish":
-        return dict(diagnostics=[], revision=identity(req["items"]))
-    if req.get("task") == "write":
-        return check_writing(req, root)
-    if req.get("task") in ("character", "story", "plan"):
-        return examine(req, root)
-    require(len(labels(req, "select")) == 1, "每次核对一个明确范围")
-    data = resolve(req, root)
-    issues = data["diagnostics"]
-    data.update(professional="NOT_EVALUATED", signed=False)
-    if not data["units"]:
-        return data
-    source = data["units"][0]
-    original = source["text"]
-    if "candidate" in req:
-        lines, loc, _ = read(req["candidate"], root)
-        candidate = "\n".join(lines).strip("\n")
-    else:
-        candidate, loc = original, source["origins"]
-    require(present(candidate), "审读稿为空")
-    sha = digest(candidate)
-    before, after = dialogue(original), dialogue(candidate)
-    data.update(candidate_sha256=sha, candidate_origin=loc, original_lines=before,
-                candidate_lines=after)
-
-    def flag(field, actual, limit, reason, status="FAIL"):
-        issues.append(issue(status, field, actual, limit, reason, "AUTHORIZATION"))
-
-    try:
-        base, proofs, ranges, timings = decisions(req, source, candidate)
-    except (ValueError, KeyError, TypeError) as exc:
-        flag("decisions", str(exc), "同版同范围用户决定", "核实原话与版本", "UNKNOWN")
-        return data
-    policy = {k: d["value"] for k, d in base.items()}
-    data.update(policy=policy, decisions=proofs, ranges=[], local_timing=timings)
-    old, new = original.split("\n"), candidate.split("\n")
-    edits = set()
-    has_action = any("action" in r[-1] for r in ranges)
-    for a, b, c, d, choices in ranges:
-        values = {k: v["value"] for k, v in choices.items()}
-        action, mode = values.get("action"), values.get("permission")
-        permission = choices.get("permission", {})
-        field = f"original:{a+1}-{b}"
-        changed = old[a:b] != new[c:d]
-        data["ranges"].append(dict(original=[a+1, b], candidate=[c+1, d] if c < d else None,
-                                   policy=values, changed=changed,
-                                   sha256=digest("\n".join(new[c:d]))))
-        if "duration" in values and not duration(values["duration"]):
-            flag(field + ".duration", values["duration"], "自然、正整数秒或闭区间", "无效时长")
-        if action not in ("只补", "改写"):
-            if changed:
-                flag(field, new[c:d], old[a:b], "未授权范围须逐字保留",
-                     "FAIL" if action == "沿用" or len(ranges) > 1 else "UNKNOWN")
-            elif action != "沿用" and (action is not None or not has_action):
-                flag(field + ".action", action, "沿用、只补或改写", "缺决定、退回或暂缓，不能改稿", "UNKNOWN")
-            continue
-        if "candidate" not in req:
-            flag("candidate", None, field, "修改须另给候选，不能据许可选稿", "UNKNOWN")
-        if "protect" not in req:
-            flag("protect", None, field, "先提取候选句并随稿核对", "UNKNOWN")
-        if action == "只补":
-            mode = "原文锁定"
-        elif mode == "原文锁定" and ("scene" in permission or "line" in permission):
-            if changed:
-                flag(field, new[c:d], old[a:b], "局部锁定优先，补充调度须另有只补决定")
-            continue
-        elif mode not in MODES[1:]:
-            flag(field + ".permission", mode, list(MODES[1:]), "改写权限缺失或与原文锁定冲突", "UNKNOWN")
-            continue
-        if mode == "深度改编" and not present(permission.get("boundary")):
-            flag(field + ".boundary", None, "约定的故事和人物边界", "深度改编缺边界", "UNKNOWN")
-        if mode not in ("原文锁定", "轻度润色", "自定义"):
-            continue
-        left = [r for r in before if a < r["line"] <= b]
-        right = [r for r in after if c < r["line"] <= d]
-        if not before and (mode != "原文锁定" or req.get("silent") is not True):
-            flag("original_lines", [], "可定位对白", "回原文核对格式或无对白场", "UNKNOWN")
-        if len(left) != len(right):
-            flag(field, len(right), len(left), "对白增删或无法逐句对应")
-        if mode == "原文锁定":
-            # Additional directions may surround, but cannot replace, original lines.
-            rest = iter(new[c:d])
-            if not all(line in rest for line in old[a:b]):
-                flag(field, new[c:d], old[a:b], "只补不得删除、改写或调换原有行")
-            if [x for x in new[c:d] if SCENE.match(x.lstrip("# "))] != [
-                    x for x in old[a:b] if SCENE.match(x.lstrip("# "))]:
-                flag(field, new[c:d], old[a:b], "只补不得新增场次")
-        else:
-            allowed = {r["line"] for r in left}
-            if mode == "自定义":
-                limits = permission.get("limits", {})
-                require(present(limits.get("forbid")) and present(limits.get("allow")),
-                        "自定义须同时明确允许项和禁区")
-                allowed = set(limits["lines"])
-                require(allowed and all(type(n) is int for n in allowed)
-                        and allowed <= {r["line"] for r in before}, "授权行须能定位到原稿对白")
-            if b-a != d-c or any(old[i] != new[c+i-a] for i in range(a, b) if i+1 not in allowed):
-                flag(field, new[c:d], old[a:b], "句内改写不得变更授权外正文、动作或场次")
-        for prior, current in zip(left, right):
-            keys = ["scene", "speaker", "separator"]
-            if mode == "原文锁定":
-                keys.append("words")
-            elif current["line"]-c != prior["line"]-a or not present(current["words"]):
-                flag(field, current, prior, "须保持原句所在行与发话内容")
-            for key in keys:
-                if prior[key] != current[key]:
-                    flag(f"candidate:{current['line']}.{key}", current[key], prior[key],
-                         f"与原稿第{prior['line']}行不符")
-            pair = prior["words"], current["words"]
-            if pair[0] != pair[1] and pair[::-1] in edits:
-                flag(field, current, prior, "原句可能互换，逐句复核顺序", "UNKNOWN")
-            edits.add(pair)
-
-    check_protection(req.get("protect", []), before, after, flag)
-
-    # A local signature never signs the entire candidate.
-    if ("candidate" not in req and policy.get("action") == "沿用" and
-            all("accept" not in r["policy"] for r in data["ranges"])):
-        data["reuse_original"] = not issues
-    elif policy.get("accept") != "确认" or any(
-            r["policy"].get("accept") != "确认" for r in data["ranges"]):
-        flag("accept", policy.get("accept"), sha, "待签或拒签，保留原有效版", "UNKNOWN")
-    else:
-        data["signed"] = not any(x["status"] in ("FAIL", "UNKNOWN") for x in issues)
-    return data
-
-
-def records(items, root, *, include_text=False):
-    require(isinstance(items, dict) and items, "需提供有标识的事实片段")
-    result = {}
-    for key, row in items.items():
-        require(present(key) and isinstance(row, dict), "请核对事实标识和内容")
-        require(row.get("kind") in ("source", "character", "rule", "event", "scene", "promise", "capacity", "contract")
-                and present(row.get("loc")) and present(row.get("revision")), key + " 缺类型、位置或版本")
-        try:
-            lines, origin, _ = read(row, root)
-        except (OSError, ValueError, TypeError) as exc:
-            raise ValueError(f"{key} {row['loc']} {exc}") from exc
-        require(any(s.strip() for s in lines), key + " 缺正文")
-        uses = row.get("uses", {})
-        require(isinstance(uses, dict) and all(present(k) and present(v) for k, v in uses.items()),
-                key + " 需按标识绑定采用版本")
-        body = "\n".join(lines)
-        if include_text or (row["kind"] == "source" and "quote" in row):
-            row = dict(row, text=body)
-        result[key] = dict(row, excerpt=digest(body), origin=origin, uses=uses)
-    return result
-
-
-def examine(req, root):
-    return audit(req, records(req["facts"], root))
-
-
-def audit(req, facts):
-    task = req["task"]
-    require(task in ("character", "story", "plan"), "请指定人物、故事或分集任务")
-    partial = req.get("partial", False)
-    require(type(partial) is bool, "partial 须为布尔值")
-    problems, landing, identities = [], {}, {}
-    expected = {"character": "character", "story": "event", "plan": "scene"}[task]
-
-    def report(field, actual, limit, reason, status="FAIL"):
-        problems.append(issue(status, field, actual, limit, reason, task.upper()))
-
-    if task in ("character", "story") and partial:
-        report("partial", True, "全部已提供来源", "局部试读只覆盖所选片段", "UNKNOWN")
-
-    anchored = {k for k, v in facts.items() if v["kind"] == "source"}
-    while True:
-        more = {k for k, v in facts.items() if anchored.intersection(v["uses"])} - anchored
-        if not more:
-            break
-        anchored.update(more)
-    if not any(row["kind"] == expected for row in facts.values()):
-        report("facts", list(facts), expected, "缺当前目标", "UNKNOWN")
-
-    def ref(key, target, kind, field):
-        require(present(target), key + "." + field + " 缺引用标识")
-        if target not in facts[key]["uses"]:
-            report(key + "." + field, target, "uses 中绑定采用版本", "引用未绑定", "UNKNOWN")
-        other = facts.get(target)
-        if other and other["kind"] != kind:
-            report(key + "." + field, target, kind, "引用类型不符")
-            return None
-        return other
-
-    def order(key, earlier, later, axis):
-        if earlier not in facts or later not in facts:
-            return
-        pair = [facts[x].get(axis) for x in (earlier, later)]
-        if not all(type(x) is int for x in pair):
-            report(key + "." + axis, pair, [earlier, later], "先后未明确", "UNKNOWN")
-        elif pair[0] >= pair[1]:
-            report(key + "." + axis, pair, [earlier, later], "应严格先于后项，核实际发生与观众获知顺序")
-
-    for key, row in facts.items():
-        kind = row["kind"]
-        if task == "plan" and kind == "promise" and "status" in row:
-            allowed = ("OPEN", "PARTIAL", "PAID", "CLOSED", "BROKEN")
-            if row["status"] not in allowed:
-                report(key + ".status", row["status"], allowed, "核对钩子状态及实际兑现")
-            elif row["status"] == "BROKEN":
-                report(key + ".status", "BROKEN", "可兑现", "退回分集重排")
-        if key not in anchored:
-            report(key, row["loc"], "上游版本与片段", "无法追到来源或已选前提", "UNKNOWN")
-        for target, rev in row["uses"].items():
-            if target not in facts:
-                report(key + ".uses", target, rev, "缺引用片段", "UNKNOWN")
-            elif rev != facts[target]["revision"]:
-                report(key + ".uses." + target, rev, facts[target]["revision"], "版本不符，核用户指定版")
-        for person in labels(row, "actors"):
-            ref(key, person, "character", "actors")
-        if kind == "source" and any(k in row for k in ("character_id", "quote", "alias")):
-            # Start from each source occurrence, including those omitted by the character.
-            person, quote, alias = (row.get(k) for k in ("character_id", "quote", "alias"))
-            field = key + ".character_id"
-            if not present(person) or person not in facts:
-                report(field, person, row["loc"], "原句对应人物未定或缺失，保留候选", "UNKNOWN")
-                continue
-            profile = facts[person]
-            if profile["kind"] != "character":
-                report(field, person, "character", "来源指向的对象不是人物")
-                continue
-            if key not in profile["uses"]:
-                report(person + ".uses", key, row["loc"], "遗漏人物证据或别名，回读该处", "UNKNOWN")
-                continue
-            if profile["uses"][key] != row["revision"]:
-                continue  # The version check on the consuming profile reports this mismatch.
-            if not present(quote):
-                report(key + ".quote", quote, row["loc"], "缺原句，先定位来源", "UNKNOWN")
-                continue
-            first = row["text"].find(quote)
-            if first < 0:
-                report(key + ".quote", quote, row["loc"], "指定范围没有该原句")
-            elif row["text"].find(quote, first + 1) >= 0:
-                report(key + ".quote", quote, row["loc"], "多处同句，缩小行域或补上下文", "UNKNOWN")
-            elif "alias" in row and (not present(alias) or alias not in quote):
-                report(key + ".alias", alias, quote, "原称与所引原句不符")
-            else:
-                identities.setdefault(person, {})[key] = dict(
-                    alias=alias, quote=quote, loc=row["loc"], revision=row["revision"])
-        if kind == "event":
-            require(type(row.get("must_keep", False)) is bool, key + " must_keep 须为布尔值")
-            require(type(row.get("selected", True)) is bool, key + " selected 须为布尔值")
-            for rule in labels(row, "rules"):
-                ref(key, rule, "rule", "rules")
-            for person in labels(row, "informs"):
-                ref(key, person, "character", "informs")
-            for cause in labels(row, "after"):
-                ref(key, cause, "event", "after")
-                order(key, cause, key, "time")
-            for person, origins in row.get("knows", {}).items():
-                ref(key, person, "character", "knows")
-                require(isinstance(origins, list) and origins, key + " 缺获知事件")
-                for origin in origins:
-                    prior = ref(key, origin, "event", "knows")
-                    order(key, origin, key, "time")
-                    if prior and person not in prior.get("informs", []):
-                        report(key + ".knows." + person, origin, person, "回查谁实际获得信息",
-                               "FAIL" if "informs" in prior else "UNKNOWN")
-        elif kind == "scene":
-            for field in ("primary", "echo"):
-                events = row.get(field, [])
-                require(isinstance(events, list), key + "." + field + " 须为数组")
-                for event in events:
-                    ref(key, event, "event", field)
-                    if field == "primary":
-                        landing.setdefault(event, []).append(key)
-                    elif event in row.get("primary", []):
-                        report(key + ".echo", event, "主落点或回响", "同处重复归属")
-        if kind in ("event", "scene"):
-            for prop, previous in row.get("carry", {}).items():
-                prior = ref(key, previous, kind, "carry")
-                if prior:
-                    order(key, previous, key, "time")
-                    a = prior.get("outgoing", {}).get(prop)
-                    b = row.get("incoming", {}).get(prop)
-                    if not (present(a) and present(b)):
-                        report(key + ".carry." + prop, [a, b], previous, "缺交接状态", "UNKNOWN")
-                    elif a != b:
-                        report(key + ".incoming." + prop, b, [previous, a], "核实中间转手或修正入口")
-        elif kind == "promise":
-            unit = "event" if task == "story" else None
-            for field in ("seed", "payoff"):
-                if not row.get(field):
-                    report(key + "." + field, row["loc"], "承诺与兑现位置", "缺事件或场次",
-                           "UNKNOWN" if partial else "FAIL")
-                else:
-                    target = row[field]
-                    require(present(target), key + "." + field + " 缺引用标识")
-                    if unit is None and target in facts:
-                        unit = "event" if facts[target]["kind"] == "event" else "scene"
-                    ref(key, target, unit, field)
-            if row.get("seed") and row.get("payoff") and row["seed"] != row["payoff"]:
-                order(key, row["seed"], row["payoff"], "show")
-        elif kind == "capacity":
-            if not any(facts.get(k, {}).get("kind") == "event" for k in row["uses"]):
-                report(key + ".uses", list(row["uses"]), "事件负荷依据", "缺容量所据事件", "UNKNOWN")
-            counts = [row.get(k) for k in ("episode_range_min", "recommended_episode_count",
-                                            "episode_range_max")]
-            if any(n is None for n in counts):
-                report(key + ".range", counts, "下限、建议、上限", "缺容量判断", "UNKNOWN")
-            elif not all(type(n) is int and n > 0 for n in counts) or counts != sorted(counts):
-                report(key + ".range", counts, "正整数且下限 ≤ 建议 ≤ 上限", "回查不可拆事件及可用断点")
-            if row.get("exact_count_locked") is not False:
-                report(key + ".exact_count_locked", row.get("exact_count_locked"), False,
-                       "故事诊断不能锁定集数", "FAIL" if "exact_count_locked" in row else "UNKNOWN")
-
-    for key, row in facts.items():
-        if row["kind"] != "event":
-            continue
-        places = landing.get(key, [])
-        wanted = int(row.get("selected", True) or row.get("must_keep", False))
-        if len(places) > wanted or (task == "plan" and len(places) < wanted):
-            report(key + ".primary", places, wanted, "核总表与各场的主事件",
-                   "UNKNOWN" if partial and not places else "FAIL")
-    contracts = [k for k, v in facts.items() if v["kind"] == "contract"]
-    if task == "plan" and not contracts and any(
-            v["kind"] == "scene" and "episode" in v for v in facts.values()):
-        report("contract", None, "规划约定", "已编号，缺精确数及同版容量", "UNKNOWN")
-    if task == "plan" and contracts:
-        require(len(contracts) == 1, "只采用同一版规划约定")
-        name, = contracts
-        contract = facts[name]
-        capacity = ref(name, contract.get("capacity_id"), "capacity", "capacity_id")
-        exact = contract.get("exact_episode_count")
-        require(type(exact) is int and exact > 0, name + " 缺正整数总集数")
-        if capacity and not any(d["field"].startswith(contract["capacity_id"] + ".") for d in problems):
-            gate = count_gate(contract, capacity)
-            conflict = contract.get("capacity_conflict_audit", {})
-            expected = gate.get("conflict_status", gate["status"])
-            if conflict.get("conflict_status", expected) != expected:
-                report(name + ".conflict_status", conflict["conflict_status"], expected, "回查容量区间")
-            if "exact_episode_count" not in gate:
-                report(name + ".capacity", gate, "同版二次决定及可行解", "回容量损益审计")
-        first, covered, order_by_show = {}, set(), []
-        for key, row in facts.items():
-            if row["kind"] != "scene":
-                continue
-            if name not in row["uses"]:
-                report(key + ".uses", name, "规划约定版本", "场次未绑定采用的总数", "UNKNOWN")
-            ep = row.get("episode")
-            require(type(ep) is int and 1 <= ep <= exact and type(row.get("show")) is int,
-                    key + " 核集号与呈现次序")
-            order_by_show.append((row["show"], ep))
-            if row.get("primary"):
-                covered.add(ep)
-            if ep not in first or row["show"] < facts[first[ep]]["show"]:
-                first[ep] = key
-        if not partial:
-            ordered = sorted(order_by_show)
-            if any(x >= y or a > b for (x, a), (y, b) in zip(ordered, ordered[1:])):
-                report(name + ".show", ordered, "按集推进", "核逐集首场与呈现次序")
-        if len(covered) != exact:
-            report(name + ".episodes", sorted(covered), exact, "逐集核主事件和总数",
-                   "UNKNOWN" if partial else "FAIL")
-        for key, row in facts.items():
-            if row["kind"] != "promise":
-                continue
-            seed, pay = (facts.get(row.get(k), {}) for k in ("seed", "payoff"))
-            if seed.get("kind") != "scene" or pay.get("kind") != "scene":
-                continue  # Story-level candidate or missing reference, checked above.
-            ep = seed["episode"]
-            if row.get("hook_type") == "CLOSURE":
-                if ep != exact or pay["episode"] != ep or row.get("payoff_episode") != "SELF":
-                    report(key + ".payoff_episode", ep, exact, "终局须在末集闭合")
-            elif "hook_type" in row or pay["episode"] != ep:
-                if (type(row.get("payoff_episode")) is not int or row["payoff_episode"] != pay["episode"]
-                        or pay["episode"] <= ep):
-                    report(key + ".payoff_episode", row.get("payoff_episode"), pay["episode"], "兑现集与实际场次冲突")
-                opening = first.get(ep + 1)
-                if not opening or row.get("next_scene") != opening or opening not in row["uses"]:
-                    report(key + ".next_scene", row.get("next_scene"), opening, "核次集首场承接")
-                elif not present(row.get("next_action")) or row["next_action"] != facts[opening].get("first_action"):
-                    report(key + ".next_action", row.get("next_action"), opening, "承诺未落到次集首动")
-    return dict(diagnostics=problems, primary=landing, identities=identities, professional="NOT_EVALUATED",
-                evidence={k: [v["loc"], v["revision"], v["excerpt"]] for k, v in facts.items()})
-
-
-def impact(req, root):
-    before = records(req["before"], root)
-    now = records(req["facts"], root)
-    result = audit(req, now)
-    consumers = {}
-    for group in (before, now):
-        for key, row in group.items():
-            for source in row["uses"]:
-                consumers.setdefault(source, set()).add(key)
-
-    def signature(row):
-        if row:
-            return {k: row[k] for k in ("kind", "revision", "loc", "excerpt", "uses", "actors",
-                    "after", "informs", "knows", "selected", "must_keep", "time", "show", "primary", "echo",
-                    "carry", "incoming", "outgoing", "seed", "payoff", "rules",
-                    "episode_range_min", "recommended_episode_count", "episode_range_max",
-                    "exact_count_locked", "capacity_id", "episode_count_mode", "user_requested_episode_count",
-                    "exact_episode_count", "capacity_conflict_audit", "confirmation", "episode", "first_action",
-                    "next_action", "next_scene", "payoff_episode", "hook_type", "status", "source_scope",
-                    "character_id", "alias", "quote") if k in row}
-
-    changed = {k for k in before.keys() | now.keys()
-               if signature(before.get(k)) != signature(now.get(k))}
-    seen, todo = set(changed), list(changed)
-    while todo:
-        for user in consumers.get(todo.pop(), ()):
-            if user not in seen:
-                todo.append(user)
-                seen.add(user)
-    if changed - consumers.keys():
-        result["diagnostics"].append(issue("WARN", "unlinked", sorted(changed - consumers.keys()),
-                                           "查使用范围", "无已知使用方，不能推断全局无影响", req["task"].upper()))
-    removed_events = [k for k in changed if k not in now and before[k]["kind"] == "event"
-                      and (before[k].get("selected", True) or before[k].get("must_keep"))]
-    if removed_events:
-        result["diagnostics"].append(issue("UNKNOWN", "before", sorted(removed_events),
-                                           "核删减依据及替代位置", "原选定事件被删除，需核后文损失", req["task"].upper()))
-    result.update(changed=sorted(changed), affected=sorted(seen - changed),
-                  unlinked=sorted(changed - consumers.keys()), outside=sorted(now.keys() - seen))
-    return result
-
-
-def bound_unit(ref, episode, root, diagnostics, field):
-    """Resolve the whole selected unit, including collections and ordered fragments."""
-    key = str(episode)
-    result = resolve(dict(sources=ref.get("sources", []), select=[key]), root)
-    for problem in result["diagnostics"]:
-        problem["field"] = problem["evidence"] = field + "." + problem["field"]
-        diagnostics.append(problem)
-    unit = next(iter(result["units"]), None)
-    headings = [label for label, _, _ in spans({}, unit["text"].split("\n"),
-                                               {"name": "正文"}) if label.isdecimal()] if unit else []
-    if not unit or unit["sha256"] != ref.get("sha256") or (headings and headings != [key]):
-        diagnostics.append(issue("UNKNOWN", field + ".sha256", unit and unit["sha256"], ref.get("sha256"),
-                                 f"按选定第{key}集完整原件核对，不能用摘要替代", "WRITE"))
-    elif not any(x["status"] in ("UNKNOWN", "FAIL") for x in result["diagnostics"]):
-        return unit
-
-
-def batch_read(req, root, data):
-    """Read the review window, never infer production progress from filenames."""
-    first, batch = req["episode"], req["batch"]
-    total, drafts = batch["total"], batch["drafts"]
-    require(type(first) is type(total) is int and isinstance(drafts, list) and drafts
-            and first + len(drafts) - 1 <= total, "batch 核对起集、总集数和连续正文")
-    issues = data["diagnostics"]
-    window = []
-    if first > 1 and "previous" in data:
-        window.append(data["previous"])
-    for n, ref in enumerate(drafts, first):
-        unit = bound_unit(ref, n, root, issues, f"batch.drafts.{n}")
-        if unit:
-            window.append(unit)
-    following = first + len(drafts)
-    if following <= total:
-        card = bound_unit(batch.get("next_card", {}), following, root, issues, "batch.next_card")
-        if card:
-            data["next_card"] = card
-    else:
-        require("next_card" not in batch, "末批核结局，不接不存在的后卡")
-    if any(x["status"] in ("FAIL", "UNKNOWN") for x in issues):
-        return
-    data["readthrough"] = window
-    if "continuity" not in batch:
-        return
-    prior = None
-    for unit in window:
-        key = unit["unit"]
-        field = "batch.continuity." + key
-        try:
-            ref = batch["continuity"][key]
-            require(present(ref.get("sha256")), "缺连续性原件摘要")
-            lines, origin, _ = read(ref, root)
-            state = json.loads("\n".join(lines), object_pairs_hook=unique)
-            require(state["script_sha256"] == unit["sha256"], "连续性所据正文已变")
-            for side in ("entry", "exit"):
-                require(isinstance(state[side], dict) and state[side]
-                        and all(present(v) for v in state[side].values()), side + " 缺交接事实")
-            unit["continuity"] = dict(origin=origin, state=state)
-        except (KeyError, OSError, ValueError, TypeError, AttributeError) as exc:
-            issues.append(issue("UNKNOWN", field, str(exc), unit["sha256"], "回查同版连续性及正文", "WRITE"))
-            prior = None
-            continue
-        if prior:
-            for name, value in prior.items():
-                actual = state["entry"].get(name)
-                if actual != value:
-                    issues.append(issue("FAIL" if actual else "UNKNOWN", field + ".entry." + name,
-                                        actual, value, "核前集出口，跳时或转手从承接前态起写变化", "WRITE"))
-        prior = state["exit"]
-
-
-def writing_context(req, root, data):
-    """Return the actual adjacent text and planning evidence to the writer."""
-    diagnostics = data["diagnostics"]
-    data["professional"] = "NOT_EVALUATED"
-    episode = req.get("episode")
-    require(episode == "standalone" or (type(episode) is int and episode > 0),
-            "episode 须为正整数，独立作品或局部诊断用 standalone")
-    if episode != "standalone" and episode > 1:
-        unit = bound_unit(req.get("previous", {}), episode - 1, root, diagnostics, "previous")
-        if unit:
-            data["previous"] = unit
-    if "facts" in req:
-        facts = records(req["facts"], root, include_text=True)
-        plan = audit(dict(task="plan", partial=req.get("partial", False)), facts)
-        diagnostics.extend(plan["diagnostics"])
-        data["context"] = facts
-        data["primary"] = plan["primary"]
-
-
-def table_read(entries, lines, rows):
-    """Union timed spans per successive scene. Gaps need their own evidence."""
+        return int(s)
+    digits = '零一二三四五六七八九'
+    value = 0
+    s = s.replace('两','二').replace('〇','零')
+    for power, factor in [('千',1000), ('百',100), ('十',10)]:
+        if power in s:
+            left, s = s.split(power, 1)
+            value += factor * digits.index(left.lstrip('零') or '一')
+    return value + int(''.join(str(digits.index(c)) for c in s) or '0')
+
+
+NUM = r'[0-9〇零一二两三四五六七八九十百千]+'
+UNIT = re.compile(r'^(?:#+\s*)?(?:第\s*(?:【('+NUM+r')】|('+NUM+r'))\s*集|(EP|SEQ)([0-9]+)(?![0-9]|[-_]SC[0-9]))',re.I)
+SCENE_ID = re.compile(r'^(?:#+\s*)?(EP|SEQ)([0-9]+)[-_]SC([0-9]+)',re.I)
+
+
+def unit_number(s):
+    m = UNIT.match(s.strip())
+    if m:
+        n = number(m[1] or m[2] or m[4])
+        return f'SEQ{n:04d}' if m[3] and m[3].upper()=='SEQ' else str(n)
+
+
+def source_label(value):
+    label = str(value)
+    match = UNIT.fullmatch(label)
+    return unit_number(label) if match else label
+
+
+def matches_unit(body,key):
+    expected=source_label(key)
+    for line in body.splitlines():
+        scene=SCENE_ID.match(line.strip())
+        if scene:
+            if not int(scene[3]) or source_label(scene[1]+scene[2])!=expected:
+                return False
+        elif unit_number(line) not in (None,expected):
+            return False
+    return True
+
+
+def read_part(ref, folder):
+    ensure(('text' in ref) != ('file' in ref), '指定一份文件或正文')
+    raw = (folder / ref['file']).read_bytes() if 'file' in ref else ref['text'].encode()
+    key = digest(raw)
+    ensure(ref.get('sha256', key) == key, '原件内容已变')
+    lines = raw.decode('utf-8-sig').replace('\r\n','\n').replace('\r','\n').split('\n')
+    first,last = ref.get('lines',[1,len(lines)])
+    ensure(positive(first) and positive(last) and first <= last <= len(lines),'行区间无效')
+    while first <= last and not lines[first-1].strip():
+        first += 1
+    while last >= first and not lines[last-1].strip():
+        last -= 1
+    ensure(first <= last,'正文为空')
+    origin = {key:ref[key] for key in ('name','revision','file','unit','part','parts') if key in ref}
+    text = '\n'.join(lines[first-1:last])
+    origin.setdefault("name",ref.get("file","正文"))
+    origin.update(sha256=key, first=first,last=last,fragment_sha256=digest(text))
+    return text,origin,len(raw)
+
+
+def materials(q, root, out):
     groups = {}
-    scene = 0
-    scene_at = {}
-    required, covered = set(), set()
-    estimates = {}
-    speech = {row["line"]: row for row in rows}
-    for i, line in enumerate(lines, 1):
-        if SCENE.match(line.lstrip("# ")):
-            scene = i
-            groups[scene] = []
-        elif line.strip() and not re.match(r"^(?:出场(?:人物)?)[:：]", line.strip()) and not EP.match(line.lstrip("# ")):
-            required.add(i)
-        scene_at[i] = scene
-    require(isinstance(entries, list) and entries, "须给出桌读区间")
-    for i, entry in enumerate(entries):
-        n, start, stop = entry["line"], entry["start_ms"], entry["end_ms"]
-        require(all(type(v) is int for v in (n, start, stop)) and
-                1 <= n <= len(lines) and present(lines[n-1]) and 0 <= start < stop,
-                f"reading[{i}] 核对正文行和起止毫秒")
-        require(n in required, f"reading[{i}] 须指向实际表演行")
-        covered.add(n)
-        groups.setdefault(scene_at[n], []).append((start, stop))
-        extras = ("pause_ms", "stress_ms", "tail_ms")
-        if "rate" in entry or any(k in entry for k in extras):
-            row = speech.get(n)
-            require(row and row["breaths"] and row["channel"] != "待辨" and str(n) not in estimates,
-                    f"第{n}行须为可辨的发声行，每行仅估读一次")
-            rate = entry.get("rate")
-            require(type(rate) in (int, float) and 0 < rate < float("inf"), f"第{n}行核每秒字数")
-            delay = [entry.get(k, 0) for k in extras]
-            require(all(type(x) is int and x >= 0 for x in delay), f"第{n}行核停顿、重音和拖尾毫秒")
-            net = sum(row["breaths"])
-            ms = (Decimal(net * 1000) / Decimal(str(rate))).to_integral_value(rounding="ROUND_CEILING")
-            estimates[str(n)] = dict(chars=net, rate=rate, estimate_ms=int(ms) + sum(delay),
-                                     available_ms=stop-start)
-    uncovered = required - covered
-    require(not uncovered, f"正文行 {sorted(uncovered)} 未排入桌读，核同步动作、停顿或独立反应")
-    missing = [i for i, intervals in groups.items() if not intervals]
-    require(not missing, f"场头行 {missing} 缺桌读区间")
-    totals = {}
-    for scene, spans_ms in sorted(groups.items()):
-        end = 0
-        for start, stop in sorted(spans_ms):
-            require(start <= end, f"场头行 {scene} 在 {end} 毫秒后缺区间，核反应、静默或转场")
-            end = max(end, stop)
-        totals[str(scene)] = end
-    return totals, estimates
-
-
-
-def format_observations(body, prior, market):
-    """Use the annotated format reader even when installed with python -I -S."""
-    import runpy
-    require(market in ("domestic", "overseas"), "核对题材参照市场")
-    observe = runpy.run_path(str(Path(__file__).with_name("validate_episode.py")))["observe"]
-    return observe(body, [prior] if prior else [], market)
-
-
-def check_labels(lines, problems):
-    for n, line in enumerate(lines, 1):
-        label = line.strip().lstrip("# -*")
-        if re.match(r"^(?:【D1[~～—-]D5 落位核销】|【创作笔记】|【导演戏核思考单】|"
-                    r"(?:SOURCE_TRACE|BEAT|SCENE_OBJECTIVE|DIALOGUE_FUNCTION|SCRIPT_VERSION|"
-                    r"EPISODE_ID|DURATION_TARGET|机位|运镜|景别|剪辑指令)\s*[:：])", label):
-            problems.append(issue("FAIL", f"candidate:{n}", line, "仅可表演正文",
-                                  "把工作字段移回依据，制作指令不入净稿", "WRITE"))
-
-
-def check_page(req, body, rows, problems):
-    """Check explicit evidence against the actual page, not the quality of the scene."""
-    lines = body.split("\n")
-    check_labels(lines, problems)
-    for row in rows:
-        if re.fullmatch(r"(?:人物|角色|主角|VO|OS|.+\s+(?:VO|OS))", row["speaker"], re.I):
-            problems.append(issue("UNKNOWN", f"candidate:{row['line']}.speaker", row["speaker"],
-                                  "具体人物和括号声道", "核对发声人和听者，不把通道当角色", "WRITE"))
-    for label, refs in req.get("evidence", {}).items():
-        require(present(label) and isinstance(refs, list) and refs, "核对正文引文组和落点")
-        for ref in refs:
-            n, text = ref["line"], ref["quote"]
-            require(type(n) is int and present(text), "引文需要行号和原文")
-            actual = lines[n-1] if 1 <= n <= len(lines) else None
-            if not actual or text not in actual:
-                problems.append(issue("FAIL", f"evidence.{label}:{n}", actual, text,
-                                      "回读同版正文，核引文位置或补回缺失的戏", "WRITE"))
-
-
-def check_writing(req, root):
-    require("batch" not in req, "批末连读用 assemble，check 逐集核对")
-    mode = req.get("mode")
-    require(mode in ("原创", "改编", "外稿"), "核对 mode 与实际材料，成稿须按外稿授权")
-    lines, origin, _ = read(req["candidate"], root)
-    body = "\n".join(lines).strip("\n")
-    require(present(body), "剧本正文为空")
-    if mode == "外稿":
-        data = check(dict(req, task="external", candidate={"text": body}), root)
-    else:
-        data = resolve(req, root)
-        if mode == "改编":
-            require(data["units"], "改编须有实际原文")
-        require(not req.get("decisions") and not req.get("protect"),
-                "外稿决定及保护请走外稿模式，创作逐字原句用 key_lines")
-    writing_context(req, root, data)
-    problems = data["diagnostics"]
-    rows = data["candidate_lines"] if "candidate_lines" in data else dialogue(body)
-    data.update(candidate_sha256=digest(body), candidate_origin=origin, candidate_lines=rows)
-    check_page(req, body, rows, problems)
-    if req["episode"] != "standalone":
-        titles = [u for u, _, _ in spans({}, body.split("\n"), {"name": "正文"}) if u.isdecimal()]
-        if titles and titles != [str(req["episode"])]:
-            problems.append(issue("FAIL", "candidate.episode", titles, req["episode"],
-                                  "按本集范围重选正文，合集须先分集", "WRITE"))
-    for row in rows:
-        if row["channel"] == "待辨":
-            problems.append(issue("UNKNOWN", f"candidate:{row['line']}.channel", row["speaker"],
-                                  "内心或真实场外发声", "回查谁听见及后果，不改原件", "WRITE"))
-        elif row["channel"] in ("开口", "场外实声") and max(row["breaths"], default=0) > 25:
-            problems.append(issue("WARN", f"candidate:{row['line']}.breaths", row["breaths"], 25,
-                                  "复读长气口，核宣判等例外，锁句不改", "WRITE"))
-    previous = data.get("previous", {}).get("text", "")
-    if "reference_market" in req or re.search(
-            r"(?m)^(?:【(?:场景|冲突形态|本集时长|本集断章卡点)】|\[场景\]|##?\s*场景|[△▲])", body):
-        data["reference"] = format_observations(body, previous, req.get("reference_market", "domestic"))
-    prior = dialogue(previous)
-    by_words = {}
-    for row in prior:
-        by_words.setdefault(row["words"], []).append(row)
-    data["reprises"] = [dict(previous=by_words[r["words"]], current=r)
-                        for r in rows if r["words"] in by_words]
-    if data["reprises"]:
-        problems.append(issue("WARN", "reprises", data["reprises"], "对读前后场功能",
-                              "同句可能承接或复读，核指向、代价与许可", "WRITE"))
-
-    sources = {u["unit"]: u["text"].split("\n") for u in data["units"]}
-    rules = req.get("key_lines", [])
-    require(isinstance(rules, list), "key_lines 须为数组")
-    data["correspondence"] = []
-    for i, rule in enumerate(rules):
-        source = sources.get(rule["unit"], [])
-        n, quote = rule["line"], rule["quote"]
-        field = f"key_lines[{i}]"
-        require(type(n) is int and present(quote) and present(rule["speaker"])
-                and isinstance(rule["scene"], str), field + " 缺行、原句、说话人或场头")
-        if not 1 <= n <= len(source) or quote not in source[n-1]:
-            problems.append(issue("UNKNOWN", field, [rule["unit"], n], quote,
-                                  "回查原文位置及版本", "WRITE"))
-            continue
-        hits = [r for r in rows if r["words"] == quote]
-        data["correspondence"].append(dict(source=rule, matches=hits))
-        expected = [(rule["scene"], rule["speaker"])]
-        expected.extend((x["scene"], x["speaker"]) for x in rule.get("echoes", []))
-        actual = [(r["scene"], r["speaker"]) for r in hits]
-        if actual[:1] != expected[:1] or sorted(actual[1:]) != sorted(expected[1:]):
-            problems.append(issue("FAIL", field, hits, expected,
-                                  "先主用后回响，核逐字原句的场次、归属和次数", "WRITE"))
-
-    target = data.get("policy", {}).get("duration") if mode == "外稿" else req.get("duration")
-    require(mode != "外稿" or "duration" not in req, "外稿时长只取同版用户决定")
-    local = data.get("local_timing", [])
-    if target is not None or local:
-        if (target is not None and not duration(target)) or any(not duration(x["duration"]) for x in local):
-            problems.append(issue("UNKNOWN", "duration", target, "自然、正整数秒或闭区间",
-                                  "核对桌读目标", "SHOOTABILITY"))
-            return data
+    selected = list(dict.fromkeys(map(source_label,q.get('select',[]))))
+    out.update(units=[], scanned_bytes=0, returned_chars=0)
+    for i,item in enumerate(q.get('sources',[]),1):
         try:
-            totals, estimates = table_read(req.get("reading"), body.split("\n"), rows)
-        except (ValueError, KeyError, TypeError) as exc:
-            problems.append(issue("UNKNOWN", "reading", str(exc), target,
-                                  "核实桌读片段后重算", "SHOOTABILITY"))
-        else:
-            total = sum(totals.values())
-            data.update(scene_ms=totals, total_ms=total, estimates=estimates)
-            for n, item in estimates.items():
-                if item["rate"] > 7:
-                    problems.append(issue("UNKNOWN", f"reading:{n}.rate", item["rate"],
-                                          "仅限用户明确授权的特定短句", "回查原话与演法", "SHOOTABILITY"))
-                if item["estimate_ms"] > item["available_ms"]:
-                    problems.append(issue("WARN", f"reading:{n}", item, item["available_ms"],
-                                          "按所选演法超出区间，复读停连，不自动加速删句", "SHOOTABILITY"))
-            targets = [("total_ms", total, target)]
-            for block in local:
-                first, last = block["lines"]
-                intervals = sorted((e["start_ms"], e["end_ms"]) for e in req["reading"]
-                               if first <= e["line"] <= last)
-                field = f"reading:{first}-{last}"
-                if not intervals:
-                    problems.append(issue("UNKNOWN", field, [], block["duration"],
-                                          "局部时长未对应实际表演行", "SHOOTABILITY"))
+            text,origin,size = read_part(item,root)
+            out['scanned_bytes'] += size
+            lines = text.split('\n')
+            marks = [(n,unit_number(l)) for n,l in enumerate(lines) if unit_number(l)]
+            if item.get('unit') or not marks:
+                label = item.get('unit') or next((unit_number(p) for p in reversed(Path(item.get('file','')).parts) if unit_number(p)),None)
+                if not label and Path(item.get("file","")).stem.isdigit(): label=str(int(Path(item["file"]).stem))
+                marks = [(0,source_label(label or item.get('name') or f'片段{i}'))]
+            for j,(start,label) in enumerate(marks):
+                if selected and label not in selected:
                     continue
-                elapsed = end = 0
-                for start, stop in intervals:
-                    elapsed += max(0, stop - max(start, end))
-                    end = max(stop, end)
-                block["total_ms"] = elapsed
-                targets.append((field, elapsed, block["duration"]))
-            for field, actual, limit in targets:
-                if limit in (None, "自然"):
-                    continue
-                lo, hi = limit if isinstance(limit, list) else (limit, limit)
-                gap = actual - min(max(actual, lo * 1000), hi * 1000)
-                if gap:
-                    problems.append(issue("WARN", field, actual, [lo * 1000, hi * 1000],
-                                          f"与最近边界相差 {gap} 毫秒，按权限调整后复读", "SHOOTABILITY"))
-    return data
+                end = marks[j+1][0] if j+1<len(marks) else len(lines)
+                part = '\n'.join(lines[start:end]).rstrip('\n')
+                a = start+origin['first']
+                row = dict(origin, first=a,last=a+part.count('\n'),fragment_sha256=digest(part))
+                groups.setdefault(label,[]).append((part,row))
+        except (ValueError,TypeError,KeyError,OSError,AttributeError) as e:
+            out['diagnostics'].append(diagnostic('source',str(item.get('unit',i)),str(item.get('unit',i))+' '+str(item.get("loc",q.get("facts",{}).get(item.get("unit"),{}).get("loc","")))+' '+str(e),'完整来源','回读原件'))
+    wanted = selected or list(map(source_label,q.get('expected',[]))) or list(groups)
+    if not wanted and not out['diagnostics']:
+        raise ValueError('缺少来源')
+    for label in wanted:
+        try:
+            rows = groups.get(label,[])
+            ensure(rows,'缺少指定范围')
+            total = rows[0][1].get('parts',1)
+            chunks, origins = {},[]
+            for part,row in sorted(rows,key=lambda v:v[1].get('part',1)):
+                n = row.get('part',1)
+                ensure(positive(n) and positive(total) and n<=total and total==row.get('parts',1),'分段不一致')
+                ensure(chunks.setdefault(n,part)==part,'同一范围存在不同原文')
+                for prev in origins:
+                    if prev['sha256']==row['sha256'] and prev.get('part')!=row.get('part'):
+                        ensure(prev['last']<row['first'] or row['last']<prev['first'],'分段重叠')
+                origins.append(row)
+            ensure(len(chunks)==total,'缺少分段')
+            body = '\n'.join(chunks.values())
+            out['units'].append(dict(unit=label,text=body,sha256=digest(body),origins=origins))
+            out['returned_chars'] += len(body)
+        except ValueError as e:
+            out['diagnostics'].append(diagnostic('source',label,len(rows),'同版完整片段',str(e)))
+    return out['units']
 
 
-SEATS = ("故事主编", "商业主编", "核心观众", "新观众", "连看观众")
-WEIGHTS = (25, 25, 17, 17, 16)
-CAPS = (12, 13, 10, 10, 10, 12, 10, 8, 8, 7)
-GATES = {"来源", "叙事完整", "相邻连续", "独立理解", "钩子兑现", "价值与合规"}
-WORKS = {"全剧/创意": "创意提案.md", "全剧/角色": "人物设定.md", "全剧/故事": "全剧圣经.md",
-         "全剧/分集规划": "分集总表.md", "全剧/写作": "写作策略.md"}
+CUSTOM = 'USER_DEFINED'
+SMART = 'SMART_RECOMMENDED'
+ASK = '请告诉我想制作的总集数，例如：60集'
 
 
-def encoded(obj):
-    return json.dumps(obj, ensure_ascii=False, sort_keys=True, allow_nan=False, indent=2) + "\n"
+def choose(q,capacity,question):
+    if q.get('format') in ('电影','单篇'):
+        return dict(status='SEQUENCE')
+    mode = q.get('episode_count_mode')
+    prior = q.get('user_requested_episode_count')
+    reply = re.sub(r'\s','',q.get('reply',''))
+    def wait(prompt, **extra):
+        return dict(status='AWAITING_CONFIRMATION',question=prompt,**extra)
+    if question and not q.get('capacity_conflict_audit') and '智能推荐集数' not in question and mode!=CUSTOM and question!=ASK:
+        return wait(question)
+    amounts = re.findall(NUM, reply.replace("一步步来",""))
+    if re.match(r'^2[,，]',reply):
+        amounts = amounts[1:]
+    typing_count = mode==CUSTOM or question==ASK
+    new = None
+    if reply.startswith("-"): return wait(ASK,episode_count_mode=CUSTOM)
+    if reply and (reply.endswith('集') or re.fullmatch(NUM,reply)) and not re.search('第|先写|每批',reply):
+        if len(amounts)!=1 or reply.startswith('-'):
+            return wait(ASK,episode_count_mode=CUSTOM)
+        new = number(amounts[0])
+        if not typing_count and reply in ('1','2'):
+            new = None
+    if new is not None and prior and prior!=new:
+        return wait(f'原目标{prior}集，新目标{new}集。请确认采用的总数。',episode_count_mode=CUSTOM)
+    target = new if new is not None else prior
+    if target is not None and not positive(target):
+        return wait(ASK,episode_count_mode=CUSTOM)
+    if target is None:
+        if typing_count or re.fullmatch(r'(?:选(?:择)?第?)?2项?[,，]?|自定义',reply):
+            return wait(ASK if '智能推荐集数' in question else question or ASK,episode_count_mode=CUSTOM)
+        if mode!=SMART and reply not in ('1','智能推荐','推荐') and q.get('mode')!='FULL_SCRIPT_PIPELINE':
+            return wait(section(book('plan'),'请选择分集方式：','```').strip())
+    result = dict(episode_count_mode=CUSTOM if target else SMART,user_requested_episode_count=target)
+    if not capacity:
+        return dict(result,status='NEED_CAPACITY')
+    low,high = capacity['episode_range_min'],capacity['episode_range_max']
+    count = target or q.get('exact_episode_count',capacity['recommended_episode_count'])
+    ensure(positive(count),'集数应为正整数')
+    if low<=count<=high:
+        return dict(result,status='READY',exact_episode_count=count)
+    ensure(target,'推荐值超出容量')
+    audit = q.get('capacity_conflict_audit',{})
+    if not all(present(audit.get(k)) for k in ('compression_or_expansion_cost','must_keep_protection','decision')):
+        return dict(result,status='CAPACITY_CONFLICT_AUDIT',nearest=max(low,min(high,count)))
+    if audit.get('feasible') is not True:
+        return dict(result,status='BLOCKED_REPORT',nearest=max(low,min(high,count)))
+    scope = q.get('source_scope')
+    proposal = digest(encoded([scope,capacity,count,audit]))
+    yes = q.get('confirmation',{})
+    if scope and yes.get('source')=='user' and yes.get('scope')==scope and yes.get('key')=='CONFIRMED_OVERRIDE' and yes.get('value')==proposal and present(yes.get('evidence')):
+        return dict(result,status='CONFIRMED_OVERRIDE',exact_episode_count=count)
+    return wait(audit['compression_or_expansion_cost']+'。是否接受此代价？',proposal=proposal,**result)
 
 
-def identity(obj):
-    return digest(encoded(obj))
+def assembly(q,out,root):
+    task = q['task']
+    methods = out['methods'] = {}
+    def include(key, start=None,end=None):
+        raw = book(key)
+        methods[key] = section(raw,start,end) if start else raw
+    if (task in ('dialogue','shootability') and q.get('mode')=='外稿'
+            or task=='dialogue' and not q.get('mode') and not q.get('sources') and not q.get('facts')):
+        include('external')
+    include(task)
+    if task=='external':
+        keys = {x['key'] for x in q.get('decisions',[]) if not q.get('select') or x['scope']=='*' or x['scope'] in q['select']}
+        if 'permission' in keys or q.get('dialogue'):
+            include('dialogue')
+        elif 'accept' in keys or q.get('protect'):
+            include('dialogue','# 对白权限、保护与回签','## 台词与人物表达')
+        if q.get('transition'):
+            include('plan','### ★ TRANSITION_AS_BEAT','## 四、观众理解')
+            methods['transition'] = methods.pop('plan')
+        if q.get('timing') or 'duration' in keys or 'duration' in q:
+            include('shootability','## 有要求才估时')
+    if task in ('write','revision'):
+        for key in ('write','dialogue','shootability'):
+            include(key)
+        if q.get('mode')=='改编' or q.get('adaptation'):
+            include('source')
+        if task=="revision" and q.get("before"):
+            for_revision(q,out,root)
+        if task=='write' or 'episode' in q:
+            previous(q,out,root)
+            if 'before' in out and 'readthrough' in out: ensure([x['text'] for x in out['readthrough']][-len(out['before']):]==list(out['before'].values()),'返修错版')
+    if task in ('story','character') and q.get('pipeline'):
+        include('source')
+    if task=='story':
+        c = section(book('character'),'### ★ WORLD_ANCHOR_CARD','### VISUAL_IDENTITY_SYSTEM')
+        ensure('### ★ CHARACTER_ANCHOR_CARD' in c,'缺人物锚')
+        out['anchors'] = c
+    gate_ids = dict(source='1',character='14',story='124',plan='234',write='12345',review='12345',revision='12345')
+    if task in gate_ids:
+        prefix,*parts = re.split(r'(?m)(?=^### Gate \d+:)',book('gates'))
+        for n in gate_ids[task]:
+            ensure(len(parts)>=int(n) and parts[int(n)-1].startswith('### Gate '+n+':') and parts[int(n)-1].partition('\n')[2].split('\n## ')[0].strip(),'Gate '+n+' 缺失')
+        out['gates'] = prefix+''.join(parts[int(n)-1] for n in gate_ids[task])
+    pending = ''
+    if q.get('resume') or q.get('pipeline') or q.get('creative') or task in ('write','revision'):
+        ref = q.get('resume',{})
+        try:
+            if 'resume' in q:
+                ensure(all(ref.get(k) for k in ('unit','revision','sha256')),'恢复依据不全')
+                pending,origin,_ = read_part(ref,root)
+                out['resume'] = dict(unit=ref['unit'],origin=origin,text=pending)
+            flow = book('pipeline')
+            at = dict(source=0,external=0,character=1,story=2,plan=3,write=4,dialogue=4,shootability=4,review=5,revision=5,publish=5)[task]
+            full = q.get('pipeline') and not pending
+            titles = ['阶段'+v for i,v in enumerate('①②③④⑤⑥') if full or abs(at-i)<=1]
+            titles.extend(['两种制作模式','项目状态与同版恢复','全链禁止越界'])
+            if full or q.get('creative') or task in ('write','revision'):
+                titles.append('反捧杀原则与创作笔记')
+            chunks = re.split('(?m)(?=^## )',flow)
+            chosen = []
+            for chunk in chunks:
+                if chunk.startswith('## ') and chunk.splitlines()[0][3:].split(' ')[0] in titles:
+                    ensure(chunk.partition('\n')[2].strip(),chunk.splitlines()[0])
+                    chosen.append(chunk)
+            for title in titles:
+                ensure(sum(c.startswith('## '+title) for c in chosen)==1,'缺少或重复 '+title)
+            out['pipeline'] = flow if full else ''.join(chosen)
+        except (ValueError,OSError) as e:
+            out['diagnostics'].append(diagnostic('pipeline','resume',str(e),[ref.get(k) for k in ('unit','revision','sha256')],'核对阶段交接'))
+    if task=='plan' and not out['diagnostics']:
+        ctx = out.get('context',{})
+        cap = next((v for v in ctx.values() if v['kind']=='capacity'),None)
+        if not any(v['kind']=='scene' for v in ctx.values()):
+            out['planning'] = choose(q,cap,pending)
 
 
-def load_json(path):
-    return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
+def inspect_facts(op,q,out,root):
+    facts = q['facts']
+    by_kind = lambda kind: {k for k,v in facts.items() if v['kind']==kind}
+    events, scenes = by_kind('event'),by_kind('scene')
+    task = q['task']
+    planning = task in ('plan','write') and (scenes or op!='assemble')
+    owner = 'plan' if planning else 'character' if task=='character' else 'story'
+    def bad(field,actual,expected,unknown=False):
+        out['diagnostics'].append(diagnostic(owner,field,actual,expected,'复核原文位置及同版引用','UNKNOWN' if unknown else 'FAIL'))
+    if q.get('partial'):
+        bad('partial',True,'完整范围',True)
+    if op=='impact':
+        prior = q['before']
+        keys = set(facts)|set(prior)
+        def core(record):
+            return {k:v for k,v in record.items() if k!='log'}
+        changes = {k for k in keys if core(facts.get(k,{}))!=core(prior.get(k,{}))}
+        reached = changes.copy()
+        while True:
+            more = {k for graph in [prior,facts] for k,v in graph.items() if set(v.get('uses',{}))&reached}-reached
+            if not more:
+                break
+            reached.update(more)
+        out.update(changed=sorted(changes),affected=sorted(reached-changes),outside=sorted(keys-reached))
+        if gone:=sorted(k for k in set(prior)-set(facts) if prior[k]['kind']=='event'):
+            bad('removed',gone,'删除影响审计',True)
+    context,identities,primary = {},{},{}
+    out.update(identities=identities,primary=primary)
+    if op=='assemble':
+        out['context']=context
+    for k,v in facts.items():
+        try:
+            ensure(v['loc'] and v['revision'],'缺位置或版本')
+            text,o,_ = read_part(v,root)
+            context[k]=dict(v,text=text,excerpt=o['fragment_sha256'])
+        except (OSError,ValueError,KeyError) as e:
+            bad(k,k+' '+str(v.get('loc'))+' '+str(e),'实际内容',True)
+    linked=set()
+    for k,v in facts.items():
+        uses=v.get('uses',{})
+        for target,ver in uses.items():
+            if target not in facts:
+                bad(k+'.uses',target,'引用实物',True)
+            elif facts[target]['revision']!=ver:
+                bad(k+'.uses.'+target,ver,facts[target]['revision'])
+        kind=v['kind']
+        for attr,typ in [('actors','character'),('informs','character'),('rules','rule'),('after','event'),('primary','event'),('echo','event')]:
+            for key in v.get(attr,[]):
+                if key not in facts or facts[key]['kind']!=typ:
+                    bad(k+'.'+attr,key,typ,key not in facts)
+                elif key not in uses:
+                    bad(k+'.uses',key,typ,True)
+        if kind=='source' and ('character_id' in v or 'alias' in v or 'quote' in v):
+            who,quote,alias=v.get('character_id'),v.get('quote'),v.get('alias')
+            if who not in by_kind('character'):
+                bad(k+'.character_id',who,'人物',who not in facts)
+            elif k not in facts[who].get('uses',{}):
+                bad(who+'.uses',k,'别名依据',True)
+            elif k in context and facts[who]['uses'][k]==v['revision']:
+                count=context[k]['text'].count(quote) if quote else 0
+                if count!=1:
+                    bad(k+'.quote',quote,'唯一出处',not quote or count>1)
+                elif alias and alias not in quote:
+                    bad(k+'.alias',alias,quote)
+                else:
+                    identities.setdefault(who,{})[k]=dict(alias=alias,quote=quote)
+        if kind=='capacity':
+            linked.update(events&set(uses))
+            limits=[v.get(x) for x in ('episode_range_min','recommended_episode_count','episode_range_max')]
+            if not all(map(positive,limits)) or limits!=sorted(limits) or v.get('exact_count_locked') is not False:
+                bad(k+'.capacity',limits,'未锁定的容量区间',None in limits)
+            if not events&set(uses):
+                bad(k+'.uses',list(uses),'事件依据',True)
+        for key in v.get('after',[]):
+            t=facts.get(key,{}).get('time')
+            if t is None or v.get('time') is None or t>=v['time']:
+                bad(k+'.time',v.get('time'),t,t is None or v.get('time') is None)
+        for person,refs in v.get('knows',{}).items():
+            for key in refs:
+                src=facts.get(key,{})
+                if person not in src.get('informs',[]) or key not in uses or src.get('time',0)>=v.get('time',float('inf')):
+                    bad(k+'.knows.'+person,key,'先获知','informs' not in src)
+        for name,key in v.get('carry',{}).items():
+            val=v.get('incoming',{}).get(name)
+            expected=facts.get(key,{}).get('outgoing',{}).get(name)
+            if val!=expected or val is None or key not in uses:
+                bad(k+'.incoming.'+name,val,expected,val is None or expected is None)
+        if kind=='scene':
+            for event in v.get('primary',[]):
+                primary.setdefault(event,[]).append(k)
+        if kind=='promise':
+            a,b=v.get('seed'),v.get('payoff')
+            if not b or not a:
+                bad(k+'.payoff',b,'兑现位置')
+                continue
+            if a not in facts or b not in facts:
+                bad(k+'.uses',[a,b],'有效位置',True)
+                continue
+            first,last=facts[a],facts[b]
+            if first['kind']!=last['kind'] or a not in uses or b not in uses:
+                bad(k+'.payoff',b,first['kind'])
+            elif first.get('show',0)>last.get('show',0) or (a!=b and first.get('show') is not None and first.get('show')==last.get('show')):
+                bad(k+'.show',[a,b],'按呈现序回收')
+            if 'hook_type' in v:
+                close=v['hook_type']=='CLOSURE'
+                nxt=facts.get(v.get('next_scene'),{})
+                if (v.get('payoff_episode')!=('SELF' if close else last.get('episode')) or
+                    not close and (nxt.get('first_action')!=v.get('next_action') or nxt.get('episode')!=first.get('episode',0)+1)
+                    or v.get('status','OPEN') not in ('OPEN','PAID','CLOSED')):
+                    bad(k+'.hook',b,'兑现集与下一动作')
+        if kind=='contract':
+            c=facts.get(v['capacity_id'],{})
+            target=v['exact_episode_count']
+            ensure(positive(target) and (v['episode_count_mode']!=CUSTOM or target==v.get('user_requested_episode_count')),'总数与选择不一致')
+            decision=choose(v,c,'')
+            if decision.get('exact_episode_count')!=target:
+                bad(k+'.capacity',target,decision['status'])
+            elif v.get('capacity_conflict_audit',{}).get('conflict_status','WITHIN_RANGE')!='WITHIN_RANGE':
+                bad(k+'.conflict_status',target,'WITHIN_RANGE')
+            if scenes and {facts[x].get('episode') for x in scenes}!=set(range(1,target+1)):
+                bad(k+'.episode',len(scenes),target)
+    out['unlinked']=sorted(events-linked)
+    if planning:
+        for e in sorted(events):
+            if len(primary.get(e,[]))!=1 and (facts[e].get('selected',True) or facts[e].get('must_keep')):
+                bad(e+'.primary',primary.get(e,[]),'一个主落点')
+    reachable=by_kind('source')
+    while more:={k for k,v in facts.items() if set(v.get('uses',{}))&reachable}-reachable:
+        reachable.update(more)
+    for k in sorted(set(facts)-reachable):
+        bad(k,k,'可追溯来源',True)
 
 
-def inside(base, name):
-    path = base / name
-    require(path.is_relative_to(base) and path.resolve() == path and ".." not in path.parts
-            and path != base, f"路径越界或含链接 {name}")
+
+def previous(q,out,root):
+    n=q.get('episode',1)
+    def full(ref,i):
+        part={'diagnostics':[]}
+        units=materials(dict(sources=ref['sources'],select=[str(i)]),root,part)
+        ensure(len(units)==1 and units[0]['sha256']==ref['sha256'],f'第{i}集全文版本不符')
+        ensure(matches_unit(units[0]['text'],str(i)),'集号冲突')
+        return units[0]
+    if n=='standalone':
+        return
+    ensure(positive(n),'缺少集号')
+    rows=[]
+    if n>1:
+        out['previous']=full(q['previous'],n-1)
+        rows.append(out['previous'])
+    if 'batch' not in q:
+        return
+    batch=q['batch']
+    ensure(batch['drafts'],'空批次')
+    for i,item in enumerate(batch['drafts'],n):
+        rows.append(full(item,i))
+    ensure(i<=batch['total'],'超出总集数')
+    if i<batch['total']:
+        out['next_card']=full(batch['next_card'],i+1)
+    if 'continuity' in batch:
+        carry={}
+        continuity={source_label(k):v for k,v in batch['continuity'].items()}
+        ensure(len(continuity)==len(batch['continuity']),'接续表编号重复')
+        for row in rows:
+            key=row['unit']
+            state=json.loads(read_part(continuity[key],root)[0])
+            ensure(state['script_sha256']==row['sha256'],'接续表错版')
+            for field,v in carry.items():
+                actual=state['entry'][field]
+                if actual!=v:
+                    out['diagnostics'].append(diagnostic('write',f'batch.continuity.{key}.entry.{field}',actual,v,'先承接再跳时','FAIL'))
+            carry=state['exit']
+    out['readthrough']=rows
+
+
+def identity(data):
+    return digest(encoded(data))
+
+
+def version_number(version):
+    ensure(re.fullmatch(r'v[0-9]{3,}',version),'版本非法')
+    n=int(version[1:])
+    ensure(n>0 and version==f'v{n:03d}','版本非法')
+    return n
+
+
+def location(key,version):
+    version_number(version)
+    upstream={'创意':'创意提案','角色':'人物设定','故事':'全剧圣经','分集规划':'分集总表','写作':'写作策略'}
+    if key in upstream:
+        return f'全剧/{key}/{version}/{upstream[key]}.md'
+    ensure(re.fullmatch(r'(EP|SEQ)(?!0000)[0-9]{4}(/方案)?',key),'范围或版本非法')
+    folder,name=('方案','分集方案') if '/' in key else ('正文','剧本')
+    return f'分集/{key.split("/")[0]}/{folder}/{version}/{name}.md'
+
+
+def local(base,name):
+    path=base/name
+    ensure(path.resolve().is_relative_to(base.resolve()) and path.absolute()==path.resolve(),'路径越界或链接重定向')
     return path
 
 
-def replace_file(path, text, *, immutable=False):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if immutable and path.exists():
-        require(path.read_bytes() == text.encode(), f"{path} 已冻结，另开版本")
-        return
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
-        temp = Path(stream.name)
-        stream.write(text.encode())
-        stream.flush()
-        os.fsync(stream.fileno())
+def actual(base,ref):
+    path=local(base,ref['file'])
+    body=read_part(dict(file=path,**({'lines':ref['lines']} if 'lines' in ref else {})),base)[0]
+    ensure(digest(body)==ref['sha256'],'实物已变 '+str(path))
+    return body
+
+
+def load_json(path):
+    return json.loads(path.read_text(encoding='utf-8-sig'))
+
+
+def grant(base,name,key,items,revision=None):
+    p=load_json(local(base,name))
+    ensure(p['source']=='user' and not p.get('revoked') and all(present(p[k]) for k in ('evidence','decision_id','decided_at')),'用户决定无效')
+    ensure(p['key']==key and p['scope']==sorted(items) and p['revision']==(revision or identity(items)),'决定范围、动作或版本不符')
+    return p
+
+
+def replace_file(path,body):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as f:
+        f.write(body.encode())
+    tmp=Path(f.name)
     try:
-        if immutable:
-            os.link(temp, path)
-        else:
-            os.replace(temp, path)
+        os.replace(tmp,path)
     finally:
-        temp.unlink(missing_ok=True)
+        tmp.unlink(missing_ok=True)
 
 
-def document(ref, root):
-    require(present(ref.get("file")), "缺原件路径")
-    path = root / ref["file"]
-    require(path.is_file(), f"{path} 缺原件")
-    lines, origin, size = read({k: ref[k] for k in ("file", "lines") if k in ref}, root)
-    body = "\n".join(lines).strip("\n")
-    require(present(body), f"{path} 片段为空")
-    require(digest(body) == ref.get("sha256"), f"{path} 第{origin['first']}行起摘要不符，回查原件")
-    return body, size
+CAPS=(12,13,10,10,10,12,10,8,8,7)
+WEIGHTS=(25,25,17,17,16)
+SEATS=('故事主编','商业主编','核心观众','新观众','连看观众')
+GATES=('来源权威','故事完整','相邻连续','独立理解','钩子兑现','价值与合规')
+REGRESSION=('来源','人物','故事','分集','关键句','场次因果','单集理解','相邻连续','钩子兑现','时间状态','未改场景','审稿问题')
 
 
-def decision(path, key, scope, revision, choices):
-    proof = load_json(path)
-    require(proof.get("source") == "user" and proof.get("revoked", False) is False and
-            all(present(proof.get(k)) for k in ("evidence", "decision_id", "decided_at")) and
-            proof.get("key") == key and proof.get("value") in choices and
-            proof.get("scope") == sorted(scope) and proof.get("revision") == revision,
-            f"{path} 核实用户原话、未撤回决定、范围和版本 {key}")
-    return proof
-
-
-def review_score(report, bodies):
-    """Calculate a conditional recommendation. Independence is not machine-verifiable."""
-    gates, seats = report["gates"], report["seats"]
-    require(set(gates) == GATES and set(seats) == set(SEATS), "缺六项结论或五席原评")
-    require(all(x in ("通过", "失败") for x in gates.values()), "硬门有未评项")
-    require(type(report.get("blocking")) is bool and type(report.get("priority")) is bool,
-            "核实阻断和最高优先问题")
-    unit = report.get("score_unit", "折算分")
-    require(unit in ("十分制", "折算分"), "十维须统一为十分制或折算分")
-    totals, intentions, opinions = [], [], set()
-    for role, weight in zip(SEATS, WEIGHTS):
-        row = seats[role]
-        require(row.get("panel_weight_percent", weight) == weight, role + " 席位权重不符")
-        require(row.get("revision") == {k: digest(v) for k, v in bodies.items()},
-                role + " 稿件版本或范围不符")
-        require(row.get("score_unit", unit) == unit, role + " 评分单位不一致")
-        require(not row.get("exposure") and not report.get("exposure"),
-                "首读受到污染，另开轮次由未接触旧评的读者重读")
-        for key, note in row["evidence"].items():
-            n = note["line"]
-            lines = bodies[key].splitlines()
-            require(type(n) is int and 1 <= n <= len(lines) and present(note["quote"]) and
-                    note["quote"] in lines[n-1], f"{role} {key} 第{n}行证据无法定位")
-        require(set(row["evidence"]) == set(bodies) and present(row.get("opinion")),
-                role + " 缺各集场句证据或原评")
-        opinions.add("".join(row["opinion"].split()))
-        points = row["scores"]
-        require(isinstance(points, list) and len(points) == len(CAPS) and
-                all(type(p) in (int, float) and 0 <= p <= (10 if unit == "十分制" else cap)
-                    for p, cap in zip(points, CAPS)),
-                role + " 维度分越界")
-        values = [Decimal(str(p)) for p in points]
-        if unit == "十分制":
-            values = [v * cap / 10 for v, cap in zip(values, CAPS)]
-        totals.append(sum(values))
-        require(Decimal(str(row.get("weighted_total", totals[-1]))) == totals[-1], role + " 个人总分不符")
-        if role in SEATS[2:]:
-            require(row["watch"] in ("强烈追看", "愿看", "不愿看"), role + " 缺观众选择")
-            intentions.append(row["watch"])
-    require(len(opinions) == 5, "原评重复，退回独立复读")
-    for dispute in report["disputes"]:
-        require(present(dispute.get("evidence")) and present(dispute.get("ruling")),
-                "异议缺依据或裁决")
-    score = sum(p*w for p, w in zip(totals, WEIGHTS)) / 100
-    willing = 3 - intentions.count("不愿看")
-    if report["blocking"] or "失败" in gates.values() or score < 70:
-        grade = "NOT_READY"
-    elif (score >= 90 and min(totals[:2]) >= 88 and min(totals) >= 80 and
-          intentions.count("强烈追看") >= 2 and willing == 3 and not report["priority"]):
-        grade = "S"
-    elif score >= 80 and min(totals[:2]) >= 78 and min(totals) >= 70 and willing >= 2:
-        grade = "A"
+def review_score(r,bodies):
+    ensure(type(r['priority']) is bool and type(r['blocking']) is bool and
+           all(v in ('通过','失败') for v in r['gates'].values()),'六门或阻断项未评')
+    ensure(not r.get('exposure') and not {'grade','total'}.intersection(r),'首读污染或预填结果')
+    raw=r.get('score_unit','折算分')=='十分制'
+    ensure(raw or r.get('score_unit','折算分')=='折算分','计分单位')
+    ensure(set(r['seats'])==set(SEATS) and set(r['gates'])==set(GATES),'五席六门不全')
+    ensure(all(x.get('ruling') and x['evidence'] for x in r['disputes']),'分歧未裁')
+    scores={}
+    opinions=set()
+    votes=[]
+    total=Decimal(0)
+    for i,role in enumerate(SEATS):
+        row=r['seats'][role]
+        ensure(row['revision']=={k:digest(t) for k,t in bodies.items()} and not row.get('exposure'),'首读版本或隔离无效')
+        ensure(present(row['opinion']) and row['opinion'] not in opinions,'缺少独立意见')
+        opinions.add(row['opinion'])
+        for k,t in bodies.items():
+            e=row['evidence'][k]
+            ensure(positive(e['line']) and present(e['quote']) and e['quote'] in t.splitlines()[e['line']-1],'引文不符')
+        ensure(len(row['scores'])==10 and row.get('panel_weight_percent',WEIGHTS[i])==WEIGHTS[i],'权重不符')
+        score=Decimal(0)
+        for cap,v in zip(CAPS,row['scores']):
+            ensure(type(v) in (float,int) and 0<=v<=(10 if raw else cap),'分数越界')
+            score+=Decimal(str(v))*(cap if raw else 10)/10
+        ensure(str(row.get('weighted_total',score))==str(score) or Decimal(str(row['weighted_total']))==score,'重复折算')
+        scores[role]=score
+        total+=score*WEIGHTS[i]/100
+        if i>=2:
+            ensure(row['watch'] in ('愿看','强烈追看','不愿看','WILL_CONTINUE','MUST_CONTINUE','WILL_DROP'),'追看意愿未评')
+            votes.append(row['watch'])
+    editors=min(list(scores.values())[:2])
+    floor=min(scores.values())
+    willing=sum(v in ('愿看','强烈追看','WILL_CONTINUE','MUST_CONTINUE') for v in votes)
+    if r['blocking'] or total<70 or set(r['gates'].values())!={'通过'}:
+        grade='NOT_READY'
+    elif total>=90 and editors>=88 and floor>=80 and willing==3 and sum(v in ('强烈追看','MUST_CONTINUE') for v in votes)>=2 and not r['priority']:
+        grade='S'
+    elif total>=80 and editors>=78 and floor>=70 and willing>=2:
+        grade='A'
     else:
-        grade = "B"
-    require(report.get("grade", grade) == grade and Decimal(str(report.get("total", score))) == score and
-            Decimal(str(report.get("composite_score", score))) == score,
-            "原等级或综合分与复算不符")
-    return dict(grade=grade, total=str(score), scores=dict(zip(SEATS, map(str, totals))),
-                decision="AWAITING_USER_DECISION", selected_action="NONE",
-                allowed_user_actions=["PROCEED_CURRENT", "REFINE_OR_REWRITE"],
-                risk_acceptance_required=grade in ("B", "NOT_READY"),
-                independence="NOT_EVALUATED", professional="NOT_EVALUATED", diagnostics=[])
+        grade='B'
+    return dict(grade=grade,total=str(total),scores={k:str(v) for k,v in scores.items()},independence='NOT_EVALUATED',
+                decision='AWAITING_USER_DECISION',selected_action='NONE',allowed_user_actions=['PROCEED_CURRENT','REFINE_OR_REWRITE'],
+                risk_acceptance_required=grade in ('B','NOT_READY'))
 
 
-def review_bodies(frozen, root):
-    require(frozen and all(re.fullmatch(r"(?:EP|SEQ)[0-9]{4,}", k) for k in frozen),
-            "按集或序列冻结完整正文")
-    numbers = sorted(int(k.lstrip("EPSEQ")) for k in frozen)
-    require(len({k.rstrip("0123456789") for k in frozen}) == 1 and
-            numbers == list(range(numbers[0], numbers[0] + len(numbers))), "送审范围须连续且同类")
-    bodies, paths = {}, set()
-    for key in sorted(frozen, key=lambda k: int(k.lstrip("EPSEQ"))):
-        item = frozen[key]
-        require(set(item) == {"file", "version", "sha256"} and present(item["version"]),
-                f"{key} 需指定同版完整正文路径、版本和摘要")
-        path = (root / item["file"]).resolve()
-        require(path not in paths, key + " 不可重复送审同一份正文")
-        paths.add(path)
-        if path.is_relative_to(root) and not path.is_relative_to(root / "来源"):
-            require(item["file"] == "草稿/" + location(key, item["version"]), key + " 草稿版本位置不符")
-            inside(root, item["file"])
-        body = document(item, root)[0]
-        lines = body.split("\n")
-        ids = [int(k) for k, _, _ in spans({}, lines, {"name": "正文"}) if k.isdecimal()]
-        require(not ids or ids == [int(key.lstrip("EPSEQ"))], key + " 稿内集号或覆盖范围不符")
-        problems = []
-        check_labels(lines, problems)
-        require(not problems, f"{key} 净稿含工作字段 {problems[:1]}")
-        for n, line in enumerate(lines, 1):
-            require(not re.match(r"^(?:上轮总分|目标等级|旧评|审稿意见|剧情摘要|剧情梗概|作者说明)\s*[:：]",
-                                 line.lstrip("# -*")), f"{key} 第{n}行回查完整净稿，隔离提示与旧评")
-        bodies[key] = body
-    return bodies
+def round_path(base,r):
+    ensure(re.fullmatch(r'B(?!0000)[0-9]{4}/R(?!000)[0-9]{3}',r),'批轮号错误')
+    return local(base,'评审/批次/'+r)
 
 
-def review_folder(folder):
-    require(re.fullmatch(r"B0*[1-9][0-9]*/R0*[1-9][0-9]*", folder), "核对批次与轮次")
-    return "评审/批次/" + folder + "/"
+def snapshot(base,r,items):
+    round_path(base,r)
+    keys=sorted(items)
+    ensure(keys and all(k[:2]==keys[0][:2] and int(k[-4:])==int(keys[0][-4:])+i for i,k in enumerate(keys)),'送审缺集')
+    bodies={}
+    for k,row in items.items():
+        ensure(re.fullmatch(r'(EP|SEQ)(?!0000)[0-9]{4}',k) and 'lines' not in row,'只审完整单元')
+        ensure(row['file'].startswith('来源/') and not row['version'].startswith('v') or row['file']=='草稿/'+location(k,row['version']),'草稿路径错误')
+        body=bodies[k]=actual(base,row)
+        ensure(not re.search('【创作笔记】|剧情摘要：|上轮总分：',body) and matches_unit(body,k),'送审文字污染')
+    return dict(bodies=bodies,revision={k:digest(v) for k,v in bodies.items()},scope_revision=identity([r,items]))
 
 
-def review_result(report, root, folder, frozen, bodies):
-    require(report.get("scope_revision") == identity(dict(round=folder, items=frozen)),
-            "评分与送审批次、轮次或版本不符")
-    ref = report["assessment"]
-    require(ref["file"] == review_folder(folder) + "审稿意见.md" and "lines" not in ref,
-            "核对本轮完整审稿意见")
-    document(ref, root)
-    return review_score(report, bodies)
+def review_batch(base,r,items,report):
+    snap=snapshot(base,r,items)
+    ensure(report['scope_revision']==snap['scope_revision'],'审稿轮次错版')
+    ref=report['assessment']
+    ensure(ref['file']=='评审/批次/'+r+'/审稿意见.md','原评位置错误')
+    actual(base,ref)
+    return review_score(report,snap['bodies'])
 
 
-def review_request(req, root, command):
-    folder = req["round"]
-    path = inside(root, review_folder(folder) + "送审清单.json")
-    frozen = req["items"] if command == "freeze" else load_json(path)
-    require(set(frozen) == set(labels(req, "select")), "送审范围不符")
-    bodies = review_bodies(frozen, root)
-    if command == "freeze":
-        check_resubmission(root, folder, frozen)
-    if command == "assemble" and req.get("compare_revision"):
-        require("seat" not in req, "首读不得夹带返修说明")
-        evidence = check_resubmission(root, folder, frozen)
-        require(evidence, "该轮未换稿，无返修回归可对照")
-        return dict(diagnostics=[], bodies=bodies, regression=evidence)
-    if command == "freeze" and req.get("apply") is True:
-        replace_file(path, encoded(frozen), immutable=True)
-    if command == "check":
-        report = req["report"]
-        result = review_result(report, root, folder, frozen, bodies)
-        if report.get("mode") != "独立":
-            result["diagnostics"].append(issue("UNKNOWN", "mode", report.get("mode"),
-                                                "真实独立首读", "降级试算，不作独立验收", "REVIEW"))
-        return result
-    return dict(diagnostics=[], bodies=bodies, revision={k: digest(v) for k, v in bodies.items()},
-                scope_revision=identity(dict(round=folder, items=frozen)))
-
-
-REGRESSION = ("来源", "人物", "故事", "分集", "关键句", "场次因果", "单集理解", "相邻连续",
-              "钩子兑现", "时间状态", "未改场景", "审稿问题")
-
-
-def revision_grant(req, root):
-    old = req["before"]
-    grant = decision(root / req["decision"], "返修", old, identity(old), ("精修", "重写"))
-    require("lines" not in grant["review"], "须回读本轮完整原评")
-    require(set(grant.get("protect", {})) <= old.keys(), "核对保护对象与旧版范围")
-    if grant["value"] == "精修" or "ranges" in grant:
-        require(grant.get("ranges") and set(grant["ranges"]) <= old.keys(), "核对授权行所属对象")
-    folder = grant["review"]["file"].removeprefix("评审/批次/").removesuffix("/审稿意见.md")
-    prefix = review_folder(folder)
-    require(grant["review"]["file"] == prefix + "审稿意见.md" and
-            load_json(inside(root, prefix + "送审清单.json")) == old, "原评与送审旧稿组合不符")
-    return grant, folder
-
-
-def check_revision_ranges(key, original, candidate, spans, counts):
-    """Match each untouched gap, even when an earlier edit changes the line count."""
-    before, after = original.split("\n"), candidate.split("\n")
-    require(isinstance(spans, list) and spans, key + " 缺授权行")
-    if type(spans[0]) is int:
-        spans = [spans]
-    end = 0
-    for span in spans:
-        require(isinstance(span, list) and len(span) == 2, key + " 缺授权行起止")
-        first, last = span
-        require(type(first) is type(last) is int and end < first <= last <= len(before),
-                key + " 核对授权行起止、重叠与顺序")
-        end = last
-    if len(spans) == 1 and not counts:
-        first, last = spans[0]
-        tail = len(before) - last
-        require(len(after) >= first - 1 + tail and before[:first-1] == after[:first-1]
-                and (not tail or before[last:] == after[-tail:]), key + " 越过授权行")
-        return
-    require(isinstance(counts, dict) and set(counts) <= {str(i) for i in range(1, len(before)+1)},
-            key + " 核对行数映射")
-    offset = 0
-    for n, line in enumerate(before, 1):
-        size = counts.get(str(n), 1)
-        require(type(size) is int and size >= 0, f"{key} 第{n}行映射不符")
-        if not any(a <= n <= b for a, b in spans):
-            require(size == 1 and after[offset:offset+1] == [line],
-                    f"{key} 旧稿第{n}行不在授权内，核对候选第{offset+1}行及行数映射")
-        offset += size
-    require(offset == len(after), key + " 离散增删须按原行给 line_counts")
-
-
-def revision_binding(root, folder):
-    review_folder(folder)
-    return inside(root, "评审/返修/" + folder + ".json")
-
-
-def check_resubmission(root, folder, frozen):
-    batch, number = folder.split("/R")
-    if int(number) == 1:
-        return
-    prior = batch + "/R" + str(int(number) - 1).zfill(len(number))
-    manifest = inside(root, review_folder(prior) + "送审清单.json")
-    old = load_json(manifest)
-    if old == frozen:
-        return  # Fresh readers may repeat a contaminated first read without rewriting.
-    binding = revision_binding(root, prior)
-    require(binding.is_file(), "换稿复审缺上轮返修绑定，先核授权、复核与改动对照")
-    saved = load_json(binding)
-    require(saved["candidate"] == frozen and saved["before"] == old, "复审不是获准的同版组合")
-    request = dict(saved["request"], before=old, items=frozen, apply=False)
-    require(saved["grant"]["review"]["file"] == review_folder(prior) + "审稿意见.md" and
-            load_json(root / request["decision"]) == saved["grant"], "核对上轮原评及未变更许可")
-    return revision_request(request, root)["regression"]
-
-
-def revision_request(req, root):
-    """Verify one actual set of changed scripts. Rechecking never writes a script."""
-    old, new = req["before"], req["items"]
-    require(old and old.keys() == new.keys(), "返修范围不一致")
-    grant, folder = revision_grant(req, root)
-    prefix = review_folder(folder)
-    before = review_bodies(old, root)
-    review = document(grant["review"], root)[0]
-    scores = load_json(inside(root, prefix + "评分.json"))
-    require(scores["assessment"] == grant["review"], "原评与评分所据版本不符")
-    review_result(scores, root, folder, old, before)
-    after = review_bodies(new, root)
-    changes, constraints = {}, {}
-    for k, ref in old.items():
-        if ref == new[k]:
-            continue
-        require(ref["version"] != new[k]["version"] and ref["sha256"] != new[k]["sha256"]
-                and new[k]["file"] == "草稿/" + location(k, new[k]["version"]),
-                k + " 保留旧稿，改动另开新版本，未改集复用原引用")
-        if "ranges" in grant:
-            check_revision_ranges(k, before[k], after[k], grant["ranges"].get(k),
-                                  req.get("line_counts", {}).get(k, {}))
-
-        def flag(field, actual, limit, reason, status="FAIL"):
-            raise ValueError(f"{k} {field} {reason}，核对 {limit}")
-
-        checks = []
-        check_protection(grant.get("protect", {}).get(k, []), dialogue(before[k]), dialogue(after[k]), flag, checks)
-        if checks:
-            constraints[k] = checks
-        changes[k] = [ref["sha256"], new[k]["sha256"]]
-    require(changes, "没有产生实际变化，不消耗修改许可")
-    binding = revision_binding(root, folder)
-    output = dict(diagnostics=[], changes=changes, review=review, constraints=constraints,
-                  professional="NOT_EVALUATED")
-    if not req.get("apply") and not binding.exists() and "recheck" not in req:
-        return output
-
-    require("recheck" in req and "comparisons" in req, "提交复审缺复核或改动对照")
-    audit = req["recheck"]
-    require(audit["file"] == prefix + "复核.md" and "lines" not in audit, "须有本轮完整复核")
-    lines = document(audit, root)[0].split("\n")
-    references = audit["regression"]
-    require(set(references) == set(REGRESSION), "逐项定位十二项复核，缺 " +
-            "、".join(sorted(set(REGRESSION) - set(references))))
-    evidence = {}
-    for name, span in references.items():
-        require(isinstance(span, list) and len(span) == 2, f"{name} 尚待解决或缺原文行域：{span}")
-        start, end = span
-        require(type(start) is type(end) is int and 1 <= start <= end <= len(lines),
-                name + " 复核依据行域不符")
-        evidence[name] = "\n".join(lines[start-1:end])
-        require(present(evidence[name]), name + " 缺回归依据")
-    output["regression"] = evidence
-    require(set(req["comparisons"]) == set(changes), "逐个改动版本需附改动对照")
-    for k, diff in req["comparisons"].items():
-        require(diff["file"] == str(Path(new[k]["file"]).with_name("改动对照.md"))
-                and "lines" not in diff, k + " 新稿旁需有完整改动对照")
-        document(diff, root)
-    request = {k: req[k] for k in ("decision", "line_counts", "recheck", "comparisons") if k in req}
-    result = encoded(dict(grant=grant, before=old, candidate=new, request=request, score=identity(scores)))
-    if binding.exists():
-        require(binding.read_text(encoding="utf-8") == result, "本轮已绑定，核对原决定、评审和唯一候选")
-    if req.get("apply"):
-        replace_file(binding, result, immutable=True)
-    output["binding"] = dict(file=str(binding.relative_to(root)), sha256=digest(result.strip("\n")))
-    return output
-
-
-def location(key, version):
-    require(re.fullmatch(r"v[0-9]+", version), f"{key} 版本应为 v 加数字")
-    if key in WORKS:
-        return f"{key}/{version}/{WORKS[key]}"
-    match = re.fullmatch(r"((?:EP|SEQ)[0-9]{4,})(/方案)?", key)
-    require(match and int(match[1].lstrip("EPSEQ")) > 0 and
-            not re.search(r"^0[0-9]{4,}$", match[1].lstrip("EPSEQ")), f"请用统一对象标识 {key}")
-    kind, name = ("方案", "分集方案") if match[2] else ("正文", "剧本")
-    return f"分集/{match[1]}/{kind}/{version}/{name}.md"
-
-
-def check_candidate(root, key, item):
-    require(not {"accepted_by", "grade", "risk"}.intersection(item), key + " 选稿人与等级须从决定和评分取得")
-    dest = location(key, item["version"])
-    body, _ = document(item, root)
-    route = item["route"]
-    if key in WORKS or key.endswith("/方案"):
-        require(route == "上游", key + " 核上游对象")
+def reviewer(q,out,root):
+    base = local((root / q.get('project', '.')).resolve(), '剧本创作')
+    r=q['round']
+    items = load_json(local(round_path(base, r), '送审清单.json'))
+    ensure(sorted(items)==sorted(q['select']),'范围变化')
+    snap=snapshot(base,r,items)
+    out.clear()
+    out.update(diagnostics=[],bodies=snap['bodies'])
+    text=book('review')
+    if 'seat' in q:
+        ensure(not q.get('compare_revision'),'首读禁止比较')
+        role=q['seat']
+        labels=['### EDITOR-01','### EDITOR-02','### VIEWER-01','### VIEWER-02','### VIEWER-03']
+        ensure(all(text.count(x) == 1 for x in labels), '缺席')
+        label = labels[SEATS.index(role)]
+        brief = re.split(r'(?m)^#{2,3} ', section(text, label)[4:], maxsplit=1)[0]
+        title, _, instructions = brief.partition('\n')
+        ensure(role in title and instructions.strip(), 'roundtable.md 缺少席位说明 ' + role)
+        out.update(seat=role,brief=role+'\n'+brief,instructions='只凭全文首读，按集场引句，独立写下判断、建议和追看意愿。')
     else:
-        require(route in ("原件", "润色", "送审"), key + " 缺剧本受理方式")
-    if route != "原件":
-        require(item["file"] == "草稿/" + dest and "lines" not in item, key + " 草稿版本位置不符")
-        inside(root, item["file"])
-    else:
-        require(not (root / item["file"]).resolve().is_relative_to(root) or
-                (root / item["file"]).resolve().is_relative_to(root / "来源"),
-                key + " 交付、评审与候选不可作外部原件")
-    if key not in WORKS and not key.endswith("/方案"):
-        numbers = [int(k) for k, _, _ in spans({}, body.split("\n"), {"name": "正文"}) if k.isdecimal()]
-        require(not numbers or numbers == [int(key.lstrip("EPSEQ"))], key + " 稿内集号或覆盖范围不符")
-    require(item["basis"] and isinstance(item["basis"], list), key + " 缺接受依据")
-    for ref in item["basis"]:
-        document(ref, root)
-    grade = None
-    if route == "送审":
-        report = json.loads(document(item["review"], root)[0], object_pairs_hook=unique)
-        manifest = json.loads(document(item["manifest"], root)[0], object_pairs_hook=unique)
-        require(manifest[key] == {k: item[k] for k in ("file", "version", "sha256")},
-                key + " 不在本轮同版清单")
-        folder = item["manifest"]["file"].removeprefix("评审/批次/").removesuffix("/送审清单.json")
-        prefix = review_folder(folder)
-        require(item["manifest"]["file"] == prefix + "送审清单.json" and
-                item["review"]["file"] == prefix + "评分.json" and
-                "lines" not in item["review"] and "lines" not in item["manifest"],
-                "须用同轮完整清单与评分")
-        check_resubmission(root, folder, manifest)
-        result = review_result(report, root, folder, manifest, review_bodies(manifest, root))
-        grade = result["grade"]
-        if report.get("mode") != "独立":
-            require(report.get("mode") == "模拟预审" and "exception" in item,
-                    "降级不能充作独立评审，须补审或明确批准本批模拟替代")
-            proof = item["exception"]
-            document(proof, root)
-            decision(root / proof["file"], "降级替代", manifest, report["scope_revision"], ("允许模拟预审",))
-    elif route == "润色":
-        verify_polish(root, key, item, body)
-    return body, grade
+        writing = book('write')
+        gates = next((line for line in writing.splitlines() if 'full_series_readthrough' in line), None)
+        ensure(gates, 'script-writing.md 缺全剧通读')
+        out.update(methods={'review': text}, gates=book('gates'),
+                   recheck=section(writing, '### 2.9 METADATA_STRIPPED_READ') + '\n' + gates)
+        if q.get('compare_revision'):
+            out['regression']=prior_revision(base,r,items)['regression']
 
 
-def verify_polish(root, key, item, body):
-    source = json.loads(document(item["authorization"], root)[0], object_pairs_hook=unique)
-    checked = check(dict(source, task="external", candidate={"text": body}), root)
-    require(checked.get("signed") and not any(p["status"] in ("FAIL", "UNKNOWN")
-            for p in checked["diagnostics"]), key + " 外稿授权、保护或回签未解决")
-    unit = checked["units"][0]["unit"]
-    require(unit == key or (unit.isdecimal() and int(unit) == int(key.lstrip("EPSEQ"))),
-            key + " 外稿回签范围不符 " + unit)
 
 
-def stale_items(items):
-    graph = TopologicalSorter()
-    for key, item in items.items():
-        needs, uses = item.get("requires", {}), item.get("uses", {})
-        require(isinstance(needs, dict) and isinstance(uses, dict) and
-                all(present(k) and isinstance(v, dict) and v and
-                    all(present(p) and present(state) for p, state in v.items()) for k, v in needs.items())
-                and all(present(k) and present(v) for k, v in uses.items()), key + " 核对交接事实与引用")
-        graph.add(key, *sorted(set(needs).union(uses)))
-    stale = {}
-    for key in graph.static_order():
-        if key not in items:
-            continue
-        item = items[key]
-        broken = {k for k, sha in item.get("uses", {}).items()
-                  if k in stale or items.get(k, {}).get("sha256") != sha}
-        for parent, expected in item.get("requires", {}).items():
-            actual = items.get(parent, {}).get("provides", {})
-            if parent in stale or any(actual.get(k) != v for k, v in expected.items()):
-                broken.add(parent)
-        broken.update(set(labels(item, "joint")) - items.keys())
-        if broken:
-            stale[key] = sorted(broken)
-    return stale
+def for_revision(q,out,root):
+    base = local((root / q.get('project', '.')).resolve(), '剧本创作')
+    p=grant(base,q['decision'],'返修',q['before'])
+    out.update(before={k:actual(base,v) for k,v in q['before'].items()},protect=p.get('protect',{}))
+    if q.get('review_last'):
+        out['review_last']=actual(base,p['review'])
+    return p
 
 
-def validate_group(old, items, keys):
-    for other in old.keys() - keys:
-        shared = keys.intersection(labels(old[other], "joint"))
-        require(not shared, f"{sorted(shared)} 共同变更缺 {other}")
-    for key in keys:
-        for item in (old.get(key, {}), items.get(key, {})):
-            missing = set(labels(item, "joint")) - keys
-            require(not missing, f"{key} 共同变更缺 {sorted(missing)}")
-        for parent, facts in old.get(key, {}).get("requires", {}).items():
-            lost = set(facts) - items[key].get("requires", {}).get(parent, {}).keys()
-            if lost:
-                ref = items[key].get("release")
-                require(ref and ref in items[key]["basis"] and ref not in old[key]["basis"],
-                        f"{key} 缺 {parent} 的 {sorted(lost)}，补交接或给出解除承诺的新依据")
-    for key, item in items.items():
-        for source, expected in item.get("requires", {}).items():
-            if key not in keys and source not in keys:
-                continue
-            actual = items.get(source, {}).get("provides", {})
-            for prop, state in expected.items():
-                require(present(state) and actual.get(prop) == state,
-                        f"{key} 需要 {source} 的 {prop} 为 {state}，实际 {actual.get(prop)}，回查交接")
-    require(not keys.intersection(stale_items(items)), "待选对象所用版本已变化，核直接依赖")
-
-
-def rebuild(history):
-    items = {}
-    for row in history:
-        for key, item in row["changes"].items():
-            if item is None:
-                items.pop(key, None)
+def revise(base,q,out):
+    p=for_revision(q,out,base.parent)
+    r='/'.join(p['review']['file'].split('/')[2:4])
+    folder=round_path(base,r)
+    report=load_json(folder/'评分.json')
+    ensure(p['review']==report['assessment'],'原评与评分不一致')
+    ensure(load_json(folder/'送审清单.json')==q['before'],'原文范围不符')
+    review_batch(base,r,q['before'],report)
+    ensure(p['value'] in ('重写','精修') and set(q['before'])==set(q['items']),'授权与批次不符')
+    bodies=snapshot(base,r,q['items'])['bodies']
+    out.update(changes={},constraints={})
+    for k,old in out['before'].items():
+        new=bodies[k]
+        previous_version=q['before'][k]['version']
+        prior=0 if q['before'][k]['file'].startswith('来源/') else version_number(previous_version)
+        ensure(new!=old and version_number(q['items'][k]['version'])>prior,'须另存新版')
+        out['changes'][k]=[digest(old),digest(new)]
+        out['constraints'][k]=[]
+        for lock in out['protect'].get(k,[]):
+            if lock['kind']=='逐字':
+                for t in (old,new):
+                    ensure(t.count(lock['quote'])==1 and lock['speaker']+'：'+lock['quote'] in t.split(lock['scene'],1)[1],'逐字保护失效')
             else:
-                entry = dict(item, accepted_by=row["decision_id"])
-                if item["route"] != "原件":
-                    entry["file"] = "定稿/" + location(key, item["version"])
-                elif key in row.get("moves", {}):
-                    entry["file"] = row["moves"][key]
-                if item["route"] == "送审":
-                    entry["grade"] = row["grades"][key]
-                    if "risk" in row and entry["grade"] in ("B", "NOT_READY"):
-                        entry["risk"] = row["risk"]
-                items[key] = entry
-    return dict(items=items, revision=identity(history), pending=stale_items(items))
+                out['constraints'][k].append(lock['constraint'])
+        if p['value']=='精修' or 'ranges' in p:
+            spans=p['ranges'][k]
+            if spans and not isinstance(spans[0],list):
+                spans=[spans]
+            a,b=old.splitlines(),new.splitlines()
+            prev=offset=0
+            counts=dict(q.get('line_counts',{}).get(k,{}))
+            for start,end in spans+[[len(a)+1,len(a)+1]]:
+                ensure(positive(start) and positive(end) and prev<start<=end<=len(a)+1,'窗口错误')
+                for i in range(prev,start-1):
+                    ensure(i+offset<len(b) and a[i]==b[i+offset],f'{k} 第{i+1}行超出授权')
+                if start<=len(a):
+                    count=counts.pop(str(start),end-start+1)
+                    ensure(positive(count),'替换行数无效')
+                    offset+=count-(end-start+1)
+                prev=end
+            ensure(not counts and len(a)+offset==len(b),'改动行数不符')
+    if 'recheck' in q or q.get('apply'):
+        audit=q['recheck']
+        lines=actual(base,audit).splitlines()
+        out['regression']={}
+        for field in REGRESSION:
+            span=audit['regression'][field]
+            ensure(isinstance(span,list) and len(span)==2 and 1<=span[0]<=span[1]<=len(lines),str(span))
+            out['regression'][field]='\n'.join(lines[span[0]-1:span[1]])
+        for k in bodies:
+            actual(base,q['comparisons'][k])
+        receipt=local(base,'评审/返修/'+r+'.json')
+        record={k:q[k] for k in ('decision','before','items','recheck','comparisons')}
+        record['proof_sha']=identity(p)
+        if receipt.exists():
+            ensure(load_json(receipt)==record,'授权已用')
+        elif q.get('apply'):
+            replace_file(receipt,encoded(record))
 
 
-def read_history(root):
-    path = inside(root, "定稿/选择依据.json")
-    history = load_json(path) if path.exists() else []
-    require(isinstance(history, list), "定稿选择依据不可读")
-    return history
-
-
-def write_index(root, index):
-    lines = ["# 定稿查阅", "", "索引 " + index["revision"], ""]
-    for key, item in sorted(index["items"].items()):
-        state = "待复验" if key in index["pending"] else "已选"
-        lines.append(f"- {key} · {item['version']} · {state} · {item['file']} {item.get('lines', '')}")
-        lines.append(f"  - 内容 {item['sha256']} · 决定 {item['accepted_by']} · 原级 {item.get('grade', '未评级')}")
-        if "risk" in item:
-            lines.append("  - 接受风险 " + item["risk"])
-        if key in index["pending"]:
-            lines.append("  - 回查 " + "、".join(index["pending"][key]))
-        for ref in item["basis"] + [item[k] for k in ("manifest", "review", "authorization") if k in item]:
-            lines.append(f"  - 依据 {ref['file']} {ref.get('lines', '')} · {ref['sha256']}")
-    replace_file(inside(root, "定稿/当前.json"), encoded(index))
-    replace_file(inside(root, "定稿/查阅.md"), "\n".join(lines) + "\n")
-
-
-def verify_choice(root, record):
-    changes = record["changes"]
-    withdrawn = all(v is None for v in changes.values())
-    proof = decision(root / record["decision"], "定稿", changes, identity(changes),
-                     ("撤回",) if withdrawn else ("确认", "接受风险"))
-    require(identity(proof) == record["proof"] and proof["decision_id"] == record["decision_id"],
-            f"{sorted(changes)} 选择已变更或撤回")
-    if "risk" in record:
-        require(proof.get("risk") == record["risk"] and proof["value"] == "接受风险", "回查原风险决定")
-    return proof
-
-
-def selection(root, history, index, keys, moves):
-    """Validate only requested items and their dependency closure, never scan sibling scripts."""
-    lookup = {r["decision_id"]: r for r in history}
-    selected, seen, scanned, verified = {}, set(), 0, set()
-    todo = list(keys)
-    while todo:
-        key = todo.pop()
-        if key in seen:
-            continue
-        seen.add(key)
-        item = index["items"].get(key)
-        require(item and key not in index["pending"], f"{key} 无有效选择或待复验")
-        record = lookup[item["accepted_by"]]
-        if item["accepted_by"] not in verified:
-            verify_choice(root, record)
-            verified.add(item["accepted_by"])
-        for ref in item["basis"]:
-            document(ref, root)
-        for field in ("manifest", "exception"):
-            if field in item:
-                document(item[field], root)
-        if item.get("review"):
-            report = json.loads(document(item["review"], root)[0], object_pairs_hook=unique)
-            document(report["assessment"], root)
-        ref = dict(item)
-        if key in moves:
-            require(item["route"] == "原件", "只可修复原件位置")
-            ref["file"] = moves[key]
-        if item["route"] == "原件":
-            path = (root / ref["file"]).resolve()
-            require(not path.is_relative_to(root) or path.is_relative_to(root / "来源"),
-                    key + " 原件位置不可指向候选或交付")
-        body, size = document(ref, root)
-        if item["route"] == "润色":
-            verify_polish(root, key, item, body)
-        scanned += size
-        if key in keys:
-            selected[key] = body
-        todo.extend(item.get("uses", {}))
-        todo.extend(item.get("requires", {}))
-    return selected, scanned
-
-
-def publish(req, root, history, index):
-    candidates = req["items"]
-    require(isinstance(candidates, dict) and candidates, "缺选择对象")
-    keys = set(candidates)
-    require(all(v is None for v in candidates.values()) or all(isinstance(v, dict)
-            for v in candidates.values()), "撤回与定稿分开决定")
-    withdrawing = all(v is None for v in candidates.values())
-    choice = decision(root / req["decision"], "定稿", keys, identity(candidates),
-                      ("撤回",) if withdrawing else ("确认", "接受风险"))
-    old = index["items"]
-    for prior in history:
-        if prior["decision_id"] == choice["decision_id"]:
-            require(prior["proof"] == identity(choice), "决定标识重复且内容不符")
-            if withdrawing:
-                require(not keys.intersection(old), "已有新选择，不能重复撤回")
-            else:
-                require(all(old.get(k, {}).get("accepted_by") == choice["decision_id"] for k in keys),
-                        "该决定已被替代或撤回，不再切换")
-                selection(root, history, index, keys, {})
-            return dict(diagnostics=[], revision=index["revision"], repeated=True)
-    require(req["expected"] == index["revision"], "当前索引已变，重新比较")
-    changes, copies, grades = {}, {}, {}
-    for key, item in candidates.items():
-        if withdrawing:
-            require(key in old and choice["previous"][key] == old[key]["sha256"],
-                    key + " 撤回目标不符")
-            changes[key] = None
-            continue
-        body, grade = check_candidate(root, key, item)
-        for prior in history:
-            previous = prior["changes"].get(key)
-            if previous and previous["version"] == item["version"]:
-                require(previous["sha256"] == item["sha256"], key + " 同一版本不能改文")
-        if grade in ("B", "NOT_READY"):
-            require(choice["value"] == "接受风险" and choice["grades"][key] == grade
-                    and present(choice["risk"]), key + " 原等级及影响须明确接受")
-        if grade:
-            grades[key] = grade
-        if item["route"] != "原件":
-            dest = inside(root, "定稿/" + location(key, item["version"]))
-            copies[dest] = body
-        changes[key] = item
-    row = dict(decision_id=choice["decision_id"], decision=req["decision"],
-               proof=identity(choice), changes=changes, grades=grades)
-    if any(g in ("B", "NOT_READY") for g in grades.values()):
-        row["risk"] = choice["risk"]
-    updated = history + [row]
-    after = rebuild(updated)
-    if not withdrawing:
-        validate_group(old, after["items"], keys)
-        dependencies = set().union(*(set(r.get("uses", {})) | set(r.get("requires", {}))
-                                     for r in changes.values()))
-        selection(root, history, index, dependencies - keys, {})
-    if req.get("apply") is True:
-        for path, body in copies.items():
-            replace_file(path, body, immutable=True)
-        selection(root, updated, after, keys if not withdrawing else set(), {})
-        commit_index(root, updated, after)
-    return dict(diagnostics=[], revision=after["revision"], pending=after["pending"],
-                applied=req.get("apply") is True)
-
-
-def commit_index(root, updated, index):
-    """Promote the prepared decision only when the authoritative index names it."""
-    pending = inside(root, "定稿/.待切换.json")
-    replace_file(pending, encoded(updated))
-    write_index(root, index)
-    os.replace(pending, inside(root, "定稿/选择依据.json"))
-
-
-def export_revision(index, keys):
-    return identity({k: {a: index["items"][k][a] for a in ("version", "sha256", "accepted_by")}
-                     for k in keys})
-
-
-def public_line(text):
-    require(present(text) and not re.search(r"[\r\n\\]|(?:^|[\s（(：:])/(?!/)|"
-                                           r"(?:评审|草稿|定稿|来源|交付|\.\.)/|://|decision_id", text),
-            "公开说明须逐条核对，移除内部位置和私有信息")
-    return text
-
-
-def creative_notes(root, notes, items, bodies):
-    sections = ("世界时代与禁区", "关系变化及称呼", "人物驱动与表演")
-    require(set(notes) == set(sections), "创作依据缺节或夹带其他材料")
-    lines = ["# 创作依据"]
-    for title in sections:
-        rows = notes[title]
-        require(isinstance(rows, list) and rows, title + " 缺场次依据")
-        lines.extend(["", "## " + title, ""])
-        for row in rows:
-            key, scene = row["unit"], public_line(row["scene"])
-            require(key in bodies and SCENE.match(scene) and
-                    scene in [line.lstrip("# ").strip() for line in bodies[key].splitlines()],
-                    f"{key} 回查所选正文的场头 {scene}")
-            ref = next((r for r in items[key]["basis"] if r["sha256"] == row["source"]), None)
-            quote = public_line(row["quote"])
-            require(ref and quote in document(ref, root)[0], f"{key} {scene} 回查同版{title}引文")
-            lines.append(f"- {key} · {items[key]['version']} · {scene} · {public_line(row['text'])}（据「{quote}」）")
-    return "\n".join(lines) + "\n"
-
-
-def export_bundle(req, root, index, bodies):
-    name = req["bundle"]
-    require(re.fullmatch(r"F[0-9]+", name), "核对交付号")
-    target = inside(root, "交付/" + name)
-    require(not target.exists(), "已交付快照不可覆盖")
-    require(all(re.fullmatch(r"(EP|SEQ)[0-9]{4,}", k) for k in bodies), "只导出剧本正文")
-    manifest = {k: {a: index["items"][k][a] for a in ("version", "sha256")} for k in bodies}
-    proof = decision(root / req["decision"], "导出", bodies, export_revision(index, bodies), ("允许",))
-    require(all(index["items"][k].get("exportable") is True for k in bodies),
-            "仅限本地使用或缺导出许可")
-    merged = req.get("combine", False)
-    require(type(merged) is bool and merged is proof.get("combine", False), "核对合稿授权")
-    creative = req.get("creative_basis", False)
-    require(type(creative) is bool and creative is proof.get("creative_basis", False), "核对创作依据单独授权")
-    public = dict(items=manifest)
-    lines = ["# 剧本目录", ""]
-    files = {}
-    for key in sorted(bodies, key=lambda k: (k.rstrip("0123456789"), int(k.lstrip("EPSEQ")))):
-        files[key + ".md"] = bodies[key]
-        lines.append(f"- [{key}]({key}.md) · {manifest[key]['version']}")
-    if merged:
-        files["合集.md"] = "\n\n".join(files.values())
-        lines.append("- [合集](合集.md)")
-    if creative:
-        files["创作依据.md"] = creative_notes(root, proof["notes"], index["items"], bodies)
-        lines.append("- [创作依据](创作依据.md)")
-    for field, title in (("restrictions", "禁改"), ("risks", "风险")):
-        public[field] = [public_line(x) for x in labels(proof, field)]
-        lines.extend(f"- {title} · {x}" for x in public[field])
-    files["剧本目录.md"] = "\n".join(lines) + "\n"
-    public["files"] = {name: digest(text) for name, text in files.items()}
-    files["内容清单.json"] = encoded(public)
-    if req.get("apply") is True:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
-            folder = Path(tmp) / "bundle"
-            folder.mkdir()
-            for name, text in files.items():
-                replace_file(folder / name, text)
-                require((folder / name).read_bytes() == text.encode(), name + " 交付写入不完整")
-            os.rename(folder, target)
-    return dict(diagnostics=[], manifest=public)
-
-
-def project_operation(command, req, root):
-    import contextlib
-
-    require(present(req["project"]), "请指定项目根")
-    project = (root / req["project"]).resolve(strict=True)
-    require(project.is_dir(), "项目根须为目录")
-    root = inside(project, "剧本创作")
-    require(type(req.get("apply", False)) is bool, "apply 须为布尔值")
-    with contextlib.ExitStack() as stack:
-        if os.name == "posix":
-            import fcntl
-            fd = os.open(project, os.O_RDONLY)
-            stack.callback(os.close, fd)
-            fcntl.flock(fd, fcntl.LOCK_EX if req.get("apply") else fcntl.LOCK_SH)
-        elif req.get("apply"):
-            guard = inside(project, ".screenplay-write.lock")
-            handle = guard.open("x")
-            stack.callback(guard.unlink)
-            stack.enter_context(handle)
-        if command in ("freeze", "check"):
-            return review_request(req, root, command)
-        if command == "revise":
-            return revision_request(req, root)
-        history = read_history(root)
-        current = inside(root, "定稿/当前.json")
-        pending = inside(root, "定稿/.待切换.json")
-        if pending.exists():
-            proposed = load_json(pending)
-            require(current.exists() or not history, "中断且索引缺失，核实最后选择")
-            if current.exists() and load_json(current) == rebuild(proposed):
-                history = proposed
-                if req.get("apply") and command in ("publish", "recover"):
-                    os.replace(pending, inside(root, "定稿/选择依据.json"))
-            elif command == "recover" and req.get("apply") and (
-                    not current.exists() or load_json(current) == rebuild(history)):
-                pending.unlink()
-        index = rebuild(history)
-        if command == "recover":
-            require(history or not current.exists(), "缺选择依据，不能从索引反推接受")
-            latest = {k: row for row in history for k in row["changes"]}
-            for row in history:
-                active = [k for k in row["changes"] if latest[k] is row]
-                if not active:
-                    continue
-                proof = verify_choice(root, row)
-                for key in active:
-                    item = row["changes"][key]
-                    if item and item["route"] == "送审" and key not in index["pending"]:
-                        _, grade = check_candidate(root, key, item)
-                        require(grade == row["grades"][key], key + " 回查同轮原级")
-                        if grade in ("B", "NOT_READY"):
-                            require(proof.get("grades", {}).get(key) == grade and present(proof.get("risk"))
-                                    and proof["value"] == "接受风险", key + " 回查原级及风险决定")
-            moves = req.get("moves", {})
-            if moves:
-                require(req.get("expected") == index["revision"], "先核实原件旧位置与当前版本")
-                selection(root, history, index, set(moves), moves)
-                for key, name in moves.items():
-                    row = next(r for r in history if r["decision_id"] == index["items"][key]["accepted_by"])
-                    row.setdefault("moves", {})[key] = name
-                index = rebuild(history)
-            selection(root, history, index, set(index["items"]) - set(index["pending"]), {})
-            if req.get("apply") and history:
-                if moves:
-                    commit_index(root, history, index)
-                else:
-                    write_index(root, index)
-            return dict(diagnostics=[], **index)
-        if history or current.exists():
-            require(current.exists() and load_json(current) == index, "当前索引不符，请按选择依据 recover")
-        if command == "publish":
-            return publish(req, root, history, index)
-        if command == "impact":
-            require(isinstance(req["items"], dict) and req["items"], "缺变更范围")
-            proposed = dict(index["items"])
-            for key, item in req["items"].items():
-                if item is None:
-                    require(key in proposed, key + " 无可撤回选择")
-                    proposed.pop(key)
-                else:
-                    check_candidate(root, key, item)
-                    proposed[key] = item
-            pending_items = stale_items(proposed)
-            try:
-                if all(v is not None for v in req["items"].values()):
-                    validate_group(index["items"], proposed, set(req["items"]))
-                else:
-                    require(all(v is None for v in req["items"].values()), "撤回与定稿分开决定")
-                diagnostics = []
-            except ValueError as exc:
-                diagnostics = [issue("FAIL", "items", str(exc), "已选承诺和同组范围",
-                                     "回查关联场次，保留原组合", "PUBLISH")]
-            changes = {}
-            for key, item in req["items"].items():
-                before = index["items"].get(key, {})
-                after = item or {}
-                fields = ("version", "sha256", "lines", "basis", "provides", "requires", "uses", "joint")
-                changes[key] = {k: dict(before=before.get(k), after=after.get(k))
-                                for k in fields if before.get(k) != after.get(k)}
-            for key, parents in pending_items.items():
-                for parent in parents:
-                    if parent not in proposed and parent not in req["items"]:
-                        diagnostics.append(issue("UNKNOWN", key, parent, "缺所引对象",
-                                                 "回查场次与实际使用范围", "PUBLISH"))
-            return dict(diagnostics=diagnostics, changes=changes, pending=pending_items,
-                        unaffected=sorted(proposed.keys() - req["items"].keys() - pending_items.keys()
-                                          - index["pending"].keys()), revision=index["revision"])
-        keys = labels(req, "select")
-        require(keys, "须指定查阅或导出范围")
-        bodies, scanned = selection(root, history, index, keys, {})
-        if command == "export":
-            require(not set(labels(req, "expected_units")) - set(keys), "导出范围未覆盖指定对象")
-            return export_bundle(req, root, index, bodies)
-        require(command == "resolve", "核实项目操作")
-        units = [dict(unit=k, text=bodies[k], sha256=digest(bodies[k]),
-                      version=index["items"][k]["version"]) for k in keys]
-        missing = sorted(set(labels(req, "expected_units")) - set(keys))
-        problems = [issue("UNKNOWN", "select", missing, "按指定全集范围逐项取稿",
-                          "未核范围不能宣告完整", "PUBLISH")] if missing else []
-        if req.get("rolling") is True:
-            for unit in units:
-                item = index["items"][unit["unit"]]
-                unit["rolling"] = {k: item[k] for k in ("provides", "requires", "uses", "basis") if k in item}
-        return dict(diagnostics=problems, units=units, scanned_bytes=scanned, export_revision=export_revision(index, keys),
-                    returned_chars=sum(len(b) for b in bodies.values()), revision=index["revision"])
-
-
-
-def unique(pairs):
-    result = {}
-    for key, value in pairs:
-        require(key not in result, "JSON 字段重复 " + key)
-        result[key] = value
+def prior_revision(base,r,items):
+    prev=r[:-3]+f'{int(r[-3:])-1:03d}'
+    record=load_json(local(base,'评审/返修/'+prev+'.json'))
+    ensure(record['items']==items,'复审错版')
+    result={}
+    revise(base,record,result)
     return result
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    commands = {"resolve": resolve, "assemble": assemble, "check": check, "impact": impact}
-    project_commands = {"freeze", "revise", "publish", "recover", "export"}
-    parser.add_argument("command", choices=set(commands) | project_commands)
-    parser.add_argument("request", help="UTF-8 JSON file, or - for stdin")
-    args = parser.parse_args()
-    req = None
+def write_index(base,state):
+    folder=local(base,'定稿')
+    state=dict(state,checksum=identity(state))
+    for name in ('当前.json','选择依据.json'):
+        replace_file(local(folder,name),encoded(state))
+    lines=['# 当前选稿']
+    for key,row in state['items'].items():
+        note='回查 '+'、'.join(state['pending'][key]) if key in state['pending'] else row['file']
+        lines.append(f"- {key} {row['version']} {note}")
+    replace_file(local(folder,'查阅.md'),'\n'.join(lines))
+
+
+def analyze(old,patch,out):
+    merged={k:v for k,v in {**old,**patch}.items() if v}
+    pending={}
+    seen=set()
+    def conflict(k,reason):
+        out['diagnostics'].append(diagnostic('publish',k,reason,'同组、同版、接续一致','核对受影响单元','FAIL'))
+    def visit(k,path):
+        ensure(k not in path,'循环引用')
+        if k in seen:
+            return
+        row=merged[k]
+        for parent,sha in sorted(row.get('uses',{}).items()):
+            if parent in merged:
+                visit(parent,path|{k})
+            if parent in pending or merged.get(parent,{}).get('sha256')!=sha:
+                pending.setdefault(k,[]).append(parent)
+                if k in patch:
+                    conflict(k,parent)
+                    out['diagnostics'].append(diagnostic('publish',k,parent,sha,'找不到指定版本'))
+        seen.add(k)
+    for k,row in merged.items():
+        visit(k,set())
+        requires=row.get('requires',{})
+        if set(old.get(k,{}).get('requires',{}))-set(requires) and not (row.get('release') and row['release'] in row['basis']):
+            conflict(k,'交接遗漏')
+        for parent,values in requires.items():
+            for name,v in values.items():
+                if merged.get(parent,{}).get('provides',{}).get(name)!=v:
+                    conflict(k,[parent,name])
+    for rows in (old,merged):
+        for k,row in rows.items():
+            for mate in row.get('joint',[]):
+                if (k in patch)!=(mate in patch):
+                    conflict(k,mate)
+    changes={k:{field:dict(before=old.get(k,{}).get(field),after=(v or {}).get(field)) for field in ('version','sha256')} for k,v in patch.items()}
+    out.update(changes=changes,pending=pending,unaffected=sorted(set(merged)-set(pending)-set(patch)))
+    return merged
+
+
+def verify_item(base,k,row,proof):
+    body=actual(base,row)
+    ensure(row['basis'],'缺选稿依据')
+    for ref in row['basis']:
+        actual(base,ref)
+    route=row['route']
+    path=location(k,row['version'])
+    if k.startswith(('EP','SEQ')) and '/' not in k:
+        ensure(matches_unit(body,k),'正文集号不符')
+    if route=='原件':
+        ensure(local(base,row['file']).is_relative_to(base/'来源'),'原件路径错误')
+    else:
+        ensure(row['file'] in ('草稿/'+path,'定稿/'+path),'版本路径不符')
+        if route=='送审':
+            manifest=json.loads(actual(base,row['manifest']))
+            report=json.loads(actual(base,row['review']))
+            r='/'.join(row['review']['file'].split('/')[2:4])
+            ensure(row['manifest']['file']==f'评审/批次/{r}/送审清单.json' and manifest[k]['sha256']==digest(body) and manifest[k]['version']==row['version'],'送审错版')
+            score=review_batch(base,r,manifest,report)
+            row['grade']=score['grade']
+            if report['mode']!='独立':
+                actual(base,row['exception'])
+                ex=grant(base,row['exception']['file'],'降级替代',manifest,report['scope_revision'])
+                ensure(report['mode']=='模拟预审' and ex['value']=='允许模拟预审','模拟需另行授权')
+            if score['risk_acceptance_required']:
+                ensure(proof['value']=='接受风险' and proof['grades'][k]==row['grade'] and present(proof['risk']),'风险未接受')
+        elif route=='润色':
+            auth=json.loads(actual(base,row['authorization']))
+            ensure(auth['select']==[str(int(k[-4:]))],'回签范围错误')
+            check={'diagnostics':[]}
+            for src in auth['sources']:
+                local(base,src['file'])
+            materials(auth,base,check)
+            check_page(dict(auth,task='external',candidate=dict(text=body)),check,base)
+            ensure(check['signed'] and not check['diagnostics'],'回签无效')
+        else:
+            ensure(route=='上游' and (k.endswith('/方案') or path.startswith('全剧/')),'选稿类型错误')
+    return body
+
+
+def export_bundle(base,q,out,state,bodies):
+    p=grant(base,q['decision'],'导出',bodies,out['export_revision'])
+    ensure(p['value']=='允许' and all(state['items'][k].get('exportable') and re.fullmatch(r'(EP|SEQ)(?!0000)[0-9]{4}',k) for k in bodies),'未获导出许可')
+    for field in ('combine','creative_basis'):
+        ensure(p.get(field,False)==q.get(field,False),'导出范围不符')
+    ensure(re.fullmatch(r'F(?!0000)[0-9]{4}',q['bundle']),'交付编号无效')
+    dest=local(base,'交付/'+q['bundle'])
+    ensure(not dest.exists(),'禁止覆盖交付')
+    files={k+'.md':t for k,t in bodies.items()}
+    files['剧本目录.md']='# 剧本目录\n\n'+'\n'.join(f'- [{k}]({k}.md)' for k in bodies)
+    if q.get('combine'):
+        files['合集.md']='\n\n'.join(bodies.values())
+    if q.get('creative_basis'):
+        lines=[]
+        for key in ('世界时代与禁区','关系变化及称呼','人物驱动与表演'):
+            lines.append('## '+key)
+            ensure(p['notes'][key],'空附页')
+            for note in p['notes'][key]:
+                k=note['unit']
+                row=state['items'][k]
+                ensure(note['scene'] in bodies[k].splitlines() and present(note['quote']) and any(ref['sha256']==note['source'] and note['quote'] in actual(base,ref) for ref in row['basis']),'引句无依据')
+                lines.append(f"{k} · {row['version']} · {note['scene']}　「{note['quote']}」{note['text']}")
+        files['创作依据.md']='\n\n'.join(lines)
+    out['manifest']=dict(items={k:{f:state['items'][k][f] for f in ('sha256','version')} for k in bodies},files={k:digest(t) for k,t in files.items()},restrictions=p.get('restrictions',[]),risks=p.get('risks',[]))
+    files['内容清单.json']=encoded(out['manifest'])
+    ensure(not re.search(r'评审/|草稿/|来源/|decision_id|'+re.escape(str(base.parent)),encoded(files)),'含内部资料')
+    if q.get('apply'):
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+            stage=Path(tmp)/'交付'
+            for name,text in files.items():
+                replace_file(stage/name,text)
+                ensure((stage/name).read_bytes()==text.encode(),'写入不完整')
+            stage.rename(dest)
+
+
+
+
+@contextlib.contextmanager
+def writer(base,apply):
+    if not apply:
+        yield
+        return
+    lock=base/'.写入中'
+    lock.mkdir()
     try:
-        if args.request == "-":
-            raw, root = sys.stdin.read(), Path.cwd()
-        else:
-            path = Path(args.request).resolve()
-            raw, root = path.read_text(encoding="utf-8-sig"), path.parent
-        req = json.loads(raw, object_pairs_hook=unique)
-        require(isinstance(req, dict), "请求须为对象")
-        if args.command in project_commands or (args.command in ("resolve", "impact") and
-                req.get("task") == "publish") or (args.command == "check" and req.get("task") == "review"):
-            result = project_operation(args.command, req, root)
-        else:
-            result = commands[args.command](req, root)
-    except (InvalidOperation, OSError, ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
-        task = req.get("task") if isinstance(req, dict) and isinstance(req.get("task"), str) else None
-        task = {"freeze": "review", "revise": "revision", "recover": "publish",
-                "publish": "publish", "export": "publish"}.get(args.command, task)
-        result = dict(diagnostics=[issue("UNKNOWN", args.command, str(exc), "有效请求与可读依据",
-                                         "无法完成核对", task.upper() if task in METHODS else "SOURCE")])
-    states = {x["status"] for x in result["diagnostics"]}
-    result["mechanical"] = next((x for x in ("FAIL", "UNKNOWN", "WARN") if x in states), "PASS")
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 1 if "FAIL" in states else 2 if "UNKNOWN" in states else 0
+        yield
+    finally:
+        lock.rmdir()
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+def project_operation(op,q,root):
+    base=local((root/q.get('project','.')).resolve(),'剧本创作')
+    ensure(type(q.get('apply',False)) is bool,'apply 必须为布尔值')
+    apply=q.get('apply') is True
+    out=dict(diagnostics=[],professional='NOT_EVALUATED',applied=False)
+    with writer(base,apply):
+        if op=='revise':
+            revise(base,q,out)
+        elif op=='freeze' or q.get('task')=='review':
+            r=q['round']
+            manifest=round_path(base,r)/'送审清单.json'
+            items=q['items'] if op=='freeze' else load_json(manifest)
+            ensure(sorted(items)==sorted(q['select']),'范围不符')
+            snap=snapshot(base,r,items)
+            if op=='freeze':
+                if any(x['version'].startswith('v') and x['version']!='v001' for x in items.values()) and int(r[-3:])>1:
+                    prior_revision(base,r,items)
+                if manifest.exists():
+                    ensure(load_json(manifest)==items,'该轮已冻结')
+                elif apply:
+                    replace_file(manifest,encoded(items))
+                out.update(snap)
+            else:
+                out.update(review_batch(base,r,items,q['report']))
+                if q['report']['mode']!='独立':
+                    out['diagnostics'].append(diagnostic('review','mode',q['report']['mode'],'独立','模拟不能证明独立'))
+        else:
+            publication(base,op,q,out)
+    if op!='recover': out['applied']=apply
+    return out
+
+
+def publication(base,op,q,out):
+    index=local(base,'定稿/当前.json')
+    backup=local(base,'定稿/选择依据.json')
+    state=dict(items={},pending={},revision=identity([]),receipts={},withdrawals={},versions={})
+    if index.exists():
+        try:
+            state=load_json(index)
+        except ValueError:
+            ensure(op=='recover','索引损坏')
+            state=load_json(backup)
+    elif backup.exists() or q.get('completed'):
+        ensure(op=='recover','请先恢复索引')
+        state=load_json(backup)
+    old=state['items']
+    if 'checksum' in state or old or state['withdrawals']:
+        ensure(state.pop('checksum')==identity(state),'索引内容不符')
+    if op in ('publish','impact'):
+        patch=q['items']
+        ensure(patch,'空范围')
+        merged=analyze(old,patch,out)
+        if op=='impact':
+            return
+        ensure(not out['diagnostics'],'接续或依赖冲突')
+        p=grant(base,q['decision'],'定稿',patch)
+        token=identity(p)
+        if state.get('last') == token:
+            saved = local(base, state['receipts'][token])
+            ensure(identity(load_json(saved)) == token, '原选择依据已变')
+            for key,item in patch.items():
+                if item:
+                    verify_item(base,key,old[key],p)
+            out.update(repeated=True,revision=state['revision'])
+            return
+        ensure(state['revision']==q['expected'] and token not in state['receipts'],'过期选择')
+        state['receipts'][token]=q['decision']
+        copies={}
+        for k,row in patch.items():
+            if row is None:
+                ensure(p['value']=='撤回' and p['previous'][k]==old[k]['sha256'],'撤回依据错误')
+                state['withdrawals'][k]=token
+                continue
+            ensure(p['value'] in ('确认','接受风险'),'未确认')
+            row=dict(row)
+            text=verify_item(base,k,row,p)
+            path=location(k,row['version'])
+            ensure(state['versions'].setdefault(path,row['sha256'])==row['sha256'],'版本号已占用')
+            if row['route']!='原件':
+                row['file']='定稿/'+path
+                final=local(base,row['file'])
+                if final.exists():
+                    ensure(actual(base,row)==text,'定稿冲突')
+                else:
+                    copies[final]=text
+            merged[k]=dict(row,receipt=token)
+            state['withdrawals'].pop(k,None)
+        state.update(items=merged,last=token,pending=out['pending'],revision=identity([state['revision'],token]))
+        out.update(revision=state['revision'],repeated=False)
+        if q.get('apply'):
+            for path,text in copies.items():
+                replace_file(path,text)
+            write_index(base,state)
+        return
+    ensure(op in ('recover','resolve','export'),'未知选择操作')
+    if q.get('moves'):
+        ensure(op=='recover' and state['revision']==q['expected'],'移动依据不符')
+        for k,name in q['moves'].items():
+            old[k]['file']=name
+    if op=='recover':
+        for token in state['withdrawals'].values():
+            ensure(identity(load_json(local(base,state['receipts'][token])))==token,'撤回证明已变')
+        keys=sorted(old)
+    else:
+        keys=sorted(q['select']) if op=='export' else list(q['select'])
+        ensure(keys and sorted(q.get('expected_units',keys))==sorted(keys) and not set(keys).intersection(state['pending']),'缺集或存在待核项')
+    bodies={}
+    out.update(units=[],scanned_bytes=0)
+    for k in keys:
+        row=old[k]
+        p=load_json(local(base,state['receipts'][row['receipt']]))
+        ensure(identity(p)==row['receipt'],'决定已变')
+        text=bodies[k]=verify_item(base,k,row,p)
+        out['scanned_bytes']+=len(text.encode())
+        unit=dict(unit=k,text=text,version=row['version'],sha256=row['sha256'])
+        if q.get('rolling') and re.fullmatch(r'(EP|SEQ)(?!0000)[0-9]{4}',k):
+            extract=runpy.run_path(str(Path(__file__).with_name('rolling_checkpoint.py')))['extract_ep_summary']
+            unit['rolling']=extract(int(k[-4:]),text)
+            unit['rolling'].update({f:row.get(f,{}) for f in ('requires','provides')})
+        out['units'].append(unit)
+    out.update(revision=state['revision'],export_revision=identity([state['revision'],keys]))
+    if op=='recover':
+        out.update(items=old,pending=state['pending'])
+        out.pop('applied')
+        if q.get('apply'):
+            write_index(base,state)
+    if op=='export':
+        export_bundle(base,q,out,state,bodies)
+
+
+
+
+SCENE=re.compile(r'^(?:第'+NUM+r'场|(?:(?:EP|SEQ)\d+[-_])?SC\d+|内景|外景|【场景】|\[场景\])')
+
+
+def parse_page(body,issues):
+    scene=''
+    index=0
+    speeches=[]
+    scenes={}
+    active={}
+    for n,line in enumerate(body.splitlines(),1):
+        text=line.strip().lstrip('#').strip()
+        if SCENE.match(text):
+            index=n
+            scene=text
+        elif text and not unit_number(text) and text not in ('本集结束','本段结束') and not text.startswith(('出场：','出场:','[人物]','【人物】')):
+            active[n]=index
+        scenes[n]=scene
+        if re.match('【D1|SOURCE_TRACE:|机位：|【创作笔记】',text):
+            issues.append(diagnostic('write',f'candidate:{n}',text,'干净正文','分开审读说明','FAIL'))
+            continue
+        m=re.match(r'^([^：:（(，。△▲【]{1,16})(?:[（(]([^）)]*)[）)])?[：:](.+)',text)
+        if not m or m[1] in ('出场','音效','场景','时间','地点') or n not in active:
+            continue
+        who,style,words=m.groups()
+        style=style or ''
+        if who in ('人物','角色','主角','VO','OS') or re.search(r'\s(OS|VO)$',who):
+            issues.append(diagnostic('dialogue',f'candidate:{n}.speaker',who,'实际人物','核实声源'))
+        channel='开口'
+        if who in ('旁白','屏显','字幕'):
+            channel=who
+        elif 'VO' in style.replace('.','').upper():
+            channel='旁白'
+        elif '内心' in style:
+            channel='内心'
+        elif '门外' in style or '场外' in style:
+            channel='场外实声'
+        elif 'OS' in style.replace('.','').upper():
+            issues.append(diagnostic('dialogue',f'candidate:{n}.channel',style,'内心或场外实声','核实声源'))
+        lengths=[] if channel in ('屏显','字幕') else [len(v) for v in re.findall(r'\w+',re.sub(r'（.*?）','',words))]
+        if max(lengths,default=0)>25 and channel=='开口':
+            issues.append(diagnostic('dialogue',f'candidate:{n}',lengths,25,'复听换气','WARN'))
+        speeches.append(dict(line=n,speaker=who,scene=scene,words=words,channel=channel,breaths=lengths))
+    return speeches,scenes,active
+
+
+def dialogue_hints(rows,body):
+    hints=[]
+    lines=body.splitlines()
+    group=[]
+    def check_group():
+        words=''.join(w for _,w in group)
+        if len(re.findall(r'\w',words))>=40 and not re.search('[啊呀吧呢吗嘛啦哎哟哦嗯呗哈喽哇哪罢么]',words):
+            hints.append(dict(code='C28b',lines=[n for n,_ in group],status='WARN'))
+        group.clear()
+    for row in rows:
+        if row['channel'] not in ('开口','场外实声'):
+            continue
+        n=row['line']
+        if group and any(l.strip() for l in lines[group[-1][0]:n-1]):
+            check_group()
+        words=re.sub(r'（.*?）|\(.*?\)','',row['words'])
+        group.append((n,words))
+        if re.search(r'是否|因此|从而|鉴于|予以|加以|可否|何以|颇为|甚为|以及|然而|由于|进行|兹',words):
+            hints.append(dict(code='C28a',lines=[n],status='WARN'))
+        if any(re.fullmatch(r'\w{20,}',part.strip()) for part in re.split('[。！？!?]',words)):
+            hints.append(dict(code='C28c',lines=[n],status='WARN'))
+    check_group()
+    return hints
+
+
+def check_time(q,out,active):
+    duration=out.get('policy',{}).get('duration',q.get('duration'))
+    if not duration or 'signed' in out and 'reading' not in q:
+        return
+    issues=out['diagnostics']
+    try:
+        times={}
+        spans={}
+        estimates={}
+        for item in q['reading']:
+            n=item['line']
+            a,b=item['start_ms'],item['end_ms']
+            ensure(n in active and n not in spans and 0<=a<b,'行号或时间错误')
+            spans[n]=(a,b)
+            if 'rate' in item:
+                rate=item['rate']
+                ensure(2.5<=rate<=7,'核实特定短句语速')
+                extra=[item.get(k,0) for k in ('pause_ms','stress_ms','tail_ms')]
+                ensure(min(extra)>=0,'停顿不能为负')
+                words=next(row for row in out['candidate_lines'] if row['line']==n)
+                ms=int((Decimal(1000)*sum(words['breaths'])/Decimal(str(rate))).to_integral_value(rounding='ROUND_CEILING'))+sum(extra)
+                estimates[str(n)]=dict(estimate_ms=ms)
+                if ms>b-a:
+                    issues.append(diagnostic('shootability',f'reading:{n}',b-a,ms,'复读指定演法','WARN'))
+        ensure(set(active)==set(spans),'缺正文行 '+str(sorted(set(active)-set(spans))))
+        for idx in set(active.values()):
+            end=0
+            for a,b in sorted(spans[n] for n in spans if active[n]==idx):
+                ensure(a<=end,'场内时间空缺')
+                end=max(end,b)
+            times[str(idx)]=end
+        total=sum(times.values())
+        out.update(total_ms=total,scene_ms=times,estimates=estimates)
+        def compare(field,value,target):
+            if target=='自然':
+                return
+            lo,hi=target if isinstance(target,list) else (target,target)
+            if not lo*1000<=value<=hi*1000:
+                issues.append(diagnostic('shootability',field,value,target,'桌读与目标不符','WARN'))
+        compare('reading',total,duration)
+        for d in q.get('decisions',[]):
+            if d['key']=='duration' and ('scene' in d or 'line' in d):
+                if 'line' in d:
+                    n=d['line']
+                    a,b=spans[n]
+                    value=b-a
+                    field=f'reading:{n}-{n}'
+                else:
+                    n=next(i for i,v in enumerate(out['candidate'].splitlines(),1) if v==d['scene'])
+                    value=times[str(n)]
+                    field=f'reading:{n}'
+                out.setdefault('local_timing',[]).append(dict(total_ms=value))
+                compare(field,value,d['value'])
+    except (KeyError,ValueError,StopIteration) as e:
+        issues.append(diagnostic('shootability','reading',str(e),'逐行同场覆盖','核对桌读'))
+
+
+def external(q,out,body):
+    out['signed']=False
+    issues=out['diagnostics']
+    unit,=out['units']
+    src=unit['text']
+    a,b=src.splitlines(),body.splitlines()
+    old,scenes,_=parse_page(src,[])
+    choices=q['decisions']
+    counts=q.get('line_counts',{})
+    regions=out['ranges']=[]
+    pos=1
+    for i in range(1,len(a)+1):
+        size=counts.get(str(i),1)
+        ensure(positive(size),'line_counts')
+        regions.append(dict(original=[i,i],candidate=[pos,pos+size-1],policy={}))
+        pos+=size
+    policies={}
+    def issue(field,reason,status='UNKNOWN'):
+        issues.append(diagnostic('external',field,reason,'获准范围与原句','核实用户选择',status))
+    for d in choices:
+        key,v=d['key'],d['value']
+        scope=source_label(d['scope'])
+        if scope not in ('*',unit['unit']):
+            continue
+        n=d.get('line')
+        scene=d.get('scene')
+        if n and scene and scenes[n]!=scene or scene and scene not in scenes.values():
+            issue('decisions','原场不符')
+            return
+        ix=(scope,scene,n,key)
+        if ix in policies or d.get('revoked') or d.get('source')!='user' or v is None or not all(present(d.get(k)) for k in ('evidence','decision_id','decided_at')):
+            issue('decisions',key+' 缺授权、撤销或冲突')
+            return
+        basis=src
+        if key=='accept':
+            basis=body
+            if n:
+                lo,hi=regions[n-1]['candidate']
+                basis='\n'.join(b[lo-1:hi])
+            elif scene:
+                basis='\n'.join(line for j,line in enumerate(b,1) if scenes.get(j)==scene)
+        if d['revision']!=digest(basis) or key=='accept' and scope=='*':
+            issue('decisions',key+' 版本或范围不符')
+            return
+        policies[ix]=d
+    ordered=sorted(policies.values(),key=lambda d:('line' in d,'scene' in d,d['scope']!='*'))
+    def choose_range(i):
+        return {d['key']:d for d in ordered if ('line' not in d or d['line']==i) and ('scene' not in d or d['scene']==scenes.get(i))}
+    base=choose_range(None)
+    policy=out['policy']={k:d['value'] for k,d in base.items()}
+    if not any(d['key']=='action' for d in ordered):
+        issue('decisions','缺少处理选择')
+        return
+    if 'candidate' not in q:
+        if policy.get('action')=='沿用':
+            out['reuse_original']=True
+        else:
+            issue('action','无可核候选')
+        return
+    if 'duration' in q and policy.get('duration')!=q['duration']:
+        issue('duration','外稿时长另取授权')
+    for d in ordered:
+        if d['key']=='duration':
+            t=d['value']
+            if not (positive(t) or t=='自然' or isinstance(t,list) and len(t)==2 and all(map(positive,t)) and t[0]<=t[1]):
+                issue('duration',t,'FAIL')
+    local_rules=any('line' in d or 'scene' in d for d in ordered)
+    if local_rules and len(b)!=pos-1:
+        issue('line_counts','缺少行数对应')
+        return
+    if policy.get('action')=='只补':
+        rest=iter(b)
+        if not all(line in rest for line in a) or [a[x['line']-1] for x in old]!=[b[x['line']-1] for x in out['candidate_lines']]:
+            issue('action','原文有改动','FAIL')
+    if policy.get('permission')=='轻度润色' and policy.get('action')=='改写':
+        if len(a)!=len(b):
+            issue('permission','行数变动','FAIL')
+        elif any(x['words']==y['words'] and x['line']!=y['line'] for x in old for y in out['candidate_lines'] if x['words']!=b[x['line']-1].split('：')[-1]):
+            issue('permission','疑似调序')
+    old_lines={x['line']:x for x in old}
+    new_lines={x['line']:x for x in out['candidate_lines']}
+    for i,region in enumerate(regions,1):
+        selected=choose_range(i)
+        grid=region['policy']={k:d['value'] for k,d in selected.items()}
+        act=grid.get('action','沿用')
+        mode=grid.get('permission')
+        lo,hi=region['candidate']
+        chunk=b[lo-1:hi]
+        same=chunk==[a[i-1]]
+        violation=False
+        if act=='沿用':
+            violation=not same
+        elif act=='只补':
+            if local_rules:
+                violation=a[i-1] not in chunk or any(j in new_lines and i not in old_lines for j in range(lo,hi+1))
+        elif act!='改写':
+            issue('action',act)
+            return
+        elif mode=='原文锁定':
+            if 'scene' in selected['permission'] or 'line' in selected['permission']:
+                violation=not same
+            else:
+                issue('permission','改写与锁定冲突')
+                return
+        elif mode=='轻度润色':
+            violation=not same and (i not in old_lines or lo not in new_lines or any(old_lines[i][key]!=new_lines[lo][key] for key in ('speaker','scene','channel')))
+        elif mode=='自定义':
+            limits=selected['permission']['limits']
+            ensure(limits['allow'] and limits['forbid'],'缺自定义范围')
+            violation=(not same and i not in limits['lines']) or len(b)!=pos-1
+        elif mode=='深度改编':
+            ensure(selected['permission'].get('boundary'),'缺改编边界')
+        else:
+            ensure(mode=='导演式影视化改编','缺改写许可')
+        if violation:
+            issue(f'original:{i}','超出许可','FAIL')
+    if policy.get('accept')!='确认' or any(x['policy'].get('accept')!='确认' for x in regions):
+        issue('accept','待整版确认')
+
+
+def check_page(q,out,root):
+    ext=q.get('task')=='external' or q.get('mode')=='外稿' or 'decisions' in q
+    if ext:
+        out['signed']=False
+    ensure(q.get('mode')!='改编' or out.get('units'),'缺少改编来源')
+    if q.get('task')=='write':
+        previous(q,out,root)
+    body=read_part(q['candidate'],root)[0] if 'candidate' in q else ''
+    rows,scenes,active=parse_page(body,out['diagnostics'])
+    out.update(dialogue_hints=dialogue_hints(rows,body),candidate_lines=rows,candidate_sha256=digest(body),candidate=body)
+    if ext:
+        external(q,out,body)
+        if 'policy' not in out or 'candidate' not in q:
+            return
+    else:
+        ensure(body,'缺候选')
+    issues=out['diagnostics']
+    if positive(q.get('episode')) and not matches_unit(body,str(q['episode'])):
+        issues.append(diagnostic('write','candidate.episode',body.splitlines()[0],q['episode'],'集号不符','FAIL'))
+    if 'previous' in out:
+        before=parse_page(out['previous']['text'],[])[0]
+        out['reprises']=[]
+        for row in rows:
+            matches=[x for x in before if x['words']==row['words']]
+            if matches:
+                out['reprises'].append(dict(previous=matches,current=row))
+                issues.append(diagnostic('write','reprises',row['words'],'有新动作或代价','复读前后两集','WARN'))
+    if 'evidence' in q:
+        for label in ('D1','D2','D3','D4','D5'):
+            ensure(q['evidence'][label],label)
+            for ref in q['evidence'][label]:
+                n=ref['line']
+                if not positive(n) or n>len(body.splitlines()) or not present(ref['quote']) or ref['quote'] not in body.splitlines()[n-1]:
+                    issues.append(diagnostic('write',f'evidence.{label}:{n}',ref['quote'],'同版原句','复核实际落位','FAIL'))
+    for i,rule in enumerate(q.get('protect' if ext else 'key_lines',[])):
+        if rule.get('kind','逐字')!='逐字':
+            issues.append(diagnostic('dialogue','protect',rule['constraint'],'人工复核','语义或揭示时点'))
+            continue
+        quote=rule['quote']
+        source=next(x['text'] for x in out['units'] if x['unit']==source_label(rule.get('unit',out['units'][0]['unit'])))
+        ensure(quote in (source.splitlines()[rule['line']-1] if 'line' in rule else source),'来源原句错误')
+        matches=[x for x in rows if x['words']==quote]
+        out.setdefault('correspondence',[]).append(dict(matches=matches))
+        expected=[rule]+rule.get('echoes',[])
+        if len(matches)!=len(expected) or any(any(x[k]!=e[k] for k in ('scene','speaker')) or x['channel']!=e.get('channel','开口') for x,e in zip(matches,expected)):
+            issues.append(diagnostic('dialogue',f'key_lines[{i}]',matches,expected,'先主用再回声','FAIL'))
+    check_time(q,out,active)
+    if ext:
+        out['signed']=all(d['status']=='WARN' for d in issues)
+    if 'reference_market' in q:
+        ensure(q['reference_market'] in ('domestic','overseas'),'未知观察口径')
+        api=runpy.run_path(str(Path(__file__).with_name('validate_episode.py')))
+        out['reference']={}
+        api['validate'](body,market=q['reference_market'],observations=out['reference'])
+
+
+
+def execute(op,q,root):
+    task=q.get('task','source')
+    out=dict(diagnostics=[],professional='NOT_EVALUATED')
+    try:
+        if task=='review' and 'seat' in q:
+            ensure(op=='assemble' and q.get('round'),'首读必须指明冻结轮次')
+        if op=='assemble' and task=='review' and q.get('round'):
+            reviewer(q,out,root)
+        elif (task=='review' and op=='check') or op in ('publish','freeze','revise','export','recover') or task=='publish' and op!='assemble':
+            out=project_operation(op,q,root)
+        else:
+            if 'idea' in q:
+                out['idea']=q['idea']
+            if q.get('sources') or 'expected' in q or op=='resolve':
+                materials(q,root,out)
+            if 'facts' in q:
+                inspect_facts(op,q,out,root)
+            if op=='assemble':
+                if 'facts' in q:
+                    out['diagnostics'].sort(key=lambda d: d['field'] not in q['facts'])
+                assembly(q,out,root)
+            elif op=='check' and (task in ('dialogue','external','write','shootability') or 'decisions' in q):
+                check_page(q,out,root)
+            elif op not in ('resolve','impact','check'):
+                raise ValueError('未知操作')
+    except (ValueError,KeyError,OSError,TypeError,AttributeError,IndexError,UnicodeError,StopIteration) as e:
+        out['diagnostics'].append(diagnostic(task if task in BOOKS else 'source',op,str(e),'完整请求及同版实物','核对输入和授权'))
+    states={d['status'] for d in out['diagnostics']}
+    out['mechanical']=next((v for v in (('FAIL','UNKNOWN','WARN') if op=='impact' or 'signed' in out or task=='write' and not q.get('partial') else ('UNKNOWN','FAIL','WARN')) if v in states),'PASS')
+    print(json.dumps(out,ensure_ascii=False))
+    return {'UNKNOWN':2,'FAIL':1}.get(out['mechanical'],0)
+
+
+def main(args):
+    try:
+        op,path=args
+        raw=sys.stdin.read() if path=='-' else Path(path).read_text(encoding='utf-8-sig')
+        data=json.loads(raw)
+        ensure(isinstance(data,dict),'请求应为对象')
+        return execute(op,data,Path.cwd() if path=='-' else Path(path).resolve().parent)
+    except (OSError, ValueError, ArithmeticError) as error:
+        issue=diagnostic('source','request',str(error),'UTF-8 JSON','核对操作与请求')
+        print(encoded(dict(mechanical='UNKNOWN',professional='NOT_EVALUATED',diagnostics=[issue])))
+        return 2
+
+
+if __name__=='__main__':
+    sys.exit(main(sys.argv[1:]))

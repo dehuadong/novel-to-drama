@@ -1,3 +1,5 @@
+import re
+import runpy
 import json
 import shutil
 import subprocess
@@ -118,8 +120,8 @@ class Independent(Project):
         self.assertEqual(clean["previous"]["text"], text)
         self.assertEqual(clean["methods"]["source"], (refs / "source-development.md").read_text(encoding="utf-8"))
         pipeline = (refs / "six-stage-pipeline.md").read_text(encoding="utf-8")
-        self.assertIn(pipeline[pipeline.index("## 阶段⑤"):pipeline.index("## 全程路由")], clean["pipeline"])
-        self.assertTrue(clean["pipeline"].endswith(pipeline[pipeline.index("## 十、"):]))
+        self.assertIn(pipeline[pipeline.index("## 阶段⑤"):pipeline.index("## 全链禁止越界")], clean["pipeline"])
+        self.assertTrue(clean["pipeline"].endswith(pipeline[pipeline.index("## 反捧杀原则与创作笔记"):]))
         prior["sources"][0]["text"] = "第一集\n他已上车。"
         self.assertNotIn("previous", self.call("assemble", 2, **req))
         prior["sources"][0]["text"] = text
@@ -167,7 +169,7 @@ class Independent(Project):
         self.assertEqual(set(clean["methods"]), {"write", "shootability", "dialogue"})
         path = refs / "six-stage-pipeline.md"
         original = path.read_text(encoding="utf-8")
-        for title in ("## 阶段⑤", "## 十、"):
+        for title in ("## 阶段⑤", "## 反捧杀原则与创作笔记"):
             path.write_text(original.replace(title, "## 缺段"), encoding="utf-8")
             self.assertNotIn("pipeline", self.call("assemble", 2, **req))
             path.write_text(original, encoding="utf-8")
@@ -205,7 +207,7 @@ class Independent(Project):
         host = self.call("assemble", **args)
         self.assertIn("UNPAID_COST", host["recheck"])
         self.assertIn("full_series_readthrough", host["recheck"])
-        writing.write_text(original.replace("## 2.9 METADATA_STRIPPED_READ", "### 缺失"), encoding="utf-8")
+        writing.write_text(original.replace("### 2.9 METADATA_STRIPPED_READ", "### 缺失"), encoding="utf-8")
         self.call("assemble", 2, **args)
         self.assertEqual(self.call("assemble", seat=role, **request), out)
         writing.write_text(original, encoding="utf-8")
@@ -631,3 +633,191 @@ class Independent(Project):
         facts["试排"]["revision"] = "1"
         self.assertEqual(self.call("assemble", **req), accepted)
         self.assertFalse((self.root / "草稿/分集").exists())
+
+    def test_original_menu_and_unset_timing_are_read_from_the_installed_methods(self):
+        refs = self.install()
+        entry = (refs.parent / "SKILL.md").read_text(encoding="utf-8")
+        self.assertNotRegex(entry, "题材、市场与可拍性|与总控和套装的关系|采风|Seedance|short-drama-director|sd-recon-engine")
+        request = dict(task="plan", mode="STEPWISE", idea="一张无主车票")
+        result = self.call("assemble", **request)
+        method = result["methods"]["plan"]
+        start = method.index("请选择分集方式：")
+        self.assertEqual(result["planning"]["question"], method[start:method.index("```", start)].strip())
+        for field in ("duration_default_seconds", "duration_target_seconds", "hook_or_closure"):
+            self.assertIn(field + ": null", method)
+        for mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"):
+            answer = self.call("assemble", **dict(request, mode=mode, reply="2"))
+            self.assertEqual(answer["planning"]["question"], "请告诉我想制作的总集数，例如：60集")
+            self.assertNotIn("exact_episode_count", answer["planning"])
+
+    def test_upstream_selection_does_not_grant_script_export(self):
+        item = self.put("草稿/全剧/角色/v001/人物设定.md", "阿音此前没有见过母亲。")
+        item.update(version="v001", route="上游", exportable=True,
+                    basis=[self.put("来源/口述.md", "她第一次见母亲是十七岁。")])
+        self.publish({"角色": item})
+        result = self.call("resolve", select=["角色"])
+        self.assertEqual(result["units"][0]["text"], "阿音此前没有见过母亲。")
+        proof = self.proof("人物", ["角色"], "允许", "导出", result["export_revision"])
+        self.call("export", 2, decision=proof, select=["角色"], bundle="F0001", apply=True)
+        self.assertFalse((self.root / "交付").exists())
+
+    def test_cold_reader_requires_freeze_and_ignores_extraneous_inputs(self):
+        self.install()
+        self.call("assemble", 2, task="review", seat="新观众", idea="上次九十分")
+        body = "第一集\nSC01 夜\n阿音推门。"
+        draft = dict(self.put("草稿/分集/EP0001/正文/v001/剧本.md", body), version="v001")
+        scope = dict(task="review", round="B0001/R001", select=[A])
+        self.call("freeze", items={A: draft}, apply=True, **scope)
+        cold = self.call("assemble", seat="新观众", **scope)
+        bait = dict(sources=[dict(file="不得打开.md")], facts={"旧评": {}}, report={"total": 90})
+        self.assertEqual(cold, self.call("assemble", seat="新观众", **scope, **bait))
+        self.assertEqual(cold["bodies"], {A: body})
+
+    def test_missing_seat_brief_is_located_and_restored(self):
+        refs = self.install()
+        path = refs / "roundtable.md"
+        original = path.read_text(encoding="utf-8")
+        draft = dict(self.put("草稿/分集/EP0001/正文/v001/剧本.md", "SC01 夜\n阿音推门。"), version="v001")
+        scope = dict(task="review", round="B0001/R001", select=[A])
+        self.call("freeze", items={A: draft}, apply=True, **scope)
+        clean = self.call("assemble", seat="新观众", **scope)
+        start = original.index("\n", original.index("### VIEWER-02"))
+        end = original.index("### VIEWER-03", start)
+        path.write_text(original[:start] + "\n\n" + original[end:], encoding="utf-8")
+        bad = self.call("assemble", 2, seat="新观众", **scope)
+        self.assertIn("roundtable.md", str(bad["diagnostics"]))
+        self.assertIn("新观众", str(bad["diagnostics"]))
+        path.write_text(original, encoding="utf-8")
+        self.assertEqual(self.call("assemble", seat="新观众", **scope), clean)
+
+    def test_entry_exposes_role_authority_prewrite_questions_and_resume(self):
+        refs = self.install()
+        entry = (refs.parent / "SKILL.md").read_text(encoding="utf-8")
+        role = entry.split("角色定位", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("文字剧本", role)
+        self.assertIn("只交付剧本开发成果", role)
+        authority = entry.split("来源与事实权威链", 1)[1].split("\n## ", 1)[0]
+        for category in ("FACT", "INFERENCE", "ASSUMPTION", "USER_OVERRIDE", "OPEN_ITEM"):
+            self.assertIn(category, authority)
+        self.assertIn("禁止自由新增关键身份", authority)
+        thinking = entry.split("导演戏核思考单", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("第五道工序后", thinking)
+        self.assertIn("第六道", thinking)
+        self.assertIn("≤150 字", thinking)
+        self.assertIn("【D1~D5 落位核销】", thinking)
+        state = entry.split("### 项目状态", 1)[1].split("\n### ", 1)[0]
+        loaded = self.call("assemble", task="write", idea="写一场无声戏",
+                           episode="standalone", pipeline=True)
+        for stage in ("NOT_STARTED", "IN_PROGRESS", "AWAITING_CONFIRMATION",
+                      "AWAITING_USER_DECISION", "LOCKED", "STALE", "BLOCKED"):
+            self.assertIn(stage, state)
+            self.assertIn(stage, loaded["pipeline"])
+        self.assertIn("未答原话", state)
+        self.assertIn("实际引用", state)
+        self.assertIn(authority.split("`")[1], loaded["pipeline"])
+        for n in range(1, 6):
+            question, = [line for line in thinking.splitlines() if line.startswith(f"- **D{n}｜")]
+            self.assertIn(question, loaded["methods"]["write"])
+
+    def test_original_examples_and_exceptions_reach_the_responsible_task(self):
+        self.install()
+        for task, details in {
+            "character": ("概念图模式", "若下游可以删掉 IP 绑定而剧情完全不变"),
+            "plan": ("隔着窄窗递长剑或大托盘", "收拢捆好的黑伞", "持握部位 + 开合状态 + 物理落点"),
+            "external": ("全部接受", "部分驳回", "全部驳回", "逐条驳回"),
+            "dialogue": ("通道 | 写法 | 受声道配额限制 | 用法", "11 字", "31 字", "不计次数也不计字数"),
+            "review": ("HG-SCRIPT-2026-07-23", "真实反馈，不捧杀", "panel_disagreements", "hard_gate_results"),
+            "publish": ("严禁改剧名", "严禁改主角姓名", "严禁推翻原世界观外壳"),
+        }.items():
+            with self.subTest(task=task):
+                data = self.call("assemble", task=task, idea="核对可用材料")
+                for detail in details:
+                    self.assertIn(detail, data["methods"][task])
+
+    def test_planning_and_writing_references_resolve_before_review(self):
+        self.install()
+        plan = self.call("assemble", task="plan", idea="逐集回收")["methods"]["plan"]
+        card = plan.split("### 6.4 逐集卡", 1)[1].split("### 6.5", 1)[0]
+        for contract in ("COMPREHENSION_CONTRACT", "RETENTION_CONTRACT"):
+            self.assertIn(f"`{contract}`（字段见第 6.4 节逐集卡）", plan)
+            self.assertIn(contract + ":", card)
+        loaded = self.call("assemble", task="write", episode="standalone", idea="核对前后集动作")
+        self.assertNotIn("review", loaded["methods"])
+        method = loaded["methods"]["write"]
+        self.assertNotRegex(method, r"roundtable\.md.{0,20}第 6\.[567] 节")
+        for number, evidence in (("2.5", "BATCH_CONTEXT_GAP"), ("2.8", "EPISODE_TRANSITION_CONTRACT"),
+                                 ("2.11", "cross_batch_continuity"), ("3.5", "opening_contract:")):
+            self.assertIn(f"第 {number} 节", method)
+            section = method.split(f"### {number} ", 1)[1].split("\n### ", 1)[0]
+            self.assertIn(evidence, section)
+
+    def test_actual_page_template_across_three_tools(self):
+        writing = (PACKAGE / "references/script-writing.md").read_text(encoding="utf-8")
+        page = writing.split("```markdown\n# 第0001集", 1)[1].split("\n```", 1)[0]
+        page = "# 第0001集" + page
+        scripts = PACKAGE / "scripts"
+        api = runpy.run_path(str(scripts / "validate_episode.py"))
+        rolling = runpy.run_path(str(scripts / "rolling_checkpoint.py"))
+        self.assertEqual(api["scene_count"](page), 2)
+        self.assertIn("旧车票", api["page_ending"](page))
+        self.assertFalse(any(x.startswith("E6 ") for x in api["validate"](page)[0]))
+        self.assertEqual(api["net_chars"]("出场：林遥、周叔"), 0)
+        self.assertEqual(api["_vo_line"]("林遥（O.S.·内心）：会是谁？"), ("os", "会是谁？"))
+        self.assertEqual(api["_vo_line"]("林遥（VO）：那年秋天。"), ("vo", "那年秋天。"))
+        summary = rolling["extract_ep_summary"](1, page)
+        self.assertEqual(summary["scenes"], ["内·旧仓库·夜", "外·旧仓库后巷·连续"])
+        self.assertEqual(summary["chars"], ["林遥", "周叔", "阿青"])
+        self.assertIn("旧车票", summary["hook"])
+        self.assertEqual(summary["tail_actions"], page.splitlines()[-2:])
+        for key, body in [(A, page), ("SEQ0001", page.replace("第0001集", "SEQ0001").replace(A, "SEQ0001"))]:
+            draft = dict(self.put(f"草稿/分集/{key}/正文/v001/剧本.md", body), version="v001")
+            req = dict(task="review", round="B0001/R001", select=[key], items={key: draft})
+            self.call("freeze", **req)
+            for wrong in [body.replace(key+"-SC01", B+"-SC01"), body.replace(key, "SEQ0001" if key == A else A)]:
+                self.put(draft["file"], wrong)
+                draft["sha256"] = digest(wrong)
+                self.call("freeze", 2, **req)
+
+    def test_source_aliases_keep_sequences_separate(self):
+        body = "第【1】集\n## EP0001-SC01｜夜\n甲。\n# SEQ0001\n## SEQ0001-SC01｜日\n乙。"
+        for key, expected in [(A, "甲。"), ("EP01", "甲。"), ("SEQ0001", "乙。")]:
+            unit, = self.call("resolve", task="source", sources=[dict(text=body)], select=[key])["units"]
+            self.assertTrue(unit["text"].endswith(expected))
+            self.assertEqual(len(unit["text"].splitlines()), 3)
+        source = self.call("resolve", task="source", sources=[dict(text="第一集\n甲。", unit=A)], select=["1"])
+        self.assertEqual(source["units"][0]["text"], "第一集\n甲。")
+
+    def test_serials_are_positive_and_versions_sort_numerically(self):
+        api = runpy.run_path(str(PACKAGE / "scripts/screenplay.py"))
+        self.assertGreater(api["version_number"]("v1000"), api["version_number"]("v999"))
+        for key, version in [("EP0000","v001"), ("SEQ0000","v001"), (A,"v000"), (A,"v0001")]:
+            with self.assertRaises(ValueError):
+                api["location"](key, version)
+        for name in ("B0000/R001", "B0001/R000", "B001/R1"):
+            with self.assertRaises(ValueError):
+                api["round_path"](self.project, name)
+
+    def test_dialogue_hints_reference_original_lines_only(self):
+        words = "是否有人见到昨天在渡口等船的那两个年轻人"
+        page = f"▲ 因此门响。\n林遥：{words}。\n周叔：{words}！\n▲ 他关门。"
+        result = self.call("check", task="dialogue", candidate={"text":page})
+        self.assertEqual(result["candidate"], page)
+        hints = [(h["code"], h["lines"]) for h in result["dialogue_hints"]]
+        self.assertEqual(hints, [("C28a",[2]), ("C28c",[2]), ("C28a",[3]), ("C28c",[3]), ("C28b",[2,3])])
+
+    def test_authoring_references_and_review_examples(self):
+        docs = [PACKAGE / "SKILL.md", *(PACKAGE / "references").glob("*.md")]
+        for path in docs:
+            text = path.read_text(encoding="utf-8")
+            self.assertNotRegex(text, r"(?<![A-Z])P[0-9]+|04[RF]|EP[0-9]{1,3}(?![0-9])|BATCH-00|SNAPSHOT-B")
+            for target in re.findall(r"\]\(([^()]+)\)", text):
+                file, _, anchor = target.partition("#")
+                linked = (path.parent / file).read_text(encoding="utf-8")
+                if anchor:
+                    self.assertIn(anchor, re.findall(r"^#+ (.+)$", linked, re.M))
+        table = (PACKAGE / "references/roundtable.md").read_text(encoding="utf-8")
+        scores, form = [json.loads(s) for s in re.findall(r"```json\n(.*?)\n```", table, re.S)]
+        api = runpy.run_path(str(PACKAGE / "scripts/screenplay.py"))
+        self.assertEqual(tuple(scores["gates"]), api["GATES"])
+        self.assertEqual(tuple(form["dimension_weights"].values()), api["CAPS"])
+        self.assertEqual(form["version"], form["batch_id"] + "/" + form["review_round"])

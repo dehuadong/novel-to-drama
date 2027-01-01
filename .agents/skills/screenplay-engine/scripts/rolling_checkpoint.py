@@ -11,7 +11,10 @@ import os
 import re
 import sys
 
-EP_NAME_RE = re.compile(r"^(?:EP|ep|第)?0*(\d+)(?:集)?\.md$")
+EP_NAME_RE = re.compile(r"^(?:EP|ep|第)?0*(\d+)(?:集|_SCRIPT)?\.md$")
+
+
+SCENE_HEADER = re.compile(r'^(?:\[场景\]|【场景】|#{1,6}\s*场景|(?:#{1,6}\s*)?(?:(?:EP|SEQ)[0-9]+[-_])?SC[0-9]+)\s*[｜|:：]?\s*', re.I)
 
 
 def find_episodes(script_dir):
@@ -23,20 +26,16 @@ def find_episodes(script_dir):
         if m:
             eps.append((int(m.group(1)), os.path.join(script_dir, fn)))
     eps.sort(key=lambda x: x[0])
-    numbers = [n for n, _ in eps]
-    if numbers and (numbers[0] < 1 or any(b != a + 1 for a, b in zip(numbers, numbers[1:]))):
-        raise ValueError("请指定同版连续范围，排除重集或缺集")
     return eps
 
 
 def extract_ep_summary(ep_num, text):
     lines = [l.strip() for l in text.splitlines() if l.strip()]
-    scenes = [re.sub(r"^(?:\[场景\]|【场景】|##?\s*场景)\s*[:：]?\s*", "", l)
-              for l in lines if l.startswith(("[场景]", "【场景】"))]
+    scenes = [SCENE_HEADER.sub("",l) for l in lines if SCENE_HEADER.match(l)]
     chars = []
     for l in lines:
-        if l.startswith(("[人物]", "【人物】")):
-            raw = re.sub(r"^(?:\[人物\]|【人物】)\s*[:：]?\s*", "", l)
+        if l.startswith(("[人物]", "【人物】", "出场：", "出场:")):
+            raw = re.sub(r"^(?:\[人物\]|【人物】|出场)\s*[:：]?\s*", "", l)
             for c in re.split(r"[、,，/]", raw):
                 c = re.sub(r"（[^）]*）|\([^)]*\)", "", c).strip()
                 if c and c not in chars:
@@ -45,8 +44,10 @@ def extract_ep_summary(ep_num, text):
     m = re.search(r"【本集断章卡点】\s*[:：]?\s*(.+)", text)
     if m:
         hook = m.group(1).strip()
+    elif ending:=re.search(r"^##\s*本[集段]结束[ \t]*\n([\s\S]+)",text,re.M):
+        hook = ending[1].strip()
     money = re.findall(r"\d+(?:\.\d+)?\s*(?:万|亿|千|百)?(?:元|两|块)", text)
-    tail_actions = [l for l in lines if l.startswith("△")][-2:]
+    tail_actions = [l for l in lines if l.startswith(("△","▲"))][-2:]
     return {
         "ep": ep_num,
         "scenes": scenes,
@@ -60,13 +61,19 @@ def extract_ep_summary(ep_num, text):
 def build_checkpoint(script_dir, ledger_path=None):
     eps = find_episodes(script_dir)
     if not eps:
-        return "# 滚动递进状态包\n\n> 未在目录中发现已写单集剧本（支持 `EP01.md` / `1.md` / `第1集.md`）。\n"
+        return "# 滚动递进状态包\n\n> 未在目录中发现已写单集剧本（支持 `EP0001.md` / `1.md` / `第1集.md`）。\n"
 
     summaries = []
     all_chars = []
     all_money = []
     for num, path in eps:
-        txt = open(path, encoding="utf-8-sig").read()
+        with open(path, encoding="utf-8-sig") as source:
+            txt = source.read()
+        for title in re.finditer(r'^(?:#+\s*)?(?:第【?([0-9]+)】?集|EP([0-9]+)|SEQ([0-9]+))', txt, re.M|re.I):
+            if title[3] or int(title[1] or title[2])!=num:
+                raise ValueError(f"{path} 与正文编号不符")
+        if num<1 or not txt.strip() or summaries and num != summaries[-1]["ep"] + 1:
+            raise ValueError("缺集、重复或空稿，请按当前选版重新解析 " + path)
         s = extract_ep_summary(num, txt)
         summaries.append(s)
         for c in s["chars"]:
@@ -82,15 +89,15 @@ def build_checkpoint(script_dir, ledger_path=None):
     out = [
         f"# 抗上下文压缩滚动递进状态包（{ep_range}）",
         "",
-        "> 批量连写时，先核对同版交接与未偿承诺，读最近 1~2 集尾态，必须打开前集有效全文。摘录不代替正文。",
+        "> 批量连写时，摘要仅供定位。续写先回读同版末集全文、未兑现义务和下一集详卡。",
         "",
         "## 一、全局硬事实锚定",
         f"- **已写集数**：{ep_range}",
-        f"- **已出场具名角色**：{'、'.join(all_chars) if all_chars else '（未标注 [人物] 行）'}",
+        f"- **已出场具名角色**：{'、'.join(all_chars) if all_chars else '（未标注出场或 [人物] 行）'}",
         f"- **出现过的关键金额/数值**：{'、'.join(all_money) if all_money else '（暂无）'}",
     ]
     if ledger_path and os.path.isfile(ledger_path):
-        out.append(f"- **关联台账**：`{os.path.basename(ledger_path)}`（仅定位，须另读）")
+        out.append(f"- **关联台账**：`{os.path.basename(ledger_path)}`（仅显示文件名）")
 
     out += ["", "## 二、最近两集尾态与接续接口（下一集开头必接）"]
     for s in recent:
