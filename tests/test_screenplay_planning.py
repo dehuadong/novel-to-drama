@@ -127,3 +127,126 @@ class Planning(Installed):
         self.assertEqual(bad["diagnostics"][0]["field"], "疑.payoff")
         facts["疑"] = bible()["疑"]
         self.call("plan", facts=facts)
+
+
+def numbered():
+    rows = dict(plan(), **bible())
+    rows["约"] = fact("contract", "总表", "两集，先拒签再补交账。", "量", capacity_id="量",
+                     episode_count_mode="USER_DEFINED", user_requested_episode_count=2, exact_episode_count=2)
+    for i, key in enumerate(("首集", "后集"), 1):
+        rows[key]["episode"] = i
+        rows[key]["uses"]["约"] = "1"
+    rows["后集"]["first_action"] = "交本"
+    rows["谜"].update(hook_type="EVIDENCE", next_action="交本", next_scene="后集", payoff_episode=2)
+    return rows
+
+
+class EpisodeGate(Installed):
+    def choose(self, text, **kw):
+        return self.call("plan", command="assemble", facts=kw.pop("facts", bible()),
+                         reply=text, **kw)["planning"]
+
+    def test_menu_and_existing_choices(self):
+        menu = self.choose("开始")
+        self.assertIn("1. 智能推荐集数（推荐）\n2. 用户自定义集数", menu["question"])
+        for text in ("60秒", "第60集", "先写三集", "每批3集"):
+            self.assertEqual(self.choose(text), menu)
+        for text in ("自定义", "2", "2，", "0", "-1", "50至60集", "50集或60集"):
+            for mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"):
+                answer = self.choose(text, mode=mode)
+                self.assertEqual(answer["question"], "请告诉我想制作的总集数，例如：60集")
+                self.assertNotIn("exact_episode_count", answer)
+        for text in ("电影", "单篇"):
+            self.assertEqual(self.choose("", format=text), dict(status="SEQUENCE"))
+        for text in ("2，60集", "2,60集", "自定义六十集", "一步步来，60集", "60集"):
+            self.assertEqual(self.choose(text)["user_requested_episode_count"], 60)
+        for mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"):
+            self.assertEqual(self.choose("继续", mode=mode, user_requested_episode_count=2),
+                             self.choose("2集"))
+
+    def test_smart_default_and_boundary(self):
+        auto = self.choose("", mode="FULL_SCRIPT_PIPELINE")
+        self.assertEqual(auto, self.choose("1"))
+        self.assertIsNone(auto["user_requested_episode_count"])
+        self.assertEqual(auto["exact_episode_count"], 2)
+        self.assertEqual(self.choose("智能推荐", exact_episode_count=1)["exact_episode_count"], 1)
+        self.call("plan", 2, "assemble", facts=bible(), reply="1", exact_episode_count=3)
+        self.assertEqual(self.choose("1", facts=story())["status"], "NEED_CAPACITY")
+
+    def test_only_informed_override_for_current_loss(self):
+        rows = bible()
+        rows["量"].update(episode_range_min=40, episode_range_max=50, recommended_episode_count=45)
+        request = dict(facts=rows, source_scope="渡口全剧v1", user_requested_episode_count=60)
+        self.assertEqual(self.choose("继续", **request)["status"], "CAPACITY_CONFLICT_AUDIT")
+        audit = dict(compression_or_expansion_cost="另展十集会推迟验记", must_keep_protection="仍保留验记",
+                     decision="推荐45集，或展开已有证人反制", feasible=True)
+        request["capacity_conflict_audit"] = audit
+        pending = self.choose("继续", **request)
+        self.assertNotIn("exact_episode_count", pending)
+        request["confirmation"] = dict(source="user", scope="渡口全剧v1", key="CONFIRMED_OVERRIDE",
+                                       evidence="合成消息3接受已知代价", value=pending["proposal"])
+        self.assertEqual(self.choose("", **request)["status"], "CONFIRMED_OVERRIDE")
+        for obj, key, new in [(audit, "compression_or_expansion_cost", "推迟交账"),
+                              (request, "user_requested_episode_count", 61), (rows["量"], "revision", "2"),
+                              (request, "source_scope", "别剧"), (request["confirmation"], "source", "rule")]:
+            old, obj[key] = obj[key], new
+            self.assertEqual(self.choose("继续", **request)["status"], "AWAITING_CONFIRMATION")
+            obj[key] = old
+            self.assertEqual(self.choose("", **request)["exact_episode_count"], 60)
+        audit["feasible"] = False
+        request["user_requested_episode_count"] = 4
+        blocked = self.choose("坚持四集，不删证词", **request)
+        self.assertEqual((blocked["status"], blocked["nearest"]), ("BLOCKED_REPORT", 40))
+
+    def test_primary_payment_and_next_opening(self):
+        for key, field, value in [("谜", "payoff_episode", 1), ("谜", "next_scene", "首集"),
+                                  ("谜", "status", "BROKEN"), ("后集", "first_action", "闲聊"),
+                                  ("后集", "episode", 1), ("首集", "primary", [])]:
+            with self.subTest(field=field):
+                rows = numbered()
+                rows[key][field] = value
+                self.call("plan", 1, facts=rows)
+                rows[key] = numbered()[key]
+                self.call("plan", facts=rows)
+        rows["收"] = fact("promise", "终场", "交账已明", "后集", seed="后集", payoff="后集",
+                         hook_type="CLOSURE", payoff_episode="SELF")
+        self.call("plan", facts=rows)
+        rows["收"]["payoff_episode"] = 3
+        self.call("plan", 1, facts=rows)
+
+    def test_changed_count_reaches_writer_without_replacing_sources(self):
+        rows = numbered()
+        out = self.call("write", command="assemble", idea="试写", episode=1, facts=rows)
+        self.assertEqual(out["context"]["首集"]["text"], rows["首集"]["text"])
+        rows["约"].update(exact_episode_count=3, user_requested_episode_count=3)
+        bad = self.call("plan", 1, "impact", before=numbered(), facts=rows)
+        self.assertCountEqual(bad["affected"], ["首集", "后集", "谜"])
+        self.assertIn("卷", bad["outside"])
+        self.assertIn("约.capacity", [d["field"] for d in bad["diagnostics"]])
+        self.call("write", 1, "assemble", idea="试写", episode=1, facts=rows)
+        rows["约"] = numbered()["约"]
+        self.assertEqual(self.call("write", command="assemble", idea="试写", episode=1, facts=rows), out)
+
+    def test_mandatory_event_cannot_be_demoted_to_echo(self):
+        rows = numbered()
+        rows["认"].update(selected=False, must_keep=True)
+        rows["首集"].update(primary=[], echo=["认"])
+        bad = self.call("plan", 1, facts=rows)
+        self.assertIn("认.primary", [d["field"] for d in bad["diagnostics"]])
+        rows["首集"] = numbered()["首集"]
+        self.call("plan", facts=rows)
+        del rows["约"]
+        self.call("plan", 2, facts=rows)
+
+    def test_existing_contract_rechecked_after_reopening(self):
+        rows = numbered()
+        contract = rows["约"]
+        contract.update(capacity_conflict_audit=dict(conflict_status="ABOVE_RANGE"))
+        bad = self.call("plan", 1, facts=rows)
+        self.assertEqual(bad["diagnostics"][0]["field"], "约.conflict_status")
+        contract["capacity_conflict_audit"]["conflict_status"] = "WITHIN_RANGE"
+        self.call("plan", facts=rows)
+        contract["exact_episode_count"] = 1
+        self.call("plan", 2, facts=rows)
+        contract["exact_episode_count"] = 2
+        self.call("plan", facts=rows)

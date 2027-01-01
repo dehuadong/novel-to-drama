@@ -114,3 +114,27 @@ class Independent(Project):
         self.assertNotIn("previous", self.call("assemble", 2, **req))
         prior["sources"][0]["text"] = text
         self.assertEqual(self.call("assemble", **req), clean)
+
+    def test_menu_then_custom_count_from_verified_question(self):
+        refs = self.install()
+        name = "草稿/全剧/分集规划/v1/分集总表.md"
+        menu = self.call("assemble", task="plan", idea="逐步规划")["planning"]["question"]
+
+        def resume(question, reply):
+            ref = self.put(name, question)
+            ref.update(file="剧本创作/" + name, unit="全剧", revision="v1")
+            return self.call("assemble", task="plan", reply=reply, resume=ref)["planning"]
+
+        ask = resume(menu, "2")
+        self.assertEqual(ask["question"], "请告诉我想制作的总集数，例如：60集")
+        for reply in ("60", "2", "1"):
+            answer = resume(ask["question"], reply)
+            self.assertEqual(answer["user_requested_episode_count"], int(reply))
+            self.assertEqual(answer["status"], "NEED_CAPACITY")
+        self.assertEqual(list(self.root.rglob("*.md")), [self.root / name])
+        path = refs / "episode-planning.md"
+        original = path.read_text(encoding="utf-8")
+        path.unlink()
+        self.call("assemble", 2, task="plan", idea="逐步规划")
+        path.write_text(original, encoding="utf-8")
+        self.assertEqual(resume(menu, "2"), ask)
