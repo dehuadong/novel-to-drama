@@ -222,6 +222,76 @@ def pipeline_text(task, full, creative):
     return text if full else "".join(selected.values())
 
 
+def count_choice(req, question, method):
+    """Interpret a count answer only in the planning conversation."""
+    mode = req.get("mode", "STEPWISE")
+    require(mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"), "核对逐步或完整委托")
+    text = req.get("reply", req.get("idea", "")).strip().rstrip("。！")
+    if req.get("format") in ("电影", "单篇") or text.startswith(("电影", "单篇")):
+        return dict(status="SEQUENCE")
+    text = re.sub(r"^(?:一步步来|逐步|全部自动做)[，, ]+", "", text)
+    choice = req.get("episode_count_mode")
+    require(choice in (None, "SMART_RECOMMENDED", "USER_DEFINED"), "集数方式未识别")
+    total = req.get("user_requested_episode_count")
+    custom = choice == "USER_DEFINED" or ("总集数" in question and "分集方式" not in question) or "自定义" in text
+    ask = "请告诉我想制作的总集数，例如：60集"
+    if total is None and choice != "SMART_RECOMMENDED":
+        if text in ("1", "智能推荐", "智能推荐集数") and not custom:
+            choice = "SMART_RECOMMENDED"
+        elif text in ("2", "自定义", "用户自定义集数") and not (custom and text == "2"):
+            custom = True
+        else:
+            answer = re.sub(r"^(?:2[,，]|自定义|共|总计|全剧|总集数[为：:]?|制作)\s*", "", text)
+            match = re.fullmatch(r"([0-9]+|[零〇一二两三四五六七八九十百千]+)集?", answer)
+            if match:
+                total = int(number(match[1]))
+            elif custom or (re.search(r"^[-+0-9]|[0-9一二两三四五六七八九十百千]+集", text)
+                            and not re.fullmatch(r"(?:第|先写|每批)?[0-9一二两三四五六七八九十百千]+(?:秒|分钟)|"
+                                                 r"(?:第|先写|每批)[0-9一二两三四五六七八九十百千]+集", text)):
+                return dict(status="AWAITING_CONFIRMATION", question=ask)
+    if total is not None:
+        if type(total) is not int or total < 1 or choice == "SMART_RECOMMENDED":
+            return dict(status="AWAITING_CONFIRMATION", question=ask)
+        choice = "USER_DEFINED"
+    elif custom:
+        return dict(status="AWAITING_CONFIRMATION", episode_count_mode="USER_DEFINED", question=ask)
+    elif not choice and mode == "STEPWISE":
+        menu = method.split("```text\n", 1)[1].split("\n```", 1)[0]
+        return dict(status="AWAITING_CONFIRMATION", question=menu)
+    return dict(episode_count_mode=choice or "SMART_RECOMMENDED", user_requested_episode_count=total)
+
+
+def count_gate(choice, capacity):
+    """Compare the selected target with the actual story, never infer consent."""
+    mode = choice["episode_count_mode"]
+    target = choice.get("user_requested_episode_count")
+    smart = mode == "SMART_RECOMMENDED"
+    require((smart and target is None) or (mode == "USER_DEFINED" and type(target) is int and target > 0),
+            "核对集数方式与用户目标")
+    low, mid, high = (capacity[k] for k in ("episode_range_min", "recommended_episode_count", "episode_range_max"))
+    exact = choice.get("exact_episode_count", mid if smart else target)
+    require(type(exact) is int and (low <= exact <= high if smart else exact == target), "精确集数与选择不符")
+    result = dict(episode_count_mode=mode, user_requested_episode_count=target)
+    if low <= exact <= high:
+        return dict(result, status="WITHIN_RANGE", exact_episode_count=exact)
+    audit = choice.get("capacity_conflict_audit", {})
+    status = "BELOW_RANGE" if exact < low else "ABOVE_RANGE"
+    result.update(conflict_status=status, nearest=min(high, max(low, exact)))
+    if audit.get("feasible") is False:
+        return dict(result, status="BLOCKED_REPORT")
+    fields = ("compression_or_expansion_cost", "must_keep_protection", "decision")
+    if not present(choice.get("source_scope")) or audit.get("feasible") is not True or not all(present(audit.get(k)) for k in fields):
+        return dict(result, status="CAPACITY_CONFLICT_AUDIT")
+    proposal = dict(target=target, capacity=[low, mid, high, capacity["revision"], capacity["excerpt"]],
+                    uses=capacity["uses"], scope=choice.get("source_scope"), **{k: audit[k] for k in fields})
+    decision = choice.get("confirmation", {})
+    if (decision.get("source") == "user" and decision.get("key") == "CONFIRMED_OVERRIDE"
+            and present(proposal["scope"]) and present(decision.get("evidence"))
+            and decision.get("scope") == proposal["scope"] and identity(decision.get("value")) == identity(proposal)):
+        return dict(result, status="CONFIRMED_OVERRIDE", exact_episode_count=exact)
+    return dict(result, status="AWAITING_CONFIRMATION", proposal=proposal)
+
+
 def assemble(req, root):
     task = req["task"]
     require(task in METHODS, "未知任务，请核对入口")
@@ -243,7 +313,7 @@ def assemble(req, root):
     if task == "review" and "round" in req:
         project = (root / req["project"]).resolve(strict=True)
         data = review_request(req, inside(project, "剧本创作"), "assemble")
-    elif ((resume or (task in ("character", "story", "plan") and "facts" in req))
+    elif ((resume or (task == "plan" and "reply" in req) or (task in ("character", "story", "plan") and "facts" in req))
           and not {"idea", "sources", "expected", "select"}.intersection(req)):
         data = dict(diagnostics=[], units=[])
     else:
@@ -296,6 +366,23 @@ def assemble(req, root):
         except (OSError, ValueError) as exc:
             data["diagnostics"].append(issue("UNKNOWN", "pipeline", str(exc), task,
                                              "补齐当前交接段后再推进，已定位原件仍可核对", "PIPELINE"))
+    if task == "plan" and not data["diagnostics"]:
+        facts = data.get("context", {})
+        contracts = [v for v in facts.values() if v["kind"] == "contract"]
+        if contracts and not any(v["kind"] == "scene" for v in facts.values()):
+            contract, = contracts
+            key = contract["capacity_id"]
+            require(key in contract["uses"] and facts[key]["kind"] == "capacity", "规划约定未绑定容量")
+            data["planning"] = count_gate(contract, facts[key])
+        elif not contracts:
+            choice = count_choice(req, question if resume else "", methods["plan"])
+            if "status" not in choice:
+                capacities = [v for v in facts.values() if v["kind"] == "capacity"]
+                if len(capacities) == 1:
+                    choice = count_gate({**req, **choice}, capacities[0])
+                else:
+                    choice["status"] = "NEED_CAPACITY"
+            data["planning"] = choice
     data["methods"] = methods
     require(all(x.strip() for x in data["methods"].values()), "专业方法为空")
     data["idea"] = None if "bodies" in data else req.get("idea")
@@ -473,7 +560,7 @@ def records(items, root, *, include_text=False):
     result = {}
     for key, row in items.items():
         require(present(key) and isinstance(row, dict), "请核对事实标识和内容")
-        require(row.get("kind") in ("source", "character", "rule", "event", "scene", "promise", "capacity")
+        require(row.get("kind") in ("source", "character", "rule", "event", "scene", "promise", "capacity", "contract")
                 and present(row.get("loc")) and present(row.get("revision")), key + " 缺类型、位置或版本")
         try:
             lines, origin, _ = read(row, root)
@@ -577,6 +664,7 @@ def audit(req, facts):
                 identities.setdefault(person, {})[key] = dict(
                     alias=alias, quote=quote, loc=row["loc"], revision=row["revision"])
         if kind == "event":
+            require(type(row.get("must_keep", False)) is bool, key + " must_keep 须为布尔值")
             require(type(row.get("selected", True)) is bool, key + " selected 须为布尔值")
             for rule in labels(row, "rules"):
                 ref(key, rule, "rule", "rules")
@@ -646,10 +734,71 @@ def audit(req, facts):
         if row["kind"] != "event":
             continue
         places = landing.get(key, [])
-        wanted = int(row.get("selected", True))
+        wanted = int(row.get("selected", True) or row.get("must_keep", False))
         if len(places) > wanted or (task == "plan" and len(places) < wanted):
             report(key + ".primary", places, wanted, "核总表与各场的主事件",
                    "UNKNOWN" if partial and not places else "FAIL")
+    contracts = [k for k, v in facts.items() if v["kind"] == "contract"]
+    if task == "plan" and not contracts and any(
+            v["kind"] == "scene" and "episode" in v for v in facts.values()):
+        report("contract", None, "规划约定", "已编号，缺精确数及同版容量", "UNKNOWN")
+    if task == "plan" and contracts:
+        require(len(contracts) == 1, "只采用同一版规划约定")
+        name, = contracts
+        contract = facts[name]
+        capacity = ref(name, contract.get("capacity_id"), "capacity", "capacity_id")
+        exact = contract.get("exact_episode_count")
+        require(type(exact) is int and exact > 0, name + " 缺正整数总集数")
+        if capacity and not any(d["field"].startswith(contract["capacity_id"] + ".") for d in problems):
+            gate = count_gate(contract, capacity)
+            conflict = contract.get("capacity_conflict_audit", {})
+            expected = gate.get("conflict_status", gate["status"])
+            if conflict.get("conflict_status", expected) != expected:
+                report(name + ".conflict_status", conflict["conflict_status"], expected, "回查容量区间")
+            if "exact_episode_count" not in gate:
+                report(name + ".capacity", gate, "同版二次决定及可行解", "回容量损益审计")
+        first, covered, order_by_show = {}, set(), []
+        for key, row in facts.items():
+            if row["kind"] != "scene":
+                continue
+            if name not in row["uses"]:
+                report(key + ".uses", name, "规划约定版本", "场次未绑定采用的总数", "UNKNOWN")
+            ep = row.get("episode")
+            require(type(ep) is int and 1 <= ep <= exact and type(row.get("show")) is int,
+                    key + " 核集号与呈现次序")
+            order_by_show.append((row["show"], ep))
+            if row.get("primary"):
+                covered.add(ep)
+            if ep not in first or row["show"] < facts[first[ep]]["show"]:
+                first[ep] = key
+        if not partial:
+            ordered = sorted(order_by_show)
+            if any(x >= y or a > b for (x, a), (y, b) in zip(ordered, ordered[1:])):
+                report(name + ".show", ordered, "按集推进", "核逐集首场与呈现次序")
+        if len(covered) != exact:
+            report(name + ".episodes", sorted(covered), exact, "逐集核主事件和总数",
+                   "UNKNOWN" if partial else "FAIL")
+        for key, row in facts.items():
+            if row["kind"] != "promise":
+                continue
+            seed, pay = (facts.get(row.get(k), {}) for k in ("seed", "payoff"))
+            if seed.get("kind") != "scene" or pay.get("kind") != "scene":
+                continue  # Story-level candidate or missing reference, checked above.
+            ep = seed["episode"]
+            if row.get("status") == "BROKEN":
+                report(key + ".status", "BROKEN", "可兑现", "退回分集重排")
+            if row.get("hook_type") == "CLOSURE":
+                if ep != exact or pay["episode"] != ep or row.get("payoff_episode") != "SELF":
+                    report(key + ".payoff_episode", ep, exact, "终局须在末集闭合")
+            elif "hook_type" in row or pay["episode"] != ep:
+                if (type(row.get("payoff_episode")) is not int or row["payoff_episode"] != pay["episode"]
+                        or pay["episode"] <= ep):
+                    report(key + ".payoff_episode", row.get("payoff_episode"), pay["episode"], "兑现集与实际场次冲突")
+                opening = first.get(ep + 1)
+                if not opening or row.get("next_scene") != opening or opening not in row["uses"]:
+                    report(key + ".next_scene", row.get("next_scene"), opening, "核次集首场承接")
+                elif not present(row.get("next_action")) or row["next_action"] != facts[opening].get("first_action"):
+                    report(key + ".next_action", row.get("next_action"), opening, "承诺未落到次集首动")
     return dict(diagnostics=problems, primary=landing, identities=identities, professional="NOT_EVALUATED",
                 evidence={k: [v["loc"], v["revision"], v["excerpt"]] for k, v in facts.items()})
 
@@ -667,10 +816,12 @@ def impact(req, root):
     def signature(row):
         if row:
             return {k: row[k] for k in ("kind", "revision", "loc", "excerpt", "uses", "actors",
-                    "after", "informs", "knows", "selected", "time", "show", "primary", "echo",
+                    "after", "informs", "knows", "selected", "must_keep", "time", "show", "primary", "echo",
                     "carry", "incoming", "outgoing", "seed", "payoff", "rules",
                     "episode_range_min", "recommended_episode_count", "episode_range_max",
-                    "exact_count_locked",
+                    "exact_count_locked", "capacity_id", "episode_count_mode", "user_requested_episode_count",
+                    "exact_episode_count", "capacity_conflict_audit", "confirmation", "episode", "first_action",
+                    "next_action", "next_scene", "payoff_episode", "hook_type", "status", "source_scope",
                     "character_id", "alias", "quote") if k in row}
 
     changed = {k for k in before.keys() | now.keys()
@@ -685,7 +836,7 @@ def impact(req, root):
         result["diagnostics"].append(issue("WARN", "unlinked", sorted(changed - consumers.keys()),
                                            "查使用范围", "无已知使用方，不能推断全局无影响", req["task"].upper()))
     removed_events = [k for k in changed if k not in now and before[k]["kind"] == "event"
-                      and before[k].get("selected", True)]
+                      and (before[k].get("selected", True) or before[k].get("must_keep"))]
     if removed_events:
         result["diagnostics"].append(issue("UNKNOWN", "before", sorted(removed_events),
                                            "核删减依据及替代位置", "原选定事件被删除，需核后文损失", req["task"].upper()))

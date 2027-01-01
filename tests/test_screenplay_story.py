@@ -344,3 +344,15 @@ class StoryHandoff(Installed):
         self.assertIn("押", data["context"]["量"]["uses"])
         self.assertEqual(data["context"]["量"]["recommended_episode_count"], 3)
         self.assertFalse(data["context"]["量"]["exact_count_locked"])
+
+    def test_plan_keeps_story_order_and_capacity_evidence(self):
+        rows = bible()
+        rows["认"]["text"] += "用户只批准先见拒签。"
+        result = self.call("plan", command="assemble", facts=rows, reply="智能推荐")
+        self.assertEqual(result["planning"]["exact_episode_count"], rows["量"]["recommended_episode_count"])
+        self.assertEqual(result["context"]["认"]["text"], rows["认"]["text"])
+        self.assertEqual((result["context"]["认"]["time"], result["context"]["认"]["show"]), (2, 1))
+        rows["认"]["time"] = 0
+        self.assertNotIn("planning", self.call("plan", 1, "assemble", facts=rows, reply="智能推荐"))
+        rows["认"]["time"] = 2
+        self.assertEqual(self.call("plan", command="assemble", facts=rows, reply="智能推荐"), result)
