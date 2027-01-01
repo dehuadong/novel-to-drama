@@ -1158,8 +1158,11 @@ def asset_index(data, root, wl, rows, diagnostics, key=None, at=None):
                 try:
                     state_at_entry = white_state_at(p, dict(shot_ref=point["shot"],
                         phase_refs=shot["phase_ids"], source_interval=dict(start_ms=0)))
-                    require_matching_white(state_at_entry, versioned_layout(by_id[target["id"]]["payload"], state_at_entry, local))
+                    image = versioned_layout(by_id[target["id"]]["payload"], state_at_entry, local)
+                    require_matching_white(state_at_entry, image, shot=point["shot"])
                 except ConfigError as exc:
+                    if exc.diagnostic.get("field") == "geometry_revision":
+                        point["geometry"] = {k:exc.diagnostic[k] for k in ("actual", "limit", "evidence")}
                     issue(target, exc.code, unit=unit, scene=scene, **point)
                 trace(target, dict(pos, relation="direct", ref=ref, **point), [])
         else:

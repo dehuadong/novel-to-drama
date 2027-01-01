@@ -1287,6 +1287,8 @@ def match_entries(rows, boards, plan, unit):
             target = versioned_layout(target, state, local)
             layout = target["scene_layout" if fused else "white_block"]
             if state.get("geometry_revision") != layout.get("geometry_revision"):
+                if point["binding"] == link:
+                    _geometry_error(state, layout, point["shot_ref"], point["start_ms"])
                 continue
             geometry = True
             try:
@@ -1522,12 +1524,26 @@ def versioned_layout(target, state, rows):
     fail("WHITE_BLOCK_GEOMETRY_MISMATCH", link)
 
 
-def require_matching_white(state, target):
+def _geometry_error(state, layout, shot, at):
+    actual, expected = state.get("geometry_revision"), layout.get("geometry_revision")
+    evidence = dict(shot_ref=shot, at_ms=at, scene_ref=state["scene_ref"])
+    raise Error("WHITE_BLOCK_GEOMETRY_MISMATCH",
+                f"{shot}@{at}ms geometry_revision · 源镜 {actual}，图源 {expected}",
+                diagnostic=dict(gate_id="BOARD-PLAN", field="geometry_revision", evidence=evidence,
+                                actual=actual, limit=expected, reason="空间几何版本不一致",
+                                requirement_source="storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT",
+                                responsible_owner="storyboard-development",
+                                required_method="核对同版母版和源镜换入，按责任源修正后复验原入口与邻镜"))
+
+
+def require_matching_white(state, target, *, shot=None, at=0):
     from production_storyboard import entry_signature
     fused = target["template_id"] == "SCENE-FUSED"
     w = target["scene_layout" if fused else "white_block"]
     if state["scene_ref"] != w["scene_ref"] or state["geometry_anchors"] != w["geometry_anchors"]:
         fail("WHITE_BLOCK_GEOMETRY_MISMATCH",w["state_key"])
+    if state.get("geometry_revision") != w.get("geometry_revision"):
+        _geometry_error(state, w, shot or w["state_key"], at)
     expected_template = "WHITE-BLOCK" if state["occupants"] or state["prop_positions"] else "WHITE-EMPTY"
     if not fused and target["template_id"] != expected_template:
         fail("WHITE_BLOCK_ENTRY_TYPE_MISMATCH",expected_template)
@@ -1805,7 +1821,8 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                         fail("INVALID_WHITE_BLOCK_SOURCE", link)
                     span = next(s for s in spans if s["span_id"] == c["entry_span_id"])
                     state = white_state_at(board,span)
-                    require_matching_white(state, versioned_layout(target["payload"], state, rows))
+                    require_matching_white(state, versioned_layout(target["payload"], state, rows),
+                                           shot=span["shot_ref"], at=span["source_interval"]["start_ms"])
                     if not any(item.get("ref") == link for item in plan["payload"]["reference_plan"]):
                         fail("WHITE_BLOCK_WIRING_MISSING",c)
 

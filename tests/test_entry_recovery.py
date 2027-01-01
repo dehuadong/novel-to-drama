@@ -446,6 +446,12 @@ class EntryRecovery(unittest.TestCase):
             return white_state_at(self.scene, dict(shot_ref=key,source_interval=dict(start_ms=at)))
         self.assertNotIn("occlusion", read(2399)["occupants"][0])
         self.assertEqual(read(2400)["occupants"][0]["occlusion"],"柱后只露右肩")
+        target = deepcopy(self.target)
+        target["white_block"].update(read(2400), geometry_revision="g1")
+        with self.assertRaisesRegex(Error, "geometry_revision") as mismatch:
+            require_matching_white(read(2400), target, shot=key, at=2400)
+        diag = mismatch.exception.diagnostic
+        self.assertEqual((diag["evidence"]["at_ms"], diag["actual"], diag["limit"]), (2400, "g2", "g1"))
         reset["from_shot"] = "future"
         with self.assertRaisesRegex(Error, "from_shot"):
             read(2400)
