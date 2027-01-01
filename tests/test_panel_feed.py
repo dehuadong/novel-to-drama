@@ -151,6 +151,7 @@ class DirectorFeed(unittest.TestCase):
             p = obj['records'][0]['data']
             p['source_intents'] = p.pop('segment_plan')[0]['intents']
             p.pop('model_key')
+            obj["records"][0]["uses"] = [ref("p10-props", "PROP-1-T")]
             p['beats'] = ['问答']
             p['story_deduction'] = dict(trigger='非触发', reason='短问答')
         text = '\n'.join((l for l in t.md_text('p11-board').splitlines() if not l.startswith(('段意图 ', '段落镜 ')))) + '\n'
@@ -208,16 +209,28 @@ class DirectorFeed(unittest.TestCase):
             row['locator']['heading'] = heading
             row['data'].update(v)
         t.rewrite('p12-video', mutate=setvideo, md_text=t.md_text('p12-video').replace(get('p12-video')['locator']['heading'], heading))
+        # This fixture has no approved scene or cast derivatives. Keep their
+        # visible facts in prose and wire only the designated ledger.
+        video = t.md_text("p12-video").replace("参考 @图片1", "保持不变")
+        for n in (2, 3):
+            video = video.replace(f"参考 @图片{n}，不沿用参考图中的姿势", "保持不变")
+        t.rewrite("p12-video", md_text=video)
         drawings = ['侧面中景，林晚在桌西侧抬眼，周砚止步', '中近景，林晚肩在左侧，周砚手悬账簿上方']
         grid, pg, keys = grids.page_pair(SID, 2, instructions='，'.join(CLEAN_GRID_RULES), draw=lambda n, _: drawings[n - 1])
         pg[0]['revision'] = rev
         mapping = []
-        wire = t.md_text('p12-wiring')
+        wire = "".join(line for line in t.md_text("p12-wiring").splitlines(True)
+                       if not line.startswith(("| 图1 ", "| 图2 ", "| 图3 ")))
+        wire = wire.replace("props.md 图4 | 实体形制与材质 | 人物身份、位置动作",
+                            "图4｜油纸账簿｜单幅道具 | 形制、材质 | 人物身份")
+        def select(o):
+            plan = o["records"][0]["data"]
+            plan.update(reference_plan=plan["reference_plan"][3:], plan_revision=rev, panel_map=mapping, pages=pg)
         for i, span in enumerate(v['ordered_spans'], 1):
             cell = dict(panel_id=keys[i - 1], page=1, cell=i, key_ms=1500, shot_ref=span['shot_ref'], phase_refs=span['phase_refs'], panel_ref=ref('grids', ids[i - 1]), projection='桌左，南侧机位', state='账册合拢', duty=DUTIES[i - 1], line_sha256=hashlib.sha256(drawings[i - 1].encode()).hexdigest())
             mapping.append(dict(span_id=span['span_id'], local_shot_number=i, cells=[cell]))
             wire += f'逐格承接｜{SID}｜第01页｜第{i}格｜镜头{i}｜{DUTIES[i - 1]}\n'
-        t.rewrite('p12-wiring', md_text=wire + grid, mutate=lambda o: o['records'][0]['data'].update(plan_revision=rev, panel_map=mapping, pages=pg))
+        t.rewrite('p12-wiring', md_text=wire + grid, mutate=select)
         prev = t.md_text('p12-previs')
         lines = re.findall('(?m)^第[12]格：(.*)$', prev)
         body, pages, ids = grids.page_pair(SID, 2, instructions='真实傍晚摄影，格内不渲染文字、镜号、台词、管理标识或水印。', draw=lambda n, _: lines[n - 1])
@@ -228,12 +241,13 @@ class DirectorFeed(unittest.TestCase):
 
         def stamp(o):
             payload = o['records'][0]['data']
+            payload["feed_sha256"] = hashlib.sha256(block.strip().encode()).hexdigest()
             pages[0]['revision'] = payload['feed_sha256']
             payload.update(plan_revision=rev, pages=pages)
             for i, panel in enumerate(payload['panels']):
                 panel.update(panel_id=ids[i], reading_sha256=reading_digest([timeline[i]['raw']], lines[i]))
         t.rewrite('p12-previs', md_text=prev.split('### ')[0] + body + prev.split('```')[-1], mutate=stamp)
-        job['context'] = dict(video_requirements=dict(prompt_characters=len(t.md_text('p12-video').split('```text')[1].split('```')[0].strip()), reference_counts=dict(image=4, video=0, audio=0), planned_generation_duration_ms=10000))
+        job['context'] = dict(video_requirements=dict(prompt_characters=len(t.md_text('p12-video').split('```text')[1].split('```')[0].strip()), reference_counts=dict(image=1, video=0, audio=0), planned_generation_duration_ms=10000))
         attachment = t.artifact("p12-previs")
         t.state["artifacts"].remove(attachment)
         t.save_state()
@@ -253,6 +267,50 @@ class DirectorFeed(unittest.TestCase):
         def compile_one():
             return compile_registered('video', t.config, WL, 'p12-video', SID)[0]['p12_contract']
         self.assertEqual(len(compile_one()['panel_feed']['trace']), 2)
+        execution = compile_one()["reference_usage"]["execution"]
+        self.assertEqual(execution["pending"], ["图4"])
+        self.assertEqual(execution["occurrences"], mapping)
+        self.assertEqual(execution["parent"], v["director_segment_ref"])
+        for old, new in [("图4｜油纸账簿｜单幅道具", "图4｜另一道具"), ("形制、材质", "人物姿态"),
+                         ("人物身份 | 待制作", "材质 | 待制作")]:
+            self.assertIn(old, wire)
+            t.rewrite("p12-wiring", md_text=wire.replace(old, new) + grid)
+            with self.assertRaises(Error) as rejected:
+                compile_one()
+            self.assertEqual(rejected.exception.code, "P12_REFERENCE_INVALID")
+            t.rewrite("p12-wiring", md_text=wire + grid)
+            self.assertEqual(compile_one()["reference_usage"]["execution"], execution)
+
+        def mount(o):
+            plan = o["records"][0]["data"]
+            delivery.register_image(t.root, plan, 4, "@图片1")
+            media = plan["reference_plan"][0]["media_evidence"]
+            media["segment_ref"] = plan["segment_ref"]
+            media["review"]["sha256"] = media["sha256"]
+            receipt = t.root / "stub-4.json"
+            receipt.write_text(json.dumps(dict(st.read(receipt), segment_ref=plan["segment_ref"])))
+        t.rewrite("p12-wiring", md_text=wire.replace("待制作 | 未挂载", "已挂载 | @图片1") + grid, mutate=mount)
+        usage = compile_one()["reference_usage"]
+        self.assertEqual(usage["execution"]["pending"], [])
+        self.assertEqual(usage["execution"]["references"][0]["alias"], "@图片4")
+        self.assertEqual(list(usage["slots"]), ["@图片1"])
+        receipt = t.root / "stub-4.json"
+        original = st.read(receipt)
+        for change in (dict(sha256="0"*64), dict(segment_ref=ref("p12-video", SID, "old"))):
+            receipt.write_text(json.dumps(dict(original, **change)))
+            with self.assertRaises(Error):
+                compile_one()
+            receipt.write_text(json.dumps(original))
+            self.assertEqual(compile_one()["reference_usage"], usage)
+        def unmount(o):
+            plan = o["records"][0]["data"]
+            plan["reference_bindings"] = []
+            item = plan["reference_plan"][0]
+            item["status"] = "planned"
+            for field in ("media_evidence", "actual_slot", "mount_evidence"):
+                del item[field]
+        t.rewrite("p12-wiring", md_text=wire + grid, mutate=unmount)
+        self.assertEqual(compile_one()["reference_usage"]["execution"], execution)
         video = t.md_text("p12-video")
         new_line = timeline[1]["raw"].replace("右手","左手")
         self.assertNotEqual(new_line,timeline[1]["raw"])

@@ -197,3 +197,99 @@ class ReferencePreparationTests(unittest.TestCase):
             proc = delivery.run_cli("video-check", "--config", t.config, "--workline", delivery.WL,
                                     "--artifact", "p12-video", "--record", "SEG000001")
             self.assertEqual(proc.returncode == 0, not claimed, proc.stdout[:300])
+
+class ExecutionWiringTests(unittest.TestCase):
+    def test_scene_derivative_reused_and_source_only_rejected(self):
+        from production_video import _execution_wiring
+        base = delivery.ref("pictures", "hall")
+        child = delivery.ref("pictures", "east")
+        scope = base["scope"]
+        figures = [dict(figure_number=n, image_target_ref=r, candidates=["U1"], issues=[],
+                        asset_id="hall", sources=[1] if n == 8 else [])
+                   for n, r in [(1, base), (8, child)]]
+        figures[0]["restriction"] = "SOURCE_ONLY"
+        rows = [dict(kind="storyboard", scope=scope, id="B", source_locator=dict(artifact_id="board"),
+                     payload=dict(uses=[base], ordered_shots=[dict(shot_id="S")]))]
+        for r in (base, child):
+            rows.append(dict(kind="image_target", id=r["record_id"], scope=scope, version=dict(revision="r1"),
+                             source_locator=dict(artifact_id="pictures", locator=dict(heading="东侧视角")),
+                             payload=dict(creation_mode="derivative")))
+        item = dict(ref=child, logical_id="VIEW", media_type="image", figure_number=8, representation="东侧视角",
+                    status="planned", roles=[dict(controls=["空间"], excludes=["动作"])], excluded_roles=["动作"])
+        human = {"稳定参考号": "图8", "实际平台绑定": "未挂载", "实际来源/目标标题": "东侧视角", "只控制什么": "空间", "不控制什么": "动作"}
+        for sid in ("SEG000001", "SEG000002"):
+            video = dict(id=sid, scope=scope, payload=dict(director_segment_ref=dict(unit="U1"),
+                         director_interval=[0, 3000], ordered_spans=[dict(shot_ref="S")]))
+            wiring = dict(segment_ref=delivery.ref("video", sid), panel_map=[], reference_plan=[item],
+                          omitted={"图1": "母版仅供东侧视角出图"})
+            def check():
+                return _execution_wiring(video, wiring, [human], rows, figures, "东侧空间参考 @图片8。")
+            self.assertEqual(check()["pending"], ["图8"])
+            for bad in (dict(restriction="SOURCE_ONLY"), dict(asset_id="other"), dict(sources=[])):
+                prior = figures[1]
+                figures[1] = dict(prior, **bad)
+                with self.assertRaises(delivery.ConfigError):
+                    check()
+                figures[1] = prior
+                self.assertEqual(check()["references"][0]["alias"], "@图片8")
+
+    def test_real_duration_and_last_frame_evidence(self):
+        from production_video import _continuity_media, validate_segment
+        import hashlib
+        from copy import deepcopy
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            prior = delivery.ref("video", "SEG000001")
+            (root / "source").write_bytes(b"synthetic previous video")
+            digest = hashlib.sha256((root / "source").read_bytes()).hexdigest()
+            frame = hashlib.sha256(b"synthetic last frame").hexdigest()
+            output = dict(media_id="clip-v2", media_type="video", path="source", duration_ms=2400,
+                          sha256=digest, last_frame_ms=2360, last_frame_sha256=frame)
+            rows = [dict(kind="generation_segment", scope=prior["scope"], id=prior["record_id"],
+                         source_locator=dict(artifact_id="video"), version=dict(revision="r1"),
+                         payload=dict(planned_generation_duration_ms=3000, output_media=output))]
+            for mode, kind, start, end in [("first_frame", "image", 2360, 2360),
+                                           ("reference", "video", 300, 900), ("extension", "video", 0, 2400)]:
+                source = dict(ref=prior, media_id="clip-v2", start_ms=start, end_ms=end, tail_frame=kind == "image")
+                item = dict(source=source, media_type=kind, continuity_mode=mode, status="verified",
+                            media_evidence=dict(source=deepcopy(source), source_sha256=digest,
+                                                sha256=frame if kind == "image" else digest))
+                def check():
+                    _continuity_media(root, "SEG000002", item, rows)
+                check()
+                mutations = [dict(media_id="clip-v1"), dict(end_ms=2401)]
+                if mode == "first_frame":
+                    mutations.extend([dict(start_ms=100, end_ms=100), dict(start_ms=2200)])
+                if mode == "extension":
+                    mutations.append(dict(end_ms=1800))
+                for changes in mutations:
+                    item["source"] = item["media_evidence"]["source"] = dict(source, **changes)
+                    with self.assertRaises(delivery.ConfigError):
+                        check()
+                    item["source"] = item["media_evidence"]["source"] = source
+                    check()
+                (root / "source").write_bytes(b"changed")
+                with self.assertRaises(delivery.ConfigError):
+                    check()
+                (root / "source").write_bytes(b"synthetic previous video")
+                check()
+        data = payload()
+        ref_item = data["segment"]["reference_plan"][0]
+        ref_item.pop("ref")
+        ref_item.pop("figure_number")
+        ref_item.update(source=dict(ref=ref(), start_ms=10, end_ms=10), continuity_mode="first_frame")
+        self.assertEqual(validate_segment(data)["status"], "OK")
+        for field, value, code in (("end_ms", 11, "FIRST_FRAME_RANGE_NOT_POINT"),
+                                   ("figure_number", 1, "SOURCE_REFERENCE_HAS_FIGURE_NUMBER")):
+            ref_item["source"][field] = value
+            self.assertIn(code, [d["code"] for d in validate_segment(data)["diagnostics"]])
+            del ref_item["source"][field]
+            ref_item["source"]["end_ms"] = 10
+            self.assertEqual(validate_segment(data)["status"], "OK")
+
+    def test_execution_keys_are_not_model_prose(self):
+        from production_video import validate_feed_translation
+        for key in ("media_id", "logical_id", "chr/018", "director_segment_ref", "panel_map"):
+            with self.assertRaises(delivery.ConfigError):
+                validate_feed_translation({"场景资产": "门口参考 " + key + "。"})
+            validate_feed_translation({"场景资产": "门口空间参考 @图片18。"})

@@ -53,6 +53,8 @@ _FEED_INTERNAL_TOKEN = re.compile(
     r"(?i)(?<![A-Za-z0-9])(?:N2D[-_][A-Za-z0-9-]+|shot_map|gate_id|requirement_source|"
     r"decision_id|workline|artifact_id|record_id|continuity_mode|reference_plan|"
     r"reference_bindings|source_ref|schema_version|entry_state_ref|exit_state_ref|"
+    r"media_id|media_evidence|logical_id|figure_number|local_token|panel_map|plan_revision|"
+    r"director_segment_ref|director_interval|source_sha256|(?:chr|scn|prp|pos|stb)/[0-9]{3,}|"
     r"sound_refs|professional_refs|voice_refs|white_block_checks|actual_slot|mount_evidence)(?![A-Za-z0-9])")
 _FEED_DEVELOPMENT = re.compile(
     r"(?i)(?<![a-z0-9_])(?:ordered_nodes|condition_status|source_refs)(?![a-z0-9_])|"
@@ -381,9 +383,11 @@ def validate_segment(payload):
                     numeric_range = supplied_range and all(type(x) is int and x >= 0 for x in (start, end)) and end >= start
                     if numeric_range and mode == "first_frame" and start != end:
                         diagnostics.append(_diag("FIRST_FRAME_RANGE_NOT_POINT", label))
+                    if mode == "reference" and item.get("media_type") not in ("image", "video"):
+                        diagnostics.append(_diag("CONTINUITY_MODE_MEDIA_MISMATCH", label))
                     if numeric_range and mode == "extension" and start != 0:
                         diagnostics.append(_diag("EXTENSION_RANGE_MUST_COVER_SOURCE", label))
-                    if "figure_number" in item:
+                    if "figure_number" in item or "figure_number" in source:
                         diagnostics.append(_diag("SOURCE_REFERENCE_HAS_FIGURE_NUMBER", label))
         if not isinstance(item.get("representation"), str) or not item["representation"].strip():
             diagnostics.append(_diag("MISSING_REPRESENTATION", label))
@@ -596,12 +600,14 @@ def compile_video(payload):
     # records; the registered delivery path below performs those checks.
     dialogue_stats = []
     anchors = collect_prompt_anchors(body)
-    anchor_figures = {figure for anchor in anchors for figure in anchor["figures"]}
     plan = segment.get("reference_plan") or []
     expected = {item["figure_number"] for item in plan if isinstance(item, dict)
                 and item.get("media_type") == "image" and type(item.get("figure_number")) is int}
     if plan:
-        check_anchors_and_figures(anchors, expected, {}, _continuity_anchor_names(segment))
+        names = _continuity_anchor_names(segment)
+        anchors = [a for a in anchors if a.get("alias", "").lstrip("@") not in names]
+        check_anchors_and_figures(anchors, expected, {}, names)
+    anchor_figures = {n for a in anchors for n in a["figures"]}
     return {"prompt": prompt, "sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
             "section_order": list(SECTIONS), "semantic_status": "NEEDS_REVIEW",
             "media_readiness": "NOT_APPLICABLE", "node_diagnostics": node_diagnostics,
@@ -903,6 +909,9 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
             continue
         propagate_index_diagnostics(row, "P12 continuity source")
         src_duration = (row.get("payload") or {}).get("planned_generation_duration_ms") if isinstance(row.get("payload"), dict) else None
+        if segment.get("director_segment_ref") and item.get("status") != "planned":
+            output = row["payload"].get("output_media")
+            src_duration = output.get("duration_ms") if isinstance(output, dict) else None
         start, end = source.get("start_ms"), source.get("end_ms")
         if not isinstance(src_duration, int) or isinstance(src_duration, bool):
             diagnostics.append(_diag("SOURCE_DURATION_UNKNOWN", f"reference_plan[{index}].source", ref=row.get("id")))
@@ -1422,6 +1431,8 @@ def _split_table_row(line):
 
 def parse_wiring_table(text):
     lines = text.splitlines()
+    if sum(tuple(_split_table_row(line)) == WIRING_HEADER for line in lines if "|" in line) > 1:
+        _p12("P12_WIRING_TABLE_INVALID", "同一段只能有一张正式接线表")
     for index, line in enumerate(lines):
         if "|" not in line:
             continue
@@ -1463,16 +1474,13 @@ def _kind_cell_ok(media_type, cell):
 
 def _status_cell_ok(status, cell):
     value = _compact(cell).lower()
-    if status != "mounted" and ("已挂载" in value or value == "mounted"):
-        return False
     if status == "planned":
-        return any(word in value for word in ("待制作", "待生成", "计划", "未制作", "planned"))
+        return value in ("待制作", "待生成", "计划", "未制作", "planned", "计划态")
     if status == "provided_unverified":
-        return any(word in value for word in ("未核验", "待核验", "未验证", "provided"))
+        return value in ("未核验", "待核验", "未验证", "已提供未核验", "外部已提供未核验", "外部已生成未核验",
+                         "已提供待核验", "provided_unverified")
     if status == "verified":
-        if "未核验" in value or "未验证" in value or "unverified" in value:
-            return False
-        return any(word in value for word in ("已核验", "可核验", "已验证", "verified"))
+        return value in ("已核验", "已验证", "verified")
     return value in ("已挂载", "mounted", "挂载")
 
 
@@ -2146,9 +2154,139 @@ def _panel_check(ok, sid, field, actual, expected):
 def _reference_check(ok, sid, field, actual, expected):
     if not ok:
         raise ConfigError("P12_REFERENCE_INVALID", f"{sid} {field}：{actual}，应为 {expected}",
-                          diagnostic=dict(field=field, evidence=sid, actual=actual, limit=expected,
+                          diagnostic=dict(gate_id="P12_REFERENCE_INVALID", field=field, evidence=sid, actual=actual, limit=expected,
+                                          reason="执行段素材与接线依据不一致",
+                                          requirement_source="shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03",
                                           responsible_owner="shot-prompt-design",
                                           required_method="核同版入口、素材接线、正文及挂载回执后重编本段"))
+
+
+def _execution_wiring(video, wiring, table, rows, figures, prose):
+    """Join the checked P11 occurrences and P10 index to this execution only."""
+    sid, segment = video["id"], video["payload"]
+    parent = segment["director_segment_ref"]
+    unit = parent["unit"]
+    shots = {span["shot_ref"] for span in segment["ordered_spans"]}
+    boards = [r["payload"] for r in rows if r["kind"] == "storyboard" and r["scope"] == video["scope"]
+              and any(s["shot_id"] in shots for s in r["payload"]["ordered_shots"])]
+    designated = [ref for b in boards for ref in b["uses"]]
+    designated.extend(shot[key] for b in boards for shot in b["ordered_shots"] if shot["shot_id"] in shots
+                      for key in ("entry_white_ref", "entry_layout_ref") if shot.get(key))
+    planned = {f["figure_number"] for f in figures
+               if any(_same_ref_target(ref, f["image_target_ref"]) for ref in designated)}
+    by_number = {f["figure_number"]: f for f in figures}
+    human = {r["稳定参考号"]: r for r in table}
+    aliases, selected, facts = set(), set(), []
+    for item in wiring["reference_plan"]:
+        number = item.get("figure_number")
+        key = f"图{number}" if number else item["logical_id"]
+        row = human.get(key)
+        _reference_check(row, sid, "稳定参考号", key, list(human))
+        if item["status"] != "mounted":
+            _reference_check(row["实际平台绑定"] == "未挂载", sid, key, row["实际平台绑定"], "未挂载")
+        ref = item.get("ref") or item["source"]["ref"]
+        source = next((r for r in rows if _ref_points_to(ref, r)), None)
+        _reference_check(source, sid, key, ref, "同版来源")
+        locator = source["source_locator"]
+        if item["representation"] != "CLEAN_GRID":  # page and controls checked by production_feed
+            controls = list(dict.fromkeys(v for role in item["roles"] for v in role["controls"]))
+            excludes = list(dict.fromkeys(v for role in item["roles"] for v in role["excludes"]))
+            expected = {"实际来源/目标标题": locator["locator"].get("heading"),
+                        "只控制什么": "、".join(controls), "不控制什么": "、".join(excludes)}
+            for field, value in expected.items():
+                _reference_check(row[field] == value, sid, key + field, row[field], value)
+            _reference_check(not set(controls).intersection(excludes) and set(excludes) == set(item["excluded_roles"]),
+                             sid, key + "排除", item["excluded_roles"], excludes)
+        if number and source["kind"] == "image_target":
+            target = by_number.get(number)
+            _reference_check(target and _same_ref_target(ref, target["image_target_ref"])
+                             and target.get("restriction") != "SOURCE_ONLY" and unit in target["candidates"]
+                             and not any(d.get("unit", unit) == unit for d in target["issues"]),
+                             sid, key, ref, "本集有效且允许执行的目标，母版与间接支撑不得直接接线")
+            bases = planned.intersection(target["sources"])
+            if number not in planned:
+                _reference_check(bases and source["payload"].get("creation_mode") == "derivative"
+                                 and any(by_number[n].get("restriction") == "SOURCE_ONLY"
+                                         and (by_number[n]["asset_id"] == target["asset_id"] or
+                                              _same_ref_target(target.get("parent_asset_ref"), by_number[n].get("asset_ref")))
+                                         for n in bases),
+                                 sid, key, ref, "当前场镜指定或由指定母版派生的可用变体")
+            selected.add(number)
+        elif number and source["kind"] == "trajectory_prompt":
+            selected.add(number)
+        if "source" in item:
+            tail = any(word in item["representation"] + row["素材中文名称"] + row["只控制什么"]
+                       for word in ("尾帧", "末帧", "最后一帧"))
+            if tail and item["status"] != "planned":
+                _reference_check(item["source"].get("tail_frame") is True, sid, key, item["source"], "尾帧取证")
+            if item["status"] == "planned":
+                _reference_check(not {"media_id", "start_ms", "end_ms"}.intersection(item["source"]),
+                                 sid, key, item["source"], "未提供只登记需求")
+        alias = None
+        if item["media_type"] != "text":
+            if number:
+                alias = f"@图片{number}"
+            else:
+                links = [b["local_token"] for b in wiring["reference_bindings"] if b["logical_id"] == key]
+                prefix = {"image": "@图片", "video": "@视频", "audio": "@音频"}[item["media_type"]]
+                _reference_check(len(links) == 1 and re.fullmatch(prefix + "[1-9][0-9]*", links[0]),
+                                 sid, key, links, prefix)
+                alias = links[0]
+            _reference_check(alias not in aliases, sid, key, alias, "段内别名唯一")
+            aliases.add(alias)
+        facts.append(dict(key=key, alias=alias, source=locator, plan=item))
+        identifiers = (item["logical_id"], ref["record_id"], ref["artifact_id"], item.get("source", {}).get("media_id"))
+        for token in identifiers:
+            if not token or not re.fullmatch("[A-Za-z][A-Za-z0-9_-]+", token):
+                continue
+            _reference_check(not re.search(r"(?<![A-Za-z0-9_-])" + re.escape(token) + r"(?![A-Za-z0-9_-])", prose),
+                             sid, "正文机器标识", token, "中文名称及平台别名")
+    actual = set(re.findall(r"@(?:图片|视频|音频)[0-9]+", prose))
+    _reference_check(actual == aliases, sid, "正文别名", sorted(actual), sorted(aliases))
+    omitted = {f"图{n}" for n in planned - selected}
+    reasons = wiring.get("omitted", {})
+    _reference_check(isinstance(reasons, dict) and set(reasons) == omitted
+                     and all(isinstance(v, str) and v.strip() for v in reasons.values()),
+                     sid, "omitted", reasons, sorted(omitted))
+    pending = [f["key"] for f in facts if f["plan"]["media_type"] != "text"
+               and f["plan"]["status"] != "mounted"]
+    return dict(segment=wiring["segment_ref"], parent=parent, interval=segment["director_interval"],
+                pending=pending,
+                occurrences=wiring["panel_map"], references=facts, omitted=reasons)
+
+
+def _continuity_media(root, sid, item, rows):
+    """Compare the supplied extract with the previous segment's recorded output."""
+    from production_state import inside
+    source = item["source"]
+    ref = source["ref"]
+    prior = next((r for r in rows if r["kind"] == "generation_segment" and _ref_points_to(ref, r)), None)
+    output = prior and prior["payload"].get("output_media")
+    _reference_check(isinstance(output, dict) and output.get("media_id") == source.get("media_id")
+                     and output.get("media_type") == "video" and isinstance(output.get("path"), str),
+                     sid, "output_media", source, "前段同版实物")
+    try:
+        raw = inside(root, output["path"]).read_bytes()
+    except OSError:
+        raw = b""
+    digest = hashlib.sha256(raw).hexdigest()
+    duration = output.get("duration_ms")
+    a, b = source.get("start_ms"), source.get("end_ms")
+    _reference_check(raw and output.get("sha256") == digest and type(duration) is int and duration > 0
+                     and type(a) is int and type(b) is int and 0 <= a <= b <= duration,
+                     sid, "source", source, output)
+    media = item["media_evidence"]
+    _reference_check(media.get("source") == source and media.get("source_sha256") == digest,
+                     sid, "media_evidence.source", media, source)
+    if item["continuity_mode"] == "first_frame":
+        _reference_check(a == b < duration, sid, "first_frame", [a, b], "片内单点")
+    if item["continuity_mode"] == "extension":
+        _reference_check((a, b) == (0, duration) and media["sha256"] == digest,
+                         sid, "extension", [a, b], [0, duration])
+    if source.get("tail_frame"):
+        _reference_check(item["media_type"] == "image" and a == b == output.get("last_frame_ms")
+                         and b < duration and output.get("last_frame_sha256") == media["sha256"],
+                         sid, "tail_frame", source, "有效末帧时点和图像摘要")
 
 
 def _reference_usage(root, sid, segment, wiring, table, rows, workline):
@@ -2189,7 +2327,10 @@ def _reference_usage(root, sid, segment, wiring, table, rows, workline):
             _reference_check(item["status"] != "mounted", sid, key, item["status"], "文字不占槽")
             continue
         if item["representation"] != "CLEAN_GRID":
-            _media(root, sid, ref, item, wiring["reference_bindings"], segment["model_key"])
+            _media(root, sid, ref, item, wiring["reference_bindings"], segment["model_key"],
+                   segment_ref=wiring["segment_ref"] if segment.get("director_segment_ref") else None)
+        if segment.get("director_segment_ref") and "source" in item and item["status"] != "planned":
+            _continuity_media(root, sid, item, rows)
         target = targets.get((ref["artifact_id"], ref["record_id"]), {})
         if number and target.get("template_id") in ("SCENE-FUSED", "WHITE-BLOCK", "WHITE-EMPTY"):
             _reference_check(ref in assignments, sid, name, ref, "本段实际入口")
@@ -2263,7 +2404,7 @@ def _fused_surface(layout, figure, check, segment, items, table, anchors, timeli
                                  location, f"镜头{number}", subject, layout["ceiling"])
 
 
-def _media(root, sid, ref, item, bindings, model, *, panel=False):
+def _media(root, sid, ref, item, bindings, model, *, panel=False, segment_ref=None):
     """Evidence consistency only. A file signature cannot establish picture content."""
     from production_state import inside, read
     from production_resources import model_capability
@@ -2310,6 +2451,9 @@ def _media(root, sid, ref, item, bindings, model, *, panel=False):
     check(isinstance(review, dict) and (not panel or review.get("format") == "CLEAN_GRID")
                  and all(isinstance(review.get(k), str) and review[k].strip() for k in ("reviewer", "finding")),
                  sid, "review", review, "核验人和实际比对依据")
+    if segment_ref:
+        check(media.get("segment_ref") == segment_ref and review.get("sha256") == digest,
+              sid, "review.sha256", review, [segment_ref, digest])
     if status == "mounted":
         slot = item["actual_slot"]
         limit = ((model_capability(model) or {}).get("max_reference_counts") or {}).get(kind)
@@ -2324,6 +2468,10 @@ def _media(root, sid, ref, item, bindings, model, *, panel=False):
             proof = None
         expected = dict(segment_id=sid, media_type=kind, sha256=digest,
                         logical_id=item["logical_id"], local_token=alias, actual_slot=slot, **{ref_key: ref})
+        if segment_ref:
+            expected["segment_ref"] = segment_ref
+        if "source" in item and "source_sha256" in media:
+            expected.update(source=item["source"], source_sha256=media["source_sha256"])
         check(isinstance(proof, dict) and isinstance(proof.get("receipt_id"), str)
                      and proof["receipt_id"].strip() and all(proof.get(k) == v for k,v in expected.items()),
                      sid, "mount_evidence", item["mount_evidence"], expected)
@@ -2464,7 +2612,8 @@ def production_feed(root, config, state, rows, boards, video, wiring, text, tabl
                      and human.get("实际来源/目标标题")==page["locator"]["heading"]
                      and human.get("只控制什么")=="、".join(controls) and human.get("不控制什么")=="、".join(excludes)
                      and human.get("实际平台绑定")==item.get("actual_slot","未挂载"),sid,"清图接线",item,page)
-        _media(root,sid,ref,item,wiring["reference_bindings"],segment["model_key"],panel=True)
+        _media(root,sid,ref,item,wiring["reference_bindings"],segment["model_key"],panel=True,
+               segment_ref=wiring["segment_ref"])
         mounted[number] = item["status"]
     _panel_check(mounted or not re.search(r"生产故事板.{0,15}(已挂载|已上传|已核验|已看图)",text),
                  sid,"media","无图声称已核图","无图")
@@ -2822,11 +2971,15 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
     dialogue_stats = sound_summary.pop("dialogue")
 
     anchors = collect_prompt_anchors(sections, protected_dialogue)
-    anchor_figures = sorted({figure for anchor in anchors for figure in anchor["figures"]})
     wiring_source = (root / wiring_path).read_text(encoding="utf-8")
     wiring_section, _ = locator_text(wiring_source, plan_row["source_locator"]["locator"])
     table_rows = parse_wiring_table(wiring_section)
     plan_items = plan_payload.get("reference_plan", [])
+    # A continuity still has a platform alias but never a P10 figure.
+    stills = {i["logical_id"] for i in plan_items if "source" in i and i["media_type"] == "image"}
+    tokens = {b["local_token"] for b in plan_payload["reference_bindings"] if b["logical_id"] in stills}
+    anchors = [a for a in anchors if a.get("alias") not in tokens]
+    anchor_figures = sorted({n for a in anchors for n in a["figures"]})
     name_by_figure = validate_wiring_rows(table_rows, plan_items, set(anchor_figures))
     expected_figures = {item["figure_number"] for item in plan_items
                         if item.get("media_type") == "image" and type(item.get("figure_number")) is int}
@@ -2986,6 +3139,12 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
     feed = validate_panel_feed(root, config_data, state, rows, *board_context, video_row, plan_payload,
                                wiring_section, timeline, table_rows)
     usage = _reference_usage(root, segment_id, segment, plan_payload, table_rows, rows, workline)
+    if segment.get("director_segment_ref"):
+        from production_project import asset_index
+        figures = asset_index(config_data, root, workline, rows, [])["records"]
+        prose = "\n".join(_mask_spans(body, _protected_spans(body, protected_dialogue))
+                          if title == "时间轴分镜" else body for title, body in sections.items())
+        usage["execution"] = _execution_wiring(video_row, plan_payload, table_rows, rows, figures, prose)
     for title in ("场景资产", "站位声明", "核心人物", "时间轴分镜"):
         prose = _mask_spans(sections[title], _protected_spans(sections[title], protected_dialogue))
         for clause in re.split("[。；;！!\\n]", prose):
