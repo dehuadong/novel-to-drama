@@ -82,7 +82,9 @@ class Recovery(Project):
         self.publish({A: first, B: second, C: third, "EP0004": self.source("独立支线")})
         new = {A: self.source("约在城北", "v002")}
         impact = self.call("impact", items=new)
-        self.assertEqual(set(impact["pending"]), {B, C})
+        self.assertEqual(impact["pending"], {B: [A], C: [B]})
+        self.assertEqual(impact["changes"][A]["version"], {"before": "v001", "after": "v002"})
+        self.assertEqual(impact["unaffected"], ["EP0004"])
         self.assertEqual(self.current(C), ["南门见面"])
         self.publish(new, "换地点")
         self.call("resolve", 2, select=[C])
@@ -145,3 +147,13 @@ class Recovery(Project):
         (self.root / "定稿/当前.json").unlink()
         self.assertEqual(self.call("recover", apply=True), clean)
         self.assertIn("回查 EP0001、EP0002", (self.root / "定稿/查阅.md").read_text(encoding="utf-8"))
+
+    def test_unlocated_reference_is_unknown_not_independent(self):
+        item = self.source("驿使折返。", uses={A: digest("驿路封闭。")})
+        preview = self.call("impact", 1, items={B: item})
+        self.assertEqual(preview["mechanical"], "FAIL")
+        self.assertEqual(preview["pending"], {B: [A]})
+        self.assertIn("UNKNOWN", [d["status"] for d in preview["diagnostics"]])
+        self.assertFalse((self.root / "定稿").exists())
+        self.publish({A: self.source("驿路封闭。")})
+        self.assertEqual(self.call("impact", items={B: item})["pending"], {})

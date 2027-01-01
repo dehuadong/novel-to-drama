@@ -1874,6 +1874,7 @@ def stale_items(items):
             actual = items.get(parent, {}).get("provides", {})
             if parent in stale or any(actual.get(k) != v for k, v in expected.items()):
                 broken.add(parent)
+        broken.update(set(labels(item, "joint")) - items.keys())
         if broken:
             stale[key] = sorted(broken)
     return stale
@@ -2240,7 +2241,21 @@ def project_operation(command, req, root):
             except ValueError as exc:
                 diagnostics = [issue("FAIL", "items", str(exc), "已选承诺和同组范围",
                                      "回查关联场次，保留原组合", "PUBLISH")]
-            return dict(diagnostics=diagnostics, pending=pending_items, revision=index["revision"])
+            changes = {}
+            for key, item in req["items"].items():
+                before = index["items"].get(key, {})
+                after = item or {}
+                fields = ("version", "sha256", "lines", "basis", "provides", "requires", "uses", "joint")
+                changes[key] = {k: dict(before=before.get(k), after=after.get(k))
+                                for k in fields if before.get(k) != after.get(k)}
+            for key, parents in pending_items.items():
+                for parent in parents:
+                    if parent not in proposed and parent not in req["items"]:
+                        diagnostics.append(issue("UNKNOWN", key, parent, "缺所引对象",
+                                                 "回查场次与实际使用范围", "PUBLISH"))
+            return dict(diagnostics=diagnostics, changes=changes, pending=pending_items,
+                        unaffected=sorted(proposed.keys() - req["items"].keys() - pending_items.keys()
+                                          - index["pending"].keys()), revision=index["revision"])
         keys = labels(req, "select")
         require(keys, "须指定查阅或导出范围")
         bodies, scanned = selection(root, history, index, keys, {})
