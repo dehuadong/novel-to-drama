@@ -232,3 +232,30 @@ class Independent(Project):
         cold = self.call("assemble", task="review", seat="新观众", select=[A], round="B0001/R002")
         self.assertEqual(cold["bodies"], {A: NEW})
         self.assertNotIn("review_last", cold)
+
+    def test_read_old_detached_script_then_resume_only_selected_text(self):
+        self.install()
+        old = "第二集\nSC01 夜\n甲递给乙钥匙。"
+        item = self.source(old, "v002", exportable=True, provides={"钥匙": "乙"})
+        self.publish({B: item})
+        rev = self.call("resolve", select=[B])["export_revision"]
+        self.call("export", bundle="F0001", select=[B], apply=True,
+                  decision=self.proof("单集", [B], "允许", "导出", rev))
+        external = self.project / "指定旧版"
+        shutil.copytree(self.root / "交付/F0001", external)
+        new = old.replace("递给乙", "收回")
+        self.publish({B: self.source(new, "v003", provides={"钥匙": "甲"})}, "换稿")
+        (self.root / "定稿/当前.json").unlink()
+        self.call("recover", apply=True)
+        unit = self.call("resolve", select=[B], rolling=True)["units"][0]
+        self.assertEqual(unit["rolling"]["provides"], {"钥匙": "甲"})
+        req = dict(task="write", episode=3, idea="开门",
+                   previous=dict(sources=[dict(text=new)], sha256=unit["sha256"]))
+        self.call("assemble", 2, **dict(req, previous=unit["rolling"]))
+        self.assertEqual(self.call("assemble", **req)["previous"]["text"], new)
+        shutil.rmtree(self.root)
+        shutil.rmtree(self.cli.parents[1])
+        import json
+        manifest = json.loads((external / "内容清单.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["items"][B]["version"], "v002")
+        self.assertEqual((external / (B + ".md")).read_text(encoding="utf-8"), old)
