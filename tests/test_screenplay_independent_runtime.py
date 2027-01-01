@@ -670,3 +670,20 @@ class Independent(Project):
         bait = dict(sources=[dict(file="不得打开.md")], facts={"旧评": {}}, report={"total": 90})
         self.assertEqual(cold, self.call("assemble", seat="新观众", **scope, **bait))
         self.assertEqual(cold["bodies"], {A: body})
+
+    def test_missing_seat_brief_is_located_and_restored(self):
+        refs = self.install()
+        path = refs / "roundtable.md"
+        original = path.read_text(encoding="utf-8")
+        draft = dict(self.put("草稿/分集/EP0001/正文/v001/剧本.md", "SC01 夜\n阿音推门。"), version="v001")
+        scope = dict(task="review", round="B0001/R001", select=[A])
+        self.call("freeze", items={A: draft}, apply=True, **scope)
+        clean = self.call("assemble", seat="新观众", **scope)
+        start = original.index("\n", original.index("### VIEWER-02"))
+        end = original.index("### VIEWER-03", start)
+        path.write_text(original[:start] + "\n\n" + original[end:], encoding="utf-8")
+        bad = self.call("assemble", 2, seat="新观众", **scope)
+        self.assertIn("roundtable.md", str(bad["diagnostics"]))
+        self.assertIn("新观众", str(bad["diagnostics"]))
+        path.write_text(original, encoding="utf-8")
+        self.assertEqual(self.call("assemble", seat="新观众", **scope), clean)

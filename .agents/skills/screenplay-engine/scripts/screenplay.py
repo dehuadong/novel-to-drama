@@ -53,7 +53,7 @@ def section(text, start, end=None):
 
 
 def book(key):
-    p = LIB / (BOOKS[key] + '.md')
+    p = local(LIB, BOOKS[key] + '.md')
     text = p.read_text(encoding='utf-8')
     ensure(text.strip(), p.name + ' 为空')
     return text
@@ -567,7 +567,7 @@ def round_path(base,r):
 
 
 def snapshot(base,r,items):
-    folder=round_path(base,r)
+    round_path(base,r)
     keys=sorted(items)
     ensure(keys and all(k[:2]==keys[0][:2] and int(k[-4:])==int(keys[0][-4:])+i for i,k in enumerate(keys)),'送审缺集')
     bodies={}
@@ -589,9 +589,9 @@ def review_batch(base,r,items,report):
 
 
 def reviewer(q,out,root):
-    base=(root/q.get('project','.')).resolve()/'剧本创作'
+    base = local((root / q.get('project', '.')).resolve(), '剧本创作')
     r=q['round']
-    items=load_json(round_path(base,r)/'送审清单.json')
+    items = load_json(local(round_path(base, r), '送审清单.json'))
     ensure(sorted(items)==sorted(q['select']),'范围变化')
     snap=snapshot(base,r,items)
     out.clear()
@@ -601,11 +601,18 @@ def reviewer(q,out,root):
         ensure(not q.get('compare_revision'),'首读禁止比较')
         role=q['seat']
         labels=['### EDITOR-01','### EDITOR-02','### VIEWER-01','### VIEWER-02','### VIEWER-03']
-        ensure(all(text.count(x)==1 for x in labels),'缺席')
-        brief=section(text,labels[SEATS.index(role)]).split('\n### ')[0].split('\n## ')[0]
+        ensure(all(text.count(x) == 1 for x in labels), '缺席')
+        label = labels[SEATS.index(role)]
+        brief = re.split(r'(?m)^#{2,3} ', section(text, label)[4:], maxsplit=1)[0]
+        title, _, instructions = brief.partition('\n')
+        ensure(role in title and instructions.strip(), 'roundtable.md 缺少席位说明 ' + role)
         out.update(seat=role,brief=role+'\n'+brief,instructions='只凭全文首读，按集场引句，独立写下判断、建议和追看意愿。')
     else:
-        out.update(methods={'review':text},gates=book('gates'),recheck=section(book('write'),'## 2.9 METADATA_STRIPPED_READ')+'\n'+next(x for x in book('write').splitlines() if 'full_series_readthrough' in x))
+        writing = book('write')
+        gates = next((line for line in writing.splitlines() if 'full_series_readthrough' in line), None)
+        ensure(gates, 'script-writing.md 缺全剧通读')
+        out.update(methods={'review': text}, gates=book('gates'),
+                   recheck=section(writing, '## 2.9 METADATA_STRIPPED_READ') + '\n' + gates)
         if q.get('compare_revision'):
             out['regression']=prior_revision(base,r,items)['regression']
 
@@ -613,7 +620,7 @@ def reviewer(q,out,root):
 
 
 def for_revision(q,out,root):
-    base=(root/q.get('project','.')).resolve()/'剧本创作'
+    base = local((root / q.get('project', '.')).resolve(), '剧本创作')
     p=grant(base,q['decision'],'返修',q['before'])
     out.update(before={k:actual(base,v) for k,v in q['before'].items()},protect=p.get('protect',{}))
     if q.get('review_last'):
@@ -887,7 +894,9 @@ def publication(base,op,q,out):
         ensure(not out['diagnostics'],'接续或依赖冲突')
         p=grant(base,q['decision'],'定稿',patch)
         token=identity(p)
-        if state.get('last')==token:
+        if state.get('last') == token:
+            saved = local(base, state['receipts'][token])
+            ensure(identity(load_json(saved)) == token, '原选择依据已变')
             for key,item in patch.items():
                 if item:
                     verify_item(base,key,old[key],p)
