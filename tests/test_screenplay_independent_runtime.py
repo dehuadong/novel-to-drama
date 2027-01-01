@@ -185,3 +185,13 @@ class Independent(Project):
         self.call("assemble", 2, seat=role, **request)
         path.write_text(full, encoding="utf-8")
         self.assertEqual(self.call("assemble", seat=role, **request), out)
+        writing = refs / "script-writing.md"
+        original = writing.read_text(encoding="utf-8")
+        host = self.call("assemble", **args)
+        self.assertIn("UNPAID_COST", host["recheck"])
+        self.assertIn("full_series_readthrough", host["recheck"])
+        writing.write_text(original.replace("### METADATA_STRIPPED_READ", "### 缺失"), encoding="utf-8")
+        self.call("assemble", 2, **args)
+        self.assertEqual(self.call("assemble", seat=role, **request), out)
+        writing.write_text(original, encoding="utf-8")
+        self.assertEqual(self.call("assemble", **args), host)

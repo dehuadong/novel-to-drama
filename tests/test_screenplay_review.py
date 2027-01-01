@@ -88,6 +88,25 @@ class Review(Project):
         self.put(self.item["file"], TEXT)
         self.assertEqual(self.call("assemble", **self.args), cold)
 
+    def test_late_explanation_needs_explicit_risk_even_after_choice_one(self):
+        key, folder = "EP0002", "评审/批次/B0002/R001/"
+        item = dict(self.put("草稿/分集/EP0002/正文/v001/剧本.md", TEXT), version="v001")
+        frozen = self.call("freeze", task="review", select=[key], round="B0002/R001",
+                           items={key: item}, apply=True)
+        r = dict(report(75), scope_revision=frozen["scope_revision"],
+                 assessment=self.put(folder + "审稿意见.md", "第二集交代略晚，可能误读藏钥匙的目的"))
+        for row in r["seats"].values():
+            for field in ("revision", "evidence"):
+                row[field][key] = row[field].pop(A)
+        items = {key: dict(item, route="送审", review=self.put(folder + "评分.json", r),
+                           manifest=self.put(folder + "送审清单.json", {key: item}),
+                           basis=[self.put("来源/来意.md", "藏钥匙")])}
+        for value in ("确认", "再看看", "拒绝"):
+            self.call("publish", 2, items=items, expected=self.rev, decision=self.proof(value, items, value))
+        self.publish(items, "知道第2集交代略晚，接受这版风险", value="接受风险",
+                     grades={key: "B"}, risk="藏钥匙的目的可能被误读")
+        self.assertEqual(self.call("recover")["items"][key]["grade"], "B")
+
     def test_risk_acceptance_does_not_raise_grade(self):
         folder = "评审/批次/" + ROUND
         r = report(95)

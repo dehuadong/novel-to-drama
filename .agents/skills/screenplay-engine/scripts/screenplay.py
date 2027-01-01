@@ -292,6 +292,14 @@ def count_gate(choice, capacity):
     return dict(result, status="AWAITING_CONFIRMATION", proposal=proposal)
 
 
+def section(text, start, end=None):
+    require(text.count(start) == 1 and (not end or text.count(end) == 1),
+            f"核对 {start} 的起止标题")
+    body = text[text.index(start):text.index(end) if end else None]
+    require(body.count("\n") > 1, f"缺少 {start} 正文")
+    return body
+
+
 def external_methods(req, methods, data):
     """Only the dependencies of the requested external-script work."""
     methods["external"] = (RESOURCES / "external-script.md").read_text(encoding="utf-8")
@@ -299,13 +307,6 @@ def external_methods(req, methods, data):
         require(type(req.get(flag, False)) is bool, flag + " 须为布尔值")
     keys = {d["key"] for d in req.get("decisions", [])
             if d["scope"] == "*" or not req.get("select") or d["scope"] in req["select"]}
-
-    def section(text, start, end=None):
-        require(text.count(start) == 1 and (not end or text.count(end) == 1),
-                f"核对 {start} 的起止标题")
-        body = text[text.index(start):text.index(end) if end else None]
-        require(body.count("\n") > 1, f"缺少 {start} 正文")
-        return body
 
     if req.get("dialogue") or "permission" in keys:
         methods["dialogue"] = (RESOURCES / "dialogue.md").read_text(encoding="utf-8")
@@ -361,11 +362,16 @@ def assemble(req, root):
             sections = re.split(r"^### (?:EDITOR|VIEWER)-[0-9]+ ", method, flags=re.M)
             require(len(sections) == 6, "核对五席任务")
             brief = sections[1 + SEATS.index(role)].split("\n## ")[0].strip()
-            require(role in brief.splitlines()[0], "核对席位与任务")
+            require("\n" in brief and role in brief.splitlines()[0], "核对席位与任务正文")
             return dict(bodies=data["bodies"], seat=role, brief=brief,
                         instructions="只凭全文独立复述，记录强弱各三点、至少三处集场短引、追看与弃看位置和原因、三项改法。封存后再回源。",
                         diagnostics=[])
         methods[task] = method
+        if "round" in req:
+            writing = (RESOURCES / "script-writing.md").read_text(encoding="utf-8")
+            data["recheck"] = section(writing, "### 反碎片化标记总表", "### SOURCE_BOUNDED_CLOSURE") + section(
+                writing, "### METADATA_STRIPPED_READ", "### 锁稿质量合同") + section(
+                writing, "## 从逐集到批末", "### 创作笔记、五视角与交回")
     elif task == "publish":
         methods[task] = (RESOURCES / "delivery.md").read_text(encoding="utf-8")
     elif task in ("write", "revision"):
