@@ -150,3 +150,119 @@ class External(unittest.TestCase):
         req["candidate"]["text"] = ORIGINAL
         req["decisions"][-1]["revision"] = sha(ORIGINAL)
         self.check(req)
+
+    def test_reuse_does_not_require_copy_or_imply_rewrite(self):
+        req = dict(select=["2"], sources=[dict(unit="2", text=ORIGINAL)],
+                   decisions=[decision("action", "沿用")])
+        out = self.check(req)
+        self.assertTrue(out["reuse_original"])
+        self.assertFalse(out["signed"])
+        for value in ("暂缓", "退回", "拒绝", "继续", "只补", "改写"):
+            req["decisions"][0]["value"] = value
+            self.assertNotIn("reuse_original", self.check(req, 2))
+        req["decisions"][0]["value"] = "沿用"
+        self.assertEqual(self.check(req), out)
+
+    def test_scene_and_line_override_only_their_own_dimension(self):
+        req = request(LIGHT)
+        scene = "第一场 夜"
+        req["decisions"][0].update(value="沿用")
+        change = decision("action", "改写", scene=scene, line=2)
+        change.update(decision_id="one-line")
+        req["decisions"].extend([decision("duration", [95, 115], "*"), change,
+                                 decision("duration", 12, scene=scene)])
+        clean = self.check(req)
+        selected = clean["ranges"][1]
+        self.assertEqual(selected["original"], [2, 2])
+        self.assertEqual(selected["policy"]["duration"], 12)
+        self.assertEqual(selected["policy"]["permission"], "轻度润色")
+        self.assertEqual(clean["ranges"][-1]["policy"]["duration"], [95, 115])
+        for edit in (LIGHT.replace("天亮了", "天亮啦"), LIGHT.replace("船工", "云")):
+            req["candidate"]["text"] = edit
+            req["decisions"][2]["revision"] = sha(edit)
+            self.assertFalse(self.check(req, 1)["signed"])
+        req["candidate"]["text"] = LIGHT
+        req["decisions"][2]["revision"] = sha(LIGHT)
+        change["line"] = 5
+        self.assertIn("原场", str(self.check(req, 2)["diagnostics"]))
+        change["line"] = 2
+        self.assertEqual(self.check(req), clean)
+
+    def test_two_noncontiguous_lines_protect_intervening_action(self):
+        text = ORIGINAL.replace("船工：", "云把缆绳绕在桩上。\n船工：")
+        edit = text.replace("我等他。", "我等着他。").replace("天亮了。", "天亮啦。")
+        req = request(edit, mode="自定义", limits=dict(allow="云两句", forbid="其余", lines=[2, 6]))
+        req["sources"][0]["text"] = text
+        for choice in req["decisions"][:2]:
+            choice["revision"] = sha(text)
+        clean = self.check(req)
+        for bad in (edit.replace("桩上", "手上"), edit.replace("过河", "上船"),
+                    edit.replace("云把", "她取走钥匙。\n云把")):
+            req["candidate"]["text"] = bad
+            req["decisions"][-1]["revision"] = sha(bad)
+            self.assertFalse(self.check(req, 1)["signed"])
+        req["candidate"]["text"] = edit
+        req["decisions"][-1]["revision"] = sha(edit)
+        self.assertEqual(self.check(req), clean)
+
+    def test_local_confirmation_is_not_a_whole_signature(self):
+        other = LIGHT.replace("天亮了。", "天亮啦。")
+        req = request(other)
+        sig = req["decisions"].pop()
+        yes = decision("accept", "确认", revision=sha(other.splitlines()[1]), line=2)
+        no = decision("accept", "拒绝", revision=sha(other.splitlines()[4]), line=5)
+        no["decision_id"] = "reject-last"
+        req["decisions"].extend([yes, no])
+        pending = self.check(req, 2)
+        self.assertFalse(pending["signed"])
+        self.assertEqual([x["original"] for x in pending["ranges"]
+                          if x["policy"].get("accept") == "确认"], [[2, 2]])
+        sig["decision_id"] = "full"
+        req["decisions"].append(sig)
+        self.assertFalse(self.check(req, 2)["signed"])
+        req["decisions"].remove(sig)
+        req["decisions"].remove(no)
+        req["candidate"]["text"] = LIGHT
+        self.assertEqual(self.check(req, 2)["ranges"][1]["policy"]["accept"], "确认")
+        req["candidate"]["text"] = ORIGINAL
+        self.assertIn("accept", str(self.check(req, 2)["diagnostics"]))
+        req["candidate"]["text"] = LIGHT
+        sig["revision"] = sha(LIGHT)
+        req["decisions"].append(sig)
+        self.assertTrue(self.check(req)["signed"])
+        yes["revoked"] = True
+        self.assertFalse(self.check(req, 2)["signed"])
+
+    def test_silent_original_and_local_addition(self):
+        text = "SC01 日\n她把信递过去。\n他从她手中接过信。"
+        edit = text.replace("递过去。", "递过去。\n她的手停在半空。")
+        req = dict(select=["2"], sources=[dict(text=text, unit="2")], silent=True,
+                   candidate=dict(text=edit), protect=[], line_counts={"2": 2},
+                   decisions=[decision("action", "只补", revision=sha(text), line=2),
+                              decision("accept", "确认", revision=sha(edit))])
+        clean = self.check(req)
+        self.assertEqual(clean["ranges"][1]["candidate"], [2, 3])
+        self.assertEqual(clean["candidate_lines"], [])
+        req["line_counts"] = {}
+        self.assertIn("line_counts", str(self.check(req, 2)["diagnostics"]))
+        req["line_counts"] = {"2": 2}
+        for bad in (edit.replace("信递过去", "信撕毁"), edit.replace("他从", "她从"),
+                    edit.replace("她的手停在半空。", "她：给你。")):
+            req["candidate"]["text"] = bad
+            req["decisions"][-1]["revision"] = sha(bad)
+            self.check(req, 1)
+        req["candidate"]["text"] = edit
+        req["decisions"][-1]["revision"] = sha(edit)
+        self.assertEqual(self.check(req), clean)
+
+    def test_specific_lock_cannot_be_cleared_by_a_wider_rewrite(self):
+        req = request(LIGHT, mode="深度改编", boundary="结局不变")
+        req["decisions"].append(decision("permission", "原文锁定", scene="第二场 晨"))
+        clean = self.check(req)
+        self.assertEqual(clean["ranges"][-1]["policy"]["permission"], "原文锁定")
+        req["candidate"]["text"] = LIGHT.replace("天亮了。", "天亮了！")
+        req["decisions"][2]["revision"] = sha(req["candidate"]["text"])
+        self.assertFalse(self.check(req, 1)["signed"])
+        req["candidate"]["text"] = LIGHT
+        req["decisions"][2]["revision"] = sha(LIGHT)
+        self.assertEqual(self.check(req), clean)

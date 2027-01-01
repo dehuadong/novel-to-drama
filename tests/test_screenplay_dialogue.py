@@ -111,3 +111,44 @@ class Dialogue(unittest.TestCase):
             self.assertEqual(read["candidate_lines"][-1]["words"], line)
             self.assertEqual(read["mechanical"], "WARN" if n > 25 else "PASS")
             self.assertEqual(self.check(TEXT + "\n旁白：" + line)["mechanical"], "PASS")
+
+    def test_external_duration_for_scene_and_sentence_with_overlap(self):
+        scene = decision("duration", 3)
+        scene.update(scene="SC01 调解室 日", decision_id="scene")
+        line = decision("duration", 1)
+        line.update(line=4, decision_id="line")
+        self.req.pop("key_lines")
+        self.req.update(mode="外稿", select=["2"], protect=[],
+                        decisions=[decision("action", "只补"), decision("accept", "确认"),
+                                   decision("duration", 5), scene, line],
+                        reading=[dict(line=n, start_ms=a, end_ms=b) for n, a, b in
+                                 [(2, 0, 1500), (3, 0, 2000), (4, 2000, 3000),
+                                  (6, 0, 500), (7, 0, 1000), (8, 1000, 2000)]])
+        clean = self.check()
+        self.assertEqual(clean["total_ms"], 5000)
+        self.assertEqual([x["total_ms"] for x in clean["local_timing"]], [3000, 1000])
+        line["value"] = 2
+        out = self.check()
+        self.assertEqual([d["field"] for d in out["diagnostics"]], ["reading:4-4"])
+        self.assertEqual(out["candidate_sha256"], clean["candidate_sha256"])
+        line["value"] = 1
+        self.assertEqual(self.check(), clean)
+
+    def test_three_protections_survive_wide_permission(self):
+        self.req.pop("key_lines")
+        mode = decision("permission", "深度改编")
+        mode["boundary"] = "人物、关系和结局不动"
+        accept = decision("accept", "确认")
+        self.req.update(mode="外稿", select=["2"], decisions=[decision("action", "改写"), mode, accept])
+        rule = dict(self.rule, kind="逐字")
+        self.req["protect"] = [rule]
+        clean = self.check()
+        for kind, constraint in (("语义", "原件必须当面启封"), ("揭示时点", "楼梯间才揭示亲缘")):
+            self.req["protect"].append(dict(rule, kind=kind, constraint=constraint))
+            self.assertFalse(self.check(code=2)["signed"])
+            self.req["protect"].pop()
+        for changed in (TEXT.replace("启封。", "启封！"), TEXT.replace("周岚：依规", "周岚（内心）：依规")):
+            accept["revision"] = hashlib.sha256(changed.encode()).hexdigest()
+            self.assertFalse(self.check(changed, 1)["signed"])
+        accept["revision"] = hashlib.sha256(TEXT.encode()).hexdigest()
+        self.assertEqual(self.check(), clean)
