@@ -37,7 +37,7 @@ def issue(status, field, actual, limit, reason, gate="SOURCE"):
     method = "dialogue" if gate == "AUTHORIZATION" else gate.lower()
     return dict(status=status, gate_id="SCREENPLAY-" + gate, field=field, actual=actual,
                 limit=limit, evidence=field, reason=reason, responsible_owner="screenplay-engine",
-                requirement_source="references/" + METHODS[method],
+                requirement_source="references/" + ("six-stage-pipeline.md" if gate == "PIPELINE" else METHODS[method]),
                 required_method="核对所指原件、范围和用户决定，修复后按原请求复验")
 
 
@@ -60,12 +60,13 @@ def number(s):
 def read(item, root):
     require(isinstance(item, dict) and (("file" in item) != ("text" in item)),
             "每项指定 file 或 text，二选一")
+    require("revision" not in item or present(item["revision"]), "材料版本不能为空")
     if "file" in item:
         require(present(item["file"]), "file 不能为空")
         path = root / item["file"]
         require(path.is_file(), "请指定普通文件，目录先盘点并选取实际材料")
         raw = path.read_bytes()
-        text = raw.decode("utf-8-sig")
+        text = raw.decode("utf-8")
         name = str(path.resolve())
     else:
         text = item["text"]
@@ -74,7 +75,7 @@ def read(item, root):
         name = item.get("name", "消息")
         require(present(name), "材料名称无效")
     require("\0" not in text, "二进制素材需提供可核对片段")
-    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    lines = text.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n").split("\n")
     start, end = item.get("lines", [1, len(lines)])
     require(type(start) is type(end) is int and 1 <= start <= end <= len(lines),
             "核对原件行区间，首尾均从 1 起")
@@ -100,6 +101,10 @@ def spans(item, lines, origin):
             heads.append((i, number(match[1] or match[2])))
     if not heads:
         hint = FILE.fullmatch(Path(origin["name"]).stem)
+        # Nested episode folders are hints only for the actual script.
+        if not hint and "file" in item and Path(item["file"]).stem == "剧本":
+            hint = next((m for part in reversed(Path(item["file"]).parts[:-1])
+                         if (m := re.fullmatch(r"EP0*(\d+)", part, re.I))), None)
         yield str(int(hint[1])) if hint else origin["name"], 0, len(lines)
         return
     if any(x.strip() for x in lines[:heads[0][0]]):
@@ -129,6 +134,9 @@ def resolve(req, root):
         try:
             lines, origin, size = read(item, root)
             scanned += size
+            if "text" in item and "name" not in item and "unit" not in item and pos:
+                origin["name"] = f"消息[{pos}]"
+
             part, count = item.get("part", 1), item.get("parts", 1)
             require(type(part) is type(count) is int and 1 <= part <= count
                     and (count == 1 or "unit" in item), "分片须指定 unit、part 及 parts")
@@ -140,8 +148,11 @@ def resolve(req, root):
                     continue
                 loc = dict(origin, source=pos, first=origin["first"] + first,
                            last=origin["first"] + last - 1, part=part, parts=count)
+                loc["first"] += next(i for i, line in enumerate(lines[first:last]) if line)
+                loc["last"] = loc["first"] + content.count("\n")
+                loc["fragment_sha256"] = digest(content)
                 variants = units.setdefault(key, {}).setdefault(part, {})
-                record = variants.setdefault(digest(content), {"text": content, "origins": []})
+                record = variants.setdefault(loc["fragment_sha256"], {"text": content, "origins": []})
                 record["origins"].append(loc)
         except (OSError, ValueError, TypeError) as exc:
             if isinstance(item, dict) and present(item.get("unit")):
@@ -155,7 +166,7 @@ def resolve(req, root):
     for k in sorted(set(expected + selected) - units.keys()):
         issues.append(issue("UNKNOWN", k, None, "所需材料", "指定范围缺失"))
     results = []
-    for key in sorted(units, key=lambda k: (0, int(k)) if k.isdecimal() else (1, k)):
+    for key in sorted(units, key=lambda k: (0, int(k)) if k.isdecimal() else (1, 0)):
         if selected and key not in selected:
             continue
         parts = units[key]
@@ -166,6 +177,12 @@ def resolve(req, root):
         if key in blocked or any(loc["parts"] != len(parts) for loc in origins):
             issues.append(issue("UNKNOWN", key, origins, "完整有序片段", "片段缺失或总数不符"))
             continue
+        # Overlap used to inspect a boundary must not duplicate evidence.
+        if len(parts) > 1 and any(a["part"] != b["part"] and a["name"] == b["name"] and
+               a["sha256"] == b["sha256"] and max(a["first"], b["first"]) <= min(a["last"], b["last"])
+               for i, a in enumerate(origins) for b in origins[:i]):
+            issues.append(issue("UNKNOWN", key, origins, "不重复的正文行域", "分片重叠，核对承接后重选范围"))
+            continue
         body = "\n".join(next(iter(parts[i].values()))["text"] for i in sorted(parts))
         results.append(dict(unit=key, origins=origins, sha256=digest(body), text=body))
     if not sources and not present(req.get("idea")):
@@ -174,14 +191,64 @@ def resolve(req, root):
                 returned_chars=sum(len(u["text"]) for u in results))
 
 
+def pipeline_text(task, full, creative):
+    """Read the whole initial brief or just the handoff around the current task."""
+    path = RESOURCES / "six-stage-pipeline.md"
+    text = path.read_text(encoding="utf-8")
+    stages = ("source", "character", "story", "plan", "write", "review")
+    stage = {"external": "source", "dialogue": "write", "shootability": "write",
+             "revision": "review", "publish": "review"}.get(task, task)
+    current = stages.index(stage)
+    wanted = {"二、两种制作模式", "项目状态与同版恢复", "九、全链禁止越界"}
+    for index, mark in enumerate("①②③④⑤⑥"):
+        if full or abs(index - current) <= 1:
+            wanted.add("阶段" + mark)
+    if full or creative:
+        wanted.add("十、反捧杀原则与创作笔记")
+    if full:
+        wanted.update(("一、六阶段总览", "全程路由与规则库索引"))
+    selected = {}
+    for block in re.split(r"(?m)(?=^## )", text):
+        if not block.startswith("## "):
+            continue
+        title, _, body = block[3:].partition("\n")
+        key = title.split(" ", 1)[0]
+        if key in wanted:
+            require(body.strip(), f"{path.name} 缺少正文 {title}")
+            require(key not in selected, f"{path.name} 重复交接段 {key}")
+            selected[key] = block
+    missing = wanted - selected.keys()
+    require(not missing, f"{path.name} 缺少交接段 {sorted(missing)}")
+    return text if full else "".join(selected.values())
+
+
 def assemble(req, root):
     task = req["task"]
     require(task in METHODS, "未知任务，请核对入口")
+    for flag in ("pipeline", "creative", "adaptation"):
+        require(type(req.get(flag, False)) is bool, flag + " 须为布尔值")
+    resume = req.get("resume")
+    if "resume" in req:
+        require(isinstance(resume, dict) and all(present(resume.get(k))
+                for k in ("unit", "revision", "sha256")), "resume 需范围 unit、revision 和原件 sha256")
+        require(not (task == "review" and "round" in req), "隔离首读不能夹带待答意见")
+        try:
+            lines, origin, _ = read(resume, root)
+            question = "\n".join(lines)
+            require(present(question), "resume 缺少当前问题原段")
+        except (OSError, TypeError, ValueError) as exc:
+            return dict(diagnostics=[issue("UNKNOWN", "resume", str(exc),
+                         [resume["unit"], resume["revision"], resume["sha256"]],
+                         "回查对应范围的待答原段，不沿用异版回复", "PIPELINE")])
     if task == "review" and "round" in req:
         project = (root / req["project"]).resolve(strict=True)
         data = review_request(req, inside(project, "剧本创作"), "assemble")
+    elif resume and "idea" not in req and "sources" not in req:
+        data = dict(diagnostics=[], units=[])
     else:
         data = resolve(req, root)
+    if resume:
+        data["resume"] = dict(unit=resume["unit"], origin=origin, text=question)
     methods = {}
     if task == "review":
         methods[task] = (RESOURCES / "roundtable.md").read_text(encoding="utf-8")
@@ -209,6 +276,15 @@ def assemble(req, root):
         methods["external"] = (RESOURCES / "external-script.md").read_text(encoding="utf-8")
         if task == "dialogue":
             methods["dialogue"] = (RESOURCES / "dialogue.md").read_text(encoding="utf-8")
+    if req.get("adaptation") and "source" not in methods:
+        methods["source"] = (RESOURCES / "source-development.md").read_text(encoding="utf-8")
+    if req.get("pipeline") or resume or req.get("creative") or task in ("write", "revision"):
+        try:
+            data["pipeline"] = pipeline_text(task, req.get("pipeline") and not resume,
+                                             req.get("creative") or task in ("write", "revision"))
+        except (OSError, ValueError) as exc:
+            data["diagnostics"].append(issue("UNKNOWN", "pipeline", str(exc), task,
+                                             "补齐当前交接段后再推进，已定位原件仍可核对", "PIPELINE"))
     data["methods"] = methods
     require(all(x.strip() for x in data["methods"].values()), "专业方法为空")
     data["idea"] = None if "bodies" in data else req.get("idea")
