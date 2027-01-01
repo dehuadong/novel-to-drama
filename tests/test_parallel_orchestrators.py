@@ -68,12 +68,12 @@ class ParallelDirectorContractTests(unittest.TestCase):
             self.assertTrue((SKILLS / resource["path"]).is_file(), resource["path"])
 
     def test_screenplay_entries_have_one_active_owner(self):
-        owners = []
-        for skill in SKILLS.glob("*/SKILL.md"):
-            for entry in re.findall(r"^## N2D-ENTRY-SCREENPLAY-(\w+)$", skill.read_text(encoding="utf-8"), re.M):
-                owners.append((entry, skill.parent))
-        expected = "SOURCE EXTERNAL CHARACTER STORY PLAN WRITE REVIEW PUBLISH".split()
-        self.assertCountEqual(owners, [(entry, A) for entry in expected])
+        owners = [p.parent for p in SKILLS.glob("*/SKILL.md")
+                  if re.search(r"^name:\s*screenplay-engine\s*$", p.read_text(encoding="utf-8"), re.M)]
+        self.assertEqual(owners, [A])
+        entry = (A / "SKILL.md").read_text(encoding="utf-8")
+        for method in (A / "references").glob("*.md"):
+            self.assertIn(f"(references/{method.name})", entry)
 
     def test_references_are_flat(self):
         for skill in (A, B):

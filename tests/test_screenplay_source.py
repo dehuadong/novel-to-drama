@@ -102,6 +102,13 @@ class Source(unittest.TestCase):
         self.assertEqual(out["returned_chars"], len("## EP003\n原句3。"))
         self.assertNotIn("原句4。", json.dumps(out, ensure_ascii=False))
 
+    def test_stage_methods_before_writing(self):
+        for task, terms in [("story", ("ARC_MAP", "主角受挫配额", "反派反制 → 主角换策 → 代价升级")),
+                            ("dialogue", ("PRIMARY_USE", "KEY_LINE_OVERUSE", "对白丰富但不注水"))]:
+            result = self.run_cli(dict(task=task, idea="守桥人交出钥匙。"), command="assemble")
+            for term in terms:
+                self.assertIn(term, result["methods"][task])
+
     def test_independent_assembly_only_requested_resources(self):
         for task, resources in [("source", ["source-development"]), ("external", ["external-script"]),
                                 ("dialogue", ["dialogue"])]:
@@ -235,3 +242,18 @@ class Source(unittest.TestCase):
                 self.assertEqual(result["units"][0]["text"].splitlines(), rows)
                 self.assertEqual(result["professional"], "NOT_EVALUATED")
                 self.assertNotIn("candidate", result)
+
+    def test_timing_only_respects_origin_without_enabling_rewrites(self):
+        request = dict(task="shootability", sources=[dict(text="SC001 电台\n甲：不准播。")])
+        for mode in ("原创", "外稿", "原创"):
+            methods = self.run_cli(dict(request, mode=mode), command="assemble")["methods"]
+            self.assertEqual(set(methods), {"external", "shootability"} if mode == "外稿" else {"shootability"})
+            if mode == "外稿":
+                boundary = self.package / "references/external-script.md"
+                original = boundary.read_text(encoding="utf-8")
+                self.assertEqual(methods["external"], original)
+                boundary.unlink()
+                error = self.run_cli(dict(request, mode=mode), 2, "assemble")
+                self.assertIn(boundary.name, str(error["diagnostics"]))
+                boundary.write_text(original, encoding="utf-8")
+                self.assertEqual(methods, self.run_cli(dict(request, mode=mode), command="assemble")["methods"])

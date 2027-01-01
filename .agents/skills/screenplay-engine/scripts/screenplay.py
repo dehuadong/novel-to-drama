@@ -223,41 +223,62 @@ def pipeline_text(task, full, creative):
     return text if full else "".join(selected.values())
 
 
+
 def count_choice(req, question, method):
-    """Interpret a count answer only in the planning conversation."""
+    """Resolve the outstanding question first. Never treat a menu number as a plan."""
     mode = req.get("mode", "STEPWISE")
     require(mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"), "核对逐步或完整委托")
     text = req.get("reply", req.get("idea", "")).strip().rstrip("。！")
     if req.get("format") in ("电影", "单篇") or text.startswith(("电影", "单篇")):
         return dict(status="SEQUENCE")
-    text = re.sub(r"^(?:一步步来|逐步|全部自动做)[，, ]+", "", text)
     choice = req.get("episode_count_mode")
     require(choice in (None, "SMART_RECOMMENDED", "USER_DEFINED"), "集数方式未识别")
     total = req.get("user_requested_episode_count")
-    custom = choice == "USER_DEFINED" or ("总集数" in question and "分集方式" not in question) or "自定义" in text
     ask = "请告诉我想制作的总集数，例如：60集"
-    if total is None and choice != "SMART_RECOMMENDED":
-        if text in ("1", "智能推荐", "智能推荐集数") and not custom:
+    menu = method.split("```text\n", 1)[1].split("\n```", 1)[0]
+    waiting = "总集数" in question and "分集方式" not in question
+    text = re.sub(r"^(?:一步步来|逐步|全部自动做)[，, ]+", "", text)
+    # A fresh reply may contradict the stored decision. Never silently plan either version.
+    if "是否改用智能推荐集数" in question:
+        if text in ("是", "确认", "改用智能推荐", "智能推荐"):
+            return dict(episode_count_mode="SMART_RECOMMENDED", user_requested_episode_count=None)
+        if text not in ("否", "不改", "保留原数"):
+            return dict(status="AWAITING_CONFIRMATION", question=question)
+    if "请确认最终的总集数" in question:
+        total, choice = None, "USER_DEFINED"
+    previous = total
+    if (total is None and choice != "SMART_RECOMMENDED") or req.get("reply"):
+        option = re.fullmatch(r"(?:我)?(?:选(?:择)?(?:第)?)?\s*([12])\s*项?", text)
+        if option and not (text in ("1", "2") and waiting):
+            if option[1] == "1" and total is not None:
+                return dict(status="AWAITING_CONFIRMATION", question=f"此前指定了{total}集，是否改用智能推荐集数？")
+            choice = "USER_DEFINED" if option[1] == "2" else "SMART_RECOMMENDED"
+        elif text in ("智能推荐", "智能推荐集数"):
+            if total is not None:
+                return dict(status="AWAITING_CONFIRMATION", question=f"此前指定了{total}集，是否改用智能推荐集数？")
             choice = "SMART_RECOMMENDED"
-        elif text in ("2", "自定义", "用户自定义集数") and not (custom and text == "2"):
-            custom = True
         else:
-            answer = re.sub(r"^(?:2[,，]|自定义|共|总计|全剧|总集数[为：:]?|制作)\s*", "", text)
-            match = re.fullmatch(r"([0-9]+|[零〇一二两三四五六七八九十百千]+)集?", answer)
+            digits = r"[0-9零〇一二两三四五六七八九十百千]+"
+            answer = re.sub(r"^(?:(?:选)?2\s*[,，]|(?:我)?(?:希望|想要|想)?(?:制作|做|拍)|用户自定义|自定义|共|总计|全剧|总集数[为：:]?)\s*", "", text)
+            insist = re.fullmatch(f"坚持({digits})集(?:[，,].*)?", answer)
+            match = insist or re.fullmatch(f"({digits})\\s*集?", answer)
             if match:
                 total = int(number(match[1]))
-            elif custom or (re.search(r"^[-+0-9]|[0-9一二两三四五六七八九十百千]+集", text)
-                            and not re.fullmatch(r"(?:第|先写|每批)?[0-9一二两三四五六七八九十百千]+(?:秒|分钟)|"
-                                                 r"(?:第|先写|每批)[0-9一二两三四五六七八九十百千]+集", text)):
+                if previous is not None and previous != total and total > 0 and not waiting:
+                    return dict(status="AWAITING_CONFIRMATION", question=f"此前指定了{previous}集，这次提到{total}集，请确认最终的总集数。")
+                choice = "USER_DEFINED"
+            elif waiting or "自定义" in text or choice == "USER_DEFINED":
+                choice = "USER_DEFINED"
+            elif (re.search(f"^[-+0-9]|{digits}集", text)
+                  and not re.fullmatch(f"(?:第|先写|每批|每集)?{digits}(?:秒|分钟)|(?:第|先写|每批){digits}集", text)):
                 return dict(status="AWAITING_CONFIRMATION", question=ask)
     if total is not None:
         if type(total) is not int or total < 1 or choice == "SMART_RECOMMENDED":
             return dict(status="AWAITING_CONFIRMATION", question=ask)
         choice = "USER_DEFINED"
-    elif custom:
-        return dict(status="AWAITING_CONFIRMATION", episode_count_mode="USER_DEFINED", question=ask)
+    elif choice == "USER_DEFINED":
+        return dict(status="AWAITING_CONFIRMATION", episode_count_mode=choice, question=ask)
     elif not choice and mode == "STEPWISE":
-        menu = method.split("```text\n", 1)[1].split("\n```", 1)[0]
         return dict(status="AWAITING_CONFIRMATION", question=menu)
     return dict(episode_count_mode=choice or "SMART_RECOMMENDED", user_requested_episode_count=total)
 
@@ -370,9 +391,9 @@ def assemble(req, root):
         methods[task] = method
         if "round" in req:
             writing = (RESOURCES / "script-writing.md").read_text(encoding="utf-8")
-            data["recheck"] = section(writing, "### 反碎片化标记总表", "### SOURCE_BOUNDED_CLOSURE") + section(
-                writing, "### METADATA_STRIPPED_READ", "### 锁稿质量合同") + section(
-                writing, "## 从逐集到批末", "### 创作笔记、五视角与交回")
+            data["recheck"] = (section(writing, "## 2.5 反碎片化标记总表", "## 2.6 SOURCE_BOUNDED_CLOSURE")
+                               + section(writing, "## 2.9 METADATA_STRIPPED_READ", "## 2.12 合成对照")
+                               + section(writing, "顶层全剧质量门", "### 6.8 台词与人物表达"))
     elif task == "publish":
         methods[task] = (RESOURCES / "delivery.md").read_text(encoding="utf-8")
     elif task in ("write", "revision"):
@@ -410,6 +431,8 @@ def assemble(req, root):
                 methods["external"] = (RESOURCES / "external-script.md").read_text(encoding="utf-8")
             methods[task] = (RESOURCES / "dialogue.md").read_text(encoding="utf-8")
         else:
+            if req.get("mode") == "外稿":
+                methods["external"] = (RESOURCES / "external-script.md").read_text(encoding="utf-8")
             methods[task] = (RESOURCES / "shootability.md").read_text(encoding="utf-8")
         if "facts" in req:
             context = records(req["facts"], root, include_text=True)
@@ -827,6 +850,12 @@ def audit(req, facts):
 
     for key, row in facts.items():
         kind = row["kind"]
+        if task == "plan" and kind == "promise" and "status" in row:
+            allowed = ("OPEN", "PARTIAL", "PAID", "CLOSED", "BROKEN")
+            if row["status"] not in allowed:
+                report(key + ".status", row["status"], allowed, "核对钩子状态及实际兑现")
+            elif row["status"] == "BROKEN":
+                report(key + ".status", "BROKEN", "可兑现", "退回分集重排")
         if key not in anchored:
             report(key, row["loc"], "上游版本与片段", "无法追到来源或已选前提", "UNKNOWN")
         for target, rev in row["uses"].items():
@@ -987,8 +1016,6 @@ def audit(req, facts):
             if seed.get("kind") != "scene" or pay.get("kind") != "scene":
                 continue  # Story-level candidate or missing reference, checked above.
             ep = seed["episode"]
-            if row.get("status") == "BROKEN":
-                report(key + ".status", "BROKEN", "可兑现", "退回分集重排")
             if row.get("hook_type") == "CLOSURE":
                 if ep != exact or pay["episode"] != ep or row.get("payoff_episode") != "SELF":
                     report(key + ".payoff_episode", ep, exact, "终局须在末集闭合")
@@ -1187,108 +1214,13 @@ def table_read(entries, lines, rows):
     return totals, estimates
 
 
-E41_HOMOGENEOUS_TITLE_WORDS = (
-    "霸总", "霸道总裁", "龙王", "战神归来", "神豪", "重生", "逆袭", "甜宠", "穿越",
-    "闪婚豪门", "娇妻", "嫩模", "一夜情", "跪舔"
-)
-E42_MINOR_REDLINE_WORDS = (
-    "校霸", "校园霸凌", "逼小学生下跪", "逼初中生下跪", "初中生怀孕",
-    "高中生怀孕", "殴打小学生", "校园暴力", "带人堵厕所", "扒校服"
-)
-E43_OLD_TROPE_WORDS = (
-    "武装直升机", "九龙令", "九龙玄铁令", "泔水桶", "从我胯下爬", "胯下之辱",
-    "狗食盆", "黑卡无限", "十个亿零花钱", "亿万黑卡"
-)
-OPEN_BAN_WORDS = ["早晨起床", "起床", "拉窗帘", "太阳升起", "醒过来", "走在路上",
-                  "整理衣服", "开车上班", "喝咖啡闲聊", "悠闲的清晨", "阳光明媚的早晨"]
-
-CONFLICT_SIGNALS = ["！?", "！", "枪", "刀", "巴掌", "扔", "砸", "吼",
-                    "逼", "跪", "撕", "拍在", "顶在", "推", "踹", "骂", "羞辱", "退婚",
-                    "病危", "签字", "死", "滚", "住手", "救", "断裂", "炸", "烧", "血", "休书"]
-ACTION_SIGNALS = ["囤", "搬", "扛", "抬", "焊", "封", "锁", "插销", "装箱", "码",
-                  "发电机", "钢板", "密封", "加固", "抢购", "屯", "备货", "储", "水桶",
-                  "断电", "停水", "挖", "砌", "钻", "拧", "钉", "背", "贴", "算"]
-REDLINE_WORDS = ["断肢", "开膛", "破肚", "身首异处", "凌迟", "活埋", "注射死刑", "吸毒",
-                 "制毒", "自杀方法", "下蛊害人", "蛊毒害人", "真实的国家机关"]
-
 
 def format_observations(body, prior, market):
-    """Reproduce the annotated format's measurements, never gate a free-form script."""
+    """Use the annotated format reader even when installed with python -I -S."""
+    import runpy
     require(market in ("domestic", "overseas"), "核对题材参照市场")
-    lines = body.splitlines()
-    header = "\n".join(lines[:3])
-    long, anime = "长档" in header, "漫剧" in header
-    mode = re.search(r"【冲突形态】[：:]\s*([^\n【]{1,30})", body)
-    tag = re.split(r"[／/\s、,，]", mode[1].strip())[0] if mode else ""
-    action, mixed = "行动" in tag, "混合" in tag
-    lo, hi = ((660, 1150) if anime else (820, 1400)) if long else ((330, 620) if anime else (480, 850))
-    seconds = re.search(r"【本集时长】[：:]?\s*(\d+)", body)
-    if seconds and int(seconds[1]):
-        rates = (3.5, 5.5) if action else (4.2, 6.5) if mixed else (5, 7.6)
-        lo, hi = (round(int(seconds[1]) * k) for k in rates)
-    cap_time = re.search(r"【本集时长】[：:]\s*(\d+)", body)
-    cap = max(3 if long else 2, round(int(cap_time[1]) / 75) if cap_time else 0)
-    scenes = len(re.findall(r"^\[场景\]|^【场景】|^##?\s*场景", body, re.M))
-    minimum = 8 if long else 4
-    floor = max(3, minimum // 2) if action else max(4, minimum - 2) if mixed else minimum
-    speech = re.compile(r"^([\u4e00-\u9fa5A-Za-z0-9]{1,8})(?:（[^）]*）|\([^)]*\))?\s*[:：]\s*(.+)$")
-    voices = {"内心独白", "独白", "心声", "旁白", "画外音", "画面字幕", "字幕"}
-    strip = re.compile(r"""[\s，。！？；：、…—\-·“”"'‘’（）()《》!?.]""")
-    # E20 keeps straight apostrophes. N12–14 keep ASCII hyphens.
-    note_strip = re.compile(strip.pattern.replace(r"\-", "－"))
-    action_strip = re.compile(strip.pattern.replace("'", ""))
-    actions, opening, repeats = {}, [], []
-    note_lengths = []
-    count = net = run = peak = 0
-    previous = {"".join(m[2].split()) for line in prior.splitlines()
-                if (m := speech.match(line.strip())) and m[1] not in voices}
-    for n, line in enumerate(lines, 1):
-        line = line.strip()
-        if not line:
-            continue
-        if len(opening) < 3 and not line.startswith(("#", ">", "第", "【", "[", "-", "*", "|", "===")):
-            opening.append(line)
-        if line.startswith(("△", "▲")):
-            value = line[1:]
-            actions[n] = len(action_strip.sub("", value))
-            note_lengths.append(len(note_strip.sub("", value)))
-        elif line.startswith("【本集断章卡点】"):
-            value = re.sub(r"^【本集断章卡点】\s*[:：]?\s*", "", line)
-        elif m := speech.match(line):
-            value = m[2]
-            if m[1] not in voices:
-                count += 1
-                normalized = "".join(value.split())
-                if len(normalized) >= 8 and normalized in previous:
-                    repeats.append(n)
-                run = run + 1 if len(note_strip.sub("", value)) <= 4 else 0
-                peak = max(run, peak)
-        else:
-            continue
-        net += len(strip.sub("", value))
-    head = "".join(opening)
-    banned = [w for w in OPEN_BAN_WORDS if w in head]
-    end = re.search(r"【本集断章卡点】(.{0,200})", body, re.S)
-    tail = re.search(r"【本集断章卡点】\s*[:：]?\s*(.*)", body)
-    question = re.search(r"【质疑者配角】[：:]\s*([^\n]*)", body)
-    risks = {"E10": REDLINE_WORDS, "E42": E42_MINOR_REDLINE_WORDS}
-    if market == "domestic":
-        risks.update(E41=E41_HOMOGENEOUS_TITLE_WORDS, E43=E43_OLD_TROPE_WORDS)
-    notes = {key: [i for i, line in enumerate(lines[:5] if key == "E41" else lines, 1)
-                   if any(word in line for word in words)] for key, words in risks.items()}
-    notes.update(E1=net < lo or net > hi, E3=not scenes or scenes > cap,
-                 E4=bool(banned) or not any(w in head for w in CONFLICT_SIGNALS + (ACTION_SIGNALS if action else [])),
-                 E5=banned, E6=not re.search(r"【本集断章卡点】|\[本集断章", body)
-                 or bool(end and not re.search("黑屏|悬念|下滑|解锁", end[1])),
-                 E7=not re.search(r"【情绪流变】.*(->|➔|→)", body), E8=repeats, E9=count < floor,
-                 E20=[i for i, size in actions.items() if size > 40],
-                 E23=bool(action and question and question[1].strip() in ("", "无", "无。", "—", "-")),
-                 N12=peak >= 5, N13=not (action or mixed) and len(actions) >= 12
-                 and sum(note_lengths) <= 14 * len(actions) and count <= minimum,
-                 N14=net <= lo + 15 and (not tail or len(note_strip.sub("", tail[1])) < 20))
-    return dict(net=net, band=[lo, hi], below_half=net < lo / 2, scenes=scenes, cap=cap,
-                dialogue=count, minimum=floor, opening=opening,
-                observations={k: v for k, v in notes.items() if v})
+    observe = runpy.run_path(str(Path(__file__).with_name("validate_episode.py")))["observe"]
+    return observe(body, [prior] if prior else [], market)
 
 
 def check_labels(lines, problems):

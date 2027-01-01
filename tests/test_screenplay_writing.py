@@ -242,3 +242,39 @@ class Writing(unittest.TestCase):
         notes = probe(page)["observations"]
         self.assertEqual((notes["E42"], notes["E10"]), ([4], [5]))
         self.assertFalse({"E41", "E43"} & notes.keys())
+
+    def test_original_annotations_are_observations_not_edit_rights(self):
+        self.request["reference_market"] = "domestic"
+
+        def codes(text):
+            self.request["candidate"]["text"] = text
+            result = self.call("check")
+            self.assertEqual(result["professional"], "NOT_EVALUATED")
+            return result["reference"]["observations"]
+
+        for code, original, changed in (
+            ("E11", "长档\n【本集中段小钩】：有人敲门", "长档\n△有人敲门"),
+            ("E18a", "甲（压低声音）：停。", "甲（愤怒）：停。"),
+            ("E18b", "甲（低声）：停。", "甲：停。"),
+            ("E18c", "甲（低声）：停。", "甲（眼神微冷）：停。"),
+            ("E22", "甲：竟然。", "甲：竞然。"),
+            ("E24", "甲：停。\n" * 6, "甲：停。\n" * 7),
+            ("E25", "甲：看票。", "甲：气运锚点。"),
+            ("E26", "△把票撕成两半。", "△眼神微动。"),
+            ("E27", "△【慢镜头】门开。", "△【慢镜头】门开。\n△【慢镜头】门关。"),
+            ("E27", "△【特写】手。\n" * 5, "△【特写】手。\n" * 6),
+        ):
+            with self.subTest(code=code):
+                clean = codes(original)
+                self.assertNotIn(code, clean)
+                self.assertIn(code, codes(changed))
+                self.assertEqual(clean, codes(original))
+
+        for size in (104, 105, 106):
+            body = ("甲：" + "走" * 17 + "\n") * 5 + "乙：" + "来" * (size - 85)
+            self.assertEqual("E19" in codes(body), size > 105)
+            self.assertNotIn("E19", codes(body.replace("乙：", "△门开。\n乙：")))
+        for mode, minimum in (("行动型", 10), ("混合", 15), ("对话型", 25)):
+            for count in (minimum - 1, minimum, 70, 71):
+                body = f"【冲突形态】：{mode}\n甲：" + "来" * count + "\n△" + "走" * (100 - count)
+                self.assertEqual("E21" in codes(body), count < minimum or count > 70)

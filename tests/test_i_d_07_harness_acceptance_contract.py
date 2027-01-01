@@ -35,7 +35,7 @@ class I_D_07HarnessAcceptanceContractTests(unittest.TestCase):
         self.assertEqual(set(self.by_id), expected)
         self.assertEqual(len(self.scenarios), len(expected))
         self.assertEqual(self.by_id["A-01"]["kind"], "independent-source")
-        self.assertIn("N2D-ENTRY-SCREENPLAY-EXTERNAL", self.by_id["A-02"]["expected"][0])
+        self.assertIn("external-script.md", self.by_id["A-02"]["expected"][0])
         self.assertIn("新会话", self.by_id["A-03"]["prompt"])
         self.assertEqual(self.by_id["B-02"]["kind"], "direct-p10-entry")
         self.assertEqual(self.by_id["X-01"]["side"], "A")

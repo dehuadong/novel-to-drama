@@ -66,7 +66,12 @@ def isolated_methods():
                 [sys.executable, "-I", str(skill / "scripts/screenplay.py"), "assemble", "-"],
                 input=json.dumps(dict(task=task, idea="停电时，护士交出备用电池", episode="standalone")),
                 cwd=folder, capture_output=True, encoding="utf-8", timeout=30)
-            if result.returncode or not json.loads(result.stdout).get("methods", {}).get(task, "").strip():
+            methods = {} if result.returncode else json.loads(result.stdout).get("methods", {})
+            if not methods.get(task, "").strip() or any(
+                    not any(ref.read_text(encoding="utf-8") == body and
+                            f"(references/{ref.name})" in read(skill / "SKILL.md")
+                            for ref in (skill / "references").glob("*.md"))
+                    for body in methods.values()):
                 print(f"ASSEMBLY_ERROR | {task} | {result.stderr or result.stdout[:300]}")
                 return False
     return True
@@ -128,8 +133,6 @@ def main(argv=None):
                                     f"{target}/references/{filename}" + (f"#{anchor}" if anchor else "")))
 
     checks = {
-        "A eight independent screenplay entries": sorted(re.findall(
-            r"^## N2D-ENTRY-SCREENPLAY-([A-Z]+)$", a_skill, re.M)) == sorted(ENTRIES),
         "A isolated method assembly": isolated_methods(),
         "B project phases exactly P10-P14": b_phases == [f"P{i}" for i in range(10, 15)],
         "B state phases exactly P10-P14": b_state_phases == [f"P{i}" for i in range(10, 15)],
