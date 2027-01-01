@@ -50,6 +50,23 @@ class Installed(unittest.TestCase):
 
 
 class Story(Installed):
+    def test_same_cards_and_stage_specific_methods(self):
+        people = self.call("character", command="assemble", idea="骑手送票")
+        story_req = dict(command="assemble", idea="旧票为何能通关")
+        result = self.call("story", **story_req)
+        self.assertIn(result["anchors"], people["methods"]["character"])
+        for detail in ("技术", "反漂移", "职业标识物"):
+            self.assertIn(detail, result["anchors"])
+        self.assertIn("战力天花板", people["gates"])
+        self.assertNotIn("单集三幕", people["gates"])
+        self.assertIn("单集三幕", result["gates"])
+        path = self.refs / "character-development.md"
+        raw = path.read_text(encoding="utf-8")
+        path.write_text(raw.replace("### ★ WORLD_ANCHOR_CARD", ""), encoding="utf-8")
+        self.assertIn("WORLD_ANCHOR_CARD", str(self.call("story", 2, **story_req)))
+        path.write_text(raw, encoding="utf-8")
+        self.assertEqual(self.call("story", **story_req), result)
+
     def test_six_origins_return_only_selected_material(self):
         for name, content in (("原创", "迟到就会失忆的钟表匠"), ("小说", "阿满把船推开。"),
                               ("大纲", "拒签后遭封船"), ("续集", "上回借了账本未还"),
@@ -65,6 +82,8 @@ class Story(Installed):
     def test_independent_story_and_missing_method(self):
         (self.refs / "character-development.md").unlink()
         self.call("character", 2, "assemble", idea="人物对读")
+        self.call("story", 2, "assemble", idea="重排")
+        shutil.copyfile(PACKAGE / "references/character-development.md", self.refs / "character-development.md")
         data = self.call("story", command="assemble", idea="重排")
         self.assertEqual(data["methods"], {"story": (self.refs / "story-bible.md").read_text(encoding="utf-8")})
 
@@ -272,7 +291,6 @@ def bible():
 
 class StoryHandoff(Installed):
     def test_only_adopted_fragments_and_two_action_sets(self):
-        (self.refs / "character-development.md").unlink()
         src = self.root / "人物设定.md"
         src.write_text("展示提案\n船工守约\n无关人物", encoding="utf-8")
         facts = bible()

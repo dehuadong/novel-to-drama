@@ -61,6 +61,11 @@ class Review(Project):
         cold = self.call("assemble", **self.args, idea="不要泄漏上轮分数", report=report(100))
         self.assertEqual(cold["bodies"], {A: TEXT})
         self.assertNotIn("report", cold)
+        self.assertIn("冰山对白", cold["gates"])
+        seat = self.call("assemble", seat="新观众", **self.args)
+        self.assertEqual(seat["bodies"], cold["bodies"])
+        self.assertNotIn("gates", seat)
+        self.assertNotIn("recheck", seat)
         self.assertFalse(cold.get("idea"))
         r = report(90)
         r["scope_revision"] = self.scope

@@ -73,7 +73,7 @@ class Independent(Project):
         self.install()
         for task, name, scope, prompt in [
             ("character", "来源/材料说明.md", "来源", "A 已选。先确认氧气余量，是否采用此来源？"),
-            ("plan", "草稿/全剧/分集规划/v001/分集总表.md", "全剧", "自定义，待答总集数"),
+            ("plan", "来源/材料说明.md", "全剧", "自定义，待答总集数"),
             ("review", "评审/批次/B1/R1/审稿意见.md", "B1/R1", "接受这版还是一次返修？")
         ]:
             with self.subTest(task=task):
@@ -121,20 +121,21 @@ class Independent(Project):
 
     def test_menu_then_custom_count_from_verified_question(self):
         refs = self.install()
-        name = "草稿/全剧/分集规划/v1/分集总表.md"
+        name = "来源/材料说明.md"
         menu = self.call("assemble", task="plan", idea="逐步规划")["planning"]["question"]
 
-        def resume(question, reply):
+        def resume(question, reply, choice=None):
             ref = self.put(name, question)
             ref.update(file="剧本创作/" + name, unit="全剧", revision="v1")
-            return self.call("assemble", task="plan", reply=reply, resume=ref)["planning"]
+            return self.call("assemble", task="plan", reply=reply, episode_count_mode=choice, resume=ref)["planning"]
 
         ask = resume(menu, "2")
         self.assertEqual(ask["question"], "请告诉我想制作的总集数，例如：60集")
         for reply in ("60", "2", "1"):
-            answer = resume(ask["question"], reply)
+            answer = resume(ask["question"], reply, ask["episode_count_mode"])
             self.assertEqual(answer["user_requested_episode_count"], int(reply))
             self.assertEqual(answer["status"], "NEED_CAPACITY")
+        self.assertFalse((self.root / "草稿").exists())
         self.assertEqual(list(self.root.rglob("*.md")), [self.root / name])
         path = refs / "episode-planning.md"
         original = path.read_text(encoding="utf-8")
@@ -177,6 +178,7 @@ class Independent(Project):
         roles = ("故事主编", "商业主编", "核心观众", "新观众", "连看观众")
         for role in roles:
             out = self.call("assemble", seat=role, **request)
+            self.assertNotIn("gates", out)
             self.assertEqual(out["bodies"], {B: text})
             self.assertEqual([r for r in roles if r in out["brief"]], [role])
             self.assertEqual(set(out), {"bodies", "seat", "brief", "instructions", "diagnostics", "mechanical"})
@@ -594,6 +596,8 @@ class Independent(Project):
                        episode_range_max=50)}
         req = dict(task="plan", facts=facts, source_scope="社区电台全剧v1", mode="STEPWISE",
                    idea="一步步来，60集")
+        self.assertEqual(self.call("assemble", **req)["planning"]["status"], "AWAITING_CONFIRMATION")
+        req["user_requested_episode_count"] = 60
         first = self.call("assemble", **req)["planning"]
         self.assertEqual((first["status"], first["nearest"]), ("CAPACITY_CONFLICT_AUDIT", 50))
         audit = dict(compression_or_expansion_cost="多出十集将推迟停播抉择", must_keep_protection="保留匿名承诺",
@@ -602,7 +606,7 @@ class Independent(Project):
                    user_requested_episode_count=60, reply="继续")
         pending = self.call("assemble", **req)["planning"]
         self.assertEqual(pending["status"], "AWAITING_CONFIRMATION")
-        name = "草稿/全剧/分集规划/v001/分集总表.md"
+        name = "草稿/全剧/故事/v001/改编与容量.md"
         ref = self.put(name, audit["compression_or_expansion_cost"] + "\n" + audit["must_keep_protection"])
         req.update(mode="STEPWISE", resume=dict(ref, unit="本剧集数", revision="v001", file="剧本创作/" + name))
         reopened = self.call("assemble", **req)

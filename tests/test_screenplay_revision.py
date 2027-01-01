@@ -58,10 +58,15 @@ class Revision(Project):
         new = OLD.replace("请你把账簿递过来。", "账簿。给我。")
         bad = draft(self, A, new.replace("吹灭", "点亮"), "v002")
         self.call("revise", 2, items={A: bad}, apply=True, **args)
+        original_round = {p: p.read_bytes() for p in (self.root / FOLDER).iterdir() if p.is_file()}
         good = {A: draft(self, A, new, "v002")}
         args.update(evidence(self, good), apply=True)
         clean = self.call("revise", items=good, **args)
         self.assertEqual(self.call("revise", items=good, **args), clean)
+        self.assertEqual({p: p.read_bytes() for p in original_round}, original_round)
+        self.assertTrue((self.root / FOLDER / "复核.md").is_file())
+        self.assertTrue((self.root / "评审/返修/B0001/R001.json").is_file())
+        self.assertEqual((self.root / good[A]["file"]).read_text(encoding="utf-8"), new)
         third = {A: draft(self, A, new.replace("给我", "拿来"), "v003")}
         self.call("revise", 2, items=third, **dict(args, **evidence(self, third)))
         self.assertEqual((self.root / args["before"][A]["file"]).read_text(encoding="utf-8"), OLD)
