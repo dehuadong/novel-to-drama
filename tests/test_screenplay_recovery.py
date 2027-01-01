@@ -116,3 +116,32 @@ class Recovery(Project):
         decision.write_bytes(proof)
         self.call("recover", apply=True)
         self.assertEqual(self.current(A), ["甲开门"])
+
+    def test_withdrawal_requires_its_decision_and_never_revives_old_text(self):
+        first = self.source("桥已断。")
+        self.publish({A: first, B: self.source("绕道。", uses={A: first["sha256"]})})
+        self.assertEqual(self.call("impact", items={A: None})["pending"], {B: [A]})
+        self.publish({A: None}, "撤", value="撤回", previous={A: first["sha256"]})
+        path = self.root / "来源/撤.json"
+        proof = path.read_bytes()
+        path.unlink()
+        (self.root / "定稿/当前.json").unlink()
+        self.call("recover", 2, apply=True)
+        path.write_bytes(proof)
+        self.assertEqual(self.call("recover", apply=True)["pending"], {B: [A]})
+        self.call("resolve", 2, select=[A])
+        self.call("resolve", 2, select=[B])
+
+    def test_multiple_actual_parents_and_cycle(self):
+        one, two = self.source("甲欠债。"), self.source("乙担保。")
+        third = self.source("乙代偿。", uses={A: one["sha256"], B: two["sha256"]})
+        self.call("impact", 2, items={C: third, B: two, A: dict(one, uses={C: third["sha256"]})})
+        self.publish({C: third, B: two, A: one})
+        updated = {A: self.source("甲清偿。", "v002"), B: self.source("乙拒保。", "v002")}
+        self.assertEqual(self.call("impact", items=updated)["pending"], {C: [A, B]})
+        self.publish(updated, "清偿")
+        clean = self.call("recover")
+        self.assertEqual(clean["pending"], {C: [A, B]})
+        (self.root / "定稿/当前.json").unlink()
+        self.assertEqual(self.call("recover", apply=True), clean)
+        self.assertIn("回查 EP0001、EP0002", (self.root / "定稿/查阅.md").read_text(encoding="utf-8"))

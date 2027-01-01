@@ -1,5 +1,6 @@
 """Screenplay development, review and explicit publication."""
 import argparse
+from graphlib import TopologicalSorter
 import hashlib
 import json
 import os
@@ -1796,6 +1797,7 @@ def location(key, version):
 
 
 def check_candidate(root, key, item):
+    require(not {"accepted_by", "grade", "risk"}.intersection(item), key + " 选稿人与等级须从决定和评分取得")
     dest = location(key, item["version"])
     body, _ = document(item, root)
     route = item["route"]
@@ -1828,6 +1830,7 @@ def check_candidate(root, key, item):
                 item["review"]["file"] == prefix + "评分.json" and
                 "lines" not in item["review"] and "lines" not in item["manifest"],
                 "须用同轮完整清单与评分")
+        check_resubmission(root, folder, manifest)
         result = review_result(report, root, folder, manifest, review_bodies(manifest, root))
         grade = result["grade"]
         if report.get("mode") != "独立":
@@ -1837,34 +1840,59 @@ def check_candidate(root, key, item):
             document(proof, root)
             decision(root / proof["file"], "降级替代", manifest, report["scope_revision"], ("允许模拟预审",))
     elif route == "润色":
-        source = json.loads(document(item["authorization"], root)[0], object_pairs_hook=unique)
-        checked = check(dict(source, task="external", candidate={"text": body}), root)
-        require(checked.get("signed") and not any(p["status"] in ("FAIL", "UNKNOWN")
-                for p in checked["diagnostics"]), key + " 外稿授权、保护或回签未解决")
+        verify_polish(root, key, item, body)
     return body, grade
 
 
+def verify_polish(root, key, item, body):
+    source = json.loads(document(item["authorization"], root)[0], object_pairs_hook=unique)
+    checked = check(dict(source, task="external", candidate={"text": body}), root)
+    require(checked.get("signed") and not any(p["status"] in ("FAIL", "UNKNOWN")
+            for p in checked["diagnostics"]), key + " 外稿授权、保护或回签未解决")
+    unit = checked["units"][0]["unit"]
+    require(unit == key or (unit.isdecimal() and int(unit) == int(key.lstrip("EPSEQ"))),
+            key + " 外稿回签范围不符 " + unit)
+
+
 def stale_items(items):
+    graph = TopologicalSorter()
+    for key, item in items.items():
+        needs, uses = item.get("requires", {}), item.get("uses", {})
+        require(isinstance(needs, dict) and isinstance(uses, dict) and
+                all(present(k) and isinstance(v, dict) and v and
+                    all(present(p) and present(state) for p, state in v.items()) for k, v in needs.items())
+                and all(present(k) and present(v) for k, v in uses.items()), key + " 核对交接事实与引用")
+        graph.add(key, *sorted(set(needs).union(uses)))
     stale = {}
-    while True:
-        before = len(stale)
-        for key, item in items.items():
-            for parent, expected in item.get("requires", {}).items():
-                actual = items.get(parent, {}).get("provides", {})
-                if parent not in items or parent in stale or any(actual.get(k) != v for k, v in expected.items()):
-                    stale.setdefault(key, [parent])
-            for parent, sha in item.get("uses", {}).items():
-                if parent in stale or items.get(parent, {}).get("sha256") != sha:
-                    stale.setdefault(key, [parent])
-        if len(stale) == before:
-            return stale
+    for key in graph.static_order():
+        if key not in items:
+            continue
+        item = items[key]
+        broken = {k for k, sha in item.get("uses", {}).items()
+                  if k in stale or items.get(k, {}).get("sha256") != sha}
+        for parent, expected in item.get("requires", {}).items():
+            actual = items.get(parent, {}).get("provides", {})
+            if parent in stale or any(actual.get(k) != v for k, v in expected.items()):
+                broken.add(parent)
+        if broken:
+            stale[key] = sorted(broken)
+    return stale
 
 
 def validate_group(old, items, keys):
+    for other in old.keys() - keys:
+        shared = keys.intersection(labels(old[other], "joint"))
+        require(not shared, f"{sorted(shared)} 共同变更缺 {other}")
     for key in keys:
         for item in (old.get(key, {}), items.get(key, {})):
             missing = set(labels(item, "joint")) - keys
             require(not missing, f"{key} 共同变更缺 {sorted(missing)}")
+        for parent, facts in old.get(key, {}).get("requires", {}).items():
+            lost = set(facts) - items[key].get("requires", {}).get(parent, {}).keys()
+            if lost:
+                ref = items[key].get("release")
+                require(ref and ref in items[key]["basis"] and ref not in old[key]["basis"],
+                        f"{key} 缺 {parent} 的 {sorted(lost)}，补交接或给出解除承诺的新依据")
     for key, item in items.items():
         for source, expected in item.get("requires", {}).items():
             if key not in keys and source not in keys:
@@ -1888,8 +1916,10 @@ def rebuild(history):
                     entry["file"] = "定稿/" + location(key, item["version"])
                 elif key in row.get("moves", {}):
                     entry["file"] = row["moves"][key]
-                if key in row["grades"]:
+                if item["route"] == "送审":
                     entry["grade"] = row["grades"][key]
+                    if "risk" in row and entry["grade"] in ("B", "NOT_READY"):
+                        entry["risk"] = row["risk"]
                 items[key] = entry
     return dict(items=items, revision=identity(history), pending=stale_items(items))
 
@@ -1902,12 +1932,31 @@ def read_history(root):
 
 
 def write_index(root, index):
-    lines = ["# 定稿查阅", ""]
+    lines = ["# 定稿查阅", "", "索引 " + index["revision"], ""]
     for key, item in sorted(index["items"].items()):
         state = "待复验" if key in index["pending"] else "已选"
         lines.append(f"- {key} · {item['version']} · {state} · {item['file']} {item.get('lines', '')}")
-    replace_file(inside(root, "定稿/查阅.md"), "\n".join(lines) + "\n")
+        lines.append(f"  - 内容 {item['sha256']} · 决定 {item['accepted_by']} · 原级 {item.get('grade', '未评级')}")
+        if "risk" in item:
+            lines.append("  - 接受风险 " + item["risk"])
+        if key in index["pending"]:
+            lines.append("  - 回查 " + "、".join(index["pending"][key]))
+        for ref in item["basis"] + [item[k] for k in ("manifest", "review", "authorization") if k in item]:
+            lines.append(f"  - 依据 {ref['file']} {ref.get('lines', '')} · {ref['sha256']}")
     replace_file(inside(root, "定稿/当前.json"), encoded(index))
+    replace_file(inside(root, "定稿/查阅.md"), "\n".join(lines) + "\n")
+
+
+def verify_choice(root, record):
+    changes = record["changes"]
+    withdrawn = all(v is None for v in changes.values())
+    proof = decision(root / record["decision"], "定稿", changes, identity(changes),
+                     ("撤回",) if withdrawn else ("确认", "接受风险"))
+    require(identity(proof) == record["proof"] and proof["decision_id"] == record["decision_id"],
+            f"{sorted(changes)} 选择已变更或撤回")
+    if "risk" in record:
+        require(proof.get("risk") == record["risk"] and proof["value"] == "接受风险", "回查原风险决定")
+    return proof
 
 
 def selection(root, history, index, keys, moves):
@@ -1924,13 +1973,11 @@ def selection(root, history, index, keys, moves):
         require(item and key not in index["pending"], f"{key} 无有效选择或待复验")
         record = lookup[item["accepted_by"]]
         if item["accepted_by"] not in verified:
-            proof = decision(root / record["decision"], "定稿", record["changes"],
-                             identity(record["changes"]), ("确认", "接受风险"))
-            require(identity(proof) == record["proof"], f"{key} 选择已变更或撤回")
+            verify_choice(root, record)
             verified.add(item["accepted_by"])
         for ref in item["basis"]:
             document(ref, root)
-        for field in ("manifest", "authorization", "exception"):
+        for field in ("manifest", "exception"):
             if field in item:
                 document(item[field], root)
         if item.get("review"):
@@ -1940,7 +1987,13 @@ def selection(root, history, index, keys, moves):
         if key in moves:
             require(item["route"] == "原件", "只可修复原件位置")
             ref["file"] = moves[key]
+        if item["route"] == "原件":
+            path = (root / ref["file"]).resolve()
+            require(not path.is_relative_to(root) or path.is_relative_to(root / "来源"),
+                    key + " 原件位置不可指向候选或交付")
         body, size = document(ref, root)
+        if item["route"] == "润色":
+            verify_polish(root, key, item, body)
         scanned += size
         if key in keys:
             selected[key] = body
@@ -1962,7 +2015,9 @@ def publish(req, root, history, index):
     for prior in history:
         if prior["decision_id"] == choice["decision_id"]:
             require(prior["proof"] == identity(choice), "决定标识重复且内容不符")
-            if not withdrawing:
+            if withdrawing:
+                require(not keys.intersection(old), "已有新选择，不能重复撤回")
+            else:
                 require(all(old.get(k, {}).get("accepted_by") == choice["decision_id"] for k in keys),
                         "该决定已被替代或撤回，不再切换")
                 selection(root, history, index, keys, {})
@@ -1991,6 +2046,8 @@ def publish(req, root, history, index):
         changes[key] = item
     row = dict(decision_id=choice["decision_id"], decision=req["decision"],
                proof=identity(choice), changes=changes, grades=grades)
+    if any(g in ("B", "NOT_READY") for g in grades.values()):
+        row["risk"] = choice["risk"]
     updated = history + [row]
     after = rebuild(updated)
     if not withdrawing:
@@ -2015,6 +2072,38 @@ def commit_index(root, updated, index):
     os.replace(pending, inside(root, "定稿/选择依据.json"))
 
 
+def export_revision(index, keys):
+    return identity({k: {a: index["items"][k][a] for a in ("version", "sha256", "accepted_by")}
+                     for k in keys})
+
+
+def public_line(text):
+    require(present(text) and not re.search(r"[\r\n\\]|(?:^|[\s（(：:])/(?!/)|"
+                                           r"(?:评审|草稿|定稿|来源|交付|\.\.)/|://|decision_id", text),
+            "公开说明须逐条核对，移除内部位置和私有信息")
+    return text
+
+
+def creative_notes(root, notes, items, bodies):
+    sections = ("世界时代与禁区", "关系变化及称呼", "人物驱动与表演")
+    require(set(notes) == set(sections), "创作依据缺节或夹带其他材料")
+    lines = ["# 创作依据"]
+    for title in sections:
+        rows = notes[title]
+        require(isinstance(rows, list) and rows, title + " 缺场次依据")
+        lines.extend(["", "## " + title, ""])
+        for row in rows:
+            key, scene = row["unit"], public_line(row["scene"])
+            require(key in bodies and SCENE.match(scene) and
+                    scene in [line.lstrip("# ").strip() for line in bodies[key].splitlines()],
+                    f"{key} 回查所选正文的场头 {scene}")
+            ref = next((r for r in items[key]["basis"] if r["sha256"] == row["source"]), None)
+            quote = public_line(row["quote"])
+            require(ref and quote in document(ref, root)[0], f"{key} {scene} 回查同版{title}引文")
+            lines.append(f"- {key} · {items[key]['version']} · {scene} · {public_line(row['text'])}（据「{quote}」）")
+    return "\n".join(lines) + "\n"
+
+
 def export_bundle(req, root, index, bodies):
     name = req["bundle"]
     require(re.fullmatch(r"F[0-9]+", name), "核对交付号")
@@ -2022,26 +2111,39 @@ def export_bundle(req, root, index, bodies):
     require(not target.exists(), "已交付快照不可覆盖")
     require(all(re.fullmatch(r"(EP|SEQ)[0-9]{4,}", k) for k in bodies), "只导出剧本正文")
     manifest = {k: {a: index["items"][k][a] for a in ("version", "sha256")} for k in bodies}
-    proof = decision(root / req["decision"], "导出", bodies, identity(manifest), ("允许",))
+    proof = decision(root / req["decision"], "导出", bodies, export_revision(index, bodies), ("允许",))
     require(all(index["items"][k].get("exportable") is True for k in bodies),
             "仅限本地使用或缺导出许可")
     merged = req.get("combine", False)
-    require(type(merged) is bool and merged == proof.get("combine", False), "核对合稿授权")
-    public = dict(items=manifest, restrictions=proof.get("restrictions", []),
-                  risks=proof.get("risks", []))
+    require(type(merged) is bool and merged is proof.get("combine", False), "核对合稿授权")
+    creative = req.get("creative_basis", False)
+    require(type(creative) is bool and creative is proof.get("creative_basis", False), "核对创作依据单独授权")
+    public = dict(items=manifest)
+    lines = ["# 剧本目录", ""]
+    files = {}
+    for key in sorted(bodies, key=lambda k: (k.rstrip("0123456789"), int(k.lstrip("EPSEQ")))):
+        files[key + ".md"] = bodies[key]
+        lines.append(f"- [{key}]({key}.md) · {manifest[key]['version']}")
+    if merged:
+        files["合集.md"] = "\n\n".join(files.values())
+        lines.append("- [合集](合集.md)")
+    if creative:
+        files["创作依据.md"] = creative_notes(root, proof["notes"], index["items"], bodies)
+        lines.append("- [创作依据](创作依据.md)")
+    for field, title in (("restrictions", "禁改"), ("risks", "风险")):
+        public[field] = [public_line(x) for x in labels(proof, field)]
+        lines.extend(f"- {title} · {x}" for x in public[field])
+    files["剧本目录.md"] = "\n".join(lines) + "\n"
+    public["files"] = {name: digest(text) for name, text in files.items()}
+    files["内容清单.json"] = encoded(public)
     if req.get("apply") is True:
         target.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
             folder = Path(tmp) / "bundle"
             folder.mkdir()
-            lines = ["# 剧本目录", ""]
-            for key in sorted(bodies):
-                replace_file(folder / (key + ".md"), bodies[key])
-                lines.append(f"- [{key}]({key}.md) · {manifest[key]['version']}")
-            if merged:
-                replace_file(folder / "合集.md", "\n\n".join(bodies[k] for k in sorted(bodies)))
-            replace_file(folder / "剧本目录.md", "\n".join(lines) + "\n")
-            replace_file(folder / "内容清单.json", encoded(public))
+            for name, text in files.items():
+                replace_file(folder / name, text)
+                require((folder / name).read_bytes() == text.encode(), name + " 交付写入不完整")
             os.rename(folder, target)
     return dict(diagnostics=[], manifest=public)
 
@@ -2079,17 +2181,31 @@ def project_operation(command, req, root):
                 history = proposed
                 if req.get("apply") and command in ("publish", "recover"):
                     os.replace(pending, inside(root, "定稿/选择依据.json"))
+            elif command == "recover" and req.get("apply") and (
+                    not current.exists() or load_json(current) == rebuild(history)):
+                pending.unlink()
         index = rebuild(history)
         if command == "recover":
             require(history or not current.exists(), "缺选择依据，不能从索引反推接受")
+            latest = {k: row for row in history for k in row["changes"]}
+            for row in history:
+                active = [k for k in row["changes"] if latest[k] is row]
+                if not active:
+                    continue
+                proof = verify_choice(root, row)
+                for key in active:
+                    item = row["changes"][key]
+                    if item and item["route"] == "送审" and key not in index["pending"]:
+                        _, grade = check_candidate(root, key, item)
+                        require(grade == row["grades"][key], key + " 回查同轮原级")
+                        if grade in ("B", "NOT_READY"):
+                            require(proof.get("grades", {}).get(key) == grade and present(proof.get("risk"))
+                                    and proof["value"] == "接受风险", key + " 回查原级及风险决定")
             moves = req.get("moves", {})
             if moves:
                 require(req.get("expected") == index["revision"], "先核实原件旧位置与当前版本")
                 selection(root, history, index, set(moves), moves)
                 for key, name in moves.items():
-                    new_path = (root / name).resolve()
-                    require(not new_path.is_relative_to(root) or new_path.is_relative_to(root / "来源"),
-                            "禁止将交付、候选或评审当作原件")
                     row = next(r for r in history if r["decision_id"] == index["items"][key]["accepted_by"])
                     row.setdefault("moves", {})[key] = name
                 index = rebuild(history)
@@ -2105,13 +2221,21 @@ def project_operation(command, req, root):
         if command == "publish":
             return publish(req, root, history, index)
         if command == "impact":
+            require(isinstance(req["items"], dict) and req["items"], "缺变更范围")
             proposed = dict(index["items"])
             for key, item in req["items"].items():
-                check_candidate(root, key, item)
-                proposed[key] = item
+                if item is None:
+                    require(key in proposed, key + " 无可撤回选择")
+                    proposed.pop(key)
+                else:
+                    check_candidate(root, key, item)
+                    proposed[key] = item
             pending_items = stale_items(proposed)
             try:
-                validate_group(index["items"], proposed, set(req["items"]))
+                if all(v is not None for v in req["items"].values()):
+                    validate_group(index["items"], proposed, set(req["items"]))
+                else:
+                    require(all(v is None for v in req["items"].values()), "撤回与定稿分开决定")
                 diagnostics = []
             except ValueError as exc:
                 diagnostics = [issue("FAIL", "items", str(exc), "已选承诺和同组范围",
@@ -2129,8 +2253,11 @@ def project_operation(command, req, root):
         missing = sorted(set(labels(req, "expected_units")) - set(keys))
         problems = [issue("UNKNOWN", "select", missing, "按指定全集范围逐项取稿",
                           "未核范围不能宣告完整", "PUBLISH")] if missing else []
-        export_set = {k: {a: index["items"][k][a] for a in ("version", "sha256")} for k in keys}
-        return dict(diagnostics=problems, units=units, scanned_bytes=scanned, export_revision=identity(export_set),
+        if req.get("rolling") is True:
+            for unit in units:
+                item = index["items"][unit["unit"]]
+                unit["rolling"] = {k: item[k] for k in ("provides", "requires", "uses", "basis") if k in item}
+        return dict(diagnostics=problems, units=units, scanned_bytes=scanned, export_revision=export_revision(index, keys),
                     returned_chars=sum(len(b) for b in bodies.values()), revision=index["revision"])
 
 

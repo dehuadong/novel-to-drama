@@ -222,3 +222,32 @@ class Continuity(unittest.TestCase):
         self.assertIn("candidate.episode", str(self.call(code=1)["diagnostics"]))
         self.req["candidate"]["text"] = raw.replace("第1集", "第2集").replace("EP0001", "EP0002")
         self.assertEqual(len(self.call()["candidate_lines"]), 0)
+
+
+if __package__:
+    from .test_screenplay_publication import Project, A, B, C
+else:
+    from test_screenplay_publication import Project, A, B, C
+
+
+class SelectedContinuity(Project):
+    def test_no_silent_loss_of_handover_or_invented_transfer(self):
+        first = self.source("甲拾钥匙。", provides={"钥匙": "甲"})
+        second = self.source("甲交乙。", requires={A: {"钥匙": "甲"}}, provides={"钥匙": "乙"})
+        third = self.source("乙开门。", requires={B: {"钥匙": "乙"}})
+        self.publish({A: first, B: second, C: third})
+        changed = {B: self.source("甲收回。", "v002", requires=second["requires"], provides={"钥匙": "甲"}),
+                   C: self.source("乙转动钥匙。", "v002")}
+        self.call("impact", 1, items=changed)
+        self.call("publish", 2, items=changed, expected=self.rev, decision=self.proof("缺交接", changed), apply=True)
+        self.assertEqual(self.current(B, C), ["甲交乙。", "乙开门。"])
+        changed[C] = self.source("甲开门。", "v002", requires={B: {"钥匙": "甲"}})
+        self.publish(changed, "一起修")
+        opened = self.call("resolve", rolling=True, select=[C])["units"][0]
+        self.assertEqual(opened["rolling"]["requires"], {B: {"钥匙": "甲"}})
+        self.assertEqual(opened["text"], "甲开门。")
+        released = self.put("来源/撤销承诺.md", "门已拆掉，不再有开锁动作。")
+        replacement = self.source("甲乙穿过门洞。", "v003", release=released)
+        replacement["basis"].append(released)
+        self.publish({C: replacement}, "许可改走门洞")
+        self.assertEqual(self.current(C), ["甲乙穿过门洞。"])
