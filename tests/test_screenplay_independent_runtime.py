@@ -138,3 +138,27 @@ class Independent(Project):
         self.call("assemble", 2, task="plan", idea="逐步规划")
         path.write_text(original, encoding="utf-8")
         self.assertEqual(resume(menu, "2"), ask)
+
+    def test_writer_reopens_only_selected_suggestion_and_batch_method(self):
+        refs = self.install()
+        name = "草稿/分集/EP0001/正文/v001/审读依据.md"
+        raw = "1.删开头\n2.把伸手移到拒绝之前\n3.改结局"
+        ref = self.put(name, raw)
+        ref.update(file="剧本创作/" + name, unit="第一集建议", revision="v001", lines=[2, 2])
+        req = dict(task="write", episode=1, resume=ref, reply="采纳第2条")
+        clean = self.call("assemble", **req)
+        self.assertEqual(clean["resume"]["text"], raw.splitlines()[1])
+        self.assertNotIn("planning", clean)
+        self.assertNotIn("decisions", clean)
+        self.assertEqual(set(clean["methods"]), {"write", "shootability", "dialogue"})
+        path = refs / "six-stage-pipeline.md"
+        original = path.read_text(encoding="utf-8")
+        for title in ("## 阶段⑤", "## 十、"):
+            path.write_text(original.replace(title, "## 缺段"), encoding="utf-8")
+            self.assertNotIn("pipeline", self.call("assemble", 2, **req))
+            path.write_text(original, encoding="utf-8")
+            self.assertEqual(self.call("assemble", **req), clean)
+        self.put(name, raw.replace("伸手", "死亡"))
+        self.assertNotIn("resume", self.call("assemble", 2, **req))
+        self.put(name, raw)
+        self.assertEqual(self.call("assemble", **req), clean)
