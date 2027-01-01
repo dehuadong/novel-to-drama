@@ -333,8 +333,21 @@ def assemble(req, root):
         methods["write"] = (RESOURCES / "script-writing.md").read_text(encoding="utf-8")
         methods["dialogue"] = (RESOURCES / "dialogue.md").read_text(encoding="utf-8")
         methods["shootability"] = (RESOURCES / "shootability.md").read_text(encoding="utf-8")
-    elif task == "shootability":
-        methods[task] = (RESOURCES / "shootability.md").read_text(encoding="utf-8")
+    elif task in ("dialogue", "shootability"):
+        if task == "dialogue":
+            # An unclassified brief without a selected excerpt still needs intake.
+            if req.get("mode") == "外稿" or ("mode" not in req and not req.get("sources")):
+                methods["external"] = (RESOURCES / "external-script.md").read_text(encoding="utf-8")
+            methods[task] = (RESOURCES / "dialogue.md").read_text(encoding="utf-8")
+        else:
+            methods[task] = (RESOURCES / "shootability.md").read_text(encoding="utf-8")
+        if "facts" in req:
+            context = records(req["facts"], root, include_text=True)
+            kinds = {row["kind"] for row in context.values()}
+            stage = "plan" if "scene" in kinds else "story" if "event" in kinds else "character"
+            checked = audit(dict(req, task=stage), context)
+            data["diagnostics"].extend(checked["diagnostics"])
+            data.update(context=context, professional=checked["professional"])
     elif task in ("character", "story", "plan"):
         if task == "character":
             methods[task] = (RESOURCES / "character-development.md").read_text(encoding="utf-8")
@@ -355,8 +368,6 @@ def assemble(req, root):
         methods["source"] = (RESOURCES / "source-development.md").read_text(encoding="utf-8")
     else:
         methods["external"] = (RESOURCES / "external-script.md").read_text(encoding="utf-8")
-        if task == "dialogue":
-            methods["dialogue"] = (RESOURCES / "dialogue.md").read_text(encoding="utf-8")
     if req.get("adaptation") and "source" not in methods:
         methods["source"] = (RESOURCES / "source-development.md").read_text(encoding="utf-8")
     if req.get("pipeline") or resume or req.get("creative") or task in ("write", "revision"):
@@ -402,8 +413,27 @@ def dialogue(text):
         title = line.lstrip("# ").strip()
         if SCENE.match(title):
             scene = title
-        elif match := SPEECH.fullmatch(line.lstrip()):
-            rows.append(dict(line=n, scene=scene, speaker=match[1].strip(), words=match[2]))
+        elif not title.startswith("△") and (match := SPEECH.fullmatch(line.lstrip())):
+            speaker, words = match[1].strip(), match[2]
+            label = speaker.upper().replace(".", "")
+            if label.startswith(("字幕", "画面字幕", "屏显", "屏幕文字")):
+                channel = "屏显"
+            elif label.startswith(("旁白", "VO", "画外·旁白")) or re.search(r"[（(]VO\b", label):
+                channel = "旁白"
+            elif label.startswith(("独白", "内心", "心声", "OS", "画外·内心")) or re.search(r"[（(](?:OS[·、， ]*)?内心", label):
+                channel = "内心"
+            elif re.search(r"[（(].*(?:门外|场外|电话|听筒|画外实声)", label):
+                channel = "场外实声"
+            elif label.startswith("画外音") or re.search(r"[（(](?:OS|画外)", label):
+                channel = "待辨"
+            else:
+                channel = "开口"
+            # Preserve the original label and words for exact comparisons.
+            spoken = re.sub(r"^[（(][^）)]*[）)]", "", words.strip())
+            breaths = [sum(c.isalnum() for c in part)
+                       for part in re.split(r"[，,。！？；、…—!?;.]", spoken)]
+            rows.append(dict(line=n, scene=scene, speaker=speaker, words=words, separator=match[0][len(match[1])],
+                             channel=channel, breaths=[] if channel == "屏显" else list(filter(None, breaths))))
     return rows
 
 
@@ -507,7 +537,7 @@ def check(req, root):
                         and allowed <= {r["line"] for r in before}, "授权行须能定位到原稿对白")
             for old, new in zip(before, after):
                 immutable = mode == "原文锁定" or (mode == "自定义" and old["line"] not in allowed)
-                keys = ["scene", "speaker"] + (["words"] if immutable else [])
+                keys = ["scene", "speaker"] + (["separator", "words"] if immutable else [])
                 for key in keys:
                     if old[key] != new[key]:
                         flag(f"candidate:{new['line']}.{key}", new[key], old[key],
@@ -541,7 +571,7 @@ def check(req, root):
         if not old:
             flag(f"protect[{i}]", rule, "原句、场次和说话人", "保护原文未定位", "UNKNOWN")
         elif kind == "逐字":
-            if (len(matches(after)) != len(old) or
+            if ([r["separator"] for r in matches(after)] != [r["separator"] for r in old] or
                     sum(r["words"] == target for r in after) != sum(r["words"] == target for r in before)):
                 flag(f"protect[{i}]", matches(after), old, "逐字保护位置或次数不符")
         else:
@@ -876,15 +906,20 @@ def writing_context(req, root, data):
         data["primary"] = plan["primary"]
 
 
-def table_read(entries, lines):
+def table_read(entries, lines, rows):
     """Union timed spans per successive scene. Gaps need their own evidence."""
     groups = {}
     scene = 0
     scene_at = {}
+    required, covered = set(), set()
+    estimates = {}
+    speech = {row["line"]: row for row in rows}
     for i, line in enumerate(lines, 1):
         if SCENE.match(line.lstrip("# ")):
             scene = i
             groups[scene] = []
+        elif line.strip() and not EP.match(line.lstrip("# ")):
+            required.add(i)
         scene_at[i] = scene
     require(isinstance(entries, list) and entries, "须给出桌读区间")
     for i, entry in enumerate(entries):
@@ -892,7 +927,24 @@ def table_read(entries, lines):
         require(all(type(v) is int for v in (n, start, stop)) and
                 1 <= n <= len(lines) and present(lines[n-1]) and 0 <= start < stop,
                 f"reading[{i}] 核对正文行和起止毫秒")
+        require(n in required, f"reading[{i}] 须指向实际表演行")
+        covered.add(n)
         groups.setdefault(scene_at[n], []).append((start, stop))
+        extras = ("pause_ms", "stress_ms", "tail_ms")
+        if "rate" in entry or any(k in entry for k in extras):
+            row = speech.get(n)
+            require(row and row["breaths"] and row["channel"] != "待辨" and str(n) not in estimates,
+                    f"第{n}行须为可辨的发声行，每行仅估读一次")
+            rate = entry.get("rate")
+            require(type(rate) in (int, float) and 0 < rate < float("inf"), f"第{n}行核每秒字数")
+            delay = [entry.get(k, 0) for k in extras]
+            require(all(type(x) is int and x >= 0 for x in delay), f"第{n}行核停顿、重音和拖尾毫秒")
+            net = sum(row["breaths"])
+            ms = (Decimal(net * 1000) / Decimal(str(rate))).to_integral_value(rounding="ROUND_CEILING")
+            estimates[str(n)] = dict(chars=net, rate=rate, estimate_ms=int(ms) + sum(delay),
+                                     available_ms=stop-start)
+    uncovered = required - covered
+    require(not uncovered, f"正文行 {sorted(uncovered)} 未排入桌读，核同步动作、停顿或独立反应")
     missing = [i for i, intervals in groups.items() if not intervals]
     require(not missing, f"场头行 {missing} 缺桌读区间")
     totals = {}
@@ -902,7 +954,7 @@ def table_read(entries, lines):
             require(start <= end, f"场头行 {scene} 在 {end} 毫秒后缺区间，核反应、静默或转场")
             end = max(end, stop)
         totals[str(scene)] = end
-    return totals
+    return totals, estimates
 
 
 def check_writing(req, root):
@@ -923,6 +975,13 @@ def check_writing(req, root):
     problems = data["diagnostics"]
     rows = data["candidate_lines"] if "candidate_lines" in data else dialogue(body)
     data.update(candidate_sha256=digest(body), candidate_origin=origin, candidate_lines=rows)
+    for row in rows:
+        if row["channel"] == "待辨":
+            problems.append(issue("UNKNOWN", f"candidate:{row['line']}.channel", row["speaker"],
+                                  "内心或真实场外发声", "回查谁听见及后果，不改原件", "WRITE"))
+        elif row["channel"] in ("开口", "场外实声") and max(row["breaths"], default=0) > 25:
+            problems.append(issue("WARN", f"candidate:{row['line']}.breaths", row["breaths"], 25,
+                                  "复读长气口，核宣判等例外，锁句不改", "WRITE"))
     prior = dialogue(data.get("previous", {}).get("text", ""))
     by_words = {}
     for row in prior:
@@ -951,9 +1010,10 @@ def check_writing(req, root):
         data["correspondence"].append(dict(source=rule, matches=hits))
         expected = [(rule["scene"], rule["speaker"])]
         expected.extend((x["scene"], x["speaker"]) for x in rule.get("echoes", []))
-        if sorted((r["scene"], r["speaker"]) for r in hits) != sorted(expected):
+        actual = [(r["scene"], r["speaker"]) for r in hits]
+        if actual[:1] != expected[:1] or sorted(actual[1:]) != sorted(expected[1:]):
             problems.append(issue("FAIL", field, hits, expected,
-                                  "核逐字主用及获准回响的场次、归属和次数", "WRITE"))
+                                  "先主用后回响，核逐字原句的场次、归属和次数", "WRITE"))
 
     target = data.get("policy", {}).get("duration") if mode == "外稿" else req.get("duration")
     require(mode != "外稿" or "duration" not in req, "外稿时长只取同版用户决定")
@@ -963,13 +1023,20 @@ def check_writing(req, root):
                                   "核对桌读目标", "SHOOTABILITY"))
             return data
         try:
-            totals = table_read(req.get("reading"), body.split("\n"))
+            totals, estimates = table_read(req.get("reading"), body.split("\n"), rows)
         except (ValueError, KeyError, TypeError) as exc:
             problems.append(issue("UNKNOWN", "reading", str(exc), target,
                                   "核实桌读片段后重算", "SHOOTABILITY"))
         else:
             total = sum(totals.values())
-            data.update(scene_ms=totals, total_ms=total)
+            data.update(scene_ms=totals, total_ms=total, estimates=estimates)
+            for n, item in estimates.items():
+                if item["rate"] > 7:
+                    problems.append(issue("UNKNOWN", f"reading:{n}.rate", item["rate"],
+                                          "仅限用户明确授权的特定短句", "回查原话与演法", "SHOOTABILITY"))
+                if item["estimate_ms"] > item["available_ms"]:
+                    problems.append(issue("WARN", f"reading:{n}", item, item["available_ms"],
+                                          "按所选演法超出区间，复读停连，不自动加速删句", "SHOOTABILITY"))
             if target != "自然":
                 lo, hi = target if isinstance(target, list) else (target, target)
                 gap = total - min(max(total, lo * 1000), hi * 1000)

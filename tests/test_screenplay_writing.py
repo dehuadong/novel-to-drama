@@ -154,3 +154,25 @@ class Writing(unittest.TestCase):
         self.call("check", 2)
         self.request["mode"] = "原创"
         self.assertEqual(self.call("check")["professional"], "NOT_EVALUATED")
+
+    def test_reading_speed_is_an_estimate_not_an_edit(self):
+        span = dict(line=1, start_ms=0, end_ms=4000, pause_ms=300, stress_ms=200, tail_ms=100)
+        self.request.update(duration="自然", reading=[span], candidate=dict(text="甲：别动，这张契还没签。"))
+        for rate, ms in [(2.5, 3800), (3.49, 2893), (3.5, 2886), (3.51, 2880),
+                         (4.99, 2204), (5, 2200), (5.01, 2197), (5.49, 2058),
+                         (5.5, 2055), (5.51, 2052), (6.99, 1745), (7, 1743)]:
+            span["rate"] = rate
+            out = self.call("check")
+            self.assertEqual(out["estimates"]["1"]["estimate_ms"], ms, rate)
+            self.assertEqual(out["total_ms"], 4000)
+        span["rate"] = 7.01
+        self.assertIn("特定短句", str(self.call("check", 2)["diagnostics"]))
+        span.update(rate=2.5, end_ms=3799)
+        self.assertEqual(self.call("check")["mechanical"], "WARN")
+        span["end_ms"] = 3800
+        clean = self.call("check")
+        self.assertEqual(clean["mechanical"], "PASS")
+        span["pause_ms"] = -1
+        self.call("check", 2)
+        span["pause_ms"] = 300
+        self.assertEqual(self.call("check"), clean)
