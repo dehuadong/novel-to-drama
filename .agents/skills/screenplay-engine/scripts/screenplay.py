@@ -243,7 +243,8 @@ def assemble(req, root):
     if task == "review" and "round" in req:
         project = (root / req["project"]).resolve(strict=True)
         data = review_request(req, inside(project, "剧本创作"), "assemble")
-    elif resume and "idea" not in req and "sources" not in req:
+    elif ((resume or (task == "character" and "facts" in req))
+          and not {"idea", "sources", "expected", "select"}.intersection(req)):
         data = dict(diagnostics=[], units=[])
     else:
         data = resolve(req, root)
@@ -266,6 +267,13 @@ def assemble(req, root):
         methods[task] = (RESOURCES / "shootability.md").read_text(encoding="utf-8")
     elif task == "character":
         methods[task] = (RESOURCES / "character-development.md").read_text(encoding="utf-8")
+        if req.get("pipeline") or resume:
+            methods["source"] = (RESOURCES / "source-development.md").read_text(encoding="utf-8")
+        if "facts" in req:
+            context = records(req["facts"], root, include_text=True)
+            checked = audit(req, context)
+            data["diagnostics"].extend(checked["diagnostics"])
+            data.update(context=context, identities=checked["identities"], professional=checked["professional"])
     elif task == "story":
         methods[task] = (RESOURCES / "story-bible.md").read_text(encoding="utf-8")
     elif task == "plan":
@@ -472,9 +480,10 @@ def records(items, root, *, include_text=False):
         uses = row.get("uses", {})
         require(isinstance(uses, dict) and all(present(k) and present(v) for k, v in uses.items()),
                 key + " 需按标识绑定采用版本")
-        if include_text:
-            row = dict(row, text="\n".join(lines))
-        result[key] = dict(row, excerpt=digest("\n".join(lines)), origin=origin, uses=uses)
+        body = "\n".join(lines)
+        if include_text or (row["kind"] == "source" and "quote" in row):
+            row = dict(row, text=body)
+        result[key] = dict(row, excerpt=digest(body), origin=origin, uses=uses)
     return result
 
 
@@ -487,11 +496,14 @@ def audit(req, facts):
     require(task in ("character", "story", "plan"), "请指定人物、故事或分集任务")
     partial = req.get("partial", False)
     require(type(partial) is bool, "partial 须为布尔值")
-    problems, landing = [], {}
+    problems, landing, identities = [], {}, {}
     expected = {"character": "character", "story": "event", "plan": "scene"}[task]
 
     def report(field, actual, limit, reason, status="FAIL"):
         problems.append(issue(status, field, actual, limit, reason, task.upper()))
+
+    if task == "character" and partial:
+        report("partial", True, "全部已提供来源", "局部试读只覆盖所选片段", "UNKNOWN")
 
     anchored = {k for k, v in facts.items() if v["kind"] == "source"}
     while True:
@@ -532,6 +544,35 @@ def audit(req, facts):
                 report(key + ".uses." + target, rev, facts[target]["revision"], "版本不符，核用户指定版")
         for person in labels(row, "actors"):
             ref(key, person, "character", "actors")
+        if kind == "source" and any(k in row for k in ("character_id", "quote", "alias")):
+            # Start from each source occurrence, including those omitted by the character.
+            person, quote, alias = (row.get(k) for k in ("character_id", "quote", "alias"))
+            field = key + ".character_id"
+            if not present(person) or person not in facts:
+                report(field, person, row["loc"], "原句对应人物未定或缺失，保留候选", "UNKNOWN")
+                continue
+            profile = facts[person]
+            if profile["kind"] != "character":
+                report(field, person, "character", "来源指向的对象不是人物")
+                continue
+            if key not in profile["uses"]:
+                report(person + ".uses", key, row["loc"], "遗漏人物证据或别名，回读该处", "UNKNOWN")
+                continue
+            if profile["uses"][key] != row["revision"]:
+                continue  # The version check on the consuming profile reports this mismatch.
+            if not present(quote):
+                report(key + ".quote", quote, row["loc"], "缺原句，先定位来源", "UNKNOWN")
+                continue
+            first = row["text"].find(quote)
+            if first < 0:
+                report(key + ".quote", quote, row["loc"], "指定范围没有该原句")
+            elif row["text"].find(quote, first + 1) >= 0:
+                report(key + ".quote", quote, row["loc"], "多处同句，缩小行域或补上下文", "UNKNOWN")
+            elif "alias" in row and (not present(alias) or alias not in quote):
+                report(key + ".alias", alias, quote, "原称与所引原句不符")
+            else:
+                identities.setdefault(person, {})[key] = dict(
+                    alias=alias, quote=quote, loc=row["loc"], revision=row["revision"])
         if kind == "event":
             require(type(row.get("selected", True)) is bool, key + " selected 须为布尔值")
             for person in labels(row, "informs"):
@@ -586,7 +627,7 @@ def audit(req, facts):
         if len(places) > wanted or (task == "plan" and len(places) < wanted):
             report(key + ".primary", places, wanted, "核总表与各场的主事件",
                    "UNKNOWN" if partial and not places else "FAIL")
-    return dict(diagnostics=problems, primary=landing, professional="NOT_EVALUATED",
+    return dict(diagnostics=problems, primary=landing, identities=identities, professional="NOT_EVALUATED",
                 evidence={k: [v["loc"], v["revision"], v["excerpt"]] for k, v in facts.items()})
 
 
@@ -604,7 +645,8 @@ def impact(req, root):
         if row:
             return {k: row[k] for k in ("kind", "revision", "loc", "excerpt", "uses", "actors",
                     "after", "informs", "knows", "selected", "time", "show", "primary", "echo",
-                    "carry", "incoming", "outgoing", "seed", "payoff") if k in row}
+                    "carry", "incoming", "outgoing", "seed", "payoff",
+                    "character_id", "alias", "quote") if k in row}
 
     changed = {k for k in before.keys() | now.keys()
                if signature(before.get(k)) != signature(now.get(k))}
