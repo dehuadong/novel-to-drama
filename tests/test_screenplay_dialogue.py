@@ -68,16 +68,46 @@ class Dialogue(unittest.TestCase):
     def test_external_permission_and_duration_have_separate_authority(self):
         self.req.update(mode="外稿", select=["2"], decisions=[decision("action", "只补"),
                         decision("duration", 2)], protect=[dict(self.rule, kind="逐字")],
-                        reading=[dict(line=3, start_ms=0, end_ms=3000),
-                                 dict(line=7, start_ms=0, end_ms=2000)])
+                        reading=[dict(line=2, start_ms=0, end_ms=500),
+                                 dict(line=3, start_ms=0, end_ms=1000),
+                                 dict(line=4, start_ms=1000, end_ms=3000),
+                                 dict(line=6, start_ms=0, end_ms=500),
+                                 dict(line=8, start_ms=1000, end_ms=2000),
+                                 dict(line=7, start_ms=0, end_ms=1000)])
         self.req.pop("key_lines")
         out = self.check(code=2)
         self.assertFalse(out["signed"])
         self.assertEqual(out["total_ms"], 5000)
         self.check(TEXT.replace("启封。", "启封！"), 1)
+        self.check(TEXT.replace("周岚：依规", "周岚:依规"), 1)
         self.req["decisions"][0]["revoked"] = True
         self.assertNotIn("policy", self.check(code=2))
         self.req["decisions"][0]["revoked"] = False
         self.assertEqual(self.check(code=2), out)
         self.req["duration"] = 5
         self.assertIn("外稿时长", str(self.check(code=2)["diagnostics"]))
+
+    def test_primary_precedes_echo_and_cannot_become_an_aside(self):
+        self.rule["echoes"] = [dict(scene="SC01 调解室 日", speaker="林禾")]
+        echo = "\n林禾：" + self.rule["quote"]
+        clean = TEXT.replace("\nSC02", echo + "\nSC02")
+        expected = self.check(clean)
+        self.assertIn("先主用", str(self.check(TEXT.replace("\n周岚：依规", echo + "\n周岚：依规"), 1)))
+        self.check(clean.replace("周岚：依规", "周岚（内心）：依规"), 1)
+        self.assertEqual(self.check(clean), expected)
+
+    def test_source_of_sound_and_punctuation(self):
+        body = TEXT + "\n△ 墙上写着：停办\n周岚（O.S.·内心）：别拆。\n林禾（门外）：姐！\n旁白（VO）：十年前。\n屏显：停办"
+        out = self.check(body)
+        self.assertEqual([r["channel"] for r in out["candidate_lines"]],
+                         ["开口"] * 4 + ["内心", "场外实声", "旁白", "屏显"])
+        self.assertEqual(out["candidate_lines"][-1]["breaths"], [])
+        self.assertIn("channel", str(self.check(body.replace("·内心", ""), 2)["diagnostics"]))
+        self.assertEqual(self.check(body), out)
+        for n in (24, 25, 26):
+            line = "（低语）" + "问" * n + "，再问。"
+            read = self.check(TEXT + "\n林禾：" + line)
+            self.assertEqual(read["candidate_lines"][-1]["breaths"], [n, 2])
+            self.assertEqual(read["candidate_lines"][-1]["words"], line)
+            self.assertEqual(read["mechanical"], "WARN" if n > 25 else "PASS")
+            self.assertEqual(self.check(TEXT + "\n旁白：" + line)["mechanical"], "PASS")

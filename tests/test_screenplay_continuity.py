@@ -99,7 +99,7 @@ class Continuity(unittest.TestCase):
         self.req["episode"] = "standalone"
         self.req.pop("previous")
         self.req["reading"] = [dict(line=n, start_ms=a, end_ms=b) for n, a, b in
-                               [(4, 0, 2000), (5, 500, 2500), (6, 2500, 4000), (8, 0, 1000)]]
+                               [(3, 0, 500), (4, 0, 2000), (5, 500, 2500), (6, 2500, 4000), (8, 0, 1000)]]
         self.assertNotIn("total_ms", self.call())
         for target in ("自然", 5, [4, 5], [5, 6], 4, 6):
             self.req["duration"] = target
@@ -107,11 +107,49 @@ class Continuity(unittest.TestCase):
             self.assertEqual(out["scene_ms"], {"2": 4000, "7": 1000})
             self.assertEqual(out["total_ms"], 5000)
             self.assertEqual(out["mechanical"], "WARN" if target in (4, 6) else "PASS")
-        self.req["reading"][2]["start_ms"] = 2600
+        self.req["reading"][3]["start_ms"] = 2600
         self.call(code=2)
-        self.req["reading"][2]["start_ms"] = 2500
+        self.req["reading"][3]["start_ms"] = 2500
         self.assertEqual(self.call(), out)
         self.req["reading"].pop()
         self.call(code=2)
         self.req.pop("reading")
         self.call(code=2)
+
+    def test_independent_tail_even_without_timeline_gap(self):
+        self.req.update(episode="standalone", duration=6, candidate=dict(
+            text="SC01 夜\n川：表归你，车归我。\n川把表推过去。\n债主盯着表，手从车锁上移开。"))
+        spans = self.req["reading"] = [dict(line=n, start_ms=a, end_ms=b) for n, a, b in
+                                       [(2, 0, 4000), (3, 0, 3000), (4, 4000, 6000)]]
+        clean = self.call()
+        self.assertEqual(clean["total_ms"], 6000)
+        tail = spans.pop()
+        self.assertIn("正文行 [4]", str(self.call(code=2)["diagnostics"]))
+        spans.append(tail)
+        self.assertEqual(self.call(), clean)
+        spans[1].update(start_ms=4000, end_ms=7000)
+        tail.update(start_ms=7000, end_ms=9000)
+        self.assertEqual(self.call()["total_ms"], 9000)
+        self.req.pop("duration")
+        self.assertNotIn("total_ms", self.call())
+
+    def test_specialist_uses_same_knowledge_and_version(self):
+        self.req["facts"] = {
+            "a": dict(kind="source", revision="1", loc="首段", text="契在柜里", uses={}),
+            "b": dict(kind="character", revision="1", loc="掌柜", text="不直说", uses={"a": "1"}),
+            "c": dict(kind="event", time=1, revision="1", loc="柜边", text="见契",
+                      uses={"b": "1"}, informs=["b"]),
+            "d": dict(kind="event", time=2, revision="1", loc="街口", text="收契",
+                      uses={"b": "1", "c": "1"}, knows={"b": ["c"]})}
+        for task in ("dialogue", "shootability"):
+            self.req["task"] = task
+            clean = self.call("assemble")
+            self.assertEqual(clean["context"]["b"]["text"], "不直说")
+            self.assertEqual(list(clean["methods"]), [task])
+            for row, key, value in (("c", "informs", []), ("b", "revision", "2")):
+                old = self.req["facts"][row][key]
+                self.req["facts"][row][key] = value
+                bad = self.call("assemble", 1)
+                self.assertTrue(bad["diagnostics"])
+                self.req["facts"][row][key] = old
+                self.assertEqual(self.call("assemble"), clean)

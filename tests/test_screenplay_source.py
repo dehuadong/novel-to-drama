@@ -104,10 +104,18 @@ class Source(unittest.TestCase):
 
     def test_independent_assembly_only_requested_resources(self):
         for task, resources in [("source", ["source-development"]), ("external", ["external-script"]),
-                                ("dialogue", ["external-script", "dialogue"])]:
+                                ("dialogue", ["dialogue"])]:
             expected = [(self.package / f"references/{n}.md").read_text(encoding="utf-8") for n in resources]
             out = self.run_cli({"task": task, "sources": [{"text": "她走了。"}]}, command="assemble")
             self.assertEqual(list(out["methods"].values()), expected)
+        req = dict(task="dialogue", mode="外稿", sources=[dict(text="甲：等。")])
+        pair = self.run_cli(req, command="assemble")["methods"]
+        self.assertEqual(list(pair), ["external", "dialogue"])
+        self.assertEqual(pair["dialogue"], (self.package / "references/dialogue.md").read_text(encoding="utf-8"))
+        (self.package / "references/external-script.md").unlink()
+        self.assertIn("external-script", str(self.run_cli(req, 2, "assemble")["diagnostics"]))
+        req["mode"] = "原创"
+        self.assertEqual(self.run_cli(req, command="assemble")["methods"], {"dialogue": pair["dialogue"]})
         (self.package / "references/dialogue.md").unlink()
         for idea in ("写一个新故事", "太空邮差只能送昨天的信", "当代访谈改编", "参考所给热点的冲突"):
             req = {"idea": idea, "task": "source"}
