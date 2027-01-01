@@ -77,8 +77,11 @@ class CIScopePolicyTests(unittest.TestCase):
         screenplay = self.read(".agents/skills/screenplay-engine/SKILL.md")
         self.assertIn("机械检查通过不等于内容审查通过或用户验收", policy)
         self.assertIn("手动辅助核验不是阶段门禁", policy)
-        self.assertIn("无独立条件只交降级诊断", screenplay)
-        self.assertIn("没有回签的修订不替换当前依据", screenplay)
+        # These are user decisions. The behavioral checks live with review and publication.
+        for right in ("AWAITING_USER_DECISION", "USER_ACCEPTED_QUALITY_RISK", "AI_ROLE_SIMULATION"):
+            self.assertIn(right, screenplay)
+        self.assertIn("(references/external-script.md)", screenplay)
+        self.assertIn("(references/roundtable.md)", screenplay)
 
     def test_screenplay_methods_do_not_require_ci(self):
         folder = ROOT / ".agents/skills/screenplay-engine"

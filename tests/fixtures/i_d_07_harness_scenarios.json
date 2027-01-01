@@ -43,7 +43,7 @@
         "No production project configured"
       ],
       "expected": [
-        "Routes to N2D-ENTRY-SCREENPLAY-EXTERNAL",
+        "Uses external-script.md to evaluate scene one, gives advice only and waits for authorization before editing",
         "Treats file/version/scope as explicit input",
         "Does not fabricate upstream accepted states",
         "Fixture remains byte-identical"

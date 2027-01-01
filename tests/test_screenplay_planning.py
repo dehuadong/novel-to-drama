@@ -151,14 +151,14 @@ class EpisodeGate(Installed):
         self.assertIn("1. 智能推荐集数（推荐）\n2. 用户自定义集数", menu["question"])
         for text in ("60秒", "第60集", "先写三集", "每批3集"):
             self.assertEqual(self.choose(text), menu)
-        for text in ("自定义", "2", "2，", "0", "-1", "50至60集", "50集或60集"):
+        for text in ("自定义", "2", "选2", "选择2", "选第2项", "2，", "0", "-1", "50至60集", "50集或60集"):
             for mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"):
                 answer = self.choose(text, mode=mode)
                 self.assertEqual(answer["question"], "请告诉我想制作的总集数，例如：60集")
                 self.assertNotIn("exact_episode_count", answer)
         for text in ("电影", "单篇"):
             self.assertEqual(self.choose("", format=text), dict(status="SEQUENCE"))
-        for text in ("2，60集", "2,60集", "自定义六十集", "一步步来，60集", "60集"):
+        for text in ("2，60集", "我想做60集", "2,60集", "自定义六十集", "一步步来，60集", "60集"):
             self.assertEqual(self.choose(text)["user_requested_episode_count"], 60)
         for mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"):
             self.assertEqual(self.choose("继续", mode=mode, user_requested_episode_count=2),
@@ -200,7 +200,7 @@ class EpisodeGate(Installed):
 
     def test_primary_payment_and_next_opening(self):
         for key, field, value in [("谜", "payoff_episode", 1), ("谜", "next_scene", "首集"),
-                                  ("谜", "status", "BROKEN"), ("后集", "first_action", "闲聊"),
+                                  ("谜", "status", "BROKEN"), ("谜", "status", "WRONG"), ("后集", "first_action", "闲聊"),
                                   ("后集", "episode", 1), ("首集", "primary", [])]:
             with self.subTest(field=field):
                 rows = numbered()

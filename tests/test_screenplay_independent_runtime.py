@@ -17,7 +17,6 @@ class Independent(Project):
         self.cli = package / "scripts/screenplay.py"
         entry = (package / "SKILL.md").read_text(encoding="utf-8")
         for task in ("source", "external", "character", "story", "plan", "write", "review", "publish"):
-            self.assertIn("N2D-ENTRY-SCREENPLAY-" + task.upper(), entry)
             result = self.call("assemble", task=task, idea="守门人从不收钱", episode="standalone")
             self.assertIn(task, result["methods"])
         self.assertEqual(set(self.call("assemble", task="revision", idea="修复交钥匙")["methods"]),
@@ -195,7 +194,7 @@ class Independent(Project):
         host = self.call("assemble", **args)
         self.assertIn("UNPAID_COST", host["recheck"])
         self.assertIn("full_series_readthrough", host["recheck"])
-        writing.write_text(original.replace("### METADATA_STRIPPED_READ", "### 缺失"), encoding="utf-8")
+        writing.write_text(original.replace("## 2.9 METADATA_STRIPPED_READ", "### 缺失"), encoding="utf-8")
         self.call("assemble", 2, **args)
         self.assertEqual(self.call("assemble", seat=role, **request), out)
         writing.write_text(original, encoding="utf-8")
@@ -280,14 +279,12 @@ class Independent(Project):
         }
         for task, (idea, stem) in tasks.items():
             with self.subTest(task=task):
-                anchor = "## N2D-ENTRY-SCREENPLAY-" + task.upper()
-                section = entry.split(anchor)[1].split("\n## ")[0]
                 request = dict(task=task, idea=idea, episode="standalone")
                 names = {task: stem}
                 if task == "write":
                     names.update(dialogue="dialogue", shootability="shootability")
                 for method in names.values():
-                    self.assertIn(f"(references/{method}.md)", section)
+                    self.assertIn(f"(references/{method}.md)", entry)
                 expected = {key: (refs / (name + ".md")).read_text(encoding="utf-8")
                             for key, name in names.items()}
                 proc = subprocess.run([sys.executable, "-I", "-S", str(self.cli), "assemble", "-"],

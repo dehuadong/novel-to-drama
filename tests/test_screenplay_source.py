@@ -235,3 +235,18 @@ class Source(unittest.TestCase):
                 self.assertEqual(result["units"][0]["text"].splitlines(), rows)
                 self.assertEqual(result["professional"], "NOT_EVALUATED")
                 self.assertNotIn("candidate", result)
+
+    def test_timing_only_respects_origin_without_enabling_rewrites(self):
+        request = dict(task="shootability", sources=[dict(text="SC001 电台\n甲：不准播。")])
+        for mode in ("原创", "外稿", "原创"):
+            methods = self.run_cli(dict(request, mode=mode), command="assemble")["methods"]
+            self.assertEqual(set(methods), {"external", "shootability"} if mode == "外稿" else {"shootability"})
+            if mode == "外稿":
+                boundary = self.package / "references/external-script.md"
+                original = boundary.read_text(encoding="utf-8")
+                self.assertEqual(methods["external"], original)
+                boundary.unlink()
+                error = self.run_cli(dict(request, mode=mode), 2, "assemble")
+                self.assertIn(boundary.name, str(error["diagnostics"]))
+                boundary.write_text(original, encoding="utf-8")
+                self.assertEqual(methods, self.run_cli(dict(request, mode=mode), command="assemble")["methods"])

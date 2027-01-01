@@ -745,7 +745,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-SOURCE",
           "method": "source"
         }
       ],
@@ -775,7 +774,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-SOURCE",
           "method": "source"
         }
       ],
@@ -805,7 +803,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-SOURCE",
           "method": "source"
         }
       ],
@@ -835,7 +832,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-SOURCE",
           "method": "source"
         }
       ],
@@ -865,7 +861,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-STORY",
           "method": "story"
         }
       ],
@@ -895,7 +890,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-STORY",
           "method": "story"
         }
       ],
@@ -925,7 +919,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-STORY",
           "method": "story"
         }
       ],
@@ -955,7 +948,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-CHARACTER",
           "method": "character"
         }
       ],
@@ -985,7 +977,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-PLAN",
           "method": "plan"
         }
       ],
@@ -1015,7 +1006,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-EXTERNAL",
           "method": "dialogue"
         }
       ],
@@ -1109,7 +1099,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-WRITE",
           "method": "write"
         }
       ],
@@ -1139,7 +1128,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-EXTERNAL",
           "method": "external"
         }
       ],
@@ -1169,7 +1157,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-WRITE",
           "method": "write"
         }
       ],
@@ -1199,7 +1186,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-WRITE",
           "method": "write"
         }
       ],
@@ -1229,7 +1215,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-REVIEW",
           "method": "review"
         }
       ],
@@ -1259,7 +1244,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-REVIEW",
           "method": "revision"
         }
       ],
@@ -1289,7 +1273,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-PUBLISH",
           "method": "publish"
         }
       ],
@@ -1319,7 +1302,6 @@
       "routes": [
         {
           "skill": "screenplay-engine",
-          "entry": "N2D-ENTRY-SCREENPLAY-EXTERNAL",
           "method": "external"
         }
       ],

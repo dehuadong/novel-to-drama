@@ -72,7 +72,8 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                     self.assertIn(route["skill"], SKILLS)
                     skill_text = (ROOT / SKILLS[route["skill"]]).read_text(encoding="utf-8")
                     if route["skill"] == "screenplay-engine":
-                        self.assertEqual(skill_text.splitlines().count("## " + route["entry"]), 1)
+                        self.assertIn("name: screenplay-engine", skill_text)
+                        self.assertTrue(route["method"])
                         continue
                     self.assertEqual(location_count(ROOT / SKILLS[route["skill"]], route["entry"]), 1)
                     if route["skill"] == "storyboard-director":
@@ -173,9 +174,19 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 })
 
     def test_task_state_protocol_distinguishes_execution_validation_inheritance_and_revision(self):
-        self.assertIn("连续委托只推进已授权内容", self.screenplay_controller)
-        self.assertIn("无关部分沿用", self.screenplay_controller)
-        self.assertIn("续写恢复", self.screenplay_controller)
+        # Regression: a restored user question, not an entry ID, controls this answer.
+        cli = (ROOT / SKILLS["screenplay-engine"]).parent / "scripts/screenplay.py"
+        question = "请告诉我想制作的总集数，例如：60集"
+        import hashlib
+        req = dict(task="plan", mode="FULL_SCRIPT_PIPELINE", reply="2",
+                   resume=dict(unit="全剧", revision="v1", text=question,
+                               sha256=hashlib.sha256(question.encode()).hexdigest()))
+        proc = subprocess.run([sys.executable, "-I", str(cli), "assemble", "-"],
+                              input=json.dumps(req), capture_output=True, encoding="utf-8", check=True)
+        answer = json.loads(proc.stdout)
+        self.assertEqual(answer["planning"]["user_requested_episode_count"], 2)
+        self.assertEqual(answer["resume"]["text"], question)
+        self.assertNotIn("write", answer["methods"])
         self.assertIn("局部修订先修专业事实源", self.production_controller)
         self.assertIn("已存在制作项目", self.production_controller)
 
@@ -207,9 +218,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 continue
             task = route["method"]
             entry = {"dialogue": "external", "revision": "review"}.get(task, task)
-            self.assertEqual(route["entry"], "N2D-ENTRY-SCREENPLAY-" + entry.upper())
-            section = self.screenplay_controller.split("## " + route["entry"] + "\n")[1].split("\n## ")[0]
-            self.assertIn("references/" + files[task] + ".md", section)
+            self.assertIn("(references/" + files[task] + ".md)", self.screenplay_controller)
             seen.add(entry)
             request = dict(task=task, idea=case["user_request"], episode="standalone")
             proc = subprocess.run([sys.executable, "-I", str(engine / "scripts/screenplay.py"), "assemble", "-"],
@@ -239,11 +248,12 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 entry = columns[2].strip("`")
                 if entry.startswith("N2D-ENTRY-P11-"):
                     mapping[entry] = skill_id
-        mapping.update({line[3:]: "screenplay-engine" for line in self.screenplay_controller.splitlines()
-                        if line.startswith("## N2D-ENTRY-SCREENPLAY-")})
         mapping["N2D-ENTRY-P0B"] = "storyboard-director"
         for case in self.cases:
             for route in case["routes"]:
+                if route["skill"] == "screenplay-engine":
+                    self.assertNotIn("entry", route)
+                    continue
                 self.assertEqual(mapping.get(route["entry"]), route["skill"], case["id"])
 
     def test_current_phase_does_not_override_professional_source(self):
@@ -319,9 +329,13 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         self.assertIn("不扫描项目目录猜测替代剧本", self.production_controller)
 
     def test_independent_controllers_enforce_their_own_source_routing(self):
-        self.assertIn("不自动转入制作", self.screenplay_controller)
+        # Compiling an external-script brief must never touch the production controller.
+        cli = (ROOT / SKILLS["screenplay-engine"]).parent / "scripts/screenplay.py"
+        proc = subprocess.run([sys.executable, "-I", str(cli), "assemble", "-"],
+                              input=json.dumps(dict(task="external", sources=[dict(text="甲：别走。")])),
+                              capture_output=True, encoding="utf-8", check=True)
+        self.assertEqual(set(json.loads(proc.stdout)["methods"]), {"external"})
         self.assertIn("P10—P14", self.production_controller)
-        self.assertIn("无关部分沿用", self.screenplay_controller)
         self.assertIn("局部修订先修专业事实源", self.production_controller)
         self.assertIn("技能执行和修订必须从对应技能入口定位任务、模块和专业资源", self.agents)
         self.assertIn("先定位冲突来源并修正", self.agents)

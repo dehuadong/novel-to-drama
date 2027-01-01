@@ -110,9 +110,16 @@ def validate_skills(root, skills_dir=None):
         r.add("SKILLS.FRONTMATTER", "passed" if ok else "failed", "Frontmatter 有效" if ok else "Frontmatter 缺少 name/description", subject=rel)
         name_ok = bool(name_match and name_match.group(1) == f.parent.name)
         r.add("SKILLS.NAME.MATCH", "passed" if name_ok else "failed", "技能 name 与目录名一致" if name_ok else "技能 name 与目录名不一致", subject=rel)
+        if f.parent.name == "screenplay-engine":
+            # Whole-file methods need readable local targets, not machine headings.
+            links = set(re.findall(r"\]\((references/[^/()]+\.md)\)", text))
+            available = {p.relative_to(f.parent).as_posix()
+                         for p in (f.parent / "references").glob("*.md")
+                         if p.is_file() and p.read_text(encoding="utf-8").strip()}
+            valid = bool(links) and links == available
+            r.add("SKILLS.PHASE_ENTRY", "passed" if valid else "failed",
+                  "编剧方法可从入口读取" if valid else f"入口缺方法或目标为空 {sorted(links ^ available)}", subject=rel)
         expected_entries = {
-            "screenplay-engine": tuple("N2D-ENTRY-SCREENPLAY-" + name for name in
-                                       "SOURCE EXTERNAL CHARACTER STORY PLAN WRITE REVIEW PUBLISH".split()),
             "visual-asset-prompt-design": ("N2D-ENTRY-P10",),
             "storyboard-development": ("N2D-ENTRY-P11",),
             "shot-prompt-design": ("N2D-ENTRY-P12",),
@@ -121,9 +128,6 @@ def validate_skills(root, skills_dir=None):
         }
         if f.parent.name in expected_entries:
             missing_entries = [a for a in expected_entries[f.parent.name] if a not in text]
-            if f.parent.name == "screenplay-engine":
-                missing_entries = [a for a in expected_entries[f.parent.name]
-                                   if text.splitlines().count("## " + a) != 1]
             if f.parent.name == "storyboard-development":
                 missing_entries = [a for a in expected_entries[f.parent.name]
                                    if entry_counts(f, text, a) != (1, 1)]
