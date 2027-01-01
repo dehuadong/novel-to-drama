@@ -1,6 +1,6 @@
 # 世界状态读取、提议与写回
 
-director_segments_v1 在场入口按实例登记 instances，事件按故事顺序给唯一 id、归属镜或相位与镜内 at_ms。许可点 t 的快照只应用早于 t 的事件，恰在 t 的点事件归后窗执行一次。持续相位取半开窗交集。核对出口和后镜前提，重复区间不重复施加后果。
+director_segments_v1 在场入口按实例登记 instances，事件按故事顺序给唯一 id、归属镜或相位与镜内 at_ms。镜内许可点 t 的快照只应用早于 t 的事件，恰在 t 的点事件归后窗执行一次。镜末事件归本镜出口，换入点所在镜的事件需明确时点。持续相位取半开窗交集。核对出口和后镜前提，重复区间不重复施加后果。
 沿用同一工作线、范围和版本的分镜源稿及配对记录。固定身份、造型、材质和拓扑取已确认资产，动态变化只写回分镜。专业提议、结构检查、下游结果均不能证明事件已经发生。
 
 ## 先判断需要什么
@@ -11,13 +11,13 @@ director_segments_v1 在场入口按实例登记 instances，事件按故事顺�
 
 ## 实际入口与回补
 
-1. 导演按场镜顺序登记事件，不预设生成段。新版按同版场稿的首镜和站位状态变化后的源镜起点核对，沿镜序追到已生效的事件。镜内因生成组段新增的入口留给下游。`shot-prompt-design` 按本版实际计划的段号、段内序（从 1 起）取 shot_ref、start_ms 和 phase_refs。每段起点、跨场返回、同场空间状态改变后分别求值。只把源镜前已完成的事件和镜内 at_ms 不晚于起点的变化应用到 entry_state，整镜事件在镜末生效。无时间的相位事件只继承此前已结束相位。镜中切入而无法确定先后，回调度核事件，不猜持有人。核前态、实例、故事顺序和授权版本。
+1. 导演按场镜顺序登记事件，不预设生成段。新版按同版场稿的首镜和站位状态变化后的源镜起点核对，沿镜序追到已生效的事件。镜内因生成组段新增的入口留给下游。`shot-prompt-design` 按本版实际计划的段号、段内序（从 1 起）取 shot_ref、start_ms 和 phase_refs。每段起点、跨场返回、同场空间状态改变后分别求值。按正式镜序和镜内整数毫秒回放。镜窗左闭右开，前镜末点事件归前镜出口，下一镜零点另算。先结清此前事件并核离开态，再应用该点唯一换入，取动作前入口，最后才消费该点起始动作。跨点动作保留当前相位，未接稳不取完成态。旧 segment_plan 的镜内完成时刻仍按含该点读取。无时间的相位事件只继承此前已结束相位。镜中切入而无法确定先后，回调度核事件，不猜持有人。核前态、实例、故事顺序和授权版本。
 2. 以场景母版、几何版本和双地标定位。先按世界方向复原身体、头向、姿态、间距、遮挡与进出，再核哪只手握哪一件。每人用 identity_ref，位置用 location_anchors，朝向用 facing 与 head_facing，遮挡用 occlusion。每件道具只列一次，holder_ref、hand 与人物 held_prop_refs 相互吻合。共同接触时先保留原承托人，另一人只写接触动作。确认松手与接稳后同一边界更新双方占手和实例归属。落地核地标与 position。反打时画面左右颠倒不代表人物换位。
 3. 按本工作线有效图号查同版模板。几何与实体状态一致时换机位、光色或眼神微调可复用，头部实际转向须重算。跨区、互换站位、换手或遮挡改变先查已有匹配，无匹配才局部衍生。墙门、通路或拓扑改变先重建母版及几何依据。纯白模查 white_block，融合查 scene_layout。色标与物理状态分开查，同一身份跨场维持可追踪颜色，共同入画者逐人可辨。色座不能当成身体色。区域人数和独立身份按 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 核。
-4. 已有匹配目标就复用，误绑只改原任务的引用。缺导演事实先回源。确缺资产才用制作总控 project handoff，沿用 --config、--workline、--input。已签收的 P10 须先按用户决定重开。仅在已有增补授权时传 upstream_authorized=true，授权不明保留断点。写当前 original_task、source_task（`visual-asset-prompt-design/SKILL.md#N2D-P10-T04` 的任务 ID）、unit、source_record（源镜号）和 completed_boundary。保留返回的 recovery_id。
+4. 已有匹配目标就复用，误绑只改原任务的引用。缺导演事实先回源。确缺资产才用制作总控 project handoff，沿用 --config、--workline、--input。已签收的 P10 须先按用户决定重开。仅在已有增补授权时传 upstream_authorized=true，授权不明保留断点。写当前 original_task、source_task（`visual-asset-prompt-design/SKILL.md#N2D-P10-T04` 的任务 ID）、unit、source_record（源镜号）和 completed_boundary。保留返回的 recovery_id。按 controls 核空间方案、动作前快照与禁止带入的离场对象。缺换入依据先回源，旧镜头标注只能对照，不能用图像反推换入。
    - 新版 N2D-P11-T04、N2D-P11-T05 按源镜唯一定位。核对返回的 scene_id、revision、phase_refs 与镜头起点，已知时可随请求提供这些依据。不得填 segment_id 或 occurrence，也不预建视频文件。
    - 旧版分镜已有正式段计划，或 `shot-prompt-design/SKILL.md#N2D-P12-T01`、`shot-prompt-design/SKILL.md#N2D-P12-T03` 已按实际计划组段时，同时写 segment_id 和 occurrence，核对本次出现的版本、相位和入口，不能用同镜其他出现替代。
-5. 按 `visual-asset-prompt-design/SKILL.md#N2D-P10-T05` 查实际新稿、图号及位置，按原引用核 project affected 和前后入口。专业复核完成后才用 project resume --id 指定原断点并确认 --upstream-complete 和 --impact-reviewed。恢复只回原任务，不代签收。由原任务在获准范围内登记新图号，重读原镜、复核邻镜；已有实际段时再接回对应位置，旧段保留原引用。
+5. 按 `visual-asset-prompt-design/SKILL.md#N2D-P10-T05` 查实际新稿、图号及位置，按原引用核 project affected 和前后入口。专业复核完成后才用 project resume --id 指定原断点并确认 --upstream-complete 和 --impact-reviewed。核对 image_evidence 的图源位置与版本、空间依据、颜色与身份、逐图待审项，机械相符仍须专业核地标、主客轴、遮挡、光向和承托。源镜已变时旧断点不得放行；若原位置仍需增补，按新版本重核并获准后，用原请求的任务、范围、源镜和完成边界重新发起，replace_recovery_id 填过期断点，复核新入口后只用新断点交回。恢复只回原任务，不代签收。由原任务在获准范围内登记新图号，重读原镜、复核邻镜；已有实际段时再接回对应位置，旧段保留原引用。
 
 ## 提议与确认
 

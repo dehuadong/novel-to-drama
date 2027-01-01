@@ -313,9 +313,10 @@ class EntryRecovery(unittest.TestCase):
 
         def timed(obj):
             data = obj["records"][0]["data"]
+            # The transfer has finished before the 3700 ms resumption.
             data["ordered_shots"][0]["resume_ms"] = [3700]
             data["state_events"] = [dict(
-                id="shift", story_order=1, instance_ref="PROP-1-T", at_ms=3700,
+                id="shift", story_order=1, instance_ref="PROP-1-T", at_ms=3699,
                 shot_or_phase_ref=dict(kind="shot", id="SC000001-SH0001"),
                 changes={"position": {"from": "中央木桌桌面", "to": "中央木桌东侧"}})]
         _mutate_pair(self.root, self.arts["p11-board"], timed)
@@ -370,6 +371,141 @@ class EntryRecovery(unittest.TestCase):
                          [(1, 6), (2, 8)])
         self.assertEqual(result["resume_locator"]["phase_refs"], ["PH2"])
         self.assertEqual(result["active_task"]["task"], "N2D-P12-T03")
+
+    def test_reset_clock_matches_director_and_keeps_action_after_entry(self):
+        from production_records import white_state_at
+        from production_storyboard import _director_states
+        from production_contract import director_review_key
+        first, second = self.scene["ordered_shots"][:2]
+        a, b = first["shot_id"], second["shot_id"]
+        end = first["duration_budget_ms"]
+        old = self.entry["occupants"][0]["pose"]
+        new = deepcopy(self.entry)
+        new["geometry_revision"] = "g2"
+        new["scene_ref"]["record_id"] = "OTHER"
+        new["occupants"].pop()
+        new["occupants"][0].update(pose="门内站定", occlusion="右臂在门后")
+        reset = dict(shot_ref=b, at_ms=0, from_shot=a, reason="转入内室", entry_state=new,
+                     departed=["CHAR-2"], joined=[], carried_props=["PROP-1-T"])
+        self.scene["blocking_resets"] = [reset]
+        second["blocking_entry"] = deepcopy(new)
+        def event(key, order, t, before, after):
+            return dict(id=f"evt{order}", story_order=order, instance_ref="CHAR-1", at_ms=t,
+                        shot_or_phase_ref=dict(kind="shot", id=key),
+                        changes={"pose":{"from":before, "to":after}})
+        self.scene["state_events"] = [event(a,1,end,old,"起身"), event(b,2,0,"门内站定","伸手")]
+        def project(key=b, ms=0):
+            return white_state_at(self.scene, dict(shot_ref=key,source_interval=dict(start_ms=ms)))
+        def review():
+            return director_review_key(self.root, [self.board], self.rows, self.state)
+        source = review()
+        self.assertEqual(project(a,end)["occupants"][0]["pose"], "起身")
+        self.assertEqual(project()["occupants"][0]["pose"], "门内站定")
+        self.assertEqual(project(b,1)["occupants"][0]["pose"], "伸手")
+        snapshots, _ = _director_states(self.scene, {a:[], b:[]})
+        self.assertEqual(snapshots[b,0]["instances"]["CHAR-1"], project()["occupants"][0])
+        self.assertNotIn("CHAR-2", snapshots[b,0]["instances"])
+        self.assertEqual(snapshots[b,0]["geometry_revision"], "g2")
+        self.assertEqual(snapshots[a,end]["instances"]["CHAR-1"]["pose"], "起身")
+        new["occupants"].append(deepcopy(self.entry["occupants"][1]))
+        self.assertNotEqual(review(), source)
+        with self.assertRaises(Error) as caught:
+            project()
+        self.assertEqual(caught.exception.diagnostic["evidence"], dict(shot_ref=b,at_ms=0))
+        self.assertEqual(caught.exception.diagnostic["actual"], ["CHAR-2"])
+        new["occupants"].pop()
+        self.scene["blocking_resets"].clear()
+        with self.assertRaisesRegex(Error, "blocking_entry"):
+            project()
+        self.scene["blocking_resets"] = [reset,reset]
+        with self.assertRaisesRegex(Error, "重复换入"):
+            project()
+        self.scene["blocking_resets"].pop()
+        self.scene["state_events"].append(event(b,3,0,"伸手","收回"))
+        with self.assertRaisesRegex(Error, "写入冲突"):
+            project(b,1)
+        self.scene["state_events"].pop()
+        with self.assertRaisesRegex(Error, "缺时点"):
+            del reset["at_ms"]
+            project()
+        reset["at_ms"] = 0
+        self.assertEqual(review(),source)
+        self.assertEqual(project()["occupants"], new["occupants"])
+
+    def test_reset_is_not_a_second_layout_or_later_action(self):
+        from production_records import white_state_at
+        shot = self.scene["ordered_shots"][0]
+        key = shot["shot_id"]
+        placement = deepcopy(self.entry)
+        placement.update(geometry_revision="g2")
+        placement["occupants"][0]["occlusion"] = "柱后只露右肩"
+        reset = dict(shot_ref=key, at_ms=2400, from_shot=key, reason="遮幅后换位", entry_state=placement,
+                     departed=[], joined=[], carried_props=["PROP-1-T"])
+        self.scene["blocking_resets"] = [reset]
+        def read(at):
+            return white_state_at(self.scene, dict(shot_ref=key,source_interval=dict(start_ms=at)))
+        self.assertNotIn("occlusion", read(2399)["occupants"][0])
+        self.assertEqual(read(2400)["occupants"][0]["occlusion"],"柱后只露右肩")
+        target = deepcopy(self.target)
+        target["white_block"].update(read(2400), geometry_revision="g1")
+        with self.assertRaisesRegex(Error, "geometry_revision") as mismatch:
+            require_matching_white(read(2400), target, shot=key, at=2400)
+        diag = mismatch.exception.diagnostic
+        self.assertEqual((diag["evidence"]["at_ms"], diag["actual"], diag["limit"]), (2400, "g2", "g1"))
+        reset["from_shot"] = "future"
+        with self.assertRaisesRegex(Error, "from_shot"):
+            read(2400)
+        reset["from_shot"] = key
+        placement["occupants"][0]["location_anchors"][0] = "不存在的门"
+        with self.assertRaisesRegex(Error, "地标"):
+            read(2400)
+        placement["occupants"][0]["location_anchors"][0] = "中央木桌"
+        placement["prop_positions"][0]["holder_ref"] = placement["occupants"][1]["identity_ref"]
+        with self.assertRaisesRegex(Error, "持有者"):
+            read(2400)
+        placement["prop_positions"][0]["holder_ref"] = None
+        shot.update(entry_white_ref=ref("white","A"), entry_layout_ref=ref("layout","B"))
+        seg = self.scene["segment_plan"][0]
+        with self.assertRaisesRegex(Error, "混用"):
+            list(entry_points([self.board], {seg["id"]:seg}, "EP0001",
+                              source_only=True))
+
+    def test_reissue_changed_source_and_require_image_evidence(self):
+        from unittest.mock import patch
+        self.source_units("N2D-P11-T04")
+        old = handoff(self.config, WL, self.request)
+        token = old["recovery"]["recovery_id"]
+        state = json.loads(self.path.read_text())
+        art = next(a for a in state["artifacts"] if a["artifact_id"]=="p11-next")
+        text = (self.root/art["path"]).read_text().replace("待补站位","待补站位，核清门边遮挡")
+        _mutate_pair(self.root, art, md_text=text)
+        self.path.write_text(json.dumps(state))
+        def finish(ident):
+            return resume(self.config, WL, ident, upstream_complete=True, impact_reviewed=True)
+        before = self.path.read_bytes()
+        with self.assertRaisesRegex(Error,"源镜已变"):
+            finish(token)
+        with self.assertRaises(Error):
+            handoff(self.config, WL, dict(self.request, replace_recovery_id=token, unit="EP0001"))
+        self.assertEqual(before, self.path.read_bytes())
+        updated = handoff(self.config, WL, dict(self.request, replace_recovery_id=token))
+        current = updated["recovery"]["recovery_id"]
+        self.assertNotEqual(current, token)
+        self.assertEqual(updated["controls"]["state"]["prop_positions"][0]["position"],"中央木桌东侧")
+        self.supplement()
+        with self.assertRaises(Error):
+            finish(token)
+        def damaged(*args, **kwargs):
+            image, meta = compile_registered(*args, **kwargs)
+            image["sources"] = []
+            return image, meta
+        with patch("production_compile.compile_registered", side_effect=damaged), self.assertRaisesRegex(Error,"图源"):
+            finish(current)
+        result = finish(current)
+        self.assertEqual(result["active_task"]["task"], self.request["original_task"])
+        self.assertEqual(result["image_evidence"]["source"]["record_id"], "EAST")
+        self.assertEqual(result["image_evidence"]["review"]["figure_number"], 7)
+        self.assertEqual(len(result["image_evidence"]["markers"]),2)
 
     def test_timed_entries(self):
         seg=self.scene["segment_plan"][0]

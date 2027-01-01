@@ -359,7 +359,9 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
     from production_compile import compile_registered
     from production_validation import board_plan
     data, root, path, raw, state = _state(config,wl)
+    from production_state import _snapshot
     opening = request is not None
+    replacing = request.get("replace_recovery_id") if opening else None
     pending = _recovery_entries(state["open_questions"])
     upstream = "N2D-P10-T04"
     if state["status"] != "in_progress":
@@ -367,7 +369,19 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
     if opening:
         if any(p["phase"] == "P10" and p["lifecycle"] == "accepted" for p in state["phases"]):
             raise ConfigError("ACCEPTED_STATE_CHANGED", "增补前先按授权重开 P10")
-        if pending or HORIZONTAL_KIND in _managed(state):
+        if replacing:
+            if (len(pending) != 1 or state["current_task"] != upstream or pending[0][1].get("source_task") != upstream
+                    or pending[0][1].get("recovery_id") != replacing
+                    or pending[0][1].get("workline") != wl or pending[0][1].get("range") != state["range"]
+                    or any(pending[0][1].get(k) != request.get(k) for k in
+                           ("original_task", "unit", "source_record", "segment_id", "occurrence",
+                            "completed_boundary", "scope_id"))):
+                raise ConfigError("RECOVERY_SCOPE_MISMATCH", replacing)
+            serialized, old = pending[0]
+            state["open_questions"].remove(serialized)
+            state["current_task"] = old["original_task"]
+            state["current_phase"] = old["original_task"].split("-")[1]
+        if (pending and not replacing) or HORIZONTAL_KIND in _managed(state):
             raise ConfigError("RECOVERY_ALREADY_PENDING", wl)
         if (state["current_task"] not in ("N2D-P11-T04","N2D-P11-T05","N2D-P12-T01","N2D-P12-T03")
                 or request.get("original_task") != state["current_task"]):
@@ -392,6 +406,13 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
         raise ConfigError("PROJECT_INDEX_BLOCKED", str(blocking))
     local = [r for r in rows if r["scope"]["workline"] == wl]
     source = _storyboard_for_shot(local,item["source_record"])
+    source_version = dict(source["version"], record_sha256=source["record_sha256"],
+                          artifact_id=source["source_locator"]["artifact_id"])
+    if not opening and source_version != item.get("source_version"):
+        raise ConfigError("RECOVERY_SCOPE_MISMATCH", f'{item["source_record"]} 源镜已变，需按新版本重新交回')
+    if replacing and (source_version == old.get("source_version") or item["script"] != old.get("script")
+                      or source_version["artifact_id"] != old.get("source_version", {}).get("artifact_id")):
+        raise ConfigError("RECOVERY_SCOPE_MISMATCH", replacing)
     boards, plan = board_plan(data,state,rows,source, execution=item["original_task"].startswith("N2D-P12-"))
     entries = plan["entries"]
     source_only = plan.get("source_only", False)
@@ -420,7 +441,16 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
     figures, pinned = _entry_snapshot(root, rows, wl)
     protected = {a["artifact_id"]:a["record_sha256"] for a in state["artifacts"]
                  if a["workline"] == wl and a["phase_anchor"] != "N2D-P10"}
+    if replacing and (any(pinned.get(k) != v for k,v in old["pinned"].items())
+                      or any(f not in figures for f in old["figures"])
+                      or any(protected.get(k) != v for k,v in old["protected"].items()
+                             if k != source_version["artifact_id"])):
+        raise ConfigError("RECOVERY_SCOPE_MISMATCH", replacing)
     fused = point["scheme"] == "fused"
+    reset = next((r for r in source["payload"].get("blocking_resets", [])
+                  if r["shot_ref"] == point["shot_ref"] and r["at_ms"] == point["start_ms"]), {})
+    controls = dict(scheme=point["scheme"], state=point["state"], exclude=reset.get("departed", []))
+    evidence = None
     geometry = point["action"] == "rebuild_geometry" if opening else item["rebuild_geometry"]
     context = dict(scene_master=geometry,scene_five=False,prop_single=False,prop_four=False,
                    empty_white=geometry and not fused,scene_design=True,prop_design=False,
@@ -428,26 +458,43 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
                    complex_space=True,derivative_variants=not geometry,standing_white=not fused,scene_fused=fused)
     methods = task(upstream,context=context)["resources"]
     if opening:
-        if point["action"] == "reuse":
+        if point["action"] == "reuse" and not replacing:
             raise ConfigError("WHITE_BLOCK_ENTRY_STATE_MISMATCH","已有匹配目标，先复用")
         position = ("source", point["shot_ref"], point["revision"]) if source_only else (
             point["segment_id"], point["occurrence"])
-        recovery_id = "entry:" + ":".join(map(str, (wl, item["unit"], *position)))
+        recovery_id = "entry:" + ":".join(map(str, (wl, item["unit"], *position, _snapshot(source_version))))
         item.update(kind=RECOVERY_KIND,workline=wl,range=state["range"],source_task=upstream,
                     recovery_id=recovery_id,locator=locator,figures=figures,pinned=pinned,protected=protected,
-                    rebuild_geometry=geometry)
+                    rebuild_geometry=geometry, source_version=source_version, entry_digest=_snapshot(controls))
+        if replacing and point["action"] == "reuse":
+            item["rechecked_ref"] = point["ref"]
         state["open_questions"].append(json.dumps(item,ensure_ascii=False,sort_keys=True))
         phase, tid = "P10", upstream
     else:
-        if (locator != item["locator"] or protected != item["protected"]
+        if (locator != item["locator"] or protected != item["protected"] or item.get("entry_digest") != _snapshot(controls)
                 or any(pinned.get(key) != value for key,value in item["pinned"].items())
                 or any(f not in figures for f in item["figures"])):
             raise ConfigError("RECOVERY_SCOPE_MISMATCH",recovery_id)
-        if point["action"] != "reuse" or point["figure_number"] <= max(
-                (f["figure_number"] for f in item["figures"]),default=0):
+        prior_max = max((f["figure_number"] for f in item["figures"]), default=0)
+        if point["action"] != "reuse" or (point["figure_number"] <= prior_max
+                                          and item.get("rechecked_ref") != point["ref"]):
             raise ConfigError("WHITE_BLOCK_REQUIRED",str(locator))
         link = point["ref"]
         image, _ = compile_registered("image",config,wl,link["artifact_id"],link["record_id"])
+        target = next(r for r in local if r["id"] == link["record_id"] and r["kind"] == "image_target")
+        layout = target["payload"]["scene_layout" if fused else "white_block"]
+        proof = [r for r in image.get("sources", []) if r["record_id"] == target["id"]
+                 and r["artifact_id"] == link["artifact_id"] and r["revision"] == link["revision"]
+                 and r["sha256"] == target["version"]["sha256"]]
+        reviews = [r for r in image.get("image_body_reviews", []) if r["record_id"] == target["id"]
+                   and r["figure_number"] == point["figure_number"] and r["template_id"] == target["payload"]["template_id"]]
+        if len(proof) != 1 or len(reviews) != 1:
+            raise ConfigError("WHITE_BLOCK_REQUIRED", f'图{point["figure_number"]} 缺同版图源或检查依据')
+        markers = [(o["identity_ref"], o.get("marker_color")) for o in layout["occupants"]]
+        if any(not color or color not in image["prompt"] for _, color in markers):
+            raise ConfigError("WHITE_BLOCK_ENTRY_STATE_MISMATCH", "颜色与人物对应缺证")
+        evidence = dict(source=proof[0], geometry=layout["scene_ref"], markers=markers, review=reviews[0],
+                        geometry_revision=point["state"].get("geometry_revision"), scheme=point["scheme"])
         for pos in point["state"]["prop_positions"]:
             for field in ("position","hand") if pos["holder_ref"] else ("position",):
                 if pos[field] not in image["prompt"]:
@@ -465,7 +512,7 @@ def _entry_recovery(config, wl, request=None, recovery_id=None):
         _write_state(path,raw,state)
     return dict(scope=source["scope"],records=boards,coverage=dict(records=len(boards),entries=len(entries)),
                 diagnostics=[],recovery=item,entry=point,active_task=dict(phase=phase,task=tid),
-                resume_locator=locator,checked_entries=entries,
+                resume_locator=locator,checked_entries=entries,controls=controls,image_evidence=evidence,
                 next_check=item["original_task"] + ": 回原位置核实图号与相邻入口",
                 assembled_resources={upstream:[r["id"] for r in methods]})
 

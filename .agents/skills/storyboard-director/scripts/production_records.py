@@ -373,7 +373,15 @@ def _validate_storyboard_events(board, record_id, shots):
                 if owners[ident] != (kind, row.get(key)):
                     reject("EVENT_OWNER_MISMATCH", field, ident, owners[ident], "引用与事件归属冲突", ident)
 
-    if events:
+    # Full replacements change the set of valid event subjects. Compare
+    # transitions against their actual predecessors, not the opening cast.
+    resets = board.get("blocking_resets", [])
+    if not isinstance(resets, list) or any(not isinstance(r, dict) for r in resets):
+        fail("WHITE_STATE_ENTRY_UNVERIFIED", "blocking_resets")
+    if resets and all("at_ms" in r for r in resets):
+        last = board["ordered_shots"][-1]
+        white_state_at(board, dict(shot_ref=last["shot_id"], source_interval=dict(start_ms=last["duration_budget_ms"])))
+    elif events:
         _check_event_transitions(board["entry_state"], events, reject)
 
 
@@ -1256,6 +1264,9 @@ def match_entries(rows, boards, plan, unit):
     for point in entry_points(boards, plan["segments"], unit, source_only=plan.get("source_only", False)):
         state = point["state"]
         scheme = schemes.get(point["scene_id"]) or point["scheme"]
+        if point["scheme"] and scheme != point["scheme"]:
+            _entry_error(point["shot_ref"], point["start_ms"], "scene_scheme", point["scheme"], scheme,
+                         "源镜与空间方案冲突")
         candidates, geometry = [], False
         for figure in inventory.get("image_figures", []):
             link = figure["image_target_ref"]
@@ -1273,7 +1284,11 @@ def match_entries(rows, boards, plan, unit):
             layout = target.get("scene_layout" if fused else "white_block")
             if not layout or layout["scene_ref"] != state["scene_ref"] or layout["geometry_anchors"] != state["geometry_anchors"]:
                 continue
+            target = versioned_layout(target, state, local)
+            layout = target["scene_layout" if fused else "white_block"]
             if state.get("geometry_revision") != layout.get("geometry_revision"):
+                if point["binding"] == link:
+                    _geometry_error(state, layout, point["shot_ref"], point["start_ms"])
                 continue
             geometry = True
             try:
@@ -1288,7 +1303,8 @@ def match_entries(rows, boards, plan, unit):
         if binding is not None:
             candidates = [item for item in candidates if item["ref"] == binding]
             if not candidates:
-                fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH", (unit,point["segment_id"],point["occurrence"],binding))
+                fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH", (unit, point["shot_ref"], point["start_ms"],
+                      state["scene_ref"], state.get("geometry_revision"), binding))
         if len(candidates) > 1:
             fail("WHITE_STATE_ENTRY_UNVERIFIED", (unit, point.get("segment_id", point["shot_ref"]), "entry_ref"))
         point["action"] = "reuse" if candidates else "supplement" if geometry else "rebuild_geometry"
@@ -1298,86 +1314,236 @@ def match_entries(rows, boards, plan, unit):
     return entries
 
 
-def white_state_at(board, span):
-    """Project a P11 entry state through existing ordered, preconditioned events.
+def _entry_error(shot, at, field, actual, expected, reason):
+    evidence = dict(shot_ref=shot, at_ms=at)
+    clock = "缺时点" if at is None else f"{at}ms"
+    raise Error("WHITE_STATE_ENTRY_UNVERIFIED", f"{shot}@{clock} {field} · {reason}: {actual!r}",
+                diagnostic=dict(gate_id="BOARD-PLAN", field=field, evidence=evidence, actual=actual,
+                                limit=expected, reason=reason, responsible_owner="storyboard-development",
+                                requirement_source="storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT",
+                                required_method="回源镜核离开态、换入依据和双地标，重放同一时点并复验邻镜"))
 
-    Events owned by an entire shot take effect after that shot, not at its start.
-    Within-shot cuts require an explicit phase boundary or a timed event.
-    """
-    from production_storyboard import apply_events
+
+def _placement_entities(entry):
+    people, props = {}, {}
+    for items, field, out in (("occupants", "identity_ref", people), ("prop_positions", "prop_ref", props)):
+        for item in entry[items]:
+            link = item[field]
+            ref(link)
+            name = link["record_id"]
+            if name in people or name in props:
+                fail("DUPLICATE_WHITE_ENTITY", link)
+            out[name] = item
+    return people, props
+
+
+def _replace_placement(old, reset, previous):
+    shot, at = reset["shot_ref"], reset["at_ms"]
+    new = reset.get("entry_state")
+    if (reset.get("from_shot") != previous or not isinstance(reset.get("reason"), str)
+            or not reset["reason"].strip() or not isinstance(new, dict)):
+        _entry_error(shot, at, "from_shot", reset.get("from_shot"), previous, "缺离开态依据、重建理由或快照")
+    require(new, "scene_ref geometry_anchors geometry_revision occupants prop_positions", "blocking_resets")
+    ref(new["scene_ref"])
+    if not isinstance(new["geometry_revision"], str) or not new["geometry_revision"].strip():
+        _entry_error(shot, at, "geometry_revision", new.get("geometry_revision"), "目标空间版本", "缺几何依据")
+    try:
+        validate_placement(old)
+        validate_placement(new)
+    except Error as exc:
+        _entry_error(shot, at, "entry_state", str(exc), new["scene_ref"], "换入前后地标、持有者或位置无效")
+    before, old_props = _placement_entities(old)
+    after, new_props = _placement_entities(new)
+    was, now = before | old_props, after | new_props
+    for field, expected in (("departed", was.keys() - now.keys()), ("joined", now.keys() - was.keys()),
+                            ("carried_props", old_props.keys() & new_props.keys())):
+        value = reset.get(field)
+        if not isinstance(value, list) or not all(isinstance(k, str) for k in value) or sorted(value) != sorted(expected):
+            _entry_error(shot, at, field, value, sorted(expected), "换入实例与前态不符")
+    for name in was.keys() & now.keys():
+        field = "identity_ref" if name in before else "prop_ref"
+        if was[name][field] != now[name].get(field):
+            _entry_error(shot, at, name, now[name].get(field), was[name][field], "承接身份或版本冲突")
+    return new
+
+
+def _spatial(entry):
+    return {k:entry[k] for k in ("scene_ref", "geometry_anchors", "geometry_revision", "region_counts",
+                                "total_count", "occupants", "prop_positions") if k in entry}
+
+
+def white_state_at(board, span, *, include_instances=False):
+    """Project the source clock. No target image participates in deriving the state."""
+    from production_storyboard import apply_events, entry_signature
     entry = board["entry_state"]
-    require(entry,"scene_ref geometry_anchors occupants prop_positions","entry_state")
-    shot_indices = {s["shot_id"]:i for i,s in enumerate(board["ordered_shots"])}
-    current_index = shot_indices[span["shot_ref"]]
-    shot = board["ordered_shots"][current_index]
-    phases = {pid:i for i,pid in enumerate(shot["phase_ids"])}
-    span_phases = span.get("phase_refs",[])
-    first_phase = phases.get(span_phases[0]) if span_phases else None
+    require(entry, "scene_ref geometry_anchors occupants prop_positions", "entry_state")
+    shots = board["ordered_shots"]
+    indices = {s["shot_id"]:i for i,s in enumerate(shots)}
+    key = span["shot_ref"]
+    idx = indices[key]
     at = span["source_interval"]["start_ms"]
-    clock = {}
-    selected = []
+    duration = shots[idx].get("duration_budget_ms")
+    if type(at) is not int or at < 0 or (duration is not None and at > duration):
+        _entry_error(key, at, "start_ms", at, duration, "入口超窗")
+    auxiliary = entry.get("instances", {})
+    if not isinstance(auxiliary, dict):
+        fail("WHITE_STATE_ENTRY_UNVERIFIED", "instances")
+    # Each shot owns its exit. At a shared boundary the next shot starts a new clock.
+    timeline = {}
+    resets = board.get("blocking_resets", [])
+    if not isinstance(resets, list):
+        fail("WHITE_STATE_ENTRY_UNVERIFIED", "blocking_resets")
+    reset_shots = set()
+    for reset in resets:
+        name = reset.get("shot_ref") if isinstance(reset, dict) else None
+        if name not in indices:
+            _entry_error(key, at, "shot_ref", name, "本场源镜", "换入无归属")
+        i = indices[name]
+        if i > idx:
+            continue
+        t = reset.get("at_ms")
+        if type(t) is not int or not 0 <= t < shots[i]["duration_budget_ms"]:
+            _entry_error(name, t, "at_ms", t, "镜内整数毫秒", "换入缺时点或越窗")
+        if i == idx and t > at:
+            continue
+        if (i, t) in timeline:
+            _entry_error(name, t, "blocking_resets", name, "唯一换入", "同点重复换入")
+        reset_shots.add(i)
+        timeline[i,t] = [reset, []]
+
+    modern = bool(resets or "blocking_entry" in shots[idx] or "source_intents" in board
+                  or board.get("planning_contract") == "director_segments_v1")
+    previous = (-1, -1)
+    order = -1
     for event in board["state_events"]:
-        view = event.get("shot_or_phase_ref",{})
+        if (type(event.get("story_order")) is not int or event["story_order"] < max(0, order)
+                or not isinstance(event.get("changes"), dict) or not event["changes"]
+                or not isinstance(event.get("instance_ref"), str)):
+            fail("WHITE_STATE_EVENT_UNVERIFIED", event)
+        order = event["story_order"]
+        view = event.get("shot_or_phase_ref", {})
         ident = view.get("id")
-        if view.get("kind") == "shot":
-            owner_index = shot_indices.get(ident)
-            owner_phase = None
-        elif view.get("kind") == "phase":
-            owners = [i for i,s in enumerate(board["ordered_shots"]) if ident in s["phase_ids"]]
-            owner_index = owners[0] if len(owners) == 1 else None
-            owner_phase = phases.get(ident) if owner_index == current_index else None
+        if view.get("kind") == "phase":
+            owners = [i for i,s in enumerate(shots) if ident in s["phase_ids"]]
+            i = owners[0] if len(owners) == 1 else None
         else:
-            fail("WHITE_STATE_EVENT_UNLOCATED",event)
-        if owner_index is None:
-            fail("WHITE_STATE_EVENT_UNLOCATED",event)
-        if "at_ms" in event:
-            time = event["at_ms"]
-            duration = board["ordered_shots"][owner_index].get("duration_budget_ms")
-            if (type(time) is not int or time < clock.get(owner_index,0)
-                    or type(duration) is not int or time > duration):
-                fail("WHITE_STATE_ENTRY_UNVERIFIED", event)
-            clock[owner_index] = time
-        if owner_index < current_index:
-            selected.append(event)
-        elif owner_index == current_index:
-            if type(event.get("at_ms")) is int:
-                if event["at_ms"] < at or (event["at_ms"] == at and board.get("planning_contract") != "director_segments_v1"):
-                    selected.append(event)
-            elif owner_phase is not None and first_phase is not None:
-                if owner_phase < first_phase:
-                    selected.append(event)
-                elif owner_phase == first_phase and at > 0:
-                    fail("WHITE_STATE_ENTRY_UNVERIFIED",event)
-            elif at > 0:
-                fail("WHITE_STATE_ENTRY_UNVERIFIED",event)
-    def entities(items,key):
-        out = {}
-        for item in items:
-            r = item[key]
-            ref(r)
-            if r["record_id"] in out:
-                fail("DUPLICATE_WHITE_ENTITY",r)
-            out[r["record_id"]] = item
-        return out
-    occupants = entities(entry["occupants"],"identity_ref")
-    props = entities(entry["prop_positions"],"prop_ref")
-    if occupants.keys() & props.keys():
-        fail("DUPLICATE_WHITE_ENTITY",span)
-    result = apply_events(occupants | props,selected)
-    if result["diagnostics"]:
-        fail("WHITE_STATE_EVENT_UNVERIFIED",result["diagnostics"])
-    return {**{k:entry[k] for k in ("geometry_revision","region_counts","total_count") if k in entry},
-            "scene_ref":entry["scene_ref"],"geometry_anchors":entry["geometry_anchors"],
-            "occupants":[result["states"][k] for k in occupants],
-            "prop_positions":[result["states"][k] for k in props]}
+            i = indices.get(ident) if view.get("kind") == "shot" else None
+        if i is None:
+            fail("WHITE_STATE_EVENT_UNLOCATED", event)
+        shot = shots[i]
+        end = shot.get("duration_budget_ms")
+        t = event.get("at_ms")
+        if "at_ms" not in event:
+            if i in reset_shots:
+                _entry_error(shot["shot_id"], None, "at_ms", event.get("id"), "镜内时点", "无法判断事件在换入前后")
+            if i == idx and at > 0 and at != end:
+                phases = shot["phase_ids"]
+                refs = span.get("phase_refs", [])
+                if view["kind"] != "phase" or not refs or refs[0] not in phases:
+                    fail("WHITE_STATE_ENTRY_UNVERIFIED", event)
+                if phases.index(ident) == phases.index(refs[0]):
+                    fail("WHITE_STATE_ENTRY_UNVERIFIED", event)
+                if phases.index(ident) > phases.index(refs[0]):
+                    continue
+                t = at - 1
+            else:
+                t = end if end is not None else 1
+        elif type(t) is not int or type(end) is not int or not 0 <= t <= end:
+            fail("WHITE_STATE_ENTRY_UNVERIFIED", event)
+        if (i,t) < previous:
+            _entry_error(shot["shot_id"], t, "state_events", event.get("id"), previous, "事件倒序")
+        previous = (i,t)
+        if i > idx or (i == idx and (t > at or (t == at and at != end and modern))):
+            continue
+        timeline.setdefault((i,t), [None, []])[1].append(event)
+
+    for (i,t), (reset, changes) in sorted(timeline.items()):
+        name = shots[i]["shot_id"]
+        if reset:
+            if not i and not t:
+                _entry_error(name, t, "entry_state", name, "场入口", "首镜零点重复写入")
+            entry = _replace_placement(entry, reset, name if t else shots[i-1]["shot_id"])
+        if not changes:
+            continue
+        written = set()
+        for event in changes:
+            for field in event["changes"]:
+                pair = event["instance_ref"], field
+                if pair in written or field in ("identity_ref", "prop_ref"):
+                    _entry_error(name, t, field, pair, "同点单写且身份固定", "状态写入冲突")
+                written.add(pair)
+        people, props = _placement_entities(entry)
+        if auxiliary.keys() & (people.keys() | props.keys()):
+            fail("DUPLICATE_WHITE_ENTITY", name)
+        result = apply_events(auxiliary | people | props, changes)
+        if result["diagnostics"]:
+            fail("WHITE_STATE_EVENT_UNVERIFIED", result["diagnostics"])
+        auxiliary = {k: result["states"][k] for k in auxiliary}
+        entry = dict(entry, occupants=[result["states"][k] for k in people],
+                     prop_positions=[result["states"][k] for k in props])
+        if modern:
+            validate_placement(entry)
+    people, props = _placement_entities(entry)
+    if auxiliary.keys() & (people.keys() | props.keys()):
+        fail("DUPLICATE_WHITE_ENTITY", key)
+    claimed = shots[idx].get("blocking_entry")
+    if at == 0 and claimed is not None:
+        require(claimed, "scene_ref geometry_anchors occupants prop_positions", "blocking_entry")
+        actual = _spatial(entry)
+        if "geometry_revision" not in claimed:
+            actual.pop("geometry_revision", None)
+        validate_placement(claimed)
+        if (entry_signature(actual) != entry_signature(claimed)
+                or any(mark.get("marker_color") and mark["marker_color"] != actor.get("marker_color")
+                       for mark in claimed["occupants"] for actor in actual["occupants"]
+                       if mark["identity_ref"] == actor["identity_ref"])):
+            _entry_error(key, at, "blocking_entry", actual, claimed, "原镜标注与回放不符，禁止反推")
+    if include_instances:
+        return dict(instances=auxiliary | people | props,
+                    **{k:entry[k] for k in ("scene_ref", "geometry_anchors", "geometry_revision") if k in entry})
+    return _spatial(entry)
 
 
-def require_matching_white(state, target):
+def versioned_layout(target, state, rows):
+    """For separate white blocks the physical master can own the geometry revision."""
+    layout = target.get("white_block")
+    if not layout or "geometry_revision" not in state:
+        return target
+    link = layout["scene_ref"]
+    for row in rows:
+        if (row["kind"] == "image_target" and row["scope"] == link["scope"]
+                and row["source_locator"]["artifact_id"] == link["artifact_id"]
+                and row["id"] == link["record_id"] and row["version"]["revision"] == link["revision"]):
+            master = row["payload"]
+            version = master.get("geometry_revision")
+            if (master["template_id"] != "SCENE-MASTER" or not version
+                    or layout.get("geometry_revision", version) != version
+                    or master.get("geometry_anchors") != layout["geometry_anchors"]):
+                fail("WHITE_BLOCK_GEOMETRY_MISMATCH", link)
+            return dict(target, white_block=dict(layout, geometry_revision=version))
+    fail("WHITE_BLOCK_GEOMETRY_MISMATCH", link)
+
+
+def _geometry_error(state, layout, shot, at):
+    actual, expected = state.get("geometry_revision"), layout.get("geometry_revision")
+    evidence = dict(shot_ref=shot, at_ms=at, scene_ref=state["scene_ref"])
+    raise Error("WHITE_BLOCK_GEOMETRY_MISMATCH",
+                f"{shot}@{at}ms geometry_revision · 源镜 {actual}，图源 {expected}",
+                diagnostic=dict(gate_id="BOARD-PLAN", field="geometry_revision", evidence=evidence,
+                                actual=actual, limit=expected, reason="空间几何版本不一致",
+                                requirement_source="storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT",
+                                responsible_owner="storyboard-development",
+                                required_method="核对同版母版和源镜换入，按责任源修正后复验原入口与邻镜"))
+
+
+def require_matching_white(state, target, *, shot=None, at=0):
     from production_storyboard import entry_signature
     fused = target["template_id"] == "SCENE-FUSED"
     w = target["scene_layout" if fused else "white_block"]
     if state["scene_ref"] != w["scene_ref"] or state["geometry_anchors"] != w["geometry_anchors"]:
         fail("WHITE_BLOCK_GEOMETRY_MISMATCH",w["state_key"])
+    if state.get("geometry_revision") != w.get("geometry_revision"):
+        _geometry_error(state, w, shot or w["state_key"], at)
     expected_template = "WHITE-BLOCK" if state["occupants"] or state["prop_positions"] else "WHITE-EMPTY"
     if not fused and target["template_id"] != expected_template:
         fail("WHITE_BLOCK_ENTRY_TYPE_MISMATCH",expected_template)
@@ -1655,7 +1821,8 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                         fail("INVALID_WHITE_BLOCK_SOURCE", link)
                     span = next(s for s in spans if s["span_id"] == c["entry_span_id"])
                     state = white_state_at(board,span)
-                    require_matching_white(state,target["payload"])
+                    require_matching_white(state, versioned_layout(target["payload"], state, rows),
+                                           shot=span["shot_ref"], at=span["source_interval"]["start_ms"])
                     if not any(item.get("ref") == link for item in plan["payload"]["reference_plan"]):
                         fail("WHITE_BLOCK_WIRING_MISSING",c)
 
