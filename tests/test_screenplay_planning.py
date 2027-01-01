@@ -1,5 +1,5 @@
 """A flashback changes presentation order without reversing the handoff."""
-from test_screenplay_story import Installed, fact, story
+from test_screenplay_story import Installed, bible, fact, story
 
 
 def plan():
@@ -102,3 +102,28 @@ class Planning(Installed):
             del facts[removed]
         data = self.call("plan", 2, "impact", facts=facts, before=plan())
         self.assertIn(["认"], [d["actual"] for d in data["diagnostics"]])
+
+    def test_consume_story_before_scene_assignment(self):
+        facts = bible()
+        (self.refs / "story-bible.md").unlink()
+        data = self.call("plan", command="assemble", facts=facts)
+        self.assertEqual(list(data["methods"]), ["plan"])
+        self.assertEqual(data["context"]["量"]["text"], "交本不可删，拒签后停航。")
+        self.assertFalse(data["context"]["量"]["exact_count_locked"])
+        self.assertEqual(data["context"]["疑"]["payoff"], "交")
+        incomplete = self.call("plan", 1, facts=facts)
+        self.assertIn("认.primary", [d["field"] for d in incomplete["diagnostics"]])
+        facts["规"]["revision"] = "2"
+        bad = self.call("plan", 1, "assemble", facts=facts)
+        self.assertEqual(bad["diagnostics"][0]["gate_id"], "SCREENPLAY-STORY")
+        self.assertEqual(data, self.call("plan", command="assemble", facts=bible()))
+
+    def test_event_promise_cannot_be_paid_with_a_scene_reference(self):
+        facts = dict(plan(), **bible())
+        self.call("plan", facts=facts)
+        facts["疑"]["payoff"] = "后集"
+        facts["疑"]["uses"]["后集"] = "1"
+        bad = self.call("plan", 1, facts=facts)
+        self.assertEqual(bad["diagnostics"][0]["field"], "疑.payoff")
+        facts["疑"] = bible()["疑"]
+        self.call("plan", facts=facts)

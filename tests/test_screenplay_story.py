@@ -253,3 +253,94 @@ class CharacterEvidence(Installed):
         restored = self.call("character", command="assemble", **req,
                              sources=[dict(text="授权" + k, unit=k) for k in req["expected"]])
         self.assertEqual([u["unit"] for u in restored["units"]], req["expected"])
+
+
+def bible():
+    facts = story()
+    del facts["官"]
+    facts["卷"]["text"] += "暗记不合，船工须拒签，代价是停航。"
+    facts["规"] = fact("rule", "世界锚·行会", "船工拒签即停航。", "卷")
+    facts["交"].update(show=2, outgoing={"账": "妹持有"})
+    facts["认"]["uses"]["规"] = "1"
+    facts["认"].update(show=1, rules=["规"], carry={"账": "交"}, incoming={"账": "妹持有"})
+    facts["疑"] = fact("promise", "钩子候选", "拒签疑问由交本兑现。", "认", "交", seed="认", payoff="交")
+    facts["量"] = fact("capacity", "改编与容量·试排", "交本不可删，拒签后停航。", "认", "交",
+                      episode_range_min=1, recommended_episode_count=2,
+                      episode_range_max=2, exact_count_locked=False)
+    return facts
+
+
+class StoryHandoff(Installed):
+    def test_only_adopted_fragments_and_two_action_sets(self):
+        (self.refs / "character-development.md").unlink()
+        src = self.root / "人物设定.md"
+        src.write_text("展示提案\n船工守约\n无关人物", encoding="utf-8")
+        facts = bible()
+        del facts["妹"]["text"]
+        facts["妹"].update(file=src.name, lines=[2, 2])
+        data = self.call("story", command="assemble", facts=facts, pipeline=True)
+        self.assertEqual(data["context"]["妹"]["text"], "船工守约")
+        for key, name in [("story", "story-bible.md"), ("source", "source-development.md")]:
+            self.assertEqual(data["methods"][key], (self.refs / name).read_text(encoding="utf-8"))
+        self.assertNotIn("REORDER_AUTHORIZED", str(data["context"]))
+        self.assertEqual(data["professional"], "NOT_EVALUATED")
+        self.call("story", 2, facts=facts, partial=True)
+        self.assertEqual(src.read_text(encoding="utf-8"), "展示提案\n船工守约\n无关人物")
+
+    def test_rule_handoff_and_actual_time(self):
+        for key, change, field in [
+                ("规", dict(revision="2"), "认.uses.规"),
+                ("认", dict(rules=["妹"]), "认.rules"),
+                ("交", dict(time=3), "认.time"),
+                ("认", dict(incoming={"账": "官持有"}), "认.incoming.账"),
+                ("交", dict(show=0), "疑.show")]:
+            with self.subTest(field=field):
+                facts = bible()
+                facts[key].update(change)
+                result = self.call("story", 1, facts=facts)
+                self.assertIn(field, [d["field"] for d in result["diagnostics"]])
+                facts[key] = bible()[key]
+                self.assertFalse(self.call("story", facts=facts)["diagnostics"])
+
+    def test_removed_evidence_and_rebuilt_dependencies(self):
+        facts = bible()
+        del facts["交"]
+        result = self.call("story", 2, "impact", facts=facts, before=bible())
+        self.assertCountEqual(result["affected"], ["认", "量", "疑"])
+        self.assertIn("规", result["outside"])
+        facts["交"] = bible()["交"]
+        self.assertFalse(self.call("story", command="impact", facts=facts, before=bible())["changed"])
+        facts["规"]["text"] = "拒签仍可出航。"
+        result = self.call("story", command="impact", facts=facts, before=bible())
+        self.assertCountEqual(result["affected"], ["认", "量", "疑"])
+
+    def test_event_load_interval_is_not_a_selection(self):
+        for change, code in [(dict(episode_range_min=3), 1), (dict(recommended_episode_count=True), 1),
+                             (dict(episode_range_max=None), 2), (dict(exact_count_locked=True), 1),
+                             (dict(uses={"卷": "1"}), 2)]:
+            facts = bible()
+            facts["量"].update(change)
+            result = self.call("story", code, facts=facts)
+            self.assertTrue(result["diagnostics"][0]["field"].startswith("量."))
+            facts["量"] = bible()["量"]
+            facts["量"]["recommended_episode_count"] = 1
+            self.assertEqual(self.call("story", command="impact", facts=facts, before=bible())["changed"], ["量"])
+
+    def test_equal_length_new_choice_revises_capacity_basis(self):
+        before = bible()
+        now = bible()
+        for group, evidence in [(before, "她再看暗记。"), (now, "她抵船救姐。")]:
+            group["卷"]["text"] += evidence
+        self.assertEqual(len(before["卷"]["text"]), len(now["卷"]["text"]))
+        now["押"] = fact("event", "续段", "抵船换姐姐脱身，失去生计。", "认", "妹",
+                        actors=["妹"], after=["认"], time=3, show=3)
+        stale = self.call("story", command="impact", before=before, facts=now)
+        self.assertIn("量", stale["affected"])
+        self.assertIn("押", stale["unlinked"])
+        now["量"]["uses"]["押"] = "1"
+        now["量"].update(text="抵船需独立保留选择与失船后果。", episode_range_min=2,
+                        recommended_episode_count=3, episode_range_max=3)
+        data = self.call("plan", command="assemble", facts=now)
+        self.assertIn("押", data["context"]["量"]["uses"])
+        self.assertEqual(data["context"]["量"]["recommended_episode_count"], 3)
+        self.assertFalse(data["context"]["量"]["exact_count_locked"])
