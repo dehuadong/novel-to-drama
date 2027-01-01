@@ -1036,7 +1036,7 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
 def asset_index(data, root, wl, rows, diagnostics, key=None, at=None):
     """Build a read-only view over registered figures. A usage is never a release."""
     from audit_contract import catalog
-    from production_records import require_matching_white, white_state_at
+    from production_records import require_matching_white, white_state_at, versioned_layout
     scope = dict(project=data["production_project_id"], workline=wl)
     local = [r for r in rows if r["scope"] == scope]
     inventory = next((r["payload"] for r in local if r["kind"] == "inventory"), None)
@@ -1158,7 +1158,7 @@ def asset_index(data, root, wl, rows, diagnostics, key=None, at=None):
                 try:
                     state_at_entry = white_state_at(p, dict(shot_ref=point["shot"],
                         phase_refs=shot["phase_ids"], source_interval=dict(start_ms=0)))
-                    require_matching_white(state_at_entry, by_id[target["id"]]["payload"])
+                    require_matching_white(state_at_entry, versioned_layout(by_id[target["id"]]["payload"], state_at_entry, local))
                 except ConfigError as exc:
                     issue(target, exc.code, unit=unit, scene=scene, **point)
                 trace(target, dict(pos, relation="direct", ref=ref, **point), [])

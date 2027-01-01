@@ -548,13 +548,9 @@ def _director_states(board, windows):
     states = deepcopy(entry.get("instances", {}))
     if not isinstance(states, dict):
         _director_error(scene, "instances", states, "实例映射", "入口格式")
-    for collection, key in (("occupants", "identity_ref"), ("prop_positions", "prop_ref")):
-        for item in entry.get(collection, []):
-            ref = item.get(key)
-            name = ref.get("record_id") if isinstance(ref, dict) else ref
-            if not _present(name) or name in states:
-                _director_error(scene, collection, name, "唯一实例", "入口身份缺失或重复")
-            states[name] = item
+    spatial = "occupants" in entry or "prop_positions" in entry or board.get("blocking_resets")
+    if spatial:
+        from production_records import white_state_at
     events = {}
     last = (-1, -1)
     for e in board["state_events"]:
@@ -566,10 +562,11 @@ def _director_states(board, windows):
             _director_error(scene, "state_events", e, "唯一源镜、事件号、镜内 at_ms", "事件时刻未定位")
         i = owners[0]
         key = shots[i]["shot_id"]
-        if not 0 <= at < shots[i]["duration_budget_ms"] or (i, at) < last:
+        if not 0 <= at <= shots[i]["duration_budget_ms"] or (i, at) < last:
             _director_error(key, "at_ms", at, shots[i]["duration_budget_ms"], "事件越界或倒序")
         if view["kind"] == "phase" and windows[key] and not any(
-                p == view["id"] and a <= at < b for p, a, b in windows[key]):
+                p == view["id"] and (a <= at < b or at == b == shots[i]["duration_budget_ms"])
+                for p, a, b in windows[key]):
             _director_error(key, "at_ms", at, windows[key], "事件不在归属相位")
         events.setdefault(key, []).append(e)
         last = (i, at)
@@ -579,7 +576,13 @@ def _director_states(board, windows):
         pending = iter(events.get(key, []))
         event = next(pending, None)
         for t in sorted({0, *shot.get("resume_ms", []), shot["duration_budget_ms"]}):
-            while event and event["at_ms"] < t:
+            if spatial:
+                point = dict(shot_ref=key, source_interval=dict(start_ms=t))
+                snapshot = white_state_at(board, point, include_instances=True)
+                snapshots[key, t] = dict(scene_id=scene, **snapshot)
+                states = snapshot["instances"]
+                continue
+            while event and (event["at_ms"] < t or event["at_ms"] == t == shot["duration_budget_ms"]):
                 step = apply_events(states, [event])
                 if step["diagnostics"]:
                     _director_error(key, "changes", step["diagnostics"], event["id"], "事件前提未成立")
@@ -823,7 +826,8 @@ def director_plan(boards, unit, *, revision, decisions=(), texts=None, review_ke
             if not windows[key] and a == 0 and b == right-left:
                 phases = shot["phase_ids"]
             span = dict(span_id=f"SP{len(spans)+1}", shot_ref=key, start_ms=a, end_ms=b, phase_refs=phases,
-                        event_refs=[e["id"] for e in events.get(key, []) if max(a,cursor-left) <= e["at_ms"] < b],
+                        event_refs=[e["id"] for e in events.get(key, []) if max(a,cursor-left) <= e["at_ms"]
+                                    and (e["at_ms"] < b or e["at_ms"] == b == right-left)],
                         professional_refs=shot.get("professional_refs", []))
             if owners and scene != owners[0]:
                 span["board_ref"] = ref
@@ -1197,9 +1201,18 @@ def entry_points(boards, segments, unit, *, source_only=False):
             if signature != previous:
                 # A director's shot has its own clock, not a generation occurrence.
                 position = {} if source_only else dict(segment_id=sid, occurrence=index)
+                binding = span.get("entry_ref")
+                if source_only:
+                    shot = next(s for s in board["ordered_shots"] if s["shot_id"] == span["shot_ref"])
+                    white, layout = shot.get("entry_white_ref"), shot.get("entry_layout_ref")
+                    if (white and layout or white and check.get("scene_scheme") == "fused"
+                            or layout and check.get("scene_scheme") == "separate"):
+                        _director_error(span["shot_ref"], "scene_scheme", check.get("scene_scheme"),
+                                        "单一方案", "白模与融合入口混用", "N2D-P11-T02")
+                    binding = layout or white or binding
                 yield dict(unit=unit, **position, scene_id=scene,
                            shot_ref=span["shot_ref"], phase_refs=span["phase_refs"],
                            start_ms=span["start_ms"], revision=segment["revision"],
-                           state=state, binding=span.get("entry_ref"),
+                           state=state, binding=binding,
                            scheme=check.get("scene_scheme"))
             previous = signature
