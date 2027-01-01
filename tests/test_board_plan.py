@@ -430,11 +430,125 @@ class BoardPlanTests(unittest.TestCase):
         self.assertEqual(result["SC000002"]["director_refs"], [dict(owner=self.unit,id="SEG000001")])
         span = result[self.unit]["director_segments"][0]["ordered_spans"][1]
         self.assertEqual(span["board_ref"]["record_id"],b["id"])
+        old = solve()["director_revision"]
+        b["version"]["revision"] = "rebound"
+        new = solve()
+        self.assertEqual(new["director_revision"], old)
+        spans = new["scenes"][self.unit]["director_segments"][0]["ordered_spans"]
+        self.assertEqual(spans[1]["board_ref"]["revision"], "rebound")
         a["payload"]["cross_scene"]["separate_basis"] = "时间跳跃"
         self.assertEqual(solve()["boundaries"], [4000,8000])
         b["payload"]["unit"]="EP0002"
         with self.assertRaises(Error):
             solve()
+
+    def test_director_source_roundtrip_and_dependency_identity(self):
+        from production_contract import director_review_key
+        from production_storyboard import registered_director_plan
+        board = self.source([4000, 2000])
+        deps = [dict(scope=board["scope"], artifact_id="upstream", record_id=k, revision="r1")
+                for k in ("light", "prop")]
+        board["payload"]["uses"] = deps
+
+        def versions(b, rows=()):
+            key = director_review_key(self.root, [b], rows, self.state)
+            plan = registered_director_plan(self.root, self.data, self.state, self.unit, [b], review_key=key)
+            return key, plan["director_revision"]
+
+        expected = versions(board)
+        memory = deepcopy(board)
+        data = memory["data"] = memory.pop("payload")
+        memory["uses"] = data.pop("uses")
+        for field in ("id", "kind"):
+            self.assertEqual(data.pop(field), memory[field])
+        memory["uses"].reverse()
+        self.assertEqual(versions(memory), expected)
+        reread = json.loads(json.dumps(board, sort_keys=True))
+        reread["payload"]["uses"].append(deps[0])
+        self.assertEqual(versions(reread), expected)
+        for name, value in (("id", "wrong"), ("kind", "asset"), ("uses", []),
+                            ("locator", {"heading":"wrong"})):
+            with self.subTest(name=name), self.assertRaises(Error):
+                versions(dict(memory, data=dict(data, **{name:value})))
+        del memory["uses"]
+        with self.assertRaisesRegex(Error, "uses"):
+            versions(memory)
+        for change in (lambda p: p.update(uses=[]),
+                       lambda p: p["uses"][0].update(revision="r2"),
+                       lambda p: p["ordered_shots"].reverse(),
+                       lambda p: p["ordered_shots"][0].update(professional_refs=[{"excerpt":"回身"}])):
+            other = deepcopy(board)
+            change(other["payload"])
+            self.assertTrue(all(a != b for a,b in zip(expected, versions(other))))
+        board["payload"].update(model_key="other", video_model={"mode":"other"})
+        board["version"]["revision"] = "r2"
+        self.state["phases"][1]["revision"] = "r2"
+        self.assertEqual(versions(board), expected)
+        panel = dict(id="cell", kind="panel", scope=board["scope"], version=dict(revision="r1",sha256="a"),
+                     source_locator=dict(path="panels/SC000001/a.md", artifact_id="previs",locator={}),
+                     payload=dict(selection_kind="director_previs", uses=[], key_ms=250))
+        before = versions(board, [panel])
+        panel["payload"]["key_ms"] += 1
+        self.assertTrue(all(a != b for a,b in zip(before, versions(board, [panel]))))
+        link = dict(scope=board["scope"], record_id=board["id"], revision="r2",
+                    artifact_id=board["source_locator"]["artifact_id"])
+        panel["payload"]["uses"] = [link]
+        bound = versions(board, [panel])
+        board["version"]["revision"] = "r3"
+        self.assertNotEqual(versions(board, [panel]), bound)
+        link["revision"] = "r3"
+        self.assertEqual(versions(board, [panel]), bound)
+        panel["payload"]["selection_kind"] = "production"
+        self.assertEqual(versions(board, [panel]), expected)
+
+    def test_director_appendix_only_and_parent_verification(self):
+        from production_contract import director_review_key
+        from production_records import digest
+        from production_storyboard import DIRECTOR_HEADING, director_footer, registered_director_plan
+        board = self.source([4000, 3000])
+        path = self.root / board["source_locator"]["path"]
+        body = path.read_text().rstrip() + "\n\n~~~\n" + DIRECTOR_HEADING + "\n~~~\n台词：且慢"
+
+        def publish(text):
+            path.write_bytes(text.encode())
+            board["version"]["sha256"] = digest(path.read_bytes())
+            return director_review_key(self.root, [board], [], self.state)
+
+        def plan(key, verify=False):
+            return registered_director_plan(self.root, self.data, self.state, self.unit, [board],
+                                            review_key=key, verify=verify)
+
+        key = publish(body)
+        result = plan(key)
+        out = result["scenes"][self.unit]
+        for segment in out["director_segments"]:
+            segment["review"] = dict(reason="镜末",inherit="承接视线",change="转身",
+                                     interface="视线匹配",risk="避免反轴")
+        board["payload"].update(deepcopy(out))
+        board["version"]["revision"] = "r3"
+        self.state["phases"][1]["revision"] = "r3"
+        footer = "\n\n" + DIRECTOR_HEADING + "\n\n" + director_footer(out) + "\n"
+        self.assertEqual(publish(body + footer), key)
+        self.assertEqual(plan(key, True)["director_revision"], result["director_revision"])
+        self.assertNotEqual(publish(body.replace("且慢","且住") + footer), key)
+        for text in (body + footer + "伪造正文", body + footer*2, body + "\n" + DIRECTOR_HEADING + "\n正文"):
+            with self.assertRaisesRegex(Error, "heading"):
+                publish(text)
+        self.assertEqual(publish(body + footer), key)
+        for name, value in (("budget_ms", 1), ("director_refs", [{"owner":"other"}]),
+                            ("director_revision","old")):
+            board["payload"][name] = value
+            with self.assertRaisesRegex(Error, "heading" if name != "director_revision" else name):
+                plan(key, True)
+            board["payload"][name] = out[name]
+        self.state["decisions"].append(user_decision("budget", "director_budget_ms", 5000,
+                                      dict(self.scope, unit=self.unit, revision="r3")))
+        self.assertEqual(publish(body + footer), key)
+        self.assertNotEqual(plan(key)["director_revision"], result["director_revision"])
+        with self.assertRaises(Error):
+            plan(key, True)
+        self.state["decisions"].pop()
+        self.assertEqual(plan(key, True)["director_revision"], result["director_revision"])
 
     def test_director_basis_rejects_changed_review_key(self):
         from production_contract import has_director_review, import_facts
@@ -447,6 +561,11 @@ class BoardPlanTests(unittest.TestCase):
         self.assertTrue(has_director_review("", "same", facts))
         self.assertFalse(has_director_review(ledger, "changed", facts))
         self.assertFalse(has_director_review(ledger, "same", []))
+        self.assertFalse(has_director_review("", "same", [dict(task=tid, director="same")]))
+        self.assertTrue(has_director_review(ledger, "same"))
+        failed = ledger.replace("OBJECTS_CHECKED", "BLOCKED")
+        self.assertFalse(has_director_review(failed, "same"))
+        self.assertFalse(has_director_review("", "same", import_facts(failed, {tid}, [])[0]))
 
     def test_director_receipts_draft_and_withdrawal(self):
         import audit_contract as audit
