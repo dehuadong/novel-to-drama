@@ -11,7 +11,7 @@ import os
 import re
 import sys
 
-EP_NAME_RE = re.compile(r"^(?:EP|ep|第)?0*(\d+)(?:集)?\.md$")
+EP_NAME_RE = re.compile(r"^(?:EP|ep|第)?0*(\d+)(?:集|_SCRIPT)?\.md$")
 
 
 def find_episodes(script_dir):
@@ -23,9 +23,6 @@ def find_episodes(script_dir):
         if m:
             eps.append((int(m.group(1)), os.path.join(script_dir, fn)))
     eps.sort(key=lambda x: x[0])
-    numbers = [n for n, _ in eps]
-    if numbers and (numbers[0] < 1 or any(b != a + 1 for a, b in zip(numbers, numbers[1:]))):
-        raise ValueError("请指定同版连续范围，排除重集或缺集")
     return eps
 
 
@@ -66,7 +63,10 @@ def build_checkpoint(script_dir, ledger_path=None):
     all_chars = []
     all_money = []
     for num, path in eps:
-        txt = open(path, encoding="utf-8-sig").read()
+        with open(path, encoding="utf-8-sig") as source:
+            txt = source.read()
+        if not txt.strip() or summaries and num != summaries[-1]["ep"] + 1:
+            raise ValueError("缺集、重复或空稿，请按当前选版重新解析 " + path)
         s = extract_ep_summary(num, txt)
         summaries.append(s)
         for c in s["chars"]:
@@ -82,7 +82,7 @@ def build_checkpoint(script_dir, ledger_path=None):
     out = [
         f"# 抗上下文压缩滚动递进状态包（{ep_range}）",
         "",
-        "> 批量连写时，先核对同版交接与未偿承诺，读最近 1~2 集尾态，必须打开前集有效全文。摘录不代替正文。",
+        "> 批量连写时，摘要仅供定位。续写先回读同版末集全文、未兑现义务和下一集详卡。",
         "",
         "## 一、全局硬事实锚定",
         f"- **已写集数**：{ep_range}",
@@ -90,7 +90,7 @@ def build_checkpoint(script_dir, ledger_path=None):
         f"- **出现过的关键金额/数值**：{'、'.join(all_money) if all_money else '（暂无）'}",
     ]
     if ledger_path and os.path.isfile(ledger_path):
-        out.append(f"- **关联台账**：`{os.path.basename(ledger_path)}`（仅定位，须另读）")
+        out.append(f"- **关联台账**：`{os.path.basename(ledger_path)}`（仅显示文件名）")
 
     out += ["", "## 二、最近两集尾态与接续接口（下一集开头必接）"]
     for s in recent:

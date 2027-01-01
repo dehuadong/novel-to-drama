@@ -118,7 +118,7 @@ class Independent(Project):
         self.assertEqual(clean["previous"]["text"], text)
         self.assertEqual(clean["methods"]["source"], (refs / "source-development.md").read_text(encoding="utf-8"))
         pipeline = (refs / "six-stage-pipeline.md").read_text(encoding="utf-8")
-        self.assertIn(pipeline[pipeline.index("## 阶段⑤"):pipeline.index("## 全程路由")], clean["pipeline"])
+        self.assertIn(pipeline[pipeline.index("## 阶段⑤"):pipeline.index("## 九、全链禁止越界")], clean["pipeline"])
         self.assertTrue(clean["pipeline"].endswith(pipeline[pipeline.index("## 十、"):]))
         prior["sources"][0]["text"] = "第一集\n他已上车。"
         self.assertNotIn("previous", self.call("assemble", 2, **req))
@@ -631,3 +631,42 @@ class Independent(Project):
         facts["试排"]["revision"] = "1"
         self.assertEqual(self.call("assemble", **req), accepted)
         self.assertFalse((self.root / "草稿/分集").exists())
+
+    def test_original_menu_and_unset_timing_are_read_from_the_installed_methods(self):
+        refs = self.install()
+        entry = (refs.parent / "SKILL.md").read_text(encoding="utf-8")
+        self.assertNotRegex(entry, "题材、市场与可拍性|与总控和套装的关系|采风|D1[~—]D5|Seedance|AWAITING_USER_DECISION")
+        request = dict(task="plan", mode="STEPWISE", idea="一张无主车票")
+        result = self.call("assemble", **request)
+        method = result["methods"]["plan"]
+        start = method.index("请选择分集方式：")
+        self.assertEqual(result["planning"]["question"], method[start:method.index("```", start)].strip())
+        for field in ("duration_default_seconds", "duration_target_seconds", "hook_or_closure"):
+            self.assertIn(field + ": null", method)
+        for mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"):
+            answer = self.call("assemble", **dict(request, mode=mode, reply="2"))
+            self.assertEqual(answer["planning"]["question"], "请告诉我想制作的总集数，例如：60集")
+            self.assertNotIn("exact_episode_count", answer["planning"])
+
+    def test_upstream_selection_does_not_grant_script_export(self):
+        item = self.put("草稿/全剧/角色/v001/人物设定.md", "阿音此前没有见过母亲。")
+        item.update(version="v001", route="上游", exportable=True,
+                    basis=[self.put("来源/口述.md", "她第一次见母亲是十七岁。")])
+        self.publish({"角色": item})
+        result = self.call("resolve", select=["角色"])
+        self.assertEqual(result["units"][0]["text"], "阿音此前没有见过母亲。")
+        proof = self.proof("人物", ["角色"], "允许", "导出", result["export_revision"])
+        self.call("export", 2, decision=proof, select=["角色"], bundle="F0001", apply=True)
+        self.assertFalse((self.root / "交付").exists())
+
+    def test_cold_reader_requires_freeze_and_ignores_extraneous_inputs(self):
+        self.install()
+        self.call("assemble", 2, task="review", seat="新观众", idea="上次九十分")
+        body = "第一集\nSC01 夜\n阿音推门。"
+        draft = dict(self.put("草稿/分集/EP0001/正文/v001/剧本.md", body), version="v001")
+        scope = dict(task="review", round="B0001/R001", select=[A])
+        self.call("freeze", items={A: draft}, apply=True, **scope)
+        cold = self.call("assemble", seat="新观众", **scope)
+        bait = dict(sources=[dict(file="不得打开.md")], facts={"旧评": {}}, report={"total": 90})
+        self.assertEqual(cold, self.call("assemble", seat="新观众", **scope, **bait))
+        self.assertEqual(cold["bodies"], {A: body})

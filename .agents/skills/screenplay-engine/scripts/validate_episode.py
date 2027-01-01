@@ -1,4 +1,64 @@
-"""标注体对照。validate 的分组用于复现格式差异，不代表剧本质量或授权。"""
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""单集剧本机检（分档）
+
+用法:
+    python validate_episode.py <单集剧本.md> [--format auto|standard|long|manju] [--prev 前集.md ...]
+    python validate_episode.py --self-test
+    （Windows 用 python；macOS / Linux 用 python3）
+
+档位 profile (--format; 默认 auto = 按正文自检: 含"长档"→long, 含"漫剧"→manju, 否则 standard):
+    standard  标准档 90~120 秒   正文体量 实拍 480~850 / 漫剧 330~620   场景 <=2   对白行 >=4
+    long      长档   150~195 秒  正文体量 实拍 820~1400 / 漫剧 660~1150  场景 <=3   对白行 >=8   必设【本集中段小钩】
+    manju     漫剧档 60~90 秒    正文体量 330~620                       场景 <=2   对白行 >=4
+
+检查项 (FAIL=标注格式疑点，须回原文核实, WARN=告警复核, NOTE=保护性反例提示, 明确不是缺陷):
+    E1  正文体量【参考带】= 对白+动作行+断章画面（不计【】字段行/[场景][人物]）
+          参考带按【本集时长】动态推导（≈5.0~7.6 字/秒·含动作）；无时长则用档位典型
+          WARN(超参考带，不拦) / FAIL(低于参考带 0.5 倍 = 极端空稿)
+    E2  单句台词(常规 12~18 字 / 爆发金句 8~16) 上限 25 字(超长告警,非拦截)   WARN(逐句 >25)
+          注: 独白/旁白不按此判(改按 E12 的 os_len/vo_len)
+    E3  场景数 <=2 ([场景] 标记计数)                FAIL(>2)
+    E4  黄金前3秒: 首个内容行含冲突信号词（②行动型可用「反常动作」词）      FAIL(无)
+    E5  开篇禁词(起床/拉窗帘/太阳升起/走在路上等)     WARN
+    E6  断章卡点: 存在【本集断章卡点】且含黑屏/悬念   FAIL(缺)
+    E7  情绪流变词: 存在【情绪流变】链条(-> 或 ➔)    WARN(缺)
+    E8  复读检测: 主角台词与前集传入(--prev)重复     WARN(重复句)
+    E9  对白行数: >= 本档位下限(标准/漫剧 4 行, 长档 8 行)  WARN(不足)
+          注: 独白/旁白行不计入对白行数(防用独白充数绕过攻防结构检查)
+    E10 合规红线词(断肢/开膛/下蛊等一票否决直观描写)  FAIL
+    E11 长档中段小钩: 存在【本集中段小钩】(long 档)      FAIL(长档缺)
+    E12 独白/旁白配额: 内心独白 标准1/长档2/漫剧1 处(单处 25/30/20 字); 旁白 ≤1 处·≤12 字  FAIL(超配额)
+    E13 独白/旁白连排: 两条相邻, 或紧贴断章收尾            FAIL
+    E14 独白里写交代设定 / 抽象情绪                       WARN
+    E15 前 3 秒出现独白/旁白(应为场内冲突)                FAIL
+    E16 时长虚标(v4.9.1·全档; 凡标注【本集时长】即校验, 带不带「秒」字均可): 标注>可拆时长×1.20  FAIL
+          可拆时长 = 纯台词字数÷4.5(参考语速) + 动作行数×动作拍权重 + 5s 留白；动作行字数不参与时长换算
+    E17 长档降级(v3.4.2·long 档): 【本集时长】< 150 秒(长档下限)          FAIL
+    E18 对白语气供给(v3.4.3/v5.0·对接导演端 V9.0.0 C16 / model-adapters §5.2):
+        E18a 神态短语含空泛情绪结果词(开心/愤怒等)                       WARN
+        E18b 全篇对白行无一处语气词(极端态: 嗓音/发声方式信息整集缺失)    WARN
+        E18c 神态短语含网文常态套话(眼神微冷/淡淡开口/嘴角勾起等 · v5.0)  WARN
+    E19 15秒窗口台词密度(v4.0·WARN 生产端建议): 连续对白块 >95 字       WARN
+    E20 动作单段≤40字(v4.2·WARN 软约束): 单条 △ 镜头净字数 >40 字      WARN
+    E21 对白/动作字数黄金比 25%~70%(v4.2·WARN): 对白/(对白+△动作)        WARN
+    E22 台词用语/错别字(常用误用对照，如 竞然/迫不急待/掉过钱…)          WARN(只提示，不拦)
+    E23 冲突形态适配: ②行动坚持型必须设【质疑者配角】                    FAIL
+    E24 干聊断层检测(v4.9·WARN 强画面支撑): 连续纯对白 >6 行无 △ 动作行  WARN
+          解决"没有画面支撑、站桩广播剧"痛点；建议每 2~4 句对白穿插一条强视觉 △
+    E25 谜语黑话检测(v4.9·WARN 大白话直给): 对白含未翻译晦涩黑话/谜语词  WARN
+          解决"说的话想半天才能明白什么意思"痛点；专名与黑话当句须翻译为钱/命/地位等大白话后果
+    E26 无效微动作检测(v4.9·WARN 强视觉锚点): △ 仅含拍不出的微动作/心理词 WARN
+          封杀"△ 眼神微动 / 微微一怔 / 推了半寸"等假动作充数，要求落到三大视觉锚点
+    E27 机械镜头标签堆砌检测(v5.0·WARN 反机械模板): 单集刷屏【慢镜头】/【特写】 WARN
+          防止每集机械贴【慢镜头】(>=2处)或高频刷屏【特写】(>=6处)充当高潮
+
+保护性反例 (NOTE 级 —— 提示"你可能过度修正了", 不要求修改; 详见 references/protective-counterexamples.md):
+    N12 碎句化: 连续 >=5 行对白且每行净字数 <=4      NOTE(疑为绕开 E2 而剁碎完整句)
+    N13 堆动作: 动作行 >=12 且均净字数 <=14 且对白行 <= 本档下限  NOTE(疑为凑 E1 体量堆动作)
+    N14 贴下限: 体量 <= 下限+15 且断章段净字数 <20    NOTE(疑为达标而压掉必要过程/断章过干)
+退出码: 0=通过(可含WARN/NOTE), 1=FAIL, 2=用法错误
+"""
 import re
 
 _ACT_PFX = ("△", "▲")
@@ -25,7 +85,7 @@ NET_LONG_MIN, NET_LONG_MAX = 820, 1400        # 长档(150~195秒弹性) 实拍
 NET_LONG_ANIME_MIN, NET_LONG_ANIME_MAX = 660, 1150  # 长档 漫剧/竖屏动画
 SENT_MAX = 25                        # 单句台词上限(WARN 级告警,非拦截; 常规 12~18)
 
-# ---- 长档时长守恒锚点（v4.3：按实测语速重校——15秒≈105字上限，写作目标 5.5 字/s）----
+# ---- 长档时长守恒锚点（v4.3：按实测语速重校——15秒≈95字上限，写作目标 5.5 字/s）----
 LONG_MIN_SEC = 150                   # 长档【本集时长】下限(秒)：低于此即"挂长档名头、交标准档体量"
 DLG_PER_SEC = 4.5                    # 台词→时长换算参考语速(字/s)，用于 E16（容差 ±20%）
 DLG_TARGET = {90: 400, 120: 540, 150: 670, 180: 800, 195: 870}   # 各目标时长的纯台词量【参考中值】(字)，非硬门槛
@@ -270,7 +330,7 @@ def conflict_mode(text):
     return "对话型"
 
 
-def validate(text, prev_texts=(), profile="auto", market="domestic", *, metrics=None):
+def validate(text, prev_texts=(), profile="auto", market="domestic", observations=None):
     profile = resolve_profile(text, profile)
     prof = PROFILES[profile]
     mode = conflict_mode(text)
@@ -626,9 +686,12 @@ def validate(text, prev_texts=(), profile="auto", market="domestic", *, metrics=
         if _hit43:
             warns.append(f"E43 国内拜金炫富/极端羞辱旧套路告警「{'/'.join(_hit43[:3])}」——12.1 专项治理整治拜金炫富与低俗内容，国内剧本建议替换为现实利益博弈（海外剧请加 --market overseas）")
 
-    if metrics is not None:
-        metrics.update(net=nc, band=[lo, hi], below_half=nc < lo / 2, scenes=sc, cap=_cap,
-                       dialogue=rounds, minimum=lines_min, opening=head)
+    if observations is not None:
+        observations.update(net=nc,band=[lo,hi],minimum=lines_min,observations={})
+        for msg in fails+warns+collect_notes(text,profile):
+            code=msg.split()[0]
+            words=re.findall("「([^」]+)」",msg)
+            observations["observations"][code]=[i for i,line in enumerate(text.splitlines(),1) if any(w in line for w in words)]
     return fails, warns, nc
 
 
@@ -1007,7 +1070,7 @@ def self_test():
            + "【本集断章卡点】：满堂死寂，画面定住。（黑屏：下滑立即解锁第2集）\n")
     f, w, _ = validate(e19)
     if not any("E19" in x for x in w):
-        print("FAIL self-test: 连续对白超105字应报 E19 WARN:", w); ok = 0
+        print("FAIL self-test: 连续对白超95字应报 E19 WARN:", w); ok = 0
     e19_ok = ("第【1】集\n[场景]：内景·堂·日\n[人物]：甲、乙\n△ 巴掌扇到半空被反手抓住。\n"
               "甲：第一轮连续攻防台词，把新证据新代价一步一步讲透抬价。\n△ 甲反手摁住对方手腕。\n"
               "乙：第二轮连续攻防台词，把新代价和施压一步一步讲透抬价。\n△ 乙后退半步。\n"
@@ -1121,7 +1184,7 @@ def self_test():
 
 def parse_args(args):
     """返回 (path, profile, prev_paths)；用法错误抛 SystemExit(2)"""
-    path, profile, prevs, market = None, "auto", [], "domestic"
+    path, profile, prevs, market = None, "auto", [], "unspecified"
     i = 0
     while i < len(args):
         a = args[i]
@@ -1188,22 +1251,10 @@ def main():
     prev_texts = [open(p, encoding="utf-8-sig").read() for p in prevs]
     profile = resolve_profile(text, profile)
     import json
-    print(json.dumps(observe(text, prev_texts, market, profile), ensure_ascii=False, indent=2))
+    result = {"professional": "NOT_EVALUATED", "market": market}
+    validate(text, prev_texts, profile, market=market, observations=result)
+    print(json.dumps(result, ensure_ascii=False))
     return 0
-
-
-def observe(text, prev_texts=(), market="domestic", profile="auto"):
-    """保留同稿测值和触发依据，不将格式提示升级为写作阻断。"""
-    result = {"observations": {}, "professional": "NOT_EVALUATED"}
-    flags, hints, _ = validate(text, prev_texts, profile, market, metrics=result)
-    for message in flags + hints + collect_notes(text, profile):
-        code = message.split()[0]
-        result["observations"].setdefault(code, []).append(message)
-    for code, words in (("E10", REDLINE_WORDS), ("E42", E42_MINOR_REDLINE_WORDS)):
-        if code in result["observations"]:
-            result["observations"][code] = [n for n, line in enumerate(text.splitlines(), 1)
-                                             if any(word in line for word in words)]
-    return result
 
 
 if __name__ == "__main__":
