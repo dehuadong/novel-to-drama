@@ -49,6 +49,19 @@ class External(unittest.TestCase):
         self.check(request(ORIGINAL.replace("云：", "她抬头。\n云："), "只补", "原文锁定"))
         self.check(request(LIGHT, "只补", "深度改编"), 1)
 
+    def test_performance_example_preserves_every_original_line(self):
+        method = (CLI.parents[1] / "references" / "external-script.md").read_text(encoding="utf-8")
+        blocks = [block.partition("\n")[2].strip() for block in method.split("```")[1::2]]
+        example = next(block for block in blocks if "李明" in block and "桌沿" in block)
+        original = "第一场 夜\n李明：我不签。"
+        for candidate, code in ((example, 0), (example.replace("李明：", "李明（压抑）："), 1), (example, 0)):
+            req = request(candidate, "只补", "原文锁定")
+            req["sources"][0]["text"] = original
+            for row in req["decisions"]:
+                if row["key"] != "accept":
+                    row["revision"] = sha(original)
+            self.check(req, code)
+
     def test_punctuation_order_role_and_meaning_boundary(self):
         self.check(request(ORIGINAL.replace("他。", "他！"), "只补", "原文锁定"), 1)
         self.check(request(LIGHT))
