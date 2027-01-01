@@ -445,24 +445,41 @@ def previous_objects(text, tid, context=None, *, rows=(), facts=None):
 
 def director_review_key(root, boards, rows, state):
     """T05 covers the source and visual evidence, never its later T06 appendix."""
-    from production_storyboard import director_documents, DIRECTOR_FIELDS
+    from production_storyboard import director_documents, director_payload, director_record, director_source
     texts, _ = director_documents(root, boards)
-    scenes = set(texts)
-    sources = [[b["id"], b["version"]["revision"], {k:v for k,v in b["payload"].items()
-                if k not in DIRECTOR_FIELDS and k not in ("model_key", "video_model")}] for b in boards]
-    panels = sorted((r["id"], r["record_sha256"]) for r in rows if r["kind"] in ("panel","panel_coverage")
-                    and r["scope"] == boards[0]["scope"] and r["source_locator"]["path"].split("/")[-2] in scenes
-                    and r["payload"].get("selection_kind") not in ("production", "manual_previs"))
-    phase = next((p for p in state["phases"] if p["phase"] == "P11"), {})
-    return _snapshot([boards[0]["scope"], phase.get("revision"), state["script_input"], texts, sources, panels])
+    sources = [director_source(b, texts[director_payload(b)["scene_id"]]) for b in boards]
+    scope = boards[0]["scope"]
+    owners = {(b["source_locator"]["artifact_id"], b["id"]): b["version"]["revision"] for b in boards}
+    panels = []
+    for row in rows:
+        if row["kind"] not in ("panel", "panel_coverage") or row["scope"] != scope:
+            continue
+        if director_payload(row).get("selection_kind") in ("production", "manual_previs"):
+            continue
+        item = director_record(row)
+        links = item["uses"]
+        local = [r for r in links if r["scope"] == scope and (r["artifact_id"], r["record_id"]) in owners]
+        if not local and Path(item["source_locator"]["path"]).parent.name not in texts:
+            continue
+        # Rebinding a panel to the same scene after publication changes the
+        # file reference only. Stale links are never normalized as current.
+        item["uses"] = sorted((_snapshot({k:v for k,v in r.items() if k != "revision"})
+                              if r in local and r["revision"] == owners[r["artifact_id"], r["record_id"]]
+                              else _snapshot(r)) for r in links)
+        panels.append(_snapshot([item, row["version"]]))
+    return _snapshot([scope, state["script_input"], sources, sorted(panels)])
 
 
 def has_director_review(text, key, facts=None):
     if facts is not None:
-        return next((f.get("director") for f in reversed(facts)
-                     if f["task"] == "N2D-P11-T05" and not f.get("planned")), None) == key
+        latest = next((f for f in reversed(facts)
+                       if f["task"] == "N2D-P11-T05" and not f.get("planned")), None)
+        return bool(latest and latest.get("review") and latest.get("director") == key)
     blocks = [b for b in text.split("\n### ") if b.startswith("N2D-P11-T05 · 复验 · ")]
-    return bool(blocks and "导演源镜复核 · " + key in blocks[-1].splitlines())
+    return bool(blocks and blocks[-1].startswith("N2D-P11-T05 · 复验 · OBJECTS_CHECKED · ")
+                and "导演源镜复核 · " + key in blocks[-1].splitlines()
+                and any(line.startswith("专业依据与回补 · ") and line.partition(" · ")[2].strip()
+                        for line in blocks[-1].splitlines()))
 
 
 def report(result, parents, old):
@@ -746,7 +763,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                 owner, sources = plan_boards(all_rows, first["scope"], first["payload"]["scene_id"])
                 if owner != uid or (scenes and scenes != {r["payload"]["scene_id"] for r in sources}):
                     raise Error("BOARD_PLAN_INVALID", "授权单元、完整源场序不符")
-                key = director_review_key(root, sources, rows, state)
+                key = director_review_key(root, sources, all_rows, state)
                 if tid == "N2D-P11-T05":
                     if not result["context"].get("scene") or len(sources) == 1:
                         result["director_review_key"] = key
@@ -757,7 +774,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                     read_storyboard_body(root, data, state, all_rows, first, source_text)
                     if not planning and not result["review"].strip():
                         result["pending"].append("REVIEW_REQUIRED:N2D-P11-T06")
-                    result["director_plan"] = registered_director_plan(root, data, state, uid, sources, verify=not planning)
+                    result["director_plan"] = registered_director_plan(root, data, state, uid, sources, review_key=key, verify=not planning)
                     result["decisions"].extend(result["director_plan"]["decision_ids"])
                     if result["director_plan"]["pending"]:
                         result["pending"].append("REVIEW_REQUIRED:N2D-P11-T04")
@@ -988,7 +1005,7 @@ def import_facts(text, tasks, rows):
                     values = [s.partition(" · ")[2] for s in block if s.startswith(label + " · ")]
                     if len(values) > 1:
                         problems.append([line, tid, label])
-                    if values and (key != "plan" or " · OBJECTS_CHECKED · " in block[0]):
+                    if values and (key not in ("plan", "director") or " · OBJECTS_CHECKED · " in block[0]):
                         fact[key] = values[0]
             if "director" in fact and (tid != "N2D-P11-T05" or not fact.get("review")):
                 problems.append([line, tid, "REVIEW_SOURCE_MISSING"])

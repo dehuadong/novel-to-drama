@@ -138,10 +138,11 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
                 uid, sources = plan_boards(result,board["scope"],board["payload"]["scene_id"])
                 if sources[0] is not board:
                     continue
-                frozen = registered_director_plan(root,data,state,uid,sources,verify=True)
+                key = director_review_key(root, sources, result, state)
+                frozen = registered_director_plan(root, data, state, uid, sources, review_key=key, verify=True)
                 ledger = snapshot(safe(root,f"交付/{workline}/分集登记/{uid}.md")) or ""
                 facts = unit_basis(state, workline, uid, ledger)
-                if not has_director_review(ledger,director_review_key(root,sources,result,state), facts):
+                if not has_director_review(ledger, key, facts):
                     raise ConfigError("BOARD_PLAN_UNKNOWN","N2D-P11-T05")
                 if facts is None:
                     receipts = [b for b in ledger.split("\n### ") if b.startswith("N2D-P11-T06 · 复验 · ")]

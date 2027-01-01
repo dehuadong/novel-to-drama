@@ -641,11 +641,54 @@ def _director_grant(decisions, key, target):
     return current
 
 
-def director_plan(boards, unit, *, revision, decisions=(), texts=None):
+def director_payload(row):
+    return row["payload"] if "payload" in row else row["data"]
+
+
+def director_record(row):
+    """Normalize a production item and a registered payload without losing edges."""
+    loc = row["source_locator"]
+    raw = director_payload(row)
+    rid = row["id"]
+    for key, expected in (("id", rid), ("kind", row["kind"]), ("locator", loc["locator"])):
+        if raw.get(key, expected) != expected or row.get(key, expected) != expected:
+            _director_error(rid, key, raw.get(key), expected, "记录内外身份冲突")
+    data = {k: v for k, v in raw.items() if k not in ("id", "kind", "uses", "locator")}
+    if "payload" in row and "data" in row and row["data"] != data:
+        _director_error(rid, "data", "payload", "唯一记录正文", "内外正文不一致")
+    if loc.get("record_id", rid) != rid:
+        _director_error(rid, "record_id", loc["record_id"], rid, "来源定位冲突")
+    from production_state import _snapshot
+    def edges(refs):
+        if not isinstance(refs, list) or any(not isinstance(r, dict) or
+                not all(r.get(k) for k in ("scope", "artifact_id", "record_id", "revision")) for r in refs):
+            _director_error(rid, "uses", refs, "完整依赖数组", "缺少依赖或版本")
+        unique = {_snapshot(r): r for r in refs}
+        return [unique[k] for k in sorted(unique)]
+    uses = edges(row.get("uses", raw.get("uses")))
+    if "uses" in raw and "uses" in row and edges(raw["uses"]) != uses:
+        _director_error(rid, "uses", raw["uses"], uses, "记录内外依赖冲突")
+    return dict(id=rid, kind=row["kind"], scope=row["scope"], uses=uses,
+                source_locator={k:v for k,v in loc.items() if k != "line"},
+                data=data)
+
+
+def director_source(row, body):
+    from production_state import _snapshot
+    item = director_record(row)
+    if item["kind"] != "storyboard":
+        _director_error(row["id"], "kind", item["kind"], "storyboard", "源记录类型错误")
+    item["data"] = {k:v for k,v in item["data"].items()
+                    if k not in DIRECTOR_FIELDS and k not in ("model_key", "video_model")}
+    return _snapshot([item, body])
+
+
+def director_plan(boards, unit, *, revision, decisions=(), texts=None, review_key=None):
     """Build from all approved scenes in inventory order, independent of delivery rows."""
     from production_state import _snapshot
     if not boards or not _present(revision):
         _director_error(unit, "revision", revision, "同版非空源", "未获得正式场序")
+    boards = [b if "payload" in b else dict(b, payload=director_payload(b)) for b in boards]
     source = director_sources(boards)
     scope = boards[0]["scope"]
     target = dict(scope, phase="P11", unit=unit, revision=revision)
@@ -663,12 +706,11 @@ def director_plan(boards, unit, *, revision, decisions=(), texts=None):
         if (board["scope"] != scope or data.get("unit", unit) != unit
                 or data.get("planning_contract", DIRECTOR_CONTRACT) != DIRECTOR_CONTRACT):
             _director_error(scene, "scope", board["scope"], target, "跨工作线、单元或版本")
-        base = {k: v for k, v in data.items() if k not in DIRECTOR_FIELDS and k not in ("model_key", "video_model")}
         body = texts[scene] if texts is not None else ""
         ref = dict(scope=scope, artifact_id=loc["artifact_id"], record_id=board["id"],
-                   revision=board["version"]["revision"], locator=loc.get("locator"))
-        ref["source_revision"] = _snapshot([base, body])
-        inputs.append(ref)
+                   revision=board["version"]["revision"], locator=loc.get("locator"),
+                   source_revision=director_source(board, body))
+        inputs.append(ref["source_revision"])
         shots = data["ordered_shots"]
         for n, shot in enumerate(shots):
             key, duration = shot["shot_id"], shot["duration_budget_ms"]
@@ -750,7 +792,8 @@ def director_plan(boards, unit, *, revision, decisions=(), texts=None):
         required.add(t)
         overlap[t] = dict(duration_ms=b-a, decision_id=grant["decision_id"], segment=domain["segment"], purpose=v["purpose"])
     required.add(clock)
-    source_revision = _snapshot([target, inputs, budget, budget_grant and budget_grant["decision_id"], overlap])
+    source_revision = _snapshot([DIRECTOR_CONTRACT, scope, unit, review_key, inputs, budget,
+                                 budget_grant and budget_grant["decision_id"], overlap])
     confirmation = _director_grant(decisions, "director_boundaries", dict(target, revision=source_revision))
     frozen = confirmation["value"] if confirmation else None
     def shot_at(t):
@@ -801,7 +844,17 @@ def director_plan(boards, unit, *, revision, decisions=(), texts=None):
         for sc in set(owners[1:])-{owners[0]}:
             scenes[sc]["director_refs"].append(dict(id=sid, owner=owners[0]))
         cursor = end
-    version = None if pending else "director-"+_snapshot([source_revision, cuts, segments])
+    # Cross-scene file revisions must be rebound and checked, but do not
+    # invalidate unchanged content merely because the appendix was published.
+    def content_span(span):
+        if "board_ref" not in span:
+            return span
+        return dict(span, board_ref={k:v for k,v in span["board_ref"].items() if k != "revision"})
+
+    content = [dict(seg, ordered_spans=[content_span(span) for span in seg["ordered_spans"]])
+               for seg in segments]
+    version = None if pending else "director-"+_snapshot(
+        [source_revision, cuts, content, confirmation and confirmation["decision_id"]])
     for output in scenes.values():
         output.update(planning_contract=DIRECTOR_CONTRACT, director_revision=version, budget_ms=budget)
     decision_ids = [d["decision_id"] for d in (budget_grant, confirmation) if d]
@@ -812,20 +865,32 @@ def director_plan(boards, unit, *, revision, decisions=(), texts=None):
 
 
 def director_documents(root, boards):
-    from production_records import digest
+    from production_records import digest, markdown_index
     from production_state import inside
     texts, sections = {}, {}
     for row in boards:
-        scene = row["payload"]["scene_id"]
+        payload = director_payload(row)
+        scene = payload["scene_id"]
         path = row["source_locator"]["path"]
         raw = inside(root, path).read_bytes()
         if digest(raw) != row["version"]["sha256"]:
             _director_error(path, "sha256", digest(raw), row["version"]["sha256"], "场稿变更")
-        parts = re.split(r"(?m)^## 导演生成段与邻缝[ \t]*\r?$", raw.decode("utf-8"))
-        if len(parts) > 2:
-            _director_error(path, "heading", len(parts)-1, 1, "重复段表", "N2D-P11-T06")
-        texts[scene] = parts[0].rstrip()
-        sections[scene] = parts[-1].strip() if len(parts) > 1 else ""
+        lines, headings, _ = markdown_index(raw.decode("utf-8"), scene)
+        marks = [i for i, level, title in headings if level == 2 and "## " + title == DIRECTOR_HEADING]
+        if not marks:
+            texts[scene], sections[scene] = "".join(lines).rstrip(), ""
+            continue
+        start = marks[0]
+        footer = "".join(lines[start+1:]).strip("\r\n").replace("\r\n", "\n")
+        try:
+            expected = director_footer(payload)
+        except (KeyError, TypeError, ValueError, IndexError):
+            expected = None
+        if (len(marks) != 1 or headings[-1][0] != start or lines[start].rstrip() != DIRECTOR_HEADING
+                or not footer or footer != expected
+                or len(footer.splitlines()) != len(payload["director_segments"]) + len(payload["director_refs"])):
+            _director_error(scene, "heading", marks, "唯一末节与配对段稿一致", "伪造、错位或损坏的段表", "N2D-P11-T06")
+        texts[scene], sections[scene] = "".join(lines[:start]).rstrip(), footer
     return texts, sections
 
 
@@ -840,20 +905,22 @@ def director_footer(output):
     return "\n".join(lines)
 
 
-def registered_director_plan(root, data, state, unit, boards, *, verify=False):
+def registered_director_plan(root, data, state, unit, boards, *, review_key, verify=False):
     """Only consume the source portion of each file when deriving the revision."""
     from production_decisions import phase_scope
     from production_state import _snapshot
+    if not _present(review_key):
+        _director_error(unit, "review_key", review_key, "同版源摘要", "缺源镜依据", "N2D-P11-T05")
     texts, sections = director_documents(root, boards)
     revision = phase_scope(data, state, "P11", boards[0]["scope"]["workline"])["revision"]
     plan = director_plan(boards, unit, revision=revision or data["script_input"]["revision"],
-                         decisions=state.get("decisions", []), texts=texts)
+                         decisions=state.get("decisions", []), texts=texts, review_key=review_key)
     if not verify:
         return plan
     if not plan["director_revision"]:
         _director_error(unit, "resume_evidence", plan["pending"], "相位与许可齐备", "仅有候选")
     for board in boards:
-        p = board["payload"]
+        p = director_payload(board)
         scene = p["scene_id"]
         wanted = plan["scenes"][scene]
         actual = p.get("director_segments")
@@ -876,7 +943,7 @@ def registered_director_plan(root, data, state, unit, boards, *, verify=False):
         if sections[scene] != footer:
             _director_error(scene, DIRECTOR_HEADING, sections[scene], footer, "末节与配对段稿不符", "N2D-P11-T06")
     for board in boards:
-        p = board["payload"]
+        p = director_payload(board)
         if p.get("director_revision") != plan["director_revision"]:
             _director_error(p["scene_id"], "director_revision", p.get("director_revision"),
                             plan["director_revision"], "导演段已过期", "N2D-P11-T06")

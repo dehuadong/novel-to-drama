@@ -498,10 +498,11 @@ def storyboard_body_checks(root, data, state, wl, rows, *, only_scene=None):
                         if not any("director_segments" in b["payload"] for b in boards):
                             missing = "N2D-P11-T06"
                         else:
-                            frozen = registered_director_plan(root, data, state, unit, boards, verify=True)
+                            key = director_review_key(root, boards, rows, state)
+                            frozen = registered_director_plan(root, data, state, unit, boards, review_key=key, verify=True)
                             receipt.update(director_revision=frozen["director_revision"], cost_ms=frozen["cost_ms"])
                             ledger = snapshot(safe(root, f"交付/{wl}/分集登记/{unit}.md"))
-                            missing = None if has_director_review(ledger or "", director_review_key(root, boards, rows, state), unit_basis(state, wl, unit, ledger)) else "N2D-P11-T05"
+                            missing = None if has_director_review(ledger or "", key, unit_basis(state, wl, unit, ledger)) else "N2D-P11-T05"
                         if missing:
                             raise ConfigError("BOARD_PLAN_UNKNOWN", missing, diagnostic=dict(
                                 field="director_segments", actual=None, limit=missing, evidence=unit,
