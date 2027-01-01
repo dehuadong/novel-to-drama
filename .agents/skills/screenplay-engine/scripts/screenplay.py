@@ -243,7 +243,7 @@ def assemble(req, root):
     if task == "review" and "round" in req:
         project = (root / req["project"]).resolve(strict=True)
         data = review_request(req, inside(project, "剧本创作"), "assemble")
-    elif ((resume or (task == "character" and "facts" in req))
+    elif ((resume or (task in ("character", "story", "plan") and "facts" in req))
           and not {"idea", "sources", "expected", "select"}.intersection(req)):
         data = dict(diagnostics=[], units=[])
     else:
@@ -265,19 +265,22 @@ def assemble(req, root):
         methods["shootability"] = (RESOURCES / "shootability.md").read_text(encoding="utf-8")
     elif task == "shootability":
         methods[task] = (RESOURCES / "shootability.md").read_text(encoding="utf-8")
-    elif task == "character":
-        methods[task] = (RESOURCES / "character-development.md").read_text(encoding="utf-8")
-        if req.get("pipeline") or resume:
+    elif task in ("character", "story", "plan"):
+        if task == "character":
+            methods[task] = (RESOURCES / "character-development.md").read_text(encoding="utf-8")
+        elif task == "story":
+            methods[task] = (RESOURCES / "story-bible.md").read_text(encoding="utf-8")
+        else:
+            methods[task] = (RESOURCES / "episode-planning.md").read_text(encoding="utf-8")
+        if task != "plan" and (req.get("pipeline") or resume):
             methods["source"] = (RESOURCES / "source-development.md").read_text(encoding="utf-8")
         if "facts" in req:
             context = records(req["facts"], root, include_text=True)
-            checked = audit(req, context)
+            # Before any scene exists, the input to planning is the story itself.
+            handoff = task == "plan" and not any(v["kind"] == "scene" for v in context.values())
+            checked = audit(dict(req, task="story") if handoff else req, context)
             data["diagnostics"].extend(checked["diagnostics"])
             data.update(context=context, identities=checked["identities"], professional=checked["professional"])
-    elif task == "story":
-        methods[task] = (RESOURCES / "story-bible.md").read_text(encoding="utf-8")
-    elif task == "plan":
-        methods[task] = (RESOURCES / "episode-planning.md").read_text(encoding="utf-8")
     elif task == "source":
         methods["source"] = (RESOURCES / "source-development.md").read_text(encoding="utf-8")
     else:
@@ -470,7 +473,7 @@ def records(items, root, *, include_text=False):
     result = {}
     for key, row in items.items():
         require(present(key) and isinstance(row, dict), "请核对事实标识和内容")
-        require(row.get("kind") in ("source", "character", "event", "scene", "promise")
+        require(row.get("kind") in ("source", "character", "rule", "event", "scene", "promise", "capacity")
                 and present(row.get("loc")) and present(row.get("revision")), key + " 缺类型、位置或版本")
         try:
             lines, origin, _ = read(row, root)
@@ -502,7 +505,7 @@ def audit(req, facts):
     def report(field, actual, limit, reason, status="FAIL"):
         problems.append(issue(status, field, actual, limit, reason, task.upper()))
 
-    if task == "character" and partial:
+    if task in ("character", "story") and partial:
         report("partial", True, "全部已提供来源", "局部试读只覆盖所选片段", "UNKNOWN")
 
     anchored = {k for k, v in facts.items() if v["kind"] == "source"}
@@ -575,6 +578,8 @@ def audit(req, facts):
                     alias=alias, quote=quote, loc=row["loc"], revision=row["revision"])
         if kind == "event":
             require(type(row.get("selected", True)) is bool, key + " selected 须为布尔值")
+            for rule in labels(row, "rules"):
+                ref(key, rule, "rule", "rules")
             for person in labels(row, "informs"):
                 ref(key, person, "character", "informs")
             for cause in labels(row, "after"):
@@ -599,8 +604,9 @@ def audit(req, facts):
                         landing.setdefault(event, []).append(key)
                     elif event in row.get("primary", []):
                         report(key + ".echo", event, "主落点或回响", "同处重复归属")
+        if kind in ("event", "scene"):
             for prop, previous in row.get("carry", {}).items():
-                prior = ref(key, previous, "scene", "carry")
+                prior = ref(key, previous, kind, "carry")
                 if prior:
                     order(key, previous, key, "time")
                     a = prior.get("outgoing", {}).get(prop)
@@ -610,14 +616,31 @@ def audit(req, facts):
                     elif a != b:
                         report(key + ".incoming." + prop, b, [previous, a], "核实中间转手或修正入口")
         elif kind == "promise":
+            unit = "event" if task == "story" else None
             for field in ("seed", "payoff"):
                 if not row.get(field):
-                    report(key + "." + field, row["loc"], "承诺与兑现位置", "缺场次",
+                    report(key + "." + field, row["loc"], "承诺与兑现位置", "缺事件或场次",
                            "UNKNOWN" if partial else "FAIL")
                 else:
-                    ref(key, row[field], "scene", field)
+                    target = row[field]
+                    require(present(target), key + "." + field + " 缺引用标识")
+                    if unit is None and target in facts:
+                        unit = "event" if facts[target]["kind"] == "event" else "scene"
+                    ref(key, target, unit, field)
             if row.get("seed") and row.get("payoff") and row["seed"] != row["payoff"]:
                 order(key, row["seed"], row["payoff"], "show")
+        elif kind == "capacity":
+            if not any(facts.get(k, {}).get("kind") == "event" for k in row["uses"]):
+                report(key + ".uses", list(row["uses"]), "事件负荷依据", "缺容量所据事件", "UNKNOWN")
+            counts = [row.get(k) for k in ("episode_range_min", "recommended_episode_count",
+                                            "episode_range_max")]
+            if any(n is None for n in counts):
+                report(key + ".range", counts, "下限、建议、上限", "缺容量判断", "UNKNOWN")
+            elif not all(type(n) is int and n > 0 for n in counts) or counts != sorted(counts):
+                report(key + ".range", counts, "正整数且下限 ≤ 建议 ≤ 上限", "回查不可拆事件及可用断点")
+            if row.get("exact_count_locked") is not False:
+                report(key + ".exact_count_locked", row.get("exact_count_locked"), False,
+                       "故事诊断不能锁定集数", "FAIL" if "exact_count_locked" in row else "UNKNOWN")
 
     for key, row in facts.items():
         if row["kind"] != "event":
@@ -645,7 +668,9 @@ def impact(req, root):
         if row:
             return {k: row[k] for k in ("kind", "revision", "loc", "excerpt", "uses", "actors",
                     "after", "informs", "knows", "selected", "time", "show", "primary", "echo",
-                    "carry", "incoming", "outgoing", "seed", "payoff",
+                    "carry", "incoming", "outgoing", "seed", "payoff", "rules",
+                    "episode_range_min", "recommended_episode_count", "episode_range_max",
+                    "exact_count_locked",
                     "character_id", "alias", "quote") if k in row}
 
     changed = {k for k in before.keys() | now.keys()
