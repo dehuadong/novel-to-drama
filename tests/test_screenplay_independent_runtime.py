@@ -1,8 +1,13 @@
+import json
 import shutil
+import subprocess
+import sys
+
+
 if __package__:
-    from .test_screenplay_publication import Project, PACKAGE, B
+    from .test_screenplay_publication import Project, PACKAGE, A, B, C, digest
 else:
-    from test_screenplay_publication import Project, PACKAGE, B
+    from test_screenplay_publication import Project, PACKAGE, A, B, C, digest
 
 
 class Independent(Project):
@@ -255,7 +260,364 @@ class Independent(Project):
         self.assertEqual(self.call("assemble", **req)["previous"]["text"], new)
         shutil.rmtree(self.root)
         shutil.rmtree(self.cli.parents[1])
-        import json
+
         manifest = json.loads((external / "内容清单.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["items"][B]["version"], "v002")
         self.assertEqual((external / (B + ".md")).read_text(encoding="utf-8"), old)
+
+    def test_installed_tasks_open_the_declared_methods_without_site_packages(self):
+        refs = self.install()
+        entry = (refs.parent / "SKILL.md").read_text(encoding="utf-8")
+        tasks = {
+            "source": ("只借倒叙结构，不采风，也不写正文", "source-development"),
+            "external": ("只查成稿中的表演缺口，暂不改写", "external-script"),
+            "character": ("续作里两个同名记者怎样区分", "character-development"),
+            "story": ("把停播前的最后一通来电发展成单元剧", "story-bible"),
+            "plan": ("已有大纲，按电影序列拆场", "episode-planning"),
+            "write": ("写一场无对白的现代戏", "script-writing"),
+            "review": ("先审这一批，等我决定是否改", "roundtable"),
+            "publish": ("查我已选的稿，不合并也不导出", "delivery"),
+        }
+        for task, (idea, stem) in tasks.items():
+            with self.subTest(task=task):
+                anchor = "## N2D-ENTRY-SCREENPLAY-" + task.upper()
+                section = entry.split(anchor)[1].split("\n## ")[0]
+                request = dict(task=task, idea=idea, episode="standalone")
+                names = {task: stem}
+                if task == "write":
+                    names.update(dialogue="dialogue", shootability="shootability")
+                for method in names.values():
+                    self.assertIn(f"(references/{method}.md)", section)
+                expected = {key: (refs / (name + ".md")).read_text(encoding="utf-8")
+                            for key, name in names.items()}
+                proc = subprocess.run([sys.executable, "-I", "-S", str(self.cli), "assemble", "-"],
+                                      input=json.dumps(request), cwd=self.project, capture_output=True,
+                                      encoding="utf-8", check=True, timeout=30)
+                clean = json.loads(proc.stdout)
+                self.assertEqual(clean["methods"], expected)
+                self.assertEqual(clean["idea"], idea)
+                for method in names.values():
+                    path = refs / (method + ".md")
+                    original = path.read_bytes()
+                    path.unlink()
+                    try:
+                        fault = self.call("assemble", 2, **request)
+                        self.assertIn(path.name, str(fault["diagnostics"]))
+                    finally:
+                        path.write_bytes(original)
+                    self.assertEqual(self.call("assemble", **request), clean)
+        self.assertFalse(self.root.exists())
+
+    def test_two_volumes_from_selected_relationship_to_scene_and_actual_page(self):
+        self.install()
+        if __package__:
+            from .test_screenplay_story import fact
+        else:
+            from test_screenplay_story import fact
+        sources = []
+        facts = {}
+        for key, body in [("上卷", "母亲把半契交给阿音，嘱她收齐再开仓。"),
+                          ("下卷", "阿音对上齿口，收契。仓门一开，她失去赎契的机会。")]:
+            ref = self.put("来源/" + key + ".md", body)
+            src = dict(file=str(self.root / ref["file"]), sha256=ref["sha256"])
+            sources.append(dict(src, unit=key))
+            facts[key] = dict(kind="source", loc=key + "第一段", revision="1", **src)
+        originals = self.call("assemble", task="source", sources=sources)["units"]
+        self.assertEqual([u["unit"] for u in originals], ["上卷", "下卷"])
+        profile = self.put("草稿/全剧/角色/v001/人物设定.md", "阿音守仓，母亲要她保住赎契的机会。")
+        facts["阿音"] = dict(kind="character", loc="母女关系", revision="1", uses={"上卷": "1"},
+                           file=str(self.root / profile["file"]), sha256=profile["sha256"])
+        self.call("check", task="character", facts=facts)
+        facts["受托"] = fact("event", "上卷", "接半契", "阿音", actors=["阿音"], time=1,
+                          informs=["阿音"], outgoing={"契": "阿音持左半"})
+        facts["开仓"] = fact("event", "下卷", "合契开仓", "受托", "阿音", "下卷", time=2,
+                          actors=["阿音"], knows={"阿音": ["受托"]}, after=["受托"],
+                          incoming={"契": "阿音持左半"}, carry={"契": "受托"})
+        facts["容量"] = fact("capacity", "试排", "受托与失去赎契机会各有断点", "受托", "开仓",
+                          episode_range_min=1, recommended_episode_count=2, episode_range_max=2,
+                          exact_count_locked=False)
+        self.call("check", task="story", facts=facts)
+        planning = dict(task="plan", facts=facts)
+        auto = self.call("assemble", mode="FULL_SCRIPT_PIPELINE", **planning)["planning"]
+        self.assertEqual(auto["exact_episode_count"], 2)
+        for mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"):
+            ask = self.call("assemble", mode=mode, reply="2", **planning)["planning"]
+            self.assertEqual(ask["question"], "请告诉我想制作的总集数，例如：60集")
+            self.assertNotIn("exact_episode_count", ask)
+        facts["前场"] = fact("scene", "门内", "母亲交半契。", "受托", primary=["受托"])
+        facts["后场"] = fact("scene", "门外", "阿音合齿收契。", "开仓", primary=["开仓"])
+        prior = "第一集\nSC01 仓门\n母亲把左半契交到阿音手里。"
+        previous = dict(sources=[dict(text=prior)], sha256=digest(prior))
+        page = "第二集\nSC01 仓门\n阿音攥紧半契。\n两半齿口扣合。\n阿音：收契。\n阿音松手。半契跌入火盆。\n仓门升起。"
+        evidence = {k: [dict(line=i, quote=q)] for k, i, q in
+                    [("D1", 3, "攥紧半契"), ("D2", 4, "齿口扣合"), ("D3", 6, "松手"),
+                     ("D4", 5, "收契。"), ("D5", 7, "仓门升起")]}
+        req = dict(task="write", episode=2, mode="改编", previous=previous, facts=facts, sources=sources)
+        clean = self.call("assemble", **req)
+        self.assertEqual(clean["primary"], {"受托": ["前场"], "开仓": ["后场"]})
+        self.assertEqual(clean["context"]["下卷"]["text"], originals[1]["text"])
+        self.assertEqual(clean["context"]["阿音"]["excerpt"], profile["sha256"])
+        self.assertEqual(clean["previous"]["text"], prior)
+        check = dict(req, evidence=evidence, key_lines=[
+            dict(unit="下卷", line=1, scene="SC01 仓门", speaker="阿音", quote="收契。")])
+        good = self.call("check", candidate=dict(text=page), **check)
+        self.assertEqual(good["candidate_sha256"], digest(page))
+        for before, after, field in [("松手", "握紧", "evidence.D3:6"), ("阿音：", "母亲：", "key_lines[0]")]:
+            bad = self.call("check", 1, candidate=dict(text=page.replace(before, after)), **check)
+            self.assertIn(field, [d["field"] for d in bad["diagnostics"]])
+            self.assertEqual(self.call("check", candidate=dict(text=page), **check), good)
+        for row, field, wrong, diagnostic in [
+                ("受托", "informs", [], "开仓.knows.阿音"),
+                ("开仓", "incoming", {"契": "母亲持左半"}, "开仓.incoming.契")]:
+            saved = facts[row][field]
+            facts[row][field] = wrong
+            bad = self.call("assemble", 1, **req)
+            self.assertIn(diagnostic, [d["field"] for d in bad["diagnostics"]])
+            facts[row][field] = saved
+            self.assertEqual(self.call("assemble", **req), clean)
+        for key in ("上卷", "下卷", "阿音"):
+            path = self.project / facts[key]["file"]
+            raw = path.read_bytes()
+            path.unlink()
+            missing = self.call("assemble", 2, **req)["diagnostics"][0]
+            self.assertEqual(missing["status"], "UNKNOWN")
+            self.assertIn(key + " " + facts[key]["loc"], missing["actual"])
+            path.write_bytes(raw)
+            self.assertEqual(self.call("assemble", **req), clean)
+        self.assertFalse((self.root / "定稿").exists())
+
+    def test_radio_witness_is_not_a_broadcast_license(self):
+        self.install()
+        if __package__:
+            from .test_screenplay_story import fact
+            from .test_screenplay_external import decision
+        else:
+            from test_screenplay_story import fact
+            from test_screenplay_external import decision
+        text = "第三集\nSC01 电台\n主持：只接听，不外放。\n制作人：还剩一分钟。\n主持按下静音键。"
+        path = self.put("来源/拼接稿.md", "梗概：电台即将停播。\n" + text + "\n口述：只听见片尾。")
+        source = dict(file=str(self.root / path["file"]), lines=[2, 6], unit="3")
+        req = dict(task="external", sources=[source], select=["3"])
+        assessment = self.call("assemble", **req)
+        self.assertEqual(assessment["units"][0]["text"], text)
+        self.assertEqual(assessment["scanned_bytes"], (self.root / path["file"]).stat().st_size)
+        self.assertNotIn("candidate", assessment)
+        facts = {"留言": fact("source", "匿名录音尾段", "听障来电者未留姓名，只许收听。"),
+                 "主持": fact("character", "当班", "承诺保密。", "留言"),
+                 "制作": fact("character", "门外", "只听到片尾。", "留言"),
+                 "来电": fact("event", "第一场", "主持收到留言。", "主持", "制作",
+                            informs=["主持"], time=1),
+                 "应答": fact("event", "第二场", "制作人回应。", "来电", "制作",
+                            actors=["制作"], knows={"制作": ["来电"]}, time=2)}
+        bad = self.call("check", 1, task="story", facts=facts)
+        self.assertIn("应答.knows.制作", [d["field"] for d in bad["diagnostics"]])
+        facts["来电"]["informs"] = ["主持", "制作"]
+        for version, wording in [("2", "本人当众授权公开匿名录音。"), ("3", "本人当众只授权收听。")]:
+            facts["来电"].update(text=wording, revision=version)
+            facts["应答"]["uses"]["来电"] = version
+            result = self.call("assemble", task="story", facts=facts)
+            self.assertEqual(result["context"]["来电"]["text"], wording)
+            self.assertEqual(result["professional"], "NOT_EVALUATED")
+        protected = dict(kind="逐字", scene="SC01 电台", speaker="主持", quote="只接听，不外放。")
+        candidate = text.replace("还剩一分钟。", "只剩一分钟了。")
+        choices = [decision("action", "改写", "3", digest(text)),
+                   decision("permission", "轻度润色", "3", digest(text)),
+                   decision("duration", [95, 115], "3", digest(text))]
+        req.update(protect=[protected], decisions=choices, candidate=dict(text=candidate))
+        for value in ("拒绝", "确认"):
+            partial = decision("accept", value, "3", digest(candidate.splitlines()[3]), line=4)
+            req["decisions"] = choices + [partial]
+            self.assertFalse(self.call("check", 2, **req)["signed"])
+        req["decisions"].append(dict(decision("accept", "确认", "3", digest(candidate)), decision_id="本版"))
+        clean = self.call("check", **req)
+        self.assertTrue(clean["signed"])
+        self.assertEqual(clean["policy"]["duration"], [95, 115])
+        shorter = [dict(d, value=90) if d["key"] == "duration" else d for d in req["decisions"]]
+        timed = self.call("check", **dict(req, decisions=shorter))
+        self.assertEqual(timed["policy"]["duration"], 90)
+        self.assertEqual(timed["policy"]["permission"], clean["policy"]["permission"])
+        for wrong in [candidate.replace("只接听", "小林，只接听"), candidate.replace("静音", "外放")]:
+            stale = self.call("check", 2, **dict(req, candidate=dict(text=wrong)))
+            self.assertEqual(stale["diagnostics"][0]["field"], "decisions")
+            # Isolate the protected line and the action from the stale-signature check.
+            trial = self.call("check", 1, **dict(req, candidate=dict(text=wrong), decisions=choices))
+            self.assertTrue(any(d["status"] == "FAIL" for d in trial["diagnostics"]))
+            self.assertFalse(trial["signed"])
+            self.assertEqual(self.call("check", **req), clean)
+        self.assertEqual(digest((self.root / path["file"]).read_text(encoding="utf-8")), path["sha256"])
+        self.assertFalse((self.root / "定稿").exists())
+
+    def test_silent_film_from_page_through_review_recovery_and_withdrawal(self):
+        self.install()
+        if __package__:
+            from .test_screenplay_review import report
+        else:
+            from test_screenplay_review import report
+        key = "SEQ0001"
+        body = "SC01 末班地铁\n雨伞卡住车门。\n女孩松手。车门合上。\n她隔窗望着留在站台的男孩。"
+        page = self.call("check", task="write", episode="standalone", mode="原创",
+                         idea="无声电影，姐弟在末班车前分开", candidate=dict(text=body))
+        self.assertEqual(page["candidate_lines"], [])
+        draft = dict(self.put("草稿/分集/SEQ0001/正文/v001/剧本.md", body), version="v001")
+        self.assertEqual(draft["sha256"], page["candidate_sha256"])
+        req = dict(task="review", select=[key], round="B0001/R001")
+        snap = self.call("freeze", items={key: draft}, apply=True, **req)
+        folder = "评审/批次/B0001/R001/"
+        assessment = self.put(folder + "审稿意见.md", "合成预审，女孩主动松手的理由仍需核。")
+        scores = dict(report(82), mode="模拟预审", scope_revision=snap["scope_revision"], assessment=assessment)
+        for role, row in scores["seats"].items():
+            cold = self.call("assemble", seat=role, **req)
+            self.assertEqual(cold["bodies"], {key: body})
+            self.assertNotIn("assessment", cold)
+            row.update(revision=snap["revision"], opinion=role + "复读分离动作",
+                       evidence={key: dict(line=3, quote="女孩松手")})
+        verdict = self.call("check", 2, report=scores, **req)
+        self.assertEqual(verdict["diagnostics"][0]["field"], "mode")
+        self.assertEqual(verdict["decision"], "AWAITING_USER_DECISION")
+        self.assertEqual(verdict["independence"], "NOT_EVALUATED")
+        self.assertFalse((self.root / "定稿").exists())
+        item = dict(draft, route="送审", review=self.put(folder + "评分.json", scores),
+                    manifest=self.put(folder + "送审清单.json", {key: draft}),
+                    basis=[self.put("来源/前提.md", "女孩能松手，不能用对白解释。")], exportable=True)
+        proposal = {key: item}
+        self.call("publish", 2, items=proposal, decision=self.proof("只选稿", proposal), expected=self.rev)
+        permission = self.proof("仅本轮", proposal, "允许模拟预审", "降级替代", snap["scope_revision"])
+        item["exception"] = dict(file=permission, sha256=digest((self.root / permission).read_text(
+            encoding="utf-8").strip("\n")))
+        self.publish(proposal)
+        clean = self.call("resolve", select=[key])
+        self.assertEqual(clean["units"][0]["text"], body)
+        self.assertFalse((self.root / "交付").exists())
+        for ref in [permission, assessment["file"], item["review"]["file"], item["manifest"]["file"],
+                    item["basis"][0]["file"], "来源/选用.json"]:
+            path = self.root / ref
+            saved = path.read_bytes()
+            path.unlink()
+            self.call("recover", 2, apply=True)
+            self.call("resolve", 2, select=[key])
+            path.write_bytes(saved)
+            (self.root / "定稿/当前.json").unlink()
+            self.call("recover", apply=True)
+            self.assertEqual(self.call("resolve", select=[key]), clean)
+        grant = self.proof("单序列", proposal, "允许", "导出", clean["export_revision"])
+        self.call("export", bundle="F0001", decision=grant, select=[key], apply=True)
+        self.publish({key: None}, "撤去", value="撤回", previous={key: digest(body)})
+        (self.root / "定稿/当前.json").unlink()
+        self.assertFalse(self.call("recover", apply=True)["items"])
+        self.call("resolve", 2, select=[key])
+        for path in [draft["file"], "交付/F0001/SEQ0001.md"]:
+            self.assertEqual((self.root / path).read_text(encoding="utf-8"), body)
+
+    def test_selected_finale_is_the_next_batch_input_not_the_refused_edit(self):
+        self.install()
+        first = "第一集\nSC01 站台\n女孩：别松手。\n男孩攥住伞柄。"
+        middle = "第二集\nSC01 站台\n男孩：别松手。\n女孩松手，车门关上。"
+        finale = "第三集\nSC01 站台\n男孩撑开伞，伞骨上挂着家门钥匙。"
+        source = self.source(first)
+        self.publish({A: source})
+        args = dict(task="write", mode="原创", idea="续作，追查伞柄上挂着的东西")
+        second = self.source(middle, provides={"伞": "男孩"})
+        card = self.put("草稿/分集/EP0003/方案/v001/分集方案.md", "第三集\n撑伞发现钥匙。")
+
+        def bound(key, ref):
+            return dict(sources=[dict(file=str(self.root / ref["file"]), unit=str(int(key[2:])))],
+                        sha256=ref["sha256"])
+
+        mid_card = self.put("草稿/分集/EP0002/方案/v001/分集方案.md", "第二集\n弟弟回喊，姐姐放手。")
+        opening = dict(total=3, drafts=[bound(A, source)], next_card=bound(B, mid_card))
+        first_read = self.call("assemble", episode=1, batch=opening, **args)
+        self.assertEqual([u["text"] for u in first_read["readthrough"]], [first])
+        self.assertIn("姐姐放手", first_read["next_card"]["text"])
+        prior = dict(bound(A, source), summary="两人已经上车。")
+        req = dict(args, episode=2, previous=prior, batch=dict(total=3, drafts=[bound(B, second)],
+                                                             next_card=bound(C, card)))
+        mid = self.call("assemble", **req)
+        self.assertEqual([u["text"] for u in mid["readthrough"]], [first, middle])
+        self.assertIn("钥匙", mid["next_card"]["text"])
+        echo = self.call("check", episode=2, previous=prior, candidate=dict(text=middle), **args)
+        self.assertEqual(echo["reprises"][0]["previous"][0]["speaker"], "女孩")
+        self.assertEqual(echo["reprises"][0]["current"]["speaker"], "男孩")
+        self.publish({B: second}, "选站台")
+        wrong = {B: self.source(middle.replace("女孩松手", "男孩松手"), "v002")}
+        self.call("publish", 2, decision=self.proof("拒收", wrong, "拒绝"),
+                  items=wrong, expected=self.rev, apply=True)
+        (self.root / "定稿/当前.json").unlink()
+        index = self.call("recover", apply=True)
+        ending = dict(args, episode=3, previous=bound(B, index["items"][B]),
+                      batch=dict(total=3, drafts=[bound(C, self.source(finale))]))
+        read = self.call("assemble", **ending)
+        self.assertNotIn("next_card", read)
+        self.assertEqual([u["text"] for u in read["readthrough"]], [middle, finale])
+        self.publish({B: None}, "撤销站台", value="撤回", previous={B: second["sha256"]})
+        self.call("resolve", 2, select=[B])
+        self.assertEqual(self.current(A), [first])
+
+    def test_production_accepts_only_the_supplied_third_episode_in_another_install(self):
+        if __package__:
+            from .test_production_runtime import ProductionRuntimeTests
+        else:
+            from test_production_runtime import ProductionRuntimeTests
+        # Independent installations share only a user-selected text, revision and range.
+        self.install()
+        body = "第三集\nSC01 电台\n主持关掉返听，红灯熄灭。"
+        raw = self.source(body, "v003")
+        self.publish({C: raw})
+        unit, = self.call("resolve", select=[C])["units"]
+        receiver = ProductionRuntimeTests()
+        self.addCleanup(receiver.doCleanups)
+        receiver.setUp()
+        shutil.copyfile(self.root / raw["file"], receiver.script)
+        shutil.rmtree(self.root)
+        shutil.rmtree(self.cli.parents[1])
+        given = receiver.data["script_input"]
+        given.update(scope=C, revision=unit["version"], sha256=unit["sha256"])
+        receiver.input.write_text(json.dumps(receiver.data), encoding="utf-8")
+        receiver.script.write_text(body.replace("关掉", "打开"), encoding="utf-8")
+        denied = receiver.run_cli("init", "--input", str(receiver.input), success=False)
+        self.assertEqual(denied["code"], "SCRIPT_CHANGED")
+        receiver.script.write_bytes(body.encode())
+        receiver.run_cli("init", "--input", str(receiver.input), "--apply")
+        restored = receiver.run_cli("recover")["result"]["configuration"]
+        self.assertEqual(restored["script_input"], given)
+        self.assertTrue(receiver.run_cli("state")["result"]["script_input"]["read_only"])
+        self.assertEqual(receiver.script.read_bytes(), body.encode())
+
+    def test_reopen_the_specific_cost_after_switching_modes(self):
+        self.install()
+        if __package__:
+            from .test_screenplay_story import fact
+        else:
+            from test_screenplay_story import fact
+        facts = {
+            "原案": fact("source", "提案", "电台停播之前，播出求助或保护来电者。"),
+            "主持": fact("character", "已选人物", "主持曾答应来电者不公开录音。", "原案"),
+            "抉择": fact("event", "单元大纲", "临停播时改为代读匿名求助。", "主持", actors=["主持"]),
+            "试排": fact("capacity", "容量", "每单元讲清一次选择与代价。", "抉择",
+                       exact_count_locked=False, episode_range_min=40, recommended_episode_count=45,
+                       episode_range_max=50)}
+        req = dict(task="plan", facts=facts, source_scope="社区电台全剧v1", mode="STEPWISE",
+                   idea="一步步来，60集")
+        first = self.call("assemble", **req)["planning"]
+        self.assertEqual((first["status"], first["nearest"]), ("CAPACITY_CONFLICT_AUDIT", 50))
+        audit = dict(compression_or_expansion_cost="多出十集将推迟停播抉择", must_keep_protection="保留匿名承诺",
+                     decision="另展十次听众选择，或回到四十五集", feasible=True)
+        req.update(mode="FULL_SCRIPT_PIPELINE", capacity_conflict_audit=audit,
+                   user_requested_episode_count=60, reply="继续")
+        pending = self.call("assemble", **req)["planning"]
+        self.assertEqual(pending["status"], "AWAITING_CONFIRMATION")
+        name = "草稿/全剧/分集规划/v001/分集总表.md"
+        ref = self.put(name, audit["compression_or_expansion_cost"] + "\n" + audit["must_keep_protection"])
+        req.update(mode="STEPWISE", resume=dict(ref, unit="本剧集数", revision="v001", file="剧本创作/" + name))
+        reopened = self.call("assemble", **req)
+        self.assertEqual(reopened["planning"], pending)
+        self.assertIn("保留匿名承诺", reopened["resume"]["text"])
+        self.assertEqual(reopened["context"]["主持"]["text"], facts["主持"]["text"])
+        req["confirmation"] = dict(source="user", key="CONFIRMED_OVERRIDE", scope=req["source_scope"],
+                                   value=pending["proposal"], evidence="合成回复，接受推迟十集，仍做六十集")
+        accepted = self.call("assemble", **req)
+        self.assertEqual(accepted["planning"]["exact_episode_count"], 60)
+        facts["试排"]["revision"] = "2"
+        self.assertNotIn("exact_episode_count", self.call("assemble", **req)["planning"])
+        facts["试排"]["revision"] = "1"
+        self.assertEqual(self.call("assemble", **req), accepted)
+        self.assertFalse((self.root / "草稿/分集").exists())
