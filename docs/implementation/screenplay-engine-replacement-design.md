@@ -1,6 +1,6 @@
 # 老李漫剧剧本引擎完整迁移设计与验收标准
 
-[设计工单 #1251](https://github.com/dehuadong/novel-to-drama/issues/1251) · [专项研究 #1250](https://github.com/dehuadong/novel-to-drama/blob/9467c575c9a1ef0a1ddad1874a9da75b1b3288b4/docs/research/screenplay-engine-replacement-audit.md) · [原设计基线](https://github.com/dehuadong/novel-to-drama/blob/9467c575c9a1ef0a1ddad1874a9da75b1b3288b4/docs/implementation/screenplay-engine-replacement-design.md) · [仓库规范](https://github.com/dehuadong/novel-to-drama/blob/9467c575c9a1ef0a1ddad1874a9da75b1b3288b4/AGENTS.md#L63-L121) · [四层协同](../standards/skill-gate-method-collaboration.md#method-proof) · [七维审查](../standards/skill-system-comprehensive-audit-framework.md)
+[十一批实施规划与新会话接续](screenplay-engine-migration-plan.md) · [设计工单 #1251](https://github.com/dehuadong/novel-to-drama/issues/1251) · [专项研究 #1250](https://github.com/dehuadong/novel-to-drama/blob/9467c575c9a1ef0a1ddad1874a9da75b1b3288b4/docs/research/screenplay-engine-replacement-audit.md) · [原设计基线](https://github.com/dehuadong/novel-to-drama/blob/9467c575c9a1ef0a1ddad1874a9da75b1b3288b4/docs/implementation/screenplay-engine-replacement-design.md) · [仓库规范](https://github.com/dehuadong/novel-to-drama/blob/9467c575c9a1ef0a1ddad1874a9da75b1b3288b4/AGENTS.md#L63-L121) · [四层协同](../standards/skill-gate-method-collaboration.md#method-proof) · [七维审查](../standards/skill-system-comprehensive-audit-framework.md)
 
 **目标**　用户既能委托一次完整创作，也能只交一个问题、一段资料或一份成稿。完整委托从第一轮选择到最后一批审后决定均可执行和恢复。另一位编剧拿到同版材料、已作决定和专业成果，就能继续写，不需要原会话。接收方能只读干净剧本看懂戏，出现争议时又能从具体场句回到来源及授权。
 
