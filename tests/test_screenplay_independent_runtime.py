@@ -35,3 +35,73 @@ class Independent(Project):
         data = self.call("assemble", task="write", episode=3, idea="回收承诺",
                          previous=dict(sources=[dict(text=after["text"])], sha256=after["sha256"]))
         self.assertEqual(data["previous"]["text"], picked["text"])
+
+    def install(self):
+        package = self.project / "仅编剧"
+        shutil.copytree(PACKAGE, package)
+        self.cli = package / "scripts/screenplay.py"
+        return package / "references"
+
+    def test_pipeline_and_direct_analysis_missing_then_restored(self):
+        refs = self.install()
+        path = refs / "six-stage-pipeline.md"
+        text = path.read_text(encoding="utf-8")
+        request = dict(task="source", idea="整剧逐步写，深海站仅余一份氧气", pipeline=True)
+        clean = self.call("assemble", **request)
+        self.assertEqual(clean["pipeline"], text)
+        path.unlink()
+        self.assertIn(path.name, str(self.call("assemble", 2, **request)["diagnostics"]))
+        local = self.call("assemble", task="source", idea="只研究倒叙机制")
+        self.assertNotIn("pipeline", local)
+        self.assertEqual(local["methods"], clean["methods"])
+        for stage in "①②③④⑤⑥":
+            with self.subTest(stage=stage):
+                path.write_text(text.replace("## 阶段" + stage, "## 缺段"), encoding="utf-8")
+                self.assertIn("阶段" + stage, str(self.call("assemble", 2, **request)["diagnostics"]))
+                path.write_text(text, encoding="utf-8")
+                self.assertEqual(self.call("assemble", **request), clean)
+
+    def test_resume_same_question_from_actual_artifacts(self):
+        self.install()
+        for task, name, scope, prompt in [
+            ("character", "来源/材料说明.md", "来源", "A 已选。先确认氧气余量，是否采用此来源？"),
+            ("plan", "草稿/全剧/分集规划/v001/分集总表.md", "全剧", "自定义，待答总集数"),
+            ("review", "评审/批次/B1/R1/审稿意见.md", "B1/R1", "接受这版还是一次返修？")
+        ]:
+            with self.subTest(task=task):
+                raw = "上段\n" + prompt + "\n无关段"
+                ref = self.put(name, raw)
+                ref.update(file="剧本创作/" + name, revision="v001", unit=scope, lines=[2, 2])
+                req = dict(task=task, resume=ref, idea="先改动机" if task == "character" else "2")
+                out = self.call("assemble", **req)
+                self.assertEqual(out["resume"]["text"], prompt)
+                self.assertEqual(out["resume"]["unit"], scope)
+                self.assertEqual(out["resume"]["origin"]["revision"], "v001")
+                self.assertNotIn("全程路由与规则库索引", out["pipeline"])
+                self.assertNotIn("议题已解决", (self.root / name).read_text(encoding="utf-8"))
+                self.assertEqual(self.call("assemble", **req), out)
+                self.put(name, raw.replace(prompt, "议题已解决"))
+                self.assertIn("原件内容已变", str(self.call("assemble", 2, **req)["diagnostics"]))
+                self.put(name, raw)
+                self.assertEqual(self.call("assemble", **req), out)
+                for field in ("revision", "unit", "sha256"):
+                    self.call("assemble", 2, task=task, resume={k: v for k, v in ref.items() if k != field})
+                if task == "review":
+                    self.call("assemble", 2, round="B1/R1", **req)
+
+    def test_writer_gets_actual_source_rules_notes_and_adjacent_body(self):
+        refs = self.install()
+        text = "第一集\n末班车驶过。他仍攥着车票。"
+        from hashlib import sha256
+        prior = dict(sources=[dict(text=text)], sha256=sha256(text.encode()).hexdigest())
+        req = dict(task="write", episode=2, previous=prior, adaptation=True, idea="他追车")
+        clean = self.call("assemble", **req)
+        self.assertEqual(clean["previous"]["text"], text)
+        self.assertEqual(clean["methods"]["source"], (refs / "source-development.md").read_text(encoding="utf-8"))
+        pipeline = (refs / "six-stage-pipeline.md").read_text(encoding="utf-8")
+        self.assertIn(pipeline[pipeline.index("## 阶段⑤"):pipeline.index("## 全程路由")], clean["pipeline"])
+        self.assertTrue(clean["pipeline"].endswith(pipeline[pipeline.index("## 十、"):]))
+        prior["sources"][0]["text"] = "第一集\n他已上车。"
+        self.assertNotIn("previous", self.call("assemble", 2, **req))
+        prior["sources"][0]["text"] = text
+        self.assertEqual(self.call("assemble", **req), clean)

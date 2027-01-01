@@ -121,3 +121,64 @@ class Source(unittest.TestCase):
                         [{"text": "一句", "unit": "甲", "part": 3, "parts": 2}],
                         [{"text": "一句", "unit": "甲"}, {"text": "二句", "unit": "甲"}]):
             self.assertFalse(self.run_cli({"sources": sources}, 2)["units"])
+
+    def test_nested_aliases_and_anonymous_order(self):
+        nested = "分集/EP0002/正文/v001/剧本.md"
+        (self.source / nested).parent.mkdir(parents=True)
+        names = ["EP001_SCRIPT.md", "EP01.md", "第1集.md", "EP03.md", nested]
+        for name in names:
+            self.save(name, "开门" if name in names[:3] else "追上" if name == nested else "告别")
+        req = dict(sources=[dict(file=n) for n in reversed(names)], expected=["1", "2", "3"])
+        clean = self.run_cli(req)
+        self.assertEqual([u["text"] for u in clean["units"]], ["开门", "追上", "告别"])
+        self.assertEqual(len(clean["units"][0]["origins"]), 3)
+        self.save(nested, "")
+        self.assertEqual([u["unit"] for u in self.run_cli(req, 2)["units"]], ["1", "3"])
+        self.save(nested, "追上")
+        self.assertEqual(self.run_cli(req), clean)
+        messages = [dict(text=f"口述片段{i}") for i in range(12)]
+        self.assertEqual([u["text"] for u in self.run_cli(dict(sources=messages))["units"]],
+                         [m["text"] for m in messages])
+
+    def test_fragment_evidence_overlap_and_encoding(self):
+        raw = "\ufeff\r\n目击者抬手。\r\n他没签。\r\n门关了。\r\n"
+        self.save("现场.md", raw)
+        parts = [dict(file="现场.md", lines=lines, unit="现场", part=i, parts=2)
+                 for i, lines in enumerate(([1, 3], [4, 5]), 1)]
+        req = dict(sources=parts[::-1])
+        clean = self.run_cli(req)
+        body, = clean["units"]
+        self.assertEqual([(o["first"], o["last"]) for o in body["origins"]], [(2, 3), (4, 4)])
+        self.assertEqual(body["origins"][0]["sha256"], hashlib.sha256(raw.encode()).hexdigest())
+        self.assertEqual(body["origins"][1]["fragment_sha256"], hashlib.sha256("门关了。".encode()).hexdigest())
+        alt = self.run_cli(dict(sources=[dict(text=raw.replace("\r\n", "\n"))]))
+        self.assertEqual(alt["units"][0]["sha256"], body["sha256"])
+        parts[1]["lines"][0] = 3
+        bad = self.run_cli(req, 2)
+        self.assertFalse(bad["units"])
+        self.assertIn("重叠", bad["diagnostics"][0]["reason"])
+        parts[1]["lines"][0] = 4
+        self.assertEqual(self.run_cli(req), clean)
+
+    def test_source_handoff_into_character_with_media_gap(self):
+        materials = {"来源/材料说明.md": "受访者称她作了担保，视频没有声轨。待核是否说过原话。",
+                     "来源/材料索引.json": json.dumps({"source_id": "V1", "time": "00:12",
+                                                       "visible": "抬手", "audio": None}, ensure_ascii=False),
+                     "草稿/全剧/创意/v001/创意提案.md": "观众先见落槌，再倒叙追问谁愿担责。"}
+        for name, text in materials.items():
+            (self.source / name).parent.mkdir(parents=True, exist_ok=True)
+            self.save(name, text)
+        refs = [dict(file=n, unit=n, revision="v001", sha256=hashlib.sha256(t.encode()).hexdigest())
+                for n, t in materials.items()]
+        req = dict(task="character", sources=refs, expected=list(materials), pipeline=True)
+        clean = self.run_cli(req, command="assemble")
+        self.assertEqual({u["unit"]: u["text"] for u in clean["units"]}, materials)
+        self.assertIsNone(json.loads(clean["units"][1]["text"])["audio"])
+        for name, text in materials.items():
+            with self.subTest(name=name):
+                self.save(name, text + "另稿")
+                bad = self.run_cli(req, 2, "assemble")
+                self.assertNotIn(name, [u["unit"] for u in bad["units"]])
+                self.assertEqual(len(bad["units"]), 2)
+                self.save(name, text)
+                self.assertEqual(self.run_cli(req, command="assemble"), clean)
