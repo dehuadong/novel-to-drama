@@ -195,3 +195,40 @@ class Independent(Project):
         self.assertEqual(self.call("assemble", seat=role, **request), out)
         writing.write_text(original, encoding="utf-8")
         self.assertEqual(self.call("assemble", **args), host)
+
+    def test_revision_reads_batch_and_protection_before_old_review(self):
+        if __package__:
+            from .test_screenplay_revision import cycle, OLD, LOCK, A, NEW, draft, evidence
+            from .test_screenplay_publication import digest
+        else:
+            from test_screenplay_revision import cycle, OLD, LOCK, A, NEW, draft, evidence
+            from test_screenplay_publication import digest
+        refs = self.install()
+        grant = cycle(self)
+        card = "第二集\n乙取回账簿。"
+        batch = dict(total=2, drafts=[dict(sources=[dict(text=OLD, unit="1")], sha256=digest(OLD))],
+                     next_card=dict(sources=[dict(text=card)], sha256=digest(card)))
+        args = dict(task="revision", episode=1, batch=batch, sources=[dict(text="摸到封底才知真伪。")], **grant)
+        clean = self.call("assemble", **args)
+        self.assertEqual(clean["readthrough"][0]["text"], OLD)
+        self.assertEqual(clean["before"], {A: OLD})
+        self.assertEqual(clean["next_card"]["text"], card)
+        self.assertEqual(clean["protect"], {A: [LOCK]})
+        self.assertNotIn("review_last", clean)
+        self.assertEqual(set(clean["methods"]), {"revision", "write", "dialogue", "shootability"})
+        self.assertEqual(clean["methods"]["revision"], (refs / "revision.md").read_text(encoding="utf-8"))
+        review = self.root / "评审/批次/B0001/R001/审稿意见.md"
+        original = review.read_bytes()
+        review.unlink()
+        self.assertEqual(self.call("assemble", **args), clean)
+        self.call("assemble", 2, review_last=True, **args)
+        review.write_bytes(original)
+        self.assertEqual(self.call("assemble", review_last=True, **args)["review_last"], original.decode())
+        batch["drafts"][0] = dict(sources=[dict(text=NEW, unit="1")], sha256=digest(NEW))
+        self.call("assemble", 2, **args)
+        items = {A: draft(self, A, NEW, "v002")}
+        self.call("revise", apply=True, items=items, **grant, **evidence(self, items))
+        self.call("freeze", task="review", select=[A], round="B0001/R002", items=items, apply=True)
+        cold = self.call("assemble", task="review", seat="新观众", select=[A], round="B0001/R002")
+        self.assertEqual(cold["bodies"], {A: NEW})
+        self.assertNotIn("review_last", cold)

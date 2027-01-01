@@ -231,3 +231,61 @@ class Review(Project):
         self.call("freeze", apply=True, items={"SEQ0001": item}, **args)
         self.assertEqual(self.call("assemble", seat="核心观众", **args)["bodies"], {"SEQ0001": text})
         self.assertEqual((self.root / item["file"]).read_text(encoding="utf-8"), text)
+
+
+class Reassessment(Project):
+    def test_new_candidate_then_new_cold_decision(self):
+        if __package__:
+            from .test_screenplay_revision import cycle, draft, evidence, NEW, OLD
+        else:
+            from test_screenplay_revision import cycle, draft, evidence, NEW, OLD
+        import json
+        grant = cycle(self)
+        items = {A: draft(self, A, NEW, "v002")}
+        args = dict(round="B0001/R002", select=[A], task="review")
+        self.call("freeze", 2, items=items, apply=True, **args)
+        refs = evidence(self, items)
+        sent = self.call("revise", **grant, items=items, **refs, apply=True)
+        original = self.root / grant["decision"]
+        proof = json.loads(original.read_text(encoding="utf-8"))
+        self.put(grant["decision"], dict(proof, revoked=True))
+        self.call("freeze", 2, items=items, apply=True, **args)
+        self.put(grant["decision"], proof)
+        path = self.root / refs["recheck"]["file"]
+        raw = path.read_bytes()
+        path.unlink()
+        self.call("freeze", 2, items=items, apply=True, **args)
+        path.write_bytes(raw)
+        frozen = self.call("freeze", items=items, apply=True, **args)
+        self.assertEqual(frozen["bodies"], {A: NEW})
+        self.assertEqual(self.call("assemble", task="review", round=ROUND, select=[A])["bodies"], {A: OLD})
+        for role in api["SEATS"]:
+            cold = self.call("assemble", seat=role, idea="目标等级 S", report=report(82), **args)
+            self.assertEqual(cold["bodies"], {A: NEW})
+            self.assertFalse(any(k in cold for k in ("review", "score", "regression", "methods", "pipeline")))
+            self.assertNotIn("旧评", str(cold))
+            self.assertNotIn("目标等级", str(cold))
+            self.call("assemble", 2, seat=role, compare_revision=True, **args)
+        prefix = "评审/批次/B0001/R002/"
+        ref = self.put(prefix + "审稿意见.md", "新损失：缩句后急迫感更强，但索要对象不够明确。再看看。")
+        for mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"):
+            for points, grade in ((68, "NOT_READY"), (75, "B"), (82, "A"), (93, "S")):
+                r = dict(report(points), scope_revision=frozen["scope_revision"], assessment=ref)
+                for role, row in r["seats"].items():
+                    row.update(revision=frozen["revision"], evidence={A: dict(line=2, quote="账簿给我。")},
+                               opinion=role + "复读缩短后的请求")
+                self.call("check", 2, report=dict(r, exposure="已知首轮分数"), **args)
+                out = self.call("check", mode=mode, reply="再看看", report=r, **args)
+                self.assertEqual((out["grade"], out["decision"], out["selected_action"]),
+                                 (grade, "AWAITING_USER_DECISION", "NONE"))
+        self.assertEqual(self.call("assemble", compare_revision=True, **args)["regression"],
+                         sent["regression"])
+        self.call("revise", 2, before=items, items=grant["before"], decision=grant["decision"], apply=True)
+        self.assertFalse((self.root / "评审/批次/B0001/R003").exists())
+        self.assertFalse((self.root / "定稿").exists())
+        resume = dict(ref, file="剧本创作/" + ref["file"], unit=args["round"], revision="v002")
+        reopened = self.call("assemble", task="review", resume=resume, reply="再看看")
+        self.assertIn("新损失", reopened["resume"]["text"])
+        self.assertNotIn("revision", reopened["methods"])
+        self.assertNotIn("planning", reopened)
+        self.assertFalse((self.root / "评审/批次/B0001/R003").exists())
