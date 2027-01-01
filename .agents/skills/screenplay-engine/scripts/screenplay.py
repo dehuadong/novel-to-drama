@@ -224,7 +224,7 @@ def pipeline_text(task, full, creative):
 
 
 
-def count_choice(req, method):
+def count_choice(req, method, pending=""):
     """Only short answers to the count question. The caller resolves intent and scope."""
     mode = req.get("mode", "STEPWISE")
     require(mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"), "核对逐步或完整委托")
@@ -240,6 +240,12 @@ def count_choice(req, method):
     def wait(question):
         return dict(status="AWAITING_CONFIRMATION", question=question)
 
+    # Replay only our two own prompts. Other questions need a resolved decision.
+    if pending and choice is None and total is None:
+        if pending.strip() == ask:
+            choice = "USER_DEFINED"
+        elif pending.strip() != menu:
+            return wait(pending)
     if text in ("1", "2") and choice is None and total is None:
         choice = "SMART_RECOMMENDED" if text == "1" else "USER_DEFINED"
     elif text in ("智能推荐", "智能推荐集数"):
@@ -487,7 +493,7 @@ def assemble(req, root):
             require(key in contract["uses"] and facts[key]["kind"] == "capacity", "规划约定未绑定容量")
             data["planning"] = count_gate(contract, facts[key])
         elif not contracts:
-            choice = count_choice(req, methods["plan"])
+            choice = count_choice(req, methods["plan"], question if resume else "")
             if "status" not in choice:
                 capacities = [v for v in facts.values() if v["kind"] == "capacity"]
                 if len(capacities) == 1:

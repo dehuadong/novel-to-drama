@@ -19,6 +19,12 @@ class Independent(Project):
         for task in ("source", "external", "character", "story", "plan", "write", "review", "publish"):
             result = self.call("assemble", task=task, idea="守门人从不收钱", episode="standalone")
             self.assertIn(task, result["methods"])
+            if task in ("publish", "external"):
+                self.assertNotIn("gates", result)
+            if task == "write":
+                whole = (package / "references/screenplay-gate-engine.md").read_text(encoding="utf-8")
+                self.assertEqual(result["gates"], whole)
+                self.assertEqual(self.call("assemble", task="revision", idea="改台词")["gates"], whole)
         self.assertEqual(set(self.call("assemble", task="revision", idea="修复交钥匙")["methods"]),
                          {"revision", "write", "dialogue", "shootability"})
         for task, file in (("review", "roundtable"), ("revision", "revision"), ("publish", "delivery")):
@@ -132,9 +138,12 @@ class Independent(Project):
         ask = resume(menu, "2")
         self.assertEqual(ask["question"], "请告诉我想制作的总集数，例如：60集")
         for reply in ("60", "2", "1"):
-            answer = resume(ask["question"], reply, ask["episode_count_mode"])
+            answer = resume(ask["question"], reply)
+            self.assertEqual(answer, resume("全剧想拍多少集？", reply, ask["episode_count_mode"]))
             self.assertEqual(answer["user_requested_episode_count"], int(reply))
             self.assertEqual(answer["status"], "NEED_CAPACITY")
+        for other in ("确认这版圣经吗？", "选择 1 接受本批或 2 精修", "想采用哪几条建议？"):
+            self.assertEqual(resume(other, "2"), dict(status="AWAITING_CONFIRMATION", question=other))
         self.assertFalse((self.root / "草稿").exists())
         self.assertEqual(list(self.root.rglob("*.md")), [self.root / name])
         path = refs / "episode-planning.md"
