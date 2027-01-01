@@ -126,11 +126,11 @@
 
 ### 第五遍：建立观众理解契约
 
-每集先写 `EPISODE_THESIS`、`VIEWER_TAKEAWAY`、`VIEWER_EMOTION` 和 `ONE_SENTENCE_RECALL`，再写 `COMPREHENSION_CONTRACT`（字段见第六节 6.2）。冷启动观众若不能在看完后复述「谁想做什么、遇到什么、怎么改变办法、结果怎样」，本集不通过。
+每集先写 `EPISODE_THESIS`、`VIEWER_TAKEAWAY`、`VIEWER_EMOTION` 和 `ONE_SENTENCE_RECALL`，再写 `COMPREHENSION_CONTRACT`（字段见第 6.4 节逐集卡）。冷启动观众若不能在看完后复述「谁想做什么、遇到什么、怎么改变办法、结果怎样」，本集不通过。
 
 ### 第六遍：建立局部兑现与追看契约
 
-先写本集 `local_payoff`，再写 `RETENTION_CONTRACT`（字段见第六节 6.3）。钩子必须是具体行动、选择、证据、到场、危险、身份验证或关系变化。空泛威胁、突然黑屏、重复揭露、无来源巧合和只截断半句话不算有效钩子。非终局集的下一集必须先承接主钩子，不能跳线拖延。
+先写本集 `local_payoff`，再写 `RETENTION_CONTRACT`（字段见第 6.4 节逐集卡）。钩子必须是具体行动、选择、证据、到场、危险、身份验证或关系变化。空泛威胁、突然黑屏、重复揭露、无来源巧合和只截断半句话不算有效钩子。非终局集的下一集必须先承接主钩子，不能跳线拖延。
 
 ### 第七遍：编排情绪、关系与 IP
 

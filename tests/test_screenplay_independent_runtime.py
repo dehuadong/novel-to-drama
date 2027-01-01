@@ -731,3 +731,20 @@ class Independent(Project):
                 data = self.call("assemble", task=task, idea="核对可用材料")
                 for detail in details:
                     self.assertIn(detail, data["methods"][task])
+
+    def test_planning_and_writing_references_resolve_before_review(self):
+        self.install()
+        plan = self.call("assemble", task="plan", idea="逐集回收")["methods"]["plan"]
+        card = plan.split("### 6.4 逐集卡", 1)[1].split("### 6.5", 1)[0]
+        for contract in ("COMPREHENSION_CONTRACT", "RETENTION_CONTRACT"):
+            self.assertIn(f"`{contract}`（字段见第 6.4 节逐集卡）", plan)
+            self.assertIn(contract + ":", card)
+        loaded = self.call("assemble", task="write", episode="standalone", idea="核对前后集动作")
+        self.assertNotIn("review", loaded["methods"])
+        method = loaded["methods"]["write"]
+        self.assertNotRegex(method, r"roundtable\.md.{0,20}第 6\.[567] 节")
+        for number, evidence in (("2.5", "BATCH_CONTEXT_GAP"), ("2.8", "EPISODE_TRANSITION_CONTRACT"),
+                                 ("2.11", "cross_batch_continuity"), ("3.5", "opening_contract:")):
+            self.assertIn(f"第 {number} 节", method)
+            section = method.split(f"## {number} ", 1)[1].split("\n## ", 1)[0]
+            self.assertIn(evidence, section)

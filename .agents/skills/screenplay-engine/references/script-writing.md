@@ -256,7 +256,7 @@ SOURCE_DIALOGUE_LEDGER:
 
 `episode_plan_binding` 必须与阶段④完全一致，至少记录：`primary_events`、`episode_thesis`、`one_sentence_recall`、`local_payoff`、`primary_hook_id`、`payoff_episode`、`next_episode_first_action`、`ip_character_ids`、`ip_version`。每个 `ip_bindings` 条目必须保留 `soul_choice`、`affection_evidence`、`behavior_anchor`、`voice_rule`、`relationship_signature`、`growth_state` 和 `anchor_mode`，并能指向正文证据。
 
-**锁稿质量门**（逐集二十五项，全部 `PASS` 才能锁定；完整字段见 [roundtable.md](roundtable.md) 第 6.7 节锁稿质量合同）：
+**锁稿质量门**（逐集二十五项，全部 `PASS` 才能锁定；完整字段见本篇第 2.11 节锁稿质量合同）：
 
 ```yaml
 quality_gates:
@@ -298,7 +298,7 @@ quality_gates:
 1. **锁定与原文回读**：复制本集锁定分集承诺，定位全部 `primary_events`、`callbacks`、`source_trace` 和来源关键台词；回读人物进入本集前的状态与下一集兑现要求。
 2. **建立四级比对卡**：`小说原文事实 → 故事圣经事件 → 分集卡承诺 → 剧本场次` 逐项比对，记录来源、功能、改编动作、落入场次和保留结果。任何一级意思不一致先修复，不能用「更有戏」解释跑偏。
 3. **做删减影响审计**：对每项删减记录原功能、删除理由、替代承载、因果链、动机、伏笔回收和后续集影响。未证明安全的删减撤销。
-4. **写单集创作简报与双入口开场**：明确本集谁想得到什么、为什么必须现在做、阻力如何主动反制、主角先用什么策略、为何换策、付出什么、观众得到什么、结尾为什么必须点下一集。同步建立 `OPENING_CONTRACT` 和 `EPISODE_TRANSITION_CONTRACT`（见 roundtable.md 第 6.6 节）。
+4. **写单集创作简报与双入口开场**：明确本集谁想得到什么、为什么必须现在做、阻力如何主动反制、主角先用什么策略、为何换策、付出什么、观众得到什么、结尾为什么必须点下一集。同步建立 `OPENING_CONTRACT` 和 `EPISODE_TRANSITION_CONTRACT`（见本篇第 2.8 节与第 3.5 节结构化合同）。
 5. **建立场次因果脊柱**：每场写 `目标 → 对手目标 → 首次策略 → 反制 → 转折 → 决定/代价 → 结果 → 退出变化 → 如何导致下一场`。没有状态变化的说明场、重复争吵场或情绪宣言场，合并或删除。
 
    **第6道前逐集交**下列思考单。
@@ -341,7 +341,7 @@ quality_gates:
 
 `SUMMARY_NOT_SCRIPT`、`BEAT_LIST_FRAGMENTATION`、`SCENE_CAUSAL_GAP`、`PASSIVE_PROTAGONIST`、`GENERIC_IP_PERFORMANCE`、`VOICE_HOMOGENIZATION`、`DIALOGUE_AS_EXPOSITION`、`SOURCE_KEY_LINE_LOSS`、`EMOTION_WITHOUT_ACTION`、`LOCAL_PAYOFF_MISSING`、`HOOK_DEBT_BROKEN`、`MECHANICAL_FAST_PACING`、`UNSOURCED_CORE_CHANGE`、`MAINLINE_DRIFT`、`UNAUTHORIZED_PLOT_INVENTION`、`DELETION_CAUSAL_BREAK`、`SOURCE_MOTIVATION_DRIFT`、`TROPE_REPLACEMENT`、`CONNECTIVE_MATERIAL_OVERREACH`、`CROSS_BATCH_STATE_DRIFT`、`BATCH_CONTEXT_GAP`、`STANDALONE_CONTEXT_GAP`、`EPISODE_OPENING_DEPENDENCY`、`ADJACENT_EPISODE_BRIDGE_BREAK`、`FLASHBACK_TIME_ANCHOR_MISSING`。
 
-反碎片化完整标记清单见 [roundtable.md](roundtable.md) 第 6.5 节；标记只能通过修改正文和账本消除，不能手工清空数组。
+反碎片化完整标记清单见本篇第 2.5 节反碎片化标记总表；标记只能通过修改正文和账本消除，不能手工清空数组。
 
 ### 6.13 交付边界
 
@@ -521,9 +521,11 @@ timeline:
 
 不一致时分别标记 `CROSS_BATCH_STATE_DRIFT` 或 `BATCH_CONTEXT_GAP`。每批完成后连读「上一批末集 + 本批全部集 + 下一批分集卡首集」；全部批次完成后执行全剧去元数据通读。
 
+## 2.11 锁稿质量合同
+
 ### C01—C25 正文校核
 
-逐项以通过样本和只改一处的失败样本对照，记录场句、结果和修复回查。条件不适用时说明原因。开场十秒仅用于相应节奏目标，不能反推编剧逐秒编排。 每行以第五节的独立合成变体试读。正例缺少的前后集或口述要在测试输入中给出。不得仅凭节选宣布全套通过。
+逐项以通过样本和只改一处的失败样本对照，记录场句、结果和修复回查。条件不适用时说明原因。开场十秒仅用于相应节奏目标，不能反推编剧逐秒编排。每行以表内正反例独立试读，另见第 2.12 节合成对照。正例缺少的前后集或口述要在测试输入中给出。不得仅凭节选宣布全套通过。
 
 | 编号及原键 | 要回答的问题 | 成立条件 | 破坏样本 | 修复后再读 |
 |---|---|---|---|---|
