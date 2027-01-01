@@ -1233,7 +1233,7 @@ def table_read(entries, lines, rows):
 def format_observations(body, prior, market):
     """Use the annotated format reader even when installed with python -I -S."""
     import runpy
-    require(market in ("domestic", "overseas"), "核对题材参照市场")
+    require(market in (None, "domestic", "overseas"), "核对题材参照市场")
     observe = runpy.run_path(str(Path(__file__).with_name("validate_episode.py")))["observe"]
     return observe(body, [prior] if prior else [], market)
 
@@ -1302,7 +1302,7 @@ def check_writing(req, root):
     previous = data.get("previous", {}).get("text", "")
     if "reference_market" in req or re.search(
             r"(?m)^(?:【(?:场景|冲突形态|本集时长|本集断章卡点)】|\[场景\]|##?\s*场景|[△▲])", body):
-        data["reference"] = format_observations(body, previous, req.get("reference_market", "domestic"))
+        data["reference"] = format_observations(body, previous, req.get("reference_market"))
     prior = dialogue(previous)
     by_words = {}
     for row in prior:

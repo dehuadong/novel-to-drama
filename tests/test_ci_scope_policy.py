@@ -78,10 +78,16 @@ class CIScopePolicyTests(unittest.TestCase):
         self.assertIn("机械检查通过不等于内容审查通过或用户验收", policy)
         self.assertIn("手动辅助核验不是阶段门禁", policy)
         # These are user decisions. The behavioral checks live with review and publication.
-        for right in ("AWAITING_USER_DECISION", "USER_ACCEPTED_QUALITY_RISK", "AI_ROLE_SIMULATION"):
-            self.assertIn(right, screenplay)
+        for name, rights in {
+            "six-stage-pipeline": ("AWAITING_USER_DECISION", "USER_ACCEPTED_QUALITY_RISK"),
+            "roundtable": ("AI_ROLE_SIMULATION", "AWAITING_USER_DECISION"),
+        }.items():
+            self.assertIn(f"(references/{name}.md)", screenplay)
+            method = self.read(f".agents/skills/screenplay-engine/references/{name}.md")
+            for right in rights:
+                self.assertIn(right, method)
+                self.assertNotIn(right, screenplay)
         self.assertIn("(references/external-script.md)", screenplay)
-        self.assertIn("(references/roundtable.md)", screenplay)
 
     def test_screenplay_methods_do_not_require_ci(self):
         folder = ROOT / ".agents/skills/screenplay-engine"

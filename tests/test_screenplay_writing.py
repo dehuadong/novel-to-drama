@@ -242,6 +242,10 @@ class Writing(unittest.TestCase):
         notes = probe(page)["observations"]
         self.assertEqual((notes["E42"], notes["E10"]), ([4], [5]))
         self.assertFalse({"E41", "E43"} & notes.keys())
+        del self.request["reference_market"]
+        unspecified = probe(page)["observations"]
+        self.assertFalse({"E41", "E43"} & unspecified.keys())
+        self.assertEqual(unspecified["E42"], [4])
 
     def test_original_annotations_are_observations_not_edit_rights(self):
         self.request["reference_market"] = "domestic"

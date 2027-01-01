@@ -96,7 +96,7 @@ UNSHOOTABLE_NEG_ACTIONS = ("非但没跪", "非但没退", "看都没看一眼",
 E39_IGNORE_WORDS = ("意思", "东西", "时候", "事情", "地方", "情况", "理由", "办法", "玩意")
 SCENE_TRANSITION_VERBS = ("走进", "推门", "推开", "来到", "赶到", "冲进", "转身", "片刻后", "次日", "当晚", "随后", "离开")
 
-# ---- 广电 12.1 专项治理三门禁（E41~E43 · 国内精品/海外双轨）----
+# E41、E43 按指定范围提示，E42 回看对应行。
 E41_HOMOGENEOUS_TITLE_WORDS = (
     "霸总", "霸道总裁", "龙王", "战神归来", "神豪", "重生", "逆袭", "甜宠", "穿越",
     "闪婚豪门", "娇妻", "嫩模", "一夜情", "跪舔"
@@ -270,7 +270,7 @@ def conflict_mode(text):
     return "对话型"
 
 
-def validate(text, prev_texts=(), profile="auto", market="domestic", *, metrics=None):
+def validate(text, prev_texts=(), profile="auto", market=None, *, metrics=None):
     profile = resolve_profile(text, profile)
     prof = PROFILES[profile]
     mode = conflict_mode(text)
@@ -612,7 +612,7 @@ def validate(text, prev_texts=(), profile="auto", market="domestic", *, metrics=
         if _s1 == _s2 and not any(v in _a2 for v in SCENE_TRANSITION_VERBS):
             warns.append(f"E40 同空间假切场：相邻两场均为「{_s2}」且新场首条△缺乏位移或时间过渡词")
 
-    # ---- 广电 12.1 专项治理三门禁（E41~E43）----
+    # E41、E43 按指定范围提示，E42 回看对应行。
     for _mw in E42_MINOR_REDLINE_WORDS:
         if _mw in text:
             fails.append(f"E42 未成年人提级保护红线（全市场拦截）：命中高危词「{_mw}」——严禁校霸美化、校园霸凌或儿童不良引导")
@@ -621,10 +621,10 @@ def validate(text, prev_texts=(), profile="auto", market="domestic", *, metrics=
         _title_area = "\n".join(text.splitlines()[:5])
         _hit41 = [w for w in E41_HOMOGENEOUS_TITLE_WORDS if w in _title_area]
         if _hit41:
-            warns.append(f"E41 国内片名/头部同质化或低俗词告警「{'/'.join(_hit41[:3])}」——12.1 专项治理严控霸总/重生/逆袭/甜宠/穿越及低俗片名，建议去套路更名（海外剧请加 --market overseas）")
+            warns.append(f"E41 标题用词待复核「{'/'.join(_hit41[:3])}」，结合人物和情节判断")
         _hit43 = [w for w in E43_OLD_TROPE_WORDS if w in text]
         if _hit43:
-            warns.append(f"E43 国内拜金炫富/极端羞辱旧套路告警「{'/'.join(_hit43[:3])}」——12.1 专项治理整治拜金炫富与低俗内容，国内剧本建议替换为现实利益博弈（海外剧请加 --market overseas）")
+            warns.append(f"E43 情节表达待复核「{'/'.join(_hit43[:3])}」，结合动机与后果判断")
 
     if metrics is not None:
         metrics.update(net=nc, band=[lo, hi], below_half=nc < lo / 2, scenes=sc, cap=_cap,
@@ -1104,7 +1104,7 @@ def self_test():
     if not any(x.startswith("E40 ") for x in w40):
         print("FAIL self-test: 同空间假切场应报 E40 WARN:", w40); ok = 0
 
-    # ---- 广电 12.1 专项治理与国内/海外双轨回归（E41~E43）----
+    # E41、E43 按指定范围提示，E42 回看对应行。
     _, w41_dom, _ = validate(GOOD, market="domestic")
     if not any(x.startswith("E41 ") for x in w41_dom) or not any(x.startswith("E43 ") for x in w41_dom):
         print("FAIL self-test: 国内模式应检出 E41/E43:", w41_dom); ok = 0
@@ -1121,7 +1121,7 @@ def self_test():
 
 def parse_args(args):
     """返回 (path, profile, prev_paths)；用法错误抛 SystemExit(2)"""
-    path, profile, prevs, market = None, "auto", [], "domestic"
+    path, profile, prevs, market = None, "auto", [], None
     i = 0
     while i < len(args):
         a = args[i]
@@ -1192,7 +1192,7 @@ def main():
     return 0
 
 
-def observe(text, prev_texts=(), market="domestic", profile="auto"):
+def observe(text, prev_texts=(), market=None, profile="auto"):
     """保留同稿测值和触发依据，不将格式提示升级为写作阻断。"""
     result = {"observations": {}, "professional": "NOT_EVALUATED"}
     flags, hints, _ = validate(text, prev_texts, profile, market, metrics=result)

@@ -118,6 +118,11 @@ class Independent(Project):
         self.assertEqual(clean["previous"]["text"], text)
         self.assertEqual(clean["methods"]["source"], (refs / "source-development.md").read_text(encoding="utf-8"))
         pipeline = (refs / "six-stage-pipeline.md").read_text(encoding="utf-8")
+        entry = (refs.parent / "SKILL.md").read_text(encoding="utf-8")
+        for fragment in ("与总控和套装的关系", "E41", "增量挂件", "逐集十道主编工序"):
+            self.assertNotIn(fragment, entry)
+        self.assertIn("D1—D5", clean["pipeline"])
+        self.assertIn("逐集十道主编工序", clean["methods"]["write"])
         self.assertIn(pipeline[pipeline.index("## 阶段⑤"):pipeline.index("## 全程路由")], clean["pipeline"])
         self.assertTrue(clean["pipeline"].endswith(pipeline[pipeline.index("## 十、"):]))
         prior["sources"][0]["text"] = "第一集\n他已上车。"
