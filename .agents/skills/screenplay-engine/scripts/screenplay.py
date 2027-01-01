@@ -4,7 +4,7 @@ import hashlib
 import json
 import os
 import tempfile
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 import re
 import sys
 from pathlib import Path
@@ -354,7 +354,18 @@ def assemble(req, root):
         data["resume"] = dict(unit=resume["unit"], origin=origin, text=question)
     methods = {}
     if task == "review":
-        methods[task] = (RESOURCES / "roundtable.md").read_text(encoding="utf-8")
+        method = (RESOURCES / "roundtable.md").read_text(encoding="utf-8")
+        if "seat" in req:
+            role = req["seat"]
+            require("round" in req and role in SEATS and not resume, "首读需指定本轮和单席，不附旧问答")
+            sections = re.split(r"^### (?:EDITOR|VIEWER)-[0-9]+ ", method, flags=re.M)
+            require(len(sections) == 6, "核对五席任务")
+            brief = sections[1 + SEATS.index(role)].split("\n## ")[0].strip()
+            require(role in brief.splitlines()[0], "核对席位与任务")
+            return dict(bodies=data["bodies"], seat=role, brief=brief,
+                        instructions="只凭全文独立复述，记录强弱各三点、至少三处集场短引、追看与弃看位置和原因、三项改法。封存后再回源。",
+                        diagnostics=[])
+        methods[task] = method
     elif task == "publish":
         methods[task] = (RESOURCES / "delivery.md").read_text(encoding="utf-8")
     elif task in ("write", "revision"):
@@ -1249,9 +1260,7 @@ def format_observations(body, prior, market):
                 observations={k: v for k, v in notes.items() if v})
 
 
-def check_page(req, body, rows, problems):
-    """Check explicit evidence against the actual page, not the quality of the scene."""
-    lines = body.split("\n")
+def check_labels(lines, problems):
     for n, line in enumerate(lines, 1):
         label = line.strip().lstrip("# -*")
         if re.match(r"^(?:【D1[~～—-]D5 落位核销】|【创作笔记】|【导演戏核思考单】|"
@@ -1259,6 +1268,12 @@ def check_page(req, body, rows, problems):
                     r"EPISODE_ID|DURATION_TARGET|机位|运镜|景别|剪辑指令)\s*[:：])", label):
             problems.append(issue("FAIL", f"candidate:{n}", line, "仅可表演正文",
                                   "把工作字段移回依据，制作指令不入净稿", "WRITE"))
+
+
+def check_page(req, body, rows, problems):
+    """Check explicit evidence against the actual page, not the quality of the scene."""
+    lines = body.split("\n")
+    check_labels(lines, problems)
     for row in rows:
         if re.fullmatch(r"(?:人物|角色|主角|VO|OS|.+\s+(?:VO|OS))", row["speaker"], re.I):
             problems.append(issue("UNKNOWN", f"candidate:{row['line']}.speaker", row["speaker"],
@@ -1467,11 +1482,17 @@ def review_score(report, bodies):
     require(all(x in ("通过", "失败") for x in gates.values()), "硬门有未评项")
     require(type(report.get("blocking")) is bool and type(report.get("priority")) is bool,
             "核实阻断和最高优先问题")
+    unit = report.get("score_unit", "折算分")
+    require(unit in ("十分制", "折算分"), "十维须统一为十分制或折算分")
     totals, intentions, opinions = [], [], set()
-    for role in SEATS:
+    for role, weight in zip(SEATS, WEIGHTS):
         row = seats[role]
+        require(row.get("panel_weight_percent", weight) == weight, role + " 席位权重不符")
         require(row.get("revision") == {k: digest(v) for k, v in bodies.items()},
                 role + " 稿件版本或范围不符")
+        require(row.get("score_unit", unit) == unit, role + " 评分单位不一致")
+        require(not row.get("exposure") and not report.get("exposure"),
+                "首读受到污染，另开轮次由未接触旧评的读者重读")
         for key, note in row["evidence"].items():
             n = note["line"]
             lines = bodies[key].splitlines()
@@ -1482,9 +1503,14 @@ def review_score(report, bodies):
         opinions.add("".join(row["opinion"].split()))
         points = row["scores"]
         require(isinstance(points, list) and len(points) == len(CAPS) and
-                all(type(p) in (int, float) and 0 <= p <= cap for p, cap in zip(points, CAPS)),
+                all(type(p) in (int, float) and 0 <= p <= (10 if unit == "十分制" else cap)
+                    for p, cap in zip(points, CAPS)),
                 role + " 维度分越界")
-        totals.append(sum(Decimal(str(p)) for p in points))
+        values = [Decimal(str(p)) for p in points]
+        if unit == "十分制":
+            values = [v * cap / 10 for v, cap in zip(values, CAPS)]
+        totals.append(sum(values))
+        require(Decimal(str(row.get("weighted_total", totals[-1]))) == totals[-1], role + " 个人总分不符")
         if role in SEATS[2:]:
             require(row["watch"] in ("强烈追看", "愿看", "不愿看"), role + " 缺观众选择")
             intentions.append(row["watch"])
@@ -1503,34 +1529,79 @@ def review_score(report, bodies):
         grade = "A"
     else:
         grade = "B"
+    require(report.get("grade", grade) == grade and Decimal(str(report.get("total", score))) == score and
+            Decimal(str(report.get("composite_score", score))) == score,
+            "原等级或综合分与复算不符")
     return dict(grade=grade, total=str(score), scores=dict(zip(SEATS, map(str, totals))),
+                decision="AWAITING_USER_DECISION", selected_action="NONE",
+                allowed_user_actions=["PROCEED_CURRENT", "REFINE_OR_REWRITE"],
+                risk_acceptance_required=grade in ("B", "NOT_READY"),
                 independence="NOT_EVALUATED", professional="NOT_EVALUATED", diagnostics=[])
+
+
+def review_bodies(frozen, root):
+    require(frozen and all(re.fullmatch(r"(?:EP|SEQ)[0-9]{4,}", k) for k in frozen),
+            "按集或序列冻结完整正文")
+    numbers = sorted(int(k.lstrip("EPSEQ")) for k in frozen)
+    require(len({k.rstrip("0123456789") for k in frozen}) == 1 and
+            numbers == list(range(numbers[0], numbers[0] + len(numbers))), "送审范围须连续且同类")
+    bodies, paths = {}, set()
+    for key in sorted(frozen, key=lambda k: int(k.lstrip("EPSEQ"))):
+        item = frozen[key]
+        require(set(item) == {"file", "version", "sha256"} and present(item["version"]),
+                f"{key} 需指定同版完整正文路径、版本和摘要")
+        path = (root / item["file"]).resolve()
+        require(path not in paths, key + " 不可重复送审同一份正文")
+        paths.add(path)
+        if path.is_relative_to(root) and not path.is_relative_to(root / "来源"):
+            require(item["file"] == "草稿/" + location(key, item["version"]), key + " 草稿版本位置不符")
+            inside(root, item["file"])
+        body = document(item, root)[0]
+        lines = body.split("\n")
+        ids = [int(k) for k, _, _ in spans({}, lines, {"name": "正文"}) if k.isdecimal()]
+        require(not ids or ids == [int(key.lstrip("EPSEQ"))], key + " 稿内集号或覆盖范围不符")
+        problems = []
+        check_labels(lines, problems)
+        require(not problems, f"{key} 净稿含工作字段 {problems[:1]}")
+        for n, line in enumerate(lines, 1):
+            require(not re.match(r"^(?:上轮总分|目标等级|旧评|审稿意见|剧情摘要|剧情梗概|作者说明)\s*[:：]",
+                                 line.lstrip("# -*")), f"{key} 第{n}行回查完整净稿，隔离提示与旧评")
+        bodies[key] = body
+    return bodies
+
+
+def review_folder(folder):
+    require(re.fullmatch(r"B0*[1-9][0-9]*/R0*[1-9][0-9]*", folder), "核对批次与轮次")
+    return "评审/批次/" + folder + "/"
+
+
+def review_result(report, root, folder, frozen, bodies):
+    require(report.get("scope_revision") == identity(dict(round=folder, items=frozen)),
+            "评分与送审批次、轮次或版本不符")
+    ref = report["assessment"]
+    require(ref["file"] == review_folder(folder) + "审稿意见.md" and "lines" not in ref,
+            "核对本轮完整审稿意见")
+    document(ref, root)
+    return review_score(report, bodies)
 
 
 def review_request(req, root, command):
     folder = req["round"]
-    require(re.fullmatch(r"B[0-9]+/R[0-9]+", folder), "核对批次与轮次")
-    path = inside(root, "评审/批次/" + folder + "/送审清单.json")
+    path = inside(root, review_folder(folder) + "送审清单.json")
     frozen = req["items"] if command == "freeze" else load_json(path)
-    require(frozen and set(frozen) == set(labels(req, "select")), "送审范围不符")
-    bodies = {}
-    for key, item in frozen.items():
-        require(set(item) == {"file", "version", "sha256"} and present(item["version"]),
-                f"{key} 需指定全稿路径、版本和摘要")
-        bodies[key] = document(item, root)[0]
+    require(set(frozen) == set(labels(req, "select")), "送审范围不符")
+    bodies = review_bodies(frozen, root)
     if command == "freeze" and req.get("apply") is True:
         replace_file(path, encoded(frozen), immutable=True)
     if command == "check":
         report = req["report"]
-        result = review_score(report, bodies)
+        result = review_result(report, root, folder, frozen, bodies)
         if report.get("mode") != "独立":
             result["diagnostics"].append(issue("UNKNOWN", "mode", report.get("mode"),
                                                 "真实独立首读", "降级试算，不作独立验收", "REVIEW"))
-        else:
-            document(report["assessment"], root)
         return result
     return dict(diagnostics=[], bodies=bodies, revision={k: digest(v) for k, v in bodies.items()},
-                scope_revision=identity(frozen))
+                scope_revision=identity(dict(round=folder, items=frozen)))
 
 
 def revision_request(req, root):
@@ -1601,16 +1672,20 @@ def check_candidate(root, key, item):
         manifest = json.loads(document(item["manifest"], root)[0], object_pairs_hook=unique)
         require(manifest[key] == {k: item[k] for k in ("file", "version", "sha256")},
                 key + " 不在本轮同版清单")
-        require(all("lines" not in r for r in manifest.values()), "送审须为全文")
-        result = review_score(report, {k: document(r, root)[0] for k, r in manifest.items()})
+        folder = item["manifest"]["file"].removeprefix("评审/批次/").removesuffix("/送审清单.json")
+        prefix = review_folder(folder)
+        require(item["manifest"]["file"] == prefix + "送审清单.json" and
+                item["review"]["file"] == prefix + "评分.json" and
+                "lines" not in item["review"] and "lines" not in item["manifest"],
+                "须用同轮完整清单与评分")
+        result = review_result(report, root, folder, manifest, review_bodies(manifest, root))
         grade = result["grade"]
         if report.get("mode") != "独立":
             require(report.get("mode") == "模拟预审" and "exception" in item,
                     "降级不能充作独立评审，须补审或明确批准本批模拟替代")
             proof = item["exception"]
             document(proof, root)
-            decision(root / proof["file"], "降级替代", manifest, identity(manifest), ("允许模拟预审",))
-        document(report["assessment"], root)
+            decision(root / proof["file"], "降级替代", manifest, report["scope_revision"], ("允许模拟预审",))
     elif route == "润色":
         source = json.loads(document(item["authorization"], root)[0], object_pairs_hook=unique)
         checked = check(dict(source, task="external", candidate={"text": body}), root)
@@ -1939,7 +2014,7 @@ def main():
             result = project_operation(args.command, req, root)
         else:
             result = commands[args.command](req, root)
-    except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
+    except (InvalidOperation, OSError, ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
         task = req.get("task") if isinstance(req, dict) and isinstance(req.get("task"), str) else None
         task = {"freeze": "review", "revise": "revision", "recover": "publish",
                 "publish": "publish", "export": "publish"}.get(args.command, task)

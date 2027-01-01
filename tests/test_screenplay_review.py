@@ -26,7 +26,7 @@ class Review(Project):
         super().setUp()
         self.item = dict(self.put("草稿/分集/EP0001/正文/v001/剧本.md", TEXT), version="v001")
         self.args = dict(task="review", select=[A], round=ROUND)
-        self.call("freeze", items={A: self.item}, apply=True, **self.args)
+        self.scope = self.call("freeze", items={A: self.item}, apply=True, **self.args)["scope_revision"]
 
     def score(self, r):
         return api["review_score"](r, {A: TEXT})["grade"]
@@ -63,7 +63,8 @@ class Review(Project):
         self.assertNotIn("report", cold)
         self.assertFalse(cold.get("idea"))
         r = report(90)
-        r["assessment"] = self.put("评审/审稿意见.md", "合成数据，不能当作真实评审")
+        r["scope_revision"] = self.scope
+        r["assessment"] = self.put("评审/批次/" + ROUND + "/审稿意见.md", "合成数据，不能当作真实评审")
         clean = self.call("check", report=r, **self.args)
         self.assertEqual(clean["independence"], "NOT_EVALUATED")
         for mode in ("同一上下文", "作者模拟", "摘要"):
@@ -74,6 +75,7 @@ class Review(Project):
                        lambda s: s["故事主编"]["evidence"][A].update(line=4),
                        lambda s: s["商业主编"]["scores"].__setitem__(0, 13)):
             bad = report(90)
+            bad["scope_revision"] = self.scope
             bad["assessment"] = r["assessment"]
             mutate(bad["seats"])
             self.call("check", 2, report=bad, **self.args)
@@ -90,6 +92,7 @@ class Review(Project):
         folder = "评审/批次/" + ROUND
         r = report(95)
         r["gates"]["独立理解"] = "失败"
+        r["scope_revision"] = self.scope
         r["assessment"] = self.put(folder + "/审稿意见.md", "合成测试，动机不足")
         items = {A: dict(self.item, route="送审", review=self.put(folder + "/评分.json", r),
                          manifest=self.put(folder + "/送审清单.json", {A: self.item}),
@@ -105,17 +108,107 @@ class Review(Project):
         folder = "评审/批次/" + ROUND
         manifest = {A: self.item}
         r = report(82)
-        r.update(mode="模拟预审", assessment=self.put(folder + "/审稿意见.md", "模拟全文预审"))
+        r.update(mode="模拟预审", scope_revision=self.scope, assessment=self.put(folder + "/审稿意见.md", "模拟全文预审"))
         item = dict(self.item, route="送审", review=self.put(folder + "/评分.json", r),
                     manifest=self.put(folder + "/送审清单.json", manifest),
                     basis=[self.put("来源/设定.md", "钥匙藏在账簿中")])
         items = {A: item}
         self.call("publish", 2, expected=self.rev, items=items,
                   decision=self.proof("只接受风险", items, "接受风险"))
-        name = self.proof("仅本批", manifest, "允许模拟预审", "降级替代")
+        other = self.call("freeze", task="review", items=manifest, round="B0001/R002", select=[A])
+        wrong = self.proof("另一轮", manifest, "允许模拟预审", "降级替代", other["scope_revision"])
+        item["exception"] = dict(file=wrong, sha256=digest((self.root / wrong).read_text().strip()))
+        self.call("publish", 2, expected=self.rev, items=items, decision=self.proof("跨轮", items))
+        name = self.proof("仅本批", manifest, "允许模拟预审", "降级替代", self.scope)
         text = (self.root / name).read_text(encoding="utf-8")
         item["exception"] = dict(file=name, sha256=digest(text.strip()))
         self.publish(items)
         self.assertEqual(self.current(A), [TEXT])
         (self.root / name).unlink()
         self.call("resolve", 2, select=[A])
+
+    def test_same_scale_once_and_unrounded_fallback(self):
+        from decimal import Decimal
+        raw = report(80)
+        raw["score_unit"] = "十分制"
+        for row in raw["seats"].values():
+            row.update(scores=[8] * 10, weighted_total=80)
+        score = lambda r: api["review_score"](r, {A: TEXT})
+        self.assertEqual(Decimal(score(raw)["total"]), 80)
+        self.assertEqual(Decimal(score(report(80))["total"]), 80)
+        raw["seats"]["故事主编"].update(scores=[8] + [0] * 9, weighted_total=9.6)
+        self.assertEqual(Decimal(score(raw)["scores"]["故事主编"]), Decimal("9.6"))
+        for bad in (dict(raw, score_unit="折算分"), dict(raw, score_unit="百分制"),
+                    dict(raw, grade="S"), dict(raw, total=100)):
+            with self.assertRaises(ValueError):
+                score(bad)
+        r = report(92)
+        for seat in ("核心观众", "连看观众"):
+            r["seats"][seat]["watch"] = "愿看"
+        self.assertEqual(self.score(r), "A")
+        for role, points in zip(api["SEATS"], (90, 86, 82, 80, 78)):
+            r["seats"][role] = report(points)["seats"][role]
+        self.assertEqual(Decimal(score(r)["total"]), Decimal("84.02"))
+        self.assertEqual(self.score(r), "A")
+        r["seats"] = dict(reversed(list(r["seats"].items())))
+        self.assertEqual(Decimal(score(r)["total"]), Decimal("84.02"))
+        r["seats"]["故事主编"]["panel_weight_percent"] = 16
+        with self.assertRaises(ValueError):
+            score(r)
+        for role, points, grade in [("商业主编", 87.99, "A"), ("故事主编", 77.99, "B"),
+                                    ("新观众", 79.99, "A"), ("核心观众", 69.99, "B")]:
+            r = report(100)
+            r["seats"][role] = report(points)["seats"][role]
+            self.assertEqual(self.score(r), grade)
+
+    def test_every_round_stops_and_leaked_first_read_cannot_be_reused(self):
+        for folder in (ROUND, "B0001/R002"):
+            args = dict(self.args, round=folder)
+            frozen = self.call("freeze", items={A: self.item}, apply=True, **args)
+            scope = frozen["scope_revision"]
+            ref = self.put("评审/批次/" + folder + "/审稿意见.md", "合成原评，仅测停点")
+            for mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"):
+                for value, grade in ((69, "NOT_READY"), (70, "B"), (80, "A"), (90, "S")):
+                    r = dict(report(value), scope_revision=scope, assessment=ref)
+                    out = self.call("check", report=r, mode=mode, **args)
+                    self.assertEqual((out["grade"], out["decision"], out["selected_action"]),
+                                     (grade, "AWAITING_USER_DECISION", "NONE"))
+                    self.assertEqual(out["allowed_user_actions"], ["PROCEED_CURRENT", "REFINE_OR_REWRITE"])
+                    self.assertEqual(out["risk_acceptance_required"], value < 80)
+            if folder != ROUND:
+                self.assertNotEqual(scope, self.scope)
+                self.call("check", 2, report=dict(r, scope_revision=self.scope), **args)
+                self.call("check", 2, report=dict(r, assessment=previous), **args)
+            previous = ref
+            r["seats"]["新观众"]["exposure"] = "上轮总分"
+            self.call("check", 2, report=r, **args)
+            self.assertFalse((self.root / "定稿/当前.json").exists())
+
+    def test_freeze_whole_batch_only(self):
+        args = dict(self.args, round="B0002/R001")
+        for item in (dict(self.item, lines=[1, 4]), dict(self.item, version="v002"),
+                     dict(self.item, file="来源/摘要.md")):
+            self.call("freeze", 2, items={A: item}, **args)
+        for prefix in ("第二集", "【创作笔记】", "剧情摘要：", "上轮总分：88"):
+            item = dict(self.put(self.item["file"], prefix + "\n" + TEXT), version="v001")
+            self.call("freeze", 2, items={A: item}, **args)
+        self.put(self.item["file"], TEXT)
+        batch = {A: self.item}
+        for key in ("EP0003", "EP0002"):
+            file = "草稿/分集/" + key + "/正文/v001/剧本.md"
+            batch[key] = dict(self.put(file, "SC01 院内\n钥匙在石阶上停住。" + key), version="v001")
+            args["select"] = sorted(batch)
+            if len(batch) == 2:
+                self.call("freeze", 2, items=batch, **args)
+        out = self.call("freeze", items=batch, apply=True, **args)
+        self.assertEqual(set(out["bodies"]), set(batch))
+        self.call("freeze", 2, items={A: self.item}, apply=True, **dict(self.args, round=args["round"]))
+        self.assertEqual(self.call("assemble", **args)["bodies"], out["bodies"])
+
+    def test_external_silent_sequence_is_read_only(self):
+        text = "SC01 雪地\n她解下玉佩。\n将它压在回书上。\n她折回去，抽走回书。"
+        item = dict(self.put("来源/无声片.md", text), version="来稿甲")
+        args = dict(task="review", round="B0002/R001", select=["SEQ0001"])
+        self.call("freeze", apply=True, items={"SEQ0001": item}, **args)
+        self.assertEqual(self.call("assemble", seat="核心观众", **args)["bodies"], {"SEQ0001": text})
+        self.assertEqual((self.root / item["file"]).read_text(encoding="utf-8"), text)
