@@ -153,3 +153,72 @@ class Continuity(unittest.TestCase):
                 self.assertTrue(bad["diagnostics"])
                 self.req["facts"][row][key] = old
                 self.assertEqual(self.call("assemble"), clean)
+
+    def test_middle_batch_reads_selected_scripts_and_following_card(self):
+        def ref(n, text):
+            file = self.root / f"随手稿{n}.md"
+            file.write_text(text, encoding="utf-8")
+            return dict(sources=[dict(file=file.name, unit=str(n))],
+                        sha256=hashlib.sha256(text.encode()).hexdigest())
+        second = ref(2, CURRENT)
+        third = ref(3, "第三集｜收据\n车轮碾过水洼，债主攥着表。")
+        card = ref(4, "第四集\n川来赎表，才发现表停了。")
+        batch = self.req["batch"] = dict(total=4, drafts=[second, third], next_card=card)
+        self.req["previous"]["summary"] = "并未锁车"
+        clean = self.call("assemble")
+        self.assertEqual([u["unit"] for u in clean["readthrough"]], ["1", "2", "3"])
+        self.assertEqual(clean["readthrough"][0]["text"], PRIOR)
+        self.assertIn("水洼", clean["readthrough"][-1]["text"])
+        self.assertIn("赎表", clean["next_card"]["text"])
+        for item in (second, third, card):
+            path = self.root / item["sources"][0]["file"]
+            raw = path.read_bytes()
+            for bad in (None, b"other version"):
+                path.unlink() if bad is None else path.write_bytes(bad)
+                self.assertNotIn("readthrough", self.call("assemble", 2))
+                path.write_bytes(raw)
+                self.assertEqual(self.call("assemble"), clean)
+        del batch["next_card"]
+        self.assertNotIn("readthrough", self.call("assemble", 2))
+        batch["total"] = 3
+        self.assertNotIn("next_card", self.call("assemble"))
+        self.req.update(episode=1)
+        batch["drafts"].insert(0, self.req.pop("previous"))
+        self.assertEqual(len(self.call("assemble")["readthrough"]), 3)
+
+    def test_state_belongs_to_same_script_and_carry_precedes_time_jump(self):
+        sha = lambda raw: hashlib.sha256(raw.encode()).hexdigest()
+        draft = dict(sources=[dict(text=CURRENT)], sha256=sha(CURRENT))
+        facts = dict(持表="川", 绝对时间="初三夜", 余期="两天")
+        states = {}
+        self.req["batch"] = dict(total=2, drafts=[draft], continuity=states)
+
+        def save(entry, digest=sha(CURRENT)):
+            for key, src, before, after in [("1", sha(PRIOR), dict(持表="川"), facts),
+                                            ("2", digest, entry, dict(持表="债主", 绝对时间="初四午"))]:
+                raw = json.dumps(dict(script_sha256=src, entry=before, exit=after))
+                states[key] = dict(text=raw, sha256=sha(raw))
+        save(facts)
+        clean = self.call("assemble")
+        for name, wrong in dict(持表="债主", 绝对时间="初四午", 余期="一天").items():
+            save(dict(facts, **{name: wrong}))
+            self.assertEqual(self.call("assemble", 1)["diagnostics"][0]["field"],
+                             "batch.continuity.2.entry." + name)
+            save(facts)
+            self.assertEqual(self.call("assemble"), clean)
+        save(dict(持表="川"))
+        self.call("assemble", 2)
+        save(facts, sha(PRIOR))
+        self.call("assemble", 2)
+        save(facts)
+        self.assertEqual(self.call("assemble"), clean)
+
+    def test_episode_title_and_scene_titles_have_distinct_scopes(self):
+        raw = "# 第1集｜还债\n## EP0001-SC01｜夜\n川按手印。\n## EP0001-SC02｜晨\n债主锁车。"
+        self.file.write_text(raw + "\n第2集｜还表\n欠条烧了。", encoding="utf-8")
+        self.req["previous"]["sha256"] = hashlib.sha256(raw.encode()).hexdigest()
+        self.assertEqual(self.call("assemble")["previous"]["text"], raw)
+        self.req["candidate"]["text"] = raw
+        self.assertIn("candidate.episode", str(self.call(code=1)["diagnostics"]))
+        self.req["candidate"]["text"] = raw.replace("第1集", "第2集").replace("EP0001", "EP0002")
+        self.assertEqual(len(self.call()["candidate_lines"]), 0)

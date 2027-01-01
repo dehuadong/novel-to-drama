@@ -96,7 +96,10 @@ class Writing(unittest.TestCase):
             self.assertIn(name, str(self.call("assemble", 2)["diagnostics"]))
             shutil.copyfile(PACKAGE / "references" / path.name, path)
             self.assertEqual(self.call("assemble"), clean)
-        self.assertEqual(len(methods), 3)
+        self.assertEqual(set(methods), {"write", "dialogue", "shootability", "source"})
+        self.assertEqual(methods["source"], (self.skill / "references" / "source-development.md").read_text(encoding="utf-8"))
+        self.request["mode"] = "原创"
+        self.assertEqual(set(self.call("assemble")["methods"]), {"write", "dialogue", "shootability"})
         self.request["task"] = "shootability"
         self.assertEqual(self.call("assemble")["methods"], {"shootability": methods["shootability"]})
 
@@ -176,3 +179,66 @@ class Writing(unittest.TestCase):
         self.call("check", 2)
         span["pause_ms"] = 300
         self.assertEqual(self.call("check"), clean)
+
+    def test_design_before_draft_and_evidence_after_it(self):
+        text = self.call("assemble")["methods"]["write"]
+        order = ["5. **建立场次因果脊柱", "第6道前逐集交", "6. **连续写出干净初稿", "【D1~D5 落位核销】"]
+        offsets = [text.index(key) for key in order]
+        self.assertEqual(offsets, sorted(offsets))
+        self.request["evidence"] = {
+            "D1": [{"line": 3, "quote": "铁闸咬住药袋"}],
+            "D2": [{"line": 5, "quote": "扣在闸里"}, {"line": 8, "quote": "阿禾剪断她的票"}],
+            "D3": [{"line": 12, "quote": "脚尖缩回岸上"}],
+            "D4": [{"line": 9, "quote": "奔向栈桥"}],
+            "D5": [{"line": 20, "quote": "袋底破了个洞"}]}
+        clean = self.call("check")
+        for label, refs in self.request["evidence"].items():
+            for ref in refs:
+                self.request["candidate"]["text"] = SCRIPT.replace(ref["quote"], "两人互看")
+                bad = self.call("check", 1)
+                self.assertEqual(bad["diagnostics"][0]["field"], f"evidence.{label}:{ref['line']}")
+                self.request["candidate"]["text"] = SCRIPT
+                self.assertEqual(self.call("check"), clean)
+        self.request["candidate"]["text"] = SCRIPT.replace("阿禾剪断她的票", "阿禾把她的票剪断")
+        self.request["evidence"]["D2"][1]["quote"] = "阿禾把她的票剪断"
+        self.assertEqual(self.call("check")["professional"], "NOT_EVALUATED")
+
+    def test_page_is_not_a_review_or_camera_sheet(self):
+        for extra in ("【D1~D5 落位核销】齐全", "SOURCE_TRACE: 来源", "机位：柜后", "【创作笔记】反转"):
+            self.request["candidate"]["text"] = SCRIPT + "\n" + extra
+            self.assertEqual(self.call("check", 1)["diagnostics"][0]["field"], "candidate:21")
+        self.request["candidate"]["text"] = "SC01 内 剧场 夜\n舞监：机位在哪里？"
+        self.assertEqual(self.call("check")["mechanical"], "PASS")
+
+    def test_annotated_format_is_an_observation_only(self):
+        def probe(body):
+            self.request["candidate"]["text"] = body
+            result = self.call("check")
+            self.assertEqual(result["professional"], "NOT_EVALUATED")
+            return result["reference"]
+        self.request["reference_market"] = "domestic"
+        self.assertEqual(probe("内景 车站 夜\n她将车票撕成两半。车门关上。")["net"], 0)
+        for title, band in [("", [480, 850]), ("漫剧", [330, 620]),
+                            ("长档", [820, 1400]), ("长档漫剧", [660, 1150])]:
+            self.assertEqual(probe(title + "\n△锁门")["band"], band)
+        for mode, band, floor in [("行动型", [350, 550], 4), ("混合", [420, 650], 6),
+                                  ("对话型", [500, 760], 8)]:
+            page = f"长档\n【本集时长】：100秒\n【冲突形态】：{mode}\n【质疑者配角】：无\n△锁门"
+            out = probe(page)
+            self.assertEqual((out["band"], out["minimum"]), (band, floor))
+            self.assertEqual("E23" in out["observations"], mode == "行动型")
+        for n in (39, 40, 41):
+            obs = probe("△" + "走" * n)["observations"]
+            self.assertEqual("E20" in obs, n > 40)
+        for n in (4, 5, 6):
+            self.assertEqual("N12" in probe("甲：快退！\n" * n)["observations"], n >= 5)
+        for n in (11, 12, 13):
+            self.assertEqual("N13" in probe("▲关窗。\n" * n)["observations"], n >= 12)
+        for n in (19, 20, 21):
+            self.assertEqual("N14" in probe("【本集断章卡点】" + "响" * n)["observations"], n < 20)
+        page = "霸总\n△起床。\n△九龙令。\n△校园暴力。\n△断肢。"
+        self.assertTrue({"E4", "E5", "E10", "E41", "E42", "E43"} <= probe(page)["observations"].keys())
+        self.request["reference_market"] = "overseas"
+        notes = probe(page)["observations"]
+        self.assertEqual((notes["E42"], notes["E10"]), ([4], [5]))
+        self.assertFalse({"E41", "E43"} & notes.keys())

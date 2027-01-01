@@ -16,7 +16,7 @@ METHODS = {"source": "source-development.md", "external": "external-script.md",
            "write": "script-writing.md", "shootability": "shootability.md",
            "review": "roundtable.md", "revision": "revision.md", "publish": "delivery.md"}
 DIGITS = "零一二三四五六七八九"
-EP = re.compile(r"^(?:第\s*([0-9零〇一二两三四五六七八九十百千]+)\s*集|EP0*(\d+))(?=$|[\s·：:._、—\-（(])", re.I)
+EP = re.compile(r"^(?:第\s*([0-9零〇一二两三四五六七八九十百千]+)\s*集|EP0*(\d+)(?![-_]SC\d))(?=$|[\s｜|·：:._、—\-（(])", re.I)
 FILE = re.compile(r"(?:ep|第)?0*(\d+)(?:集|_script)?", re.I)
 
 
@@ -360,6 +360,8 @@ def assemble(req, root):
     elif task in ("write", "revision"):
         if task == "write":
             writing_context(req, root, data)
+            if "batch" in req:
+                batch_read(req, root, data)
         else:
             methods[task] = (RESOURCES / "revision.md").read_text(encoding="utf-8")
         methods["write"] = (RESOURCES / "script-writing.md").read_text(encoding="utf-8")
@@ -400,7 +402,7 @@ def assemble(req, root):
         methods["source"] = (RESOURCES / "source-development.md").read_text(encoding="utf-8")
     else:
         external_methods(req, methods, data)
-    if req.get("adaptation") and "source" not in methods:
+    if (req.get("adaptation") or (task == "write" and req.get("mode") == "改编")) and "source" not in methods:
         methods["source"] = (RESOURCES / "source-development.md").read_text(encoding="utf-8")
     if req.get("pipeline") or resume or req.get("creative") or task in ("write", "revision"):
         try:
@@ -437,6 +439,9 @@ SCENE = re.compile(r"^(?:场景[：:]|第.+?场|(?:EP\d+[-_])?SC\d+|\d+[-–]\d+
 SPEECH = re.compile(r"([^：:\n]+)[：:](.*)")
 
 
+SCRIPT_LABEL = re.compile(r"^(?:出场(?:人物)?|环境氛围|【?音效】?|【?动作描述】?)\s*[:：]")
+
+
 def dialogue(text):
     """Conservative candidates, not a claim that every spoken line was recognized."""
     rows = []
@@ -445,7 +450,9 @@ def dialogue(text):
         title = line.lstrip("# ").strip()
         if SCENE.match(title):
             scene = title
-        elif not title.startswith("△") and (match := SPEECH.fullmatch(line.lstrip())):
+        elif title.startswith(("△", "▲")) or SCRIPT_LABEL.match(title) or EP.match(title):
+            continue
+        elif (match := SPEECH.fullmatch(line.lstrip())):
             speaker, words = match[1].strip(), match[2]
             label = speaker.upper().replace(".", "")
             if label.startswith(("字幕", "画面字幕", "屏显", "屏幕文字")):
@@ -998,6 +1005,76 @@ def impact(req, root):
     return result
 
 
+def bound_unit(ref, episode, root, diagnostics, field):
+    """Resolve the whole selected unit, including collections and ordered fragments."""
+    key = str(episode)
+    result = resolve(dict(sources=ref.get("sources", []), select=[key]), root)
+    for problem in result["diagnostics"]:
+        problem["field"] = problem["evidence"] = field + "." + problem["field"]
+        diagnostics.append(problem)
+    unit = next(iter(result["units"]), None)
+    headings = [label for label, _, _ in spans({}, unit["text"].split("\n"),
+                                               {"name": "正文"}) if label.isdecimal()] if unit else []
+    if not unit or unit["sha256"] != ref.get("sha256") or (headings and headings != [key]):
+        diagnostics.append(issue("UNKNOWN", field + ".sha256", unit and unit["sha256"], ref.get("sha256"),
+                                 f"按选定第{key}集完整原件核对，不能用摘要替代", "WRITE"))
+    elif not any(x["status"] in ("UNKNOWN", "FAIL") for x in result["diagnostics"]):
+        return unit
+
+
+def batch_read(req, root, data):
+    """Read the review window, never infer production progress from filenames."""
+    first, batch = req["episode"], req["batch"]
+    total, drafts = batch["total"], batch["drafts"]
+    require(type(first) is type(total) is int and isinstance(drafts, list) and drafts
+            and first + len(drafts) - 1 <= total, "batch 核对起集、总集数和连续正文")
+    issues = data["diagnostics"]
+    window = []
+    if first > 1 and "previous" in data:
+        window.append(data["previous"])
+    for n, ref in enumerate(drafts, first):
+        unit = bound_unit(ref, n, root, issues, f"batch.drafts.{n}")
+        if unit:
+            window.append(unit)
+    following = first + len(drafts)
+    if following <= total:
+        card = bound_unit(batch.get("next_card", {}), following, root, issues, "batch.next_card")
+        if card:
+            data["next_card"] = card
+    else:
+        require("next_card" not in batch, "末批核结局，不接不存在的后卡")
+    if any(x["status"] in ("FAIL", "UNKNOWN") for x in issues):
+        return
+    data["readthrough"] = window
+    if "continuity" not in batch:
+        return
+    prior = None
+    for unit in window:
+        key = unit["unit"]
+        field = "batch.continuity." + key
+        try:
+            ref = batch["continuity"][key]
+            require(present(ref.get("sha256")), "缺连续性原件摘要")
+            lines, origin, _ = read(ref, root)
+            state = json.loads("\n".join(lines), object_pairs_hook=unique)
+            require(state["script_sha256"] == unit["sha256"], "连续性所据正文已变")
+            for side in ("entry", "exit"):
+                require(isinstance(state[side], dict) and state[side]
+                        and all(present(v) for v in state[side].values()), side + " 缺交接事实")
+            unit["continuity"] = dict(origin=origin, state=state)
+        except (KeyError, OSError, ValueError, TypeError, AttributeError) as exc:
+            issues.append(issue("UNKNOWN", field, str(exc), unit["sha256"], "回查同版连续性及正文", "WRITE"))
+            prior = None
+            continue
+        if prior:
+            for name, value in prior.items():
+                actual = state["entry"].get(name)
+                if actual != value:
+                    issues.append(issue("FAIL" if actual else "UNKNOWN", field + ".entry." + name,
+                                        actual, value, "核前集出口，跳时或转手从承接前态起写变化", "WRITE"))
+        prior = state["exit"]
+
+
 def writing_context(req, root, data):
     """Return the actual adjacent text and planning evidence to the writer."""
     diagnostics = data["diagnostics"]
@@ -1006,20 +1083,8 @@ def writing_context(req, root, data):
     require(episode == "standalone" or (type(episode) is int and episode > 0),
             "episode 须为正整数，独立作品或局部诊断用 standalone")
     if episode != "standalone" and episode > 1:
-        key = str(episode - 1)
-        prior = req.get("previous", {})
-        result = resolve(dict(sources=prior.get("sources", []), select=[key]), root)
-        for problem in result["diagnostics"]:
-            problem["field"] = problem["evidence"] = "previous." + problem["field"]
-            diagnostics.append(problem)
-        unit = next(iter(result["units"]), None)
-        actual = unit and unit["sha256"]
-        headings = [label for label, _, _ in spans({}, unit["text"].split("\n"),
-                                                   {"name": "前集"}) if label.isdecimal()] if unit else []
-        if not unit or actual != prior.get("sha256") or (headings and headings != [key]):
-            diagnostics.append(issue("UNKNOWN", "previous.sha256", actual, prior.get("sha256"),
-                                     f"按选定第{key}集完整正文核对，不能用摘要替代", "WRITE"))
-        else:
+        unit = bound_unit(req.get("previous", {}), episode - 1, root, diagnostics, "previous")
+        if unit:
             data["previous"] = unit
     if "facts" in req:
         facts = records(req["facts"], root, include_text=True)
@@ -1041,7 +1106,7 @@ def table_read(entries, lines, rows):
         if SCENE.match(line.lstrip("# ")):
             scene = i
             groups[scene] = []
-        elif line.strip() and not EP.match(line.lstrip("# ")):
+        elif line.strip() and not re.match(r"^(?:出场(?:人物)?)[:：]", line.strip()) and not EP.match(line.lstrip("# ")):
             required.add(i)
         scene_at[i] = scene
     require(isinstance(entries, list) and entries, "须给出桌读区间")
@@ -1080,7 +1145,137 @@ def table_read(entries, lines, rows):
     return totals, estimates
 
 
+E41_HOMOGENEOUS_TITLE_WORDS = (
+    "霸总", "霸道总裁", "龙王", "战神归来", "神豪", "重生", "逆袭", "甜宠", "穿越",
+    "闪婚豪门", "娇妻", "嫩模", "一夜情", "跪舔"
+)
+E42_MINOR_REDLINE_WORDS = (
+    "校霸", "校园霸凌", "逼小学生下跪", "逼初中生下跪", "初中生怀孕",
+    "高中生怀孕", "殴打小学生", "校园暴力", "带人堵厕所", "扒校服"
+)
+E43_OLD_TROPE_WORDS = (
+    "武装直升机", "九龙令", "九龙玄铁令", "泔水桶", "从我胯下爬", "胯下之辱",
+    "狗食盆", "黑卡无限", "十个亿零花钱", "亿万黑卡"
+)
+OPEN_BAN_WORDS = ["早晨起床", "起床", "拉窗帘", "太阳升起", "醒过来", "走在路上",
+                  "整理衣服", "开车上班", "喝咖啡闲聊", "悠闲的清晨", "阳光明媚的早晨"]
+
+CONFLICT_SIGNALS = ["！?", "！", "枪", "刀", "巴掌", "扔", "砸", "吼",
+                    "逼", "跪", "撕", "拍在", "顶在", "推", "踹", "骂", "羞辱", "退婚",
+                    "病危", "签字", "死", "滚", "住手", "救", "断裂", "炸", "烧", "血", "休书"]
+ACTION_SIGNALS = ["囤", "搬", "扛", "抬", "焊", "封", "锁", "插销", "装箱", "码",
+                  "发电机", "钢板", "密封", "加固", "抢购", "屯", "备货", "储", "水桶",
+                  "断电", "停水", "挖", "砌", "钻", "拧", "钉", "背", "贴", "算"]
+REDLINE_WORDS = ["断肢", "开膛", "破肚", "身首异处", "凌迟", "活埋", "注射死刑", "吸毒",
+                 "制毒", "自杀方法", "下蛊害人", "蛊毒害人", "真实的国家机关"]
+
+
+def format_observations(body, prior, market):
+    """Reproduce the annotated format's measurements, never gate a free-form script."""
+    require(market in ("domestic", "overseas"), "核对题材参照市场")
+    lines = body.splitlines()
+    header = "\n".join(lines[:3])
+    long, anime = "长档" in header, "漫剧" in header
+    mode = re.search(r"【冲突形态】[：:]\s*([^\n【]{1,30})", body)
+    tag = re.split(r"[／/\s、,，]", mode[1].strip())[0] if mode else ""
+    action, mixed = "行动" in tag, "混合" in tag
+    lo, hi = ((660, 1150) if anime else (820, 1400)) if long else ((330, 620) if anime else (480, 850))
+    seconds = re.search(r"【本集时长】[：:]?\s*(\d+)", body)
+    if seconds and int(seconds[1]):
+        rates = (3.5, 5.5) if action else (4.2, 6.5) if mixed else (5, 7.6)
+        lo, hi = (round(int(seconds[1]) * k) for k in rates)
+    cap_time = re.search(r"【本集时长】[：:]\s*(\d+)", body)
+    cap = max(3 if long else 2, round(int(cap_time[1]) / 75) if cap_time else 0)
+    scenes = len(re.findall(r"^\[场景\]|^【场景】|^##?\s*场景", body, re.M))
+    minimum = 8 if long else 4
+    floor = max(3, minimum // 2) if action else max(4, minimum - 2) if mixed else minimum
+    speech = re.compile(r"^([\u4e00-\u9fa5A-Za-z0-9]{1,8})(?:（[^）]*）|\([^)]*\))?\s*[:：]\s*(.+)$")
+    voices = {"内心独白", "独白", "心声", "旁白", "画外音", "画面字幕", "字幕"}
+    strip = re.compile(r"""[\s，。！？；：、…—\-·“”"'‘’（）()《》!?.]""")
+    # E20 keeps straight apostrophes. N12–14 keep ASCII hyphens.
+    note_strip = re.compile(strip.pattern.replace(r"\-", "－"))
+    action_strip = re.compile(strip.pattern.replace("'", ""))
+    actions, opening, repeats = {}, [], []
+    note_lengths = []
+    count = net = run = peak = 0
+    previous = {"".join(m[2].split()) for line in prior.splitlines()
+                if (m := speech.match(line.strip())) and m[1] not in voices}
+    for n, line in enumerate(lines, 1):
+        line = line.strip()
+        if not line:
+            continue
+        if len(opening) < 3 and not line.startswith(("#", ">", "第", "【", "[", "-", "*", "|", "===")):
+            opening.append(line)
+        if line.startswith(("△", "▲")):
+            value = line[1:]
+            actions[n] = len(action_strip.sub("", value))
+            note_lengths.append(len(note_strip.sub("", value)))
+        elif line.startswith("【本集断章卡点】"):
+            value = re.sub(r"^【本集断章卡点】\s*[:：]?\s*", "", line)
+        elif m := speech.match(line):
+            value = m[2]
+            if m[1] not in voices:
+                count += 1
+                normalized = "".join(value.split())
+                if len(normalized) >= 8 and normalized in previous:
+                    repeats.append(n)
+                run = run + 1 if len(note_strip.sub("", value)) <= 4 else 0
+                peak = max(run, peak)
+        else:
+            continue
+        net += len(strip.sub("", value))
+    head = "".join(opening)
+    banned = [w for w in OPEN_BAN_WORDS if w in head]
+    end = re.search(r"【本集断章卡点】(.{0,200})", body, re.S)
+    tail = re.search(r"【本集断章卡点】\s*[:：]?\s*(.*)", body)
+    question = re.search(r"【质疑者配角】[：:]\s*([^\n]*)", body)
+    risks = {"E10": REDLINE_WORDS, "E42": E42_MINOR_REDLINE_WORDS}
+    if market == "domestic":
+        risks.update(E41=E41_HOMOGENEOUS_TITLE_WORDS, E43=E43_OLD_TROPE_WORDS)
+    notes = {key: [i for i, line in enumerate(lines[:5] if key == "E41" else lines, 1)
+                   if any(word in line for word in words)] for key, words in risks.items()}
+    notes.update(E1=net < lo or net > hi, E3=not scenes or scenes > cap,
+                 E4=bool(banned) or not any(w in head for w in CONFLICT_SIGNALS + (ACTION_SIGNALS if action else [])),
+                 E5=banned, E6=not re.search(r"【本集断章卡点】|\[本集断章", body)
+                 or bool(end and not re.search("黑屏|悬念|下滑|解锁", end[1])),
+                 E7=not re.search(r"【情绪流变】.*(->|➔|→)", body), E8=repeats, E9=count < floor,
+                 E20=[i for i, size in actions.items() if size > 40],
+                 E23=bool(action and question and question[1].strip() in ("", "无", "无。", "—", "-")),
+                 N12=peak >= 5, N13=not (action or mixed) and len(actions) >= 12
+                 and sum(note_lengths) <= 14 * len(actions) and count <= minimum,
+                 N14=net <= lo + 15 and (not tail or len(note_strip.sub("", tail[1])) < 20))
+    return dict(net=net, band=[lo, hi], below_half=net < lo / 2, scenes=scenes, cap=cap,
+                dialogue=count, minimum=floor, opening=opening,
+                observations={k: v for k, v in notes.items() if v})
+
+
+def check_page(req, body, rows, problems):
+    """Check explicit evidence against the actual page, not the quality of the scene."""
+    lines = body.split("\n")
+    for n, line in enumerate(lines, 1):
+        label = line.strip().lstrip("# -*")
+        if re.match(r"^(?:【D1[~～—-]D5 落位核销】|【创作笔记】|【导演戏核思考单】|"
+                    r"(?:SOURCE_TRACE|BEAT|SCENE_OBJECTIVE|DIALOGUE_FUNCTION|SCRIPT_VERSION|"
+                    r"EPISODE_ID|DURATION_TARGET|机位|运镜|景别|剪辑指令)\s*[:：])", label):
+            problems.append(issue("FAIL", f"candidate:{n}", line, "仅可表演正文",
+                                  "把工作字段移回依据，制作指令不入净稿", "WRITE"))
+    for row in rows:
+        if re.fullmatch(r"(?:人物|角色|主角|VO|OS|.+\s+(?:VO|OS))", row["speaker"], re.I):
+            problems.append(issue("UNKNOWN", f"candidate:{row['line']}.speaker", row["speaker"],
+                                  "具体人物和括号声道", "核对发声人和听者，不把通道当角色", "WRITE"))
+    for label, refs in req.get("evidence", {}).items():
+        require(present(label) and isinstance(refs, list) and refs, "核对正文引文组和落点")
+        for ref in refs:
+            n, text = ref["line"], ref["quote"]
+            require(type(n) is int and present(text), "引文需要行号和原文")
+            actual = lines[n-1] if 1 <= n <= len(lines) else None
+            if not actual or text not in actual:
+                problems.append(issue("FAIL", f"evidence.{label}:{n}", actual, text,
+                                      "回读同版正文，核引文位置或补回缺失的戏", "WRITE"))
+
+
 def check_writing(req, root):
+    require("batch" not in req, "批末连读用 assemble，check 逐集核对")
     mode = req.get("mode")
     require(mode in ("原创", "改编", "外稿"), "核对 mode 与实际材料，成稿须按外稿授权")
     lines, origin, _ = read(req["candidate"], root)
@@ -1098,6 +1293,12 @@ def check_writing(req, root):
     problems = data["diagnostics"]
     rows = data["candidate_lines"] if "candidate_lines" in data else dialogue(body)
     data.update(candidate_sha256=digest(body), candidate_origin=origin, candidate_lines=rows)
+    check_page(req, body, rows, problems)
+    if req["episode"] != "standalone":
+        titles = [u for u, _, _ in spans({}, body.split("\n"), {"name": "正文"}) if u.isdecimal()]
+        if titles and titles != [str(req["episode"])]:
+            problems.append(issue("FAIL", "candidate.episode", titles, req["episode"],
+                                  "按本集范围重选正文，合集须先分集", "WRITE"))
     for row in rows:
         if row["channel"] == "待辨":
             problems.append(issue("UNKNOWN", f"candidate:{row['line']}.channel", row["speaker"],
@@ -1105,7 +1306,11 @@ def check_writing(req, root):
         elif row["channel"] in ("开口", "场外实声") and max(row["breaths"], default=0) > 25:
             problems.append(issue("WARN", f"candidate:{row['line']}.breaths", row["breaths"], 25,
                                   "复读长气口，核宣判等例外，锁句不改", "WRITE"))
-    prior = dialogue(data.get("previous", {}).get("text", ""))
+    previous = data.get("previous", {}).get("text", "")
+    if "reference_market" in req or re.search(
+            r"(?m)^(?:【(?:场景|冲突形态|本集时长|本集断章卡点)】|\[场景\]|##?\s*场景|[△▲])", body):
+        data["reference"] = format_observations(body, previous, req.get("reference_market", "domestic"))
+    prior = dialogue(previous)
     by_words = {}
     for row in prior:
         by_words.setdefault(row["words"], []).append(row)
@@ -1164,15 +1369,15 @@ def check_writing(req, root):
             targets = [("total_ms", total, target)]
             for block in local:
                 first, last = block["lines"]
-                spans = sorted((e["start_ms"], e["end_ms"]) for e in req["reading"]
+                intervals = sorted((e["start_ms"], e["end_ms"]) for e in req["reading"]
                                if first <= e["line"] <= last)
                 field = f"reading:{first}-{last}"
-                if not spans:
+                if not intervals:
                     problems.append(issue("UNKNOWN", field, [], block["duration"],
                                           "局部时长未对应实际表演行", "SHOOTABILITY"))
                     continue
                 elapsed = end = 0
-                for start, stop in spans:
+                for start, stop in intervals:
                     elapsed += max(0, stop - max(start, end))
                     end = max(stop, end)
                 block["total_ms"] = elapsed

@@ -152,3 +152,23 @@ class Dialogue(unittest.TestCase):
             self.assertFalse(self.check(changed, 1)["signed"])
         accept["revision"] = hashlib.sha256(TEXT.encode()).hexdigest()
         self.assertEqual(self.check(), clean)
+
+    def test_cast_and_effects_are_not_speakers_in_an_episode(self):
+        page = """第2集｜原件
+## EP0002-SC01｜调解室
+出场：林禾、周岚
+▲ 门牌：调解室
+【音效】：门锁落下
+周岚：依规，原件须当面启封。
+林禾（门外）：等等。
+旁白（VO）：三小时前。"""
+        self.rule.update(scene="EP0002-SC01｜调解室")
+        result = self.check(page)
+        self.assertEqual([row["line"] for row in result["candidate_lines"]], [6, 7, 8])
+        self.assertEqual([row["channel"] for row in result["candidate_lines"]], ["开口", "场外实声", "旁白"])
+        for label in ("主角", "林禾 OS", "VO"):
+            bad = self.check(page.replace("林禾（门外）", label), 2)
+            self.assertIn("candidate:7.speaker", str(bad["diagnostics"]))
+            self.assertEqual(self.check(page), result)
+        self.check(page.replace("周岚：", "林禾："), 1)
+        self.check(page + "\n周岚：" + self.rule["quote"], 1)
