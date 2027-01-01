@@ -37,7 +37,7 @@ def issue(status, field, actual, limit, reason, gate="SOURCE"):
     method = "dialogue" if gate == "AUTHORIZATION" else gate.lower()
     return dict(status=status, gate_id="SCREENPLAY-" + gate, field=field, actual=actual,
                 limit=limit, evidence=field, reason=reason, responsible_owner="screenplay-engine",
-                requirement_source="references/" + METHODS[method],
+                requirement_source="references/" + ("six-stage-pipeline.md" if gate == "PIPELINE" else METHODS[method]),
                 required_method="核对所指原件、范围和用户决定，修复后按原请求复验")
 
 
@@ -232,9 +232,14 @@ def assemble(req, root):
         require(isinstance(resume, dict) and all(present(resume.get(k))
                 for k in ("unit", "revision", "sha256")), "resume 需范围 unit、revision 和原件 sha256")
         require(not (task == "review" and "round" in req), "隔离首读不能夹带待答意见")
-        lines, origin, _ = read(resume, root)
-        question = "\n".join(lines)
-        require(present(question), "resume 缺少当前问题原段")
+        try:
+            lines, origin, _ = read(resume, root)
+            question = "\n".join(lines)
+            require(present(question), "resume 缺少当前问题原段")
+        except (OSError, TypeError, ValueError) as exc:
+            return dict(diagnostics=[issue("UNKNOWN", "resume", str(exc),
+                         [resume["unit"], resume["revision"], resume["sha256"]],
+                         "回查对应范围的待答原段，不沿用异版回复", "PIPELINE")])
     if task == "review" and "round" in req:
         project = (root / req["project"]).resolve(strict=True)
         data = review_request(req, inside(project, "剧本创作"), "assemble")
@@ -274,8 +279,12 @@ def assemble(req, root):
     if req.get("adaptation") and "source" not in methods:
         methods["source"] = (RESOURCES / "source-development.md").read_text(encoding="utf-8")
     if req.get("pipeline") or resume or req.get("creative") or task in ("write", "revision"):
-        data["pipeline"] = pipeline_text(task, req.get("pipeline") and not resume,
-                                         req.get("creative") or task in ("write", "revision"))
+        try:
+            data["pipeline"] = pipeline_text(task, req.get("pipeline") and not resume,
+                                             req.get("creative") or task in ("write", "revision"))
+        except (OSError, ValueError) as exc:
+            data["diagnostics"].append(issue("UNKNOWN", "pipeline", str(exc), task,
+                                             "补齐当前交接段后再推进，已定位原件仍可核对", "PIPELINE"))
     data["methods"] = methods
     require(all(x.strip() for x in data["methods"].values()), "专业方法为空")
     data["idea"] = None if "bodies" in data else req.get("idea")
