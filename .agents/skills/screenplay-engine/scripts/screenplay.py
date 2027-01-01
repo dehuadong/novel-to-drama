@@ -34,7 +34,7 @@ def present(s):
 
 
 def issue(status, field, actual, limit, reason, gate="SOURCE"):
-    method = "dialogue" if gate == "AUTHORIZATION" else gate.lower()
+    method = "external" if gate == "AUTHORIZATION" else gate.lower()
     return dict(status=status, gate_id="SCREENPLAY-" + gate, field=field, actual=actual,
                 limit=limit, evidence=field, reason=reason, responsible_owner="screenplay-engine",
                 requirement_source="references/" + ("six-stage-pipeline.md" if gate == "PIPELINE" else METHODS[method]),
@@ -292,6 +292,38 @@ def count_gate(choice, capacity):
     return dict(result, status="AWAITING_CONFIRMATION", proposal=proposal)
 
 
+def external_methods(req, methods, data):
+    """Only the dependencies of the requested external-script work."""
+    methods["external"] = (RESOURCES / "external-script.md").read_text(encoding="utf-8")
+    for flag in ("dialogue", "timing", "transition"):
+        require(type(req.get(flag, False)) is bool, flag + " 须为布尔值")
+    keys = {d["key"] for d in req.get("decisions", [])
+            if d["scope"] == "*" or not req.get("select") or d["scope"] in req["select"]}
+
+    def section(text, start, end=None):
+        require(text.count(start) == 1 and (not end or text.count(end) == 1),
+                f"核对 {start} 的起止标题")
+        body = text[text.index(start):text.index(end) if end else None]
+        require(body.count("\n") > 1, f"缺少 {start} 正文")
+        return body
+
+    if req.get("dialogue") or "permission" in keys:
+        methods["dialogue"] = (RESOURCES / "dialogue.md").read_text(encoding="utf-8")
+    elif req.get("protect") or "accept" in keys:
+        methods["dialogue"] = section(
+            (RESOURCES / "dialogue.md").read_text(encoding="utf-8"),
+            "# 对白权限、保护与回签", "## 台词与人物表达")
+    if req.get("transition"):
+        methods["transition"] = section(
+            (RESOURCES / "episode-planning.md").read_text(encoding="utf-8"),
+            "### ★ TRANSITION_AS_BEAT", "## 四、观众理解")
+    if req.get("timing") or "duration" in keys or "duration" in req:
+        methods["shootability"] = section(
+            (RESOURCES / "shootability.md").read_text(encoding="utf-8"),
+            "## 有要求才估时")
+    data["professional"] = "NOT_EVALUATED"
+
+
 def assemble(req, root):
     task = req["task"]
     require(task in METHODS, "未知任务，请核对入口")
@@ -367,7 +399,7 @@ def assemble(req, root):
     elif task == "source":
         methods["source"] = (RESOURCES / "source-development.md").read_text(encoding="utf-8")
     else:
-        methods["external"] = (RESOURCES / "external-script.md").read_text(encoding="utf-8")
+        external_methods(req, methods, data)
     if req.get("adaptation") and "source" not in methods:
         methods["source"] = (RESOURCES / "source-development.md").read_text(encoding="utf-8")
     if req.get("pipeline") or resume or req.get("creative") or task in ("write", "revision"):
@@ -437,16 +469,29 @@ def dialogue(text):
     return rows
 
 
-def decisions(req, source, candidate_sha):
-    """An inherited decision must still identify the authorized content."""
+def decisions(req, source, candidate):
+    """Resolve each key separately. Positions always refer to the original."""
     unit = source["unit"]
-    layers = {"*": {}, unit: {}}
     require(unit != "*", "核对范围不能使用通配符")
-    proofs = []
+    old, new = source["text"].split("\n"), candidate.split("\n")
+    # A changed line count requires an explicit correspondence for local edits.
+    counts = req.get("line_counts", {})
+    require(isinstance(counts, dict) and all(k.isdecimal() and k == str(int(k))
+            and 1 <= int(k) <= len(old) and type(v) is int and v >= 0 for k, v in counts.items()),
+            "line_counts 须按原行号给出对应候选行数")
+    cuts = [0]
+    scenes = {}
+    for idx, line in enumerate(old):
+        cuts.append(cuts[-1] + counts.get(str(idx + 1), 1))
+        title = line.lstrip("# ").strip()
+        if SCENE.match(title):
+            scenes.setdefault(title, []).append(idx)
+    heads = sorted(n for group in scenes.values() for n in group)
+    layers, proofs, timings = {}, [], []
     for choice in req.get("decisions", []):
         require(isinstance(choice, dict) and present(choice.get("scope")), "决定缺适用范围")
         scope = choice["scope"]
-        if scope not in layers:
+        if scope not in ("*", unit):
             continue
         require(choice.get("source") == "user" and all(present(choice.get(k)) for k in
                 ("decision_id", "key", "evidence", "decided_at")), "缺用户决定原话、来源、时间或标识")
@@ -455,17 +500,54 @@ def decisions(req, source, candidate_sha):
         key = choice["key"]
         require(choice.get("value") is not None, "用户决定缺值")
         require(key in ("action", "permission", "duration", "accept"), "未知决定字段")
-        require(key != "accept" or scope == unit, "回签须逐范围绑定实际正文")
+        require(scope != "*" or (key != "accept" and "scene" not in choice and "line" not in choice),
+                "局部决定和回签必须指定单位")
+        rank, a, b = int(scope == unit), 0, len(old)
+        if "scene" in choice:
+            found = scenes.get(choice["scene"], [])
+            require(len(found) == 1, "场头不存在或重名，请缩小输入范围")
+            rank, a = 2, found[0]
+            b = next((n for n in heads if n > a), len(old))
+        if "line" in choice:
+            n = choice["line"]
+            require(type(n) is int and a < n <= b, "决定行号须落在所指原场或单位内")
+            rank, a, b = 3, n - 1, n
+        if rank >= 2:
+            require(cuts[-1] == len(new), "局部修改增删行须用 line_counts 对齐原件与候选全文")
+        if rank >= 2 and key == "duration":
+            require(cuts[b] > cuts[a], "局部时长缺候选对应行")
+            timings.append(dict(lines=[cuts[a]+1, cuts[b]], duration=choice["value"]))
         ref = choice["revision"]
         if isinstance(ref, dict):
             ref = ref.get(unit)
-        expected = candidate_sha if key == "accept" else source["sha256"]
-        require(ref == expected, f"{key} 与 {unit} 正文版本不符，须核对原决定")
-        require(key not in layers[scope], f"{scope} 的 {key} 决定冲突，先消歧")
-        layers[scope][key] = choice
+        expected = source["sha256"]
+        if key == "accept":
+            expected = digest("\n".join(new[cuts[a]:cuts[b]])) if rank >= 2 else digest(candidate)
+        require(ref == expected, f"{key} 与 {unit} 第{a+1}至{b}行版本不符，须核对原决定")
+        layer = layers.setdefault((rank, a, b), {})
+        require(key not in layer, f"{scope} 第{a+1}至{b}行的 {key} 决定冲突，先消歧")
+        layer[key] = choice
         proofs.append(choice["decision_id"])
-    effective = {**layers["*"], **layers[unit]}
-    return {k: v["value"] for k, v in effective.items()}, proofs, effective.get("permission", {})
+    base = {}
+    local = []
+    for (rank, a, b), layer in sorted(layers.items()):
+        if rank < 2:
+            base.update(layer)
+        else:
+            local.append((a, b, layer))
+    if not local:
+        return base, proofs, [(0, len(old), 0, len(new), base)], timings
+    effective = [base] * len(old)
+    for a, b, layer in local:
+        for n in range(a, b):
+            effective[n] = {**effective[n], **layer}
+    ranges = []
+    a = 0
+    for b in range(1, len(old) + 1):
+        if b == len(old) or effective[b] != effective[a]:
+            ranges.append((a, b, cuts[a], cuts[b], effective[a]))
+            a = b
+    return base, proofs, ranges, timings
 
 
 def duration(value):
@@ -491,8 +573,11 @@ def check(req, root):
         return data
     source = data["units"][0]
     original = source["text"]
-    lines, loc, _ = read(req["candidate"], root)
-    candidate = "\n".join(lines).strip("\n")
+    if "candidate" in req:
+        lines, loc, _ = read(req["candidate"], root)
+        candidate = "\n".join(lines).strip("\n")
+    else:
+        candidate, loc = original, source["origins"]
     require(present(candidate), "审读稿为空")
     sha = digest(candidate)
     before, after = dialogue(original), dialogue(candidate)
@@ -503,31 +588,66 @@ def check(req, root):
         issues.append(issue(status, field, actual, limit, reason, "AUTHORIZATION"))
 
     try:
-        policy, proofs, permission = decisions(req, source, sha)
+        base, proofs, ranges, timings = decisions(req, source, candidate)
     except (ValueError, KeyError, TypeError) as exc:
         flag("decisions", str(exc), "同版同范围用户决定", "核实原话与版本", "UNKNOWN")
         return data
-    data.update(policy=policy, decisions=proofs)
-    action = policy.get("action")
-    mode = policy.get("permission")
-    if "duration" in policy and not duration(policy["duration"]):
-        flag("duration", policy["duration"], "自然、正整数秒或闭区间", "无效时长")
-    if action == "沿用":
-        if original != candidate:
-            flag("candidate", sha, source["sha256"], "沿用时正文发生变化")
-    elif action not in ("只补", "改写"):
-        flag("action", action, "沿用、只补或改写", "缺决定、退回或暂缓，不能改稿", "UNKNOWN")
-    elif action == "改写" and mode not in MODES[1:]:
-        flag("permission", mode, list(MODES[1:]), "改写权限缺失或与原文锁定冲突", "UNKNOWN")
-    else:
+    policy = {k: d["value"] for k, d in base.items()}
+    data.update(policy=policy, decisions=proofs, ranges=[], local_timing=timings)
+    old, new = original.split("\n"), candidate.split("\n")
+    edits = set()
+    has_action = any("action" in r[-1] for r in ranges)
+    for a, b, c, d, choices in ranges:
+        values = {k: v["value"] for k, v in choices.items()}
+        action, mode = values.get("action"), values.get("permission")
+        permission = choices.get("permission", {})
+        field = f"original:{a+1}-{b}"
+        changed = old[a:b] != new[c:d]
+        data["ranges"].append(dict(original=[a+1, b], candidate=[c+1, d] if c < d else None,
+                                   policy=values, changed=changed,
+                                   sha256=digest("\n".join(new[c:d]))))
+        if "duration" in values and not duration(values["duration"]):
+            flag(field + ".duration", values["duration"], "自然、正整数秒或闭区间", "无效时长")
+        if action not in ("只补", "改写"):
+            if changed:
+                flag(field, new[c:d], old[a:b], "未授权范围须逐字保留",
+                     "FAIL" if action == "沿用" or len(ranges) > 1 else "UNKNOWN")
+            elif action != "沿用" and (action is not None or not has_action):
+                flag(field + ".action", action, "沿用、只补或改写", "缺决定、退回或暂缓，不能改稿", "UNKNOWN")
+            continue
+        if "candidate" not in req:
+            flag("candidate", None, field, "修改须另给候选，不能据许可选稿", "UNKNOWN")
+        if "protect" not in req:
+            flag("protect", None, field, "先提取候选句并随稿核对", "UNKNOWN")
         if action == "只补":
             mode = "原文锁定"
-        if mode in ("原文锁定", "轻度润色", "自定义"):
-            if not before:
-                flag("original_lines", [], "可定位对白", "回原文核对格式或无对白场", "UNKNOWN")
-            if len(before) != len(after):
-                flag("candidate_lines", len(after), len(before), "对白增删或无法逐句对应")
-            allowed = set()
+        elif mode == "原文锁定" and ("scene" in permission or "line" in permission):
+            if changed:
+                flag(field, new[c:d], old[a:b], "局部锁定优先，补充调度须另有只补决定")
+            continue
+        elif mode not in MODES[1:]:
+            flag(field + ".permission", mode, list(MODES[1:]), "改写权限缺失或与原文锁定冲突", "UNKNOWN")
+            continue
+        if mode == "深度改编" and not present(permission.get("boundary")):
+            flag(field + ".boundary", None, "约定的故事和人物边界", "深度改编缺边界", "UNKNOWN")
+        if mode not in ("原文锁定", "轻度润色", "自定义"):
+            continue
+        left = [r for r in before if a < r["line"] <= b]
+        right = [r for r in after if c < r["line"] <= d]
+        if not before and (mode != "原文锁定" or req.get("silent") is not True):
+            flag("original_lines", [], "可定位对白", "回原文核对格式或无对白场", "UNKNOWN")
+        if len(left) != len(right):
+            flag(field, len(right), len(left), "对白增删或无法逐句对应")
+        if mode == "原文锁定":
+            # Additional directions may surround, but cannot replace, original lines.
+            rest = iter(new[c:d])
+            if not all(line in rest for line in old[a:b]):
+                flag(field, new[c:d], old[a:b], "只补不得删除、改写或调换原有行")
+            if [x for x in new[c:d] if SCENE.match(x.lstrip("# "))] != [
+                    x for x in old[a:b] if SCENE.match(x.lstrip("# "))]:
+                flag(field, new[c:d], old[a:b], "只补不得新增场次")
+        else:
+            allowed = {r["line"] for r in left}
             if mode == "自定义":
                 limits = permission.get("limits", {})
                 require(present(limits.get("forbid")) and present(limits.get("allow")),
@@ -535,25 +655,23 @@ def check(req, root):
                 allowed = set(limits["lines"])
                 require(allowed and all(type(n) is int for n in allowed)
                         and allowed <= {r["line"] for r in before}, "授权行须能定位到原稿对白")
-            for old, new in zip(before, after):
-                immutable = mode == "原文锁定" or (mode == "自定义" and old["line"] not in allowed)
-                keys = ["scene", "speaker"] + (["separator", "words"] if immutable else [])
-                for key in keys:
-                    if old[key] != new[key]:
-                        flag(f"candidate:{new['line']}.{key}", new[key], old[key],
-                             f"与原稿第{old['line']}行不符")
-        if mode == "轻度润色":
-            edits = set()
-            for old, new in zip(before, after):
-                pair = (old["words"], new["words"])
-                if pair[0] != pair[1] and pair[::-1] in edits:
-                    flag(f"candidate:{new['line']}", new, old, "原句可能互换，逐句复核顺序", "UNKNOWN")
-                edits.add(pair)
-        if mode == "深度改编" and not present(permission.get("boundary")):
-            flag("boundary", None, "约定的故事和人物边界", "深度改编缺边界", "UNKNOWN")
+            if b-a != d-c or any(old[i] != new[c+i-a] for i in range(a, b) if i+1 not in allowed):
+                flag(field, new[c:d], old[a:b], "句内改写不得变更授权外正文、动作或场次")
+        for prior, current in zip(left, right):
+            keys = ["scene", "speaker", "separator"]
+            if mode == "原文锁定":
+                keys.append("words")
+            elif current["line"]-c != prior["line"]-a or not present(current["words"]):
+                flag(field, current, prior, "须保持原句所在行与发话内容")
+            for key in keys:
+                if prior[key] != current[key]:
+                    flag(f"candidate:{current['line']}.{key}", current[key], prior[key],
+                         f"与原稿第{prior['line']}行不符")
+            pair = prior["words"], current["words"]
+            if pair[0] != pair[1] and pair[::-1] in edits:
+                flag(field, current, prior, "原句可能互换，逐句复核顺序", "UNKNOWN")
+            edits.add(pair)
 
-    if "protect" not in req and action in ("只补", "改写"):
-        flag("protect", None, "核对保护范围", "先提取候选句并随稿核对", "UNKNOWN")
     rules = req.get("protect", [])
     require(isinstance(rules, list), "保护项须为数组")
     for i, rule in enumerate(rules):
@@ -567,21 +685,26 @@ def check(req, root):
             return [r for r in rows if r["scene"] == rule["scene"] and
                     r["speaker"] == rule["speaker"] and r["words"] == target]
 
-        old = matches(before)
-        if not old:
+        protected = matches(before)
+        if not protected:
             flag(f"protect[{i}]", rule, "原句、场次和说话人", "保护原文未定位", "UNKNOWN")
         elif kind == "逐字":
-            if ([r["separator"] for r in matches(after)] != [r["separator"] for r in old] or
+            if ([r["separator"] for r in matches(after)] != [r["separator"] for r in protected] or
                     sum(r["words"] == target for r in after) != sum(r["words"] == target for r in before)):
-                flag(f"protect[{i}]", matches(after), old, "逐字保护位置或次数不符")
+                flag(f"protect[{i}]", matches(after), protected, "逐字保护位置或次数不符")
         else:
             require(present(rule["constraint"]), "语义及时点保护须说明不可改变的事实或条件")
-            flag(f"protect[{i}]", old, rule["constraint"], "须逐项回读新稿与前后场", "UNKNOWN")
+            flag(f"protect[{i}]", protected, rule["constraint"], "须逐项回读新稿与前后场", "UNKNOWN")
 
-    if policy.get("accept") != "确认":
+    # A local signature never signs the entire candidate.
+    if ("candidate" not in req and policy.get("action") == "沿用" and
+            all("accept" not in r["policy"] for r in data["ranges"])):
+        data["reuse_original"] = not issues
+    elif policy.get("accept") != "确认" or any(
+            r["policy"].get("accept") != "确认" for r in data["ranges"]):
         flag("accept", policy.get("accept"), sha, "待签或拒签，保留原有效版", "UNKNOWN")
     else:
-        data["signed"] = True
+        data["signed"] = not any(x["status"] in ("FAIL", "UNKNOWN") for x in issues)
     return data
 
 
@@ -1017,8 +1140,9 @@ def check_writing(req, root):
 
     target = data.get("policy", {}).get("duration") if mode == "外稿" else req.get("duration")
     require(mode != "外稿" or "duration" not in req, "外稿时长只取同版用户决定")
-    if target is not None:
-        if not duration(target):
+    local = data.get("local_timing", [])
+    if target is not None or local:
+        if (target is not None and not duration(target)) or any(not duration(x["duration"]) for x in local):
             problems.append(issue("UNKNOWN", "duration", target, "自然、正整数秒或闭区间",
                                   "核对桌读目标", "SHOOTABILITY"))
             return data
@@ -1037,11 +1161,29 @@ def check_writing(req, root):
                 if item["estimate_ms"] > item["available_ms"]:
                     problems.append(issue("WARN", f"reading:{n}", item, item["available_ms"],
                                           "按所选演法超出区间，复读停连，不自动加速删句", "SHOOTABILITY"))
-            if target != "自然":
-                lo, hi = target if isinstance(target, list) else (target, target)
-                gap = total - min(max(total, lo * 1000), hi * 1000)
+            targets = [("total_ms", total, target)]
+            for block in local:
+                first, last = block["lines"]
+                spans = sorted((e["start_ms"], e["end_ms"]) for e in req["reading"]
+                               if first <= e["line"] <= last)
+                field = f"reading:{first}-{last}"
+                if not spans:
+                    problems.append(issue("UNKNOWN", field, [], block["duration"],
+                                          "局部时长未对应实际表演行", "SHOOTABILITY"))
+                    continue
+                elapsed = end = 0
+                for start, stop in spans:
+                    elapsed += max(0, stop - max(start, end))
+                    end = max(stop, end)
+                block["total_ms"] = elapsed
+                targets.append((field, elapsed, block["duration"]))
+            for field, actual, limit in targets:
+                if limit in (None, "自然"):
+                    continue
+                lo, hi = limit if isinstance(limit, list) else (limit, limit)
+                gap = actual - min(max(actual, lo * 1000), hi * 1000)
                 if gap:
-                    problems.append(issue("WARN", "total_ms", total, [lo * 1000, hi * 1000],
+                    problems.append(issue("WARN", field, actual, [lo * 1000, hi * 1000],
                                           f"与最近边界相差 {gap} 毫秒，按权限调整后复读", "SHOOTABILITY"))
     return data
 

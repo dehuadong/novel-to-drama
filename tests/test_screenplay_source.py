@@ -190,3 +190,48 @@ class Source(unittest.TestCase):
                 self.assertEqual(len(bad["units"]), 2)
                 self.save(name, text)
                 self.assertEqual(self.run_cli(req, command="assemble"), clean)
+
+    def test_external_only_loads_applicable_text_and_recovers(self):
+        req = dict(task="external", sources=[dict(text="梗概：离家。\n甲：等。\n她停步。\n口述另议。",
+                                                 lines=[2, 3], unit="选段")], select=["选段"])
+        def assemble(code=0):
+            return self.run_cli(req, code, "assemble")
+        base = assemble()
+        self.assertEqual(base["units"][0]["text"], "甲：等。\n她停步。")
+        self.assertEqual(list(base["methods"]), ["external"])
+        self.assertNotIn("candidate", base)
+        for flag, key, filename, start, end in [
+                ("transition", "transition", "episode-planning.md", "### ★ TRANSITION_AS_BEAT", "## 四、观众理解"),
+                ("timing", "shootability", "shootability.md", "## 有要求才估时", None),
+                ("dialogue", "dialogue", "dialogue.md", "# 对白权限", None)]:
+            path = self.package / "references" / filename
+            raw = path.read_text(encoding="utf-8")
+            req[flag] = True
+            full = assemble()
+            self.assertEqual(full["methods"][key], raw[raw.index(start):raw.index(end) if end else None])
+            self.assertEqual(set(full["methods"]), {"external", key})
+            path.unlink()
+            self.assertIn(filename, str(assemble(2)["diagnostics"]))
+            del req[flag]
+            self.assertEqual(assemble(), base)
+            path.write_text(raw, encoding="utf-8")
+            req[flag] = True
+            self.assertEqual(assemble(), full)
+            del req[flag]
+        req["decisions"] = [dict(scope="另一集", key="permission"), dict(scope="*", key="duration")]
+        self.assertEqual(set(assemble()["methods"]), {"external", "shootability"})
+        req["decisions"][0]["scope"] = "选段"
+        self.assertEqual(set(assemble()["methods"]), {"external", "dialogue", "shootability"})
+
+    def test_external_five_questions_and_six_repairs_with_actual_excerpts(self):
+        original = ["SC01 柜台", "李明盯住对面的人，压低声音。", "李明：我不签。",
+                    "他下颌绷紧，停住，松开。", "他左手还缠着绷带，右手持笔。",
+                    "说到“不”，他的下眼睑绷紧。", "拒签后，柜员收回合同，示意他离开。",
+                    "SC02 门外", "关门声未落，李明收起右手的笔。"]
+        for n in (1, 3, 4, 5, 6, 8):
+            for rows in (original, original[:n] + original[n+1:], original):
+                req = dict(task="external", sources=[dict(text="\n".join(rows))])
+                result = self.run_cli(req, command="assemble")
+                self.assertEqual(result["units"][0]["text"].splitlines(), rows)
+                self.assertEqual(result["professional"], "NOT_EVALUATED")
+                self.assertNotIn("candidate", result)
