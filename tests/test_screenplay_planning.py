@@ -1,4 +1,5 @@
 """A flashback changes presentation order without reversing the handoff."""
+import hashlib
 from test_screenplay_story import Installed, bible, fact, story
 
 
@@ -163,6 +164,23 @@ class EpisodeGate(Installed):
         for mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"):
             self.assertEqual(self.choose("继续", mode=mode, user_requested_episode_count=2),
                              self.choose("2集"))
+
+    def test_new_reply_conflicts_with_prior_count(self):
+        for mode in ("STEPWISE", "FULL_SCRIPT_PIPELINE"):
+            conflict = self.choose("2，60集", mode=mode, user_requested_episode_count=50)
+            self.assertEqual(conflict["status"], "AWAITING_CONFIRMATION")
+            self.assertNotIn("exact_episode_count", conflict)
+            self.assertIn("50集", conflict["question"])
+            self.assertIn("60集", conflict["question"])
+            question = conflict["question"]
+            resume = dict(unit="全剧", revision="v1", text=question,
+                          sha256=hashlib.sha256(question.encode()).hexdigest())
+            self.assertEqual(self.choose("继续", mode=mode, user_requested_episode_count=50,
+                                         resume=resume)["status"], "AWAITING_CONFIRMATION")
+            self.assertEqual(self.choose("60", mode=mode, user_requested_episode_count=50,
+                                         resume=resume), self.choose("60集"))
+            self.assertEqual(self.choose("60集", mode=mode, episode_count_mode="SMART_RECOMMENDED"),
+                             self.choose("60集"))
 
     def test_smart_default_and_boundary(self):
         auto = self.choose("", mode="FULL_SCRIPT_PIPELINE")

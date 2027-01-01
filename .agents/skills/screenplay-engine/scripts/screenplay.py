@@ -238,18 +238,35 @@ def count_choice(req, question, method):
     menu = method.split("```text\n", 1)[1].split("\n```", 1)[0]
     waiting = "总集数" in question and "分集方式" not in question
     text = re.sub(r"^(?:一步步来|逐步|全部自动做)[，, ]+", "", text)
-    if total is None and choice != "SMART_RECOMMENDED":
+    # A fresh reply may contradict the stored decision. Never silently plan either version.
+    if "是否改用智能推荐集数" in question:
+        if text in ("是", "确认", "改用智能推荐", "智能推荐"):
+            return dict(episode_count_mode="SMART_RECOMMENDED", user_requested_episode_count=None)
+        if text not in ("否", "不改", "保留原数"):
+            return dict(status="AWAITING_CONFIRMATION", question=question)
+    if "请确认最终的总集数" in question:
+        total, choice = None, "USER_DEFINED"
+    previous = total
+    if (total is None and choice != "SMART_RECOMMENDED") or req.get("reply"):
         option = re.fullmatch(r"(?:我)?(?:选(?:择)?(?:第)?)?\s*([12])\s*项?", text)
         if option and not (text in ("1", "2") and waiting):
+            if option[1] == "1" and total is not None:
+                return dict(status="AWAITING_CONFIRMATION", question=f"此前指定了{total}集，是否改用智能推荐集数？")
             choice = "USER_DEFINED" if option[1] == "2" else "SMART_RECOMMENDED"
         elif text in ("智能推荐", "智能推荐集数"):
+            if total is not None:
+                return dict(status="AWAITING_CONFIRMATION", question=f"此前指定了{total}集，是否改用智能推荐集数？")
             choice = "SMART_RECOMMENDED"
         else:
             digits = r"[0-9零〇一二两三四五六七八九十百千]+"
             answer = re.sub(r"^(?:(?:选)?2\s*[,，]|(?:我)?(?:希望|想要|想)?(?:制作|做|拍)|用户自定义|自定义|共|总计|全剧|总集数[为：:]?)\s*", "", text)
-            match = re.fullmatch(f"({digits})\\s*集?", answer)
+            insist = re.fullmatch(f"坚持({digits})集(?:[，,].*)?", answer)
+            match = insist or re.fullmatch(f"({digits})\\s*集?", answer)
             if match:
                 total = int(number(match[1]))
+                if previous is not None and previous != total and total > 0 and not waiting:
+                    return dict(status="AWAITING_CONFIRMATION", question=f"此前指定了{previous}集，这次提到{total}集，请确认最终的总集数。")
+                choice = "USER_DEFINED"
             elif waiting or "自定义" in text or choice == "USER_DEFINED":
                 choice = "USER_DEFINED"
             elif (re.search(f"^[-+0-9]|{digits}集", text)

@@ -102,6 +102,13 @@ class Source(unittest.TestCase):
         self.assertEqual(out["returned_chars"], len("## EP003\n原句3。"))
         self.assertNotIn("原句4。", json.dumps(out, ensure_ascii=False))
 
+    def test_stage_methods_before_writing(self):
+        for task, terms in [("story", ("ARC_MAP", "主角受挫配额", "反派反制 → 主角换策 → 代价升级")),
+                            ("dialogue", ("PRIMARY_USE", "KEY_LINE_OVERUSE", "对白丰富但不注水"))]:
+            result = self.run_cli(dict(task=task, idea="守桥人交出钥匙。"), command="assemble")
+            for term in terms:
+                self.assertIn(term, result["methods"][task])
+
     def test_independent_assembly_only_requested_resources(self):
         for task, resources in [("source", ["source-development"]), ("external", ["external-script"]),
                                 ("dialogue", ["dialogue"])]:
