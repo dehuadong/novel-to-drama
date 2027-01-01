@@ -73,12 +73,33 @@ def number(s):
 
 
 NUM = r'[0-9〇零一二两三四五六七八九十百千]+'
-UNIT = re.compile(r'^(?:#+\s*)?(?:第\s*(' + NUM + r')\s*集|EP(\d+)(?!\d|[-_]SC\d))', re.I)
+UNIT = re.compile(r'^(?:#+\s*)?(?:第\s*(?:【('+NUM+r')】|('+NUM+r'))\s*集|(EP|SEQ)([0-9]+)(?![0-9]|[-_]SC[0-9]))',re.I)
+SCENE_ID = re.compile(r'^(?:#+\s*)?(EP|SEQ)([0-9]+)[-_]SC([0-9]+)',re.I)
 
 
 def unit_number(s):
     m = UNIT.match(s.strip())
-    return str(number(m[1] or m[2])) if m else None
+    if m:
+        n = number(m[1] or m[2] or m[4])
+        return f'SEQ{n:04d}' if m[3] and m[3].upper()=='SEQ' else str(n)
+
+
+def source_label(value):
+    label = str(value)
+    match = UNIT.fullmatch(label)
+    return unit_number(label) if match else label
+
+
+def matches_unit(body,key):
+    expected=source_label(key)
+    for line in body.splitlines():
+        scene=SCENE_ID.match(line.strip())
+        if scene:
+            if not int(scene[3]) or source_label(scene[1]+scene[2])!=expected:
+                return False
+        elif unit_number(line) not in (None,expected):
+            return False
+    return True
 
 
 def read_part(ref, folder):
@@ -103,7 +124,7 @@ def read_part(ref, folder):
 
 def materials(q, root, out):
     groups = {}
-    selected = list(map(str,q.get('select',[])))
+    selected = list(dict.fromkeys(map(source_label,q.get('select',[]))))
     out.update(units=[], scanned_bytes=0, returned_chars=0)
     for i,item in enumerate(q.get('sources',[]),1):
         try:
@@ -114,7 +135,7 @@ def materials(q, root, out):
             if item.get('unit') or not marks:
                 label = item.get('unit') or next((unit_number(p) for p in reversed(Path(item.get('file','')).parts) if unit_number(p)),None)
                 if not label and Path(item.get("file","")).stem.isdigit(): label=str(int(Path(item["file"]).stem))
-                marks = [(0,str(label or item.get('name') or f'片段{i}'))]
+                marks = [(0,source_label(label or item.get('name') or f'片段{i}'))]
             for j,(start,label) in enumerate(marks):
                 if selected and label not in selected:
                     continue
@@ -125,7 +146,7 @@ def materials(q, root, out):
                 groups.setdefault(label,[]).append((part,row))
         except (ValueError,TypeError,KeyError,OSError,AttributeError) as e:
             out['diagnostics'].append(diagnostic('source',str(item.get('unit',i)),str(item.get('unit',i))+' '+str(item.get("loc",q.get("facts",{}).get(item.get("unit"),{}).get("loc","")))+' '+str(e),'完整来源','回读原件'))
-    wanted = selected or list(map(str,q.get('expected',[]))) or list(groups)
+    wanted = selected or list(map(source_label,q.get('expected',[]))) or list(groups)
     if not wanted and not out['diagnostics']:
         raise ValueError('缺少来源')
     for label in wanted:
@@ -265,9 +286,9 @@ def assembly(q,out,root):
             at = dict(source=0,external=0,character=1,story=2,plan=3,write=4,dialogue=4,shootability=4,review=5,revision=5,publish=5)[task]
             full = q.get('pipeline') and not pending
             titles = ['阶段'+v for i,v in enumerate('①②③④⑤⑥') if full or abs(at-i)<=1]
-            titles.extend(['二、两种制作模式','项目状态与同版恢复','九、全链禁止越界'])
+            titles.extend(['两种制作模式','项目状态与同版恢复','全链禁止越界'])
             if full or q.get('creative') or task in ('write','revision'):
-                titles.append('十、反捧杀原则与创作笔记')
+                titles.append('反捧杀原则与创作笔记')
             chunks = re.split('(?m)(?=^## )',flow)
             chosen = []
             for chunk in chunks:
@@ -426,7 +447,7 @@ def previous(q,out,root):
         part={'diagnostics':[]}
         units=materials(dict(sources=ref['sources'],select=[str(i)]),root,part)
         ensure(len(units)==1 and units[0]['sha256']==ref['sha256'],f'第{i}集全文版本不符')
-        ensure(all(unit_number(l) in (None,str(i)) for l in units[0]['text'].splitlines()),'集号冲突')
+        ensure(matches_unit(units[0]['text'],str(i)),'集号冲突')
         return units[0]
     if n=='standalone':
         return
@@ -446,9 +467,11 @@ def previous(q,out,root):
         out['next_card']=full(batch['next_card'],i+1)
     if 'continuity' in batch:
         carry={}
+        continuity={source_label(k):v for k,v in batch['continuity'].items()}
+        ensure(len(continuity)==len(batch['continuity']),'接续表编号重复')
         for row in rows:
             key=row['unit']
-            state=json.loads(read_part(batch['continuity'][key],root)[0])
+            state=json.loads(read_part(continuity[key],root)[0])
             ensure(state['script_sha256']==row['sha256'],'接续表错版')
             for field,v in carry.items():
                 actual=state['entry'][field]
@@ -462,12 +485,19 @@ def identity(data):
     return digest(encoded(data))
 
 
+def version_number(version):
+    ensure(re.fullmatch(r'v[0-9]{3,}',version),'版本非法')
+    n=int(version[1:])
+    ensure(n>0 and version==f'v{n:03d}','版本非法')
+    return n
+
+
 def location(key,version):
+    version_number(version)
     upstream={'创意':'创意提案','角色':'人物设定','故事':'全剧圣经','分集规划':'分集总表','写作':'写作策略'}
     if key in upstream:
-        ensure(re.fullmatch(r'v[0-9]{3,}',version),'版本非法')
         return f'全剧/{key}/{version}/{upstream[key]}.md'
-    ensure(re.fullmatch(r'(EP|SEQ)\d{4}(/方案)?',key) and re.fullmatch(r'v\d{3,}',version),'范围或版本非法')
+    ensure(re.fullmatch(r'(EP|SEQ)(?!0000)[0-9]{4}(/方案)?',key),'范围或版本非法')
     folder,name=('方案','分集方案') if '/' in key else ('正文','剧本')
     return f'分集/{key.split("/")[0]}/{folder}/{version}/{name}.md'
 
@@ -562,7 +592,7 @@ def review_score(r,bodies):
 
 
 def round_path(base,r):
-    ensure(re.fullmatch(r'B\d{4}/R\d{3}',r),'批轮号错误')
+    ensure(re.fullmatch(r'B(?!0000)[0-9]{4}/R(?!000)[0-9]{3}',r),'批轮号错误')
     return local(base,'评审/批次/'+r)
 
 
@@ -572,10 +602,10 @@ def snapshot(base,r,items):
     ensure(keys and all(k[:2]==keys[0][:2] and int(k[-4:])==int(keys[0][-4:])+i for i,k in enumerate(keys)),'送审缺集')
     bodies={}
     for k,row in items.items():
-        ensure(re.fullmatch(r'(EP|SEQ)\d{4}',k) and 'lines' not in row,'只审完整单元')
+        ensure(re.fullmatch(r'(EP|SEQ)(?!0000)[0-9]{4}',k) and 'lines' not in row,'只审完整单元')
         ensure(row['file'].startswith('来源/') and not row['version'].startswith('v') or row['file']=='草稿/'+location(k,row['version']),'草稿路径错误')
         body=bodies[k]=actual(base,row)
-        ensure(not re.search('【创作笔记】|剧情摘要：|上轮总分：',body) and all(unit_number(l) in (None,str(int(k[-4:]))) for l in body.splitlines()),'送审文字污染')
+        ensure(not re.search('【创作笔记】|剧情摘要：|上轮总分：',body) and matches_unit(body,k),'送审文字污染')
     return dict(bodies=bodies,revision={k:digest(v) for k,v in bodies.items()},scope_revision=identity([r,items]))
 
 
@@ -612,7 +642,7 @@ def reviewer(q,out,root):
         gates = next((line for line in writing.splitlines() if 'full_series_readthrough' in line), None)
         ensure(gates, 'script-writing.md 缺全剧通读')
         out.update(methods={'review': text}, gates=book('gates'),
-                   recheck=section(writing, '## 2.9 METADATA_STRIPPED_READ') + '\n' + gates)
+                   recheck=section(writing, '### 2.9 METADATA_STRIPPED_READ') + '\n' + gates)
         if q.get('compare_revision'):
             out['regression']=prior_revision(base,r,items)['regression']
 
@@ -641,7 +671,9 @@ def revise(base,q,out):
     out.update(changes={},constraints={})
     for k,old in out['before'].items():
         new=bodies[k]
-        ensure(new!=old and q['items'][k]['version']>q['before'][k]['version'],'须另存新版')
+        previous_version=q['before'][k]['version']
+        prior=0 if q['before'][k]['file'].startswith('来源/') else version_number(previous_version)
+        ensure(new!=old and version_number(q['items'][k]['version'])>prior,'须另存新版')
         out['changes'][k]=[digest(old),digest(new)]
         out['constraints'][k]=[]
         for lock in out['protect'].get(k,[]):
@@ -753,8 +785,8 @@ def verify_item(base,k,row,proof):
         actual(base,ref)
     route=row['route']
     path=location(k,row['version'])
-    if k.startswith('EP') and '/' not in k:
-        ensure(all(unit_number(l) in (None,str(int(k[-4:]))) for l in body.splitlines()),'正文集号不符')
+    if k.startswith(('EP','SEQ')) and '/' not in k:
+        ensure(matches_unit(body,k),'正文集号不符')
     if route=='原件':
         ensure(local(base,row['file']).is_relative_to(base/'来源'),'原件路径错误')
     else:
@@ -788,10 +820,10 @@ def verify_item(base,k,row,proof):
 
 def export_bundle(base,q,out,state,bodies):
     p=grant(base,q['decision'],'导出',bodies,out['export_revision'])
-    ensure(p['value']=='允许' and all(state['items'][k].get('exportable') and re.fullmatch(r'(EP|SEQ)\d{4}',k) for k in bodies),'未获导出许可')
+    ensure(p['value']=='允许' and all(state['items'][k].get('exportable') and re.fullmatch(r'(EP|SEQ)(?!0000)[0-9]{4}',k) for k in bodies),'未获导出许可')
     for field in ('combine','creative_basis'):
         ensure(p.get(field,False)==q.get(field,False),'导出范围不符')
-    ensure(re.fullmatch(r'F\d{4}',q['bundle']),'交付编号无效')
+    ensure(re.fullmatch(r'F(?!0000)[0-9]{4}',q['bundle']),'交付编号无效')
     dest=local(base,'交付/'+q['bundle'])
     ensure(not dest.exists(),'禁止覆盖交付')
     files={k+'.md':t for k,t in bodies.items()}
@@ -952,7 +984,7 @@ def publication(base,op,q,out):
         text=bodies[k]=verify_item(base,k,row,p)
         out['scanned_bytes']+=len(text.encode())
         unit=dict(unit=k,text=text,version=row['version'],sha256=row['sha256'])
-        if q.get('rolling') and re.fullmatch(r'(EP|SEQ)\d{4}',k):
+        if q.get('rolling') and re.fullmatch(r'(EP|SEQ)(?!0000)[0-9]{4}',k):
             extract=runpy.run_path(str(Path(__file__).with_name('rolling_checkpoint.py')))['extract_ep_summary']
             unit['rolling']=extract(int(k[-4:]),text)
             unit['rolling'].update({f:row.get(f,{}) for f in ('requires','provides')})
@@ -969,7 +1001,7 @@ def publication(base,op,q,out):
 
 
 
-SCENE=re.compile(r'^(?:第'+NUM+r'场|(?:EP\d+-)?SC\d+|内景|外景|【场景】|\[场景\])')
+SCENE=re.compile(r'^(?:第'+NUM+r'场|(?:(?:EP|SEQ)\d+[-_])?SC\d+|内景|外景|【场景】|\[场景\])')
 
 
 def parse_page(body,issues):
@@ -983,7 +1015,7 @@ def parse_page(body,issues):
         if SCENE.match(text):
             index=n
             scene=text
-        elif text and not unit_number(text):
+        elif text and not unit_number(text) and text not in ('本集结束','本段结束') and not text.startswith(('出场：','出场:','[人物]','【人物】')):
             active[n]=index
         scenes[n]=scene
         if re.match('【D1|SOURCE_TRACE:|机位：|【创作笔记】',text):
@@ -1012,6 +1044,31 @@ def parse_page(body,issues):
             issues.append(diagnostic('dialogue',f'candidate:{n}',lengths,25,'复听换气','WARN'))
         speeches.append(dict(line=n,speaker=who,scene=scene,words=words,channel=channel,breaths=lengths))
     return speeches,scenes,active
+
+
+def dialogue_hints(rows,body):
+    hints=[]
+    lines=body.splitlines()
+    group=[]
+    def check_group():
+        words=''.join(w for _,w in group)
+        if len(re.findall(r'\w',words))>=40 and not re.search('[啊呀吧呢吗嘛啦哎哟哦嗯呗哈喽哇哪罢么]',words):
+            hints.append(dict(code='C28b',lines=[n for n,_ in group],status='WARN'))
+        group.clear()
+    for row in rows:
+        if row['channel'] not in ('开口','场外实声'):
+            continue
+        n=row['line']
+        if group and any(l.strip() for l in lines[group[-1][0]:n-1]):
+            check_group()
+        words=re.sub(r'（.*?）|\(.*?\)','',row['words'])
+        group.append((n,words))
+        if re.search(r'是否|因此|从而|鉴于|予以|加以|可否|何以|颇为|甚为|以及|然而|由于|进行|兹',words):
+            hints.append(dict(code='C28a',lines=[n],status='WARN'))
+        if any(re.fullmatch(r'\w{20,}',part.strip()) for part in re.split('[。！？!?]',words)):
+            hints.append(dict(code='C28c',lines=[n],status='WARN'))
+    check_group()
+    return hints
 
 
 def check_time(q,out,active):
@@ -1092,7 +1149,7 @@ def external(q,out,body):
         issues.append(diagnostic('external',field,reason,'获准范围与原句','核实用户选择',status))
     for d in choices:
         key,v=d['key'],d['value']
-        scope=d['scope']
+        scope=source_label(d['scope'])
         if scope not in ('*',unit['unit']):
             continue
         n=d.get('line')
@@ -1200,7 +1257,7 @@ def check_page(q,out,root):
         previous(q,out,root)
     body=read_part(q['candidate'],root)[0] if 'candidate' in q else ''
     rows,scenes,active=parse_page(body,out['diagnostics'])
-    out.update(candidate_lines=rows,candidate_sha256=digest(body),candidate=body)
+    out.update(dialogue_hints=dialogue_hints(rows,body),candidate_lines=rows,candidate_sha256=digest(body),candidate=body)
     if ext:
         external(q,out,body)
         if 'policy' not in out or 'candidate' not in q:
@@ -1208,7 +1265,7 @@ def check_page(q,out,root):
     else:
         ensure(body,'缺候选')
     issues=out['diagnostics']
-    if positive(q.get('episode')) and any(unit_number(l) not in (None,str(q['episode'])) for l in body.splitlines()):
+    if positive(q.get('episode')) and not matches_unit(body,str(q['episode'])):
         issues.append(diagnostic('write','candidate.episode',body.splitlines()[0],q['episode'],'集号不符','FAIL'))
     if 'previous' in out:
         before=parse_page(out['previous']['text'],[])[0]
@@ -1230,7 +1287,7 @@ def check_page(q,out,root):
             issues.append(diagnostic('dialogue','protect',rule['constraint'],'人工复核','语义或揭示时点'))
             continue
         quote=rule['quote']
-        source=next(x['text'] for x in out['units'] if x['unit']==rule.get('unit',out['units'][0]['unit']))
+        source=next(x['text'] for x in out['units'] if x['unit']==source_label(rule.get('unit',out['units'][0]['unit'])))
         ensure(quote in (source.splitlines()[rule['line']-1] if 'line' in rule else source),'来源原句错误')
         matches=[x for x in rows if x['words']==quote]
         out.setdefault('correspondence',[]).append(dict(matches=matches))

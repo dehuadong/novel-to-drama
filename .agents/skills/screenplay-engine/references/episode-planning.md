@@ -95,7 +95,7 @@
 
 ### 必须读取的输入
 
-读取 `PROJECT_PROFILE`、目标受众、目标集数或时长要求、`人物索引.json`、`IP_ARC_BINDINGS`、`因果依据.json`、`ADAPTATION_BLUEPRINT`、`SERIES_CAPACITY_REPORT`、`HOOK_CANDIDATE_LEDGER`、`WORLDVIEW_VALUE_BIBLE`、事件/人物/规则账本、信息矩阵、伏笔回收账本和来源追踪。
+读取 `材料说明.md`、目标受众、目标集数或时长要求、`人物索引.json`、`IP_ARC_BINDINGS`、`因果依据.json`、`ADAPTATION_BLUEPRINT`、`SERIES_CAPACITY_REPORT`、`HOOK_CANDIDATE_LEDGER`、`WORLDVIEW_VALUE_BIBLE`、事件/人物/规则账本、信息矩阵、伏笔回收账本和来源追踪。
 
 ## 三、九遍策划流程
 
@@ -155,7 +155,7 @@
 每集一张，附在分集详卡中。
 
 ```
-【因果与关系表 CAUSALITY_AND_RELATION_TABLE · EP__】
+【因果与关系表 CAUSALITY_AND_RELATION_TABLE · EP0001】
   人物关系矩阵（人 × 人）：关系 / 利害 / 亲疏 / 权力方向 / 欠与债
     例：陈舟—站长：同一平台同事→竞争单量；陈舟—女儿：抚养方→唯一软肋
   场次因果链（逐场）：
@@ -184,7 +184,7 @@
 交付分集方案时，**每两个相邻场次之间必须指定一个过渡设计**（写进场次卡，随稿传下游）：
 
 ```
-【场次过渡设计 TRANSITION_AS_BEAT · EP__ 场X→场Y】
+【场次过渡设计 TRANSITION_AS_BEAT · EP0001 SC01→SC02】
   过渡类型（四选一，见下表）
   过渡内容（一句写清"这一下给观众什么"）
   是否承载新信息（是 → 写清是什么信息；否 → 说明为何必须是纯节奏过渡）
@@ -427,7 +427,7 @@ NEXT_CLICK_REASON 必须回答五件事：
 
 **② 全剧公式族配额**：以 `pressure_pattern × resolution_pattern` 组合为**「公式族」**——**全剧同一公式族出现不得超过 3 次**，且**每 10 集内不得超过 2 次**。超限判 `REPLAN`。
 
-**③ 阶段升级义务**：每满 10 集（EP010 / EP020 / EP030…）**必须引入新的冲突层级**——至少升级下列一档：**对手级别 / 代价级别 / 信息层级 / 冲突维度**。⛔ 不得沿用首 10 集的公式族。
+**③ 阶段升级义务**：每满 10 集（EP0010 / EP0020 / EP0030…）**必须引入新的冲突层级**——至少升级下列一档：**对手级别 / 代价级别 / 信息层级 / 冲突维度**。⛔ 不得沿用首 10 集的公式族。
 
 **④ 新鲜度衰减检查**：以**首 10 集的 `CONFLICT_SIGNATURE` 集合为基线**，此后每批必须**证明与基线的差异**（写出本批与基线不同在哪里），⛔ 而非只与「前两集」比。
 
@@ -493,7 +493,7 @@ PLANNING_CONTRACT:
     episode_range_min: null
     recommended_episode_count: null
     episode_range_max: null
-    source: "STORY_CANON_MANIFEST.capacity_diagnosis"
+    source: "因果依据.json#/capacity_diagnosis"
   capacity_conflict_audit:
     conflict_status: "WITHIN_RANGE/BELOW_RANGE/ABOVE_RANGE"
     compression_or_expansion_cost: "采用该集数需要怎样合并、展开或微调"
@@ -526,14 +526,14 @@ PLANNING_CONTRACT:
 ```yaml
 ARC_MAP:
   - arc_id: "ARC-01"
-    episode_ids: ["EP001"]
+    episode_ids: ["EP0001"]
     driving_question: "本弧观众持续等待的答案"
     entry_state: "目标、关系、信息、资源、危险起点"
     primary_events: ["EVT-0001"]
     escalation_logic: "压力如何逐级升级而非重复"
     emotional_line: "人物或关系如何因事件变化"
     local_payoffs: "弧内承诺的阶段支付"
-    climax_episode: "EP001"
+    climax_episode: "EP0001"
     exit_state: "与入口相比不可逆改变了什么"
     next_arc_debt: "留给下一弧的行动问题"
     conflict_pattern: "本弧主要压力与解决模式"
@@ -588,13 +588,13 @@ EPISODE_CARD:
 
   RETENTION_CONTRACT:
     local_payoff: "本集先给观众的真实结果或情绪支付"
-    primary_hook_id: "HK-001"
+    primary_hook_id: "HK-001"  # 沿用钩子兑现账本编号，回指候选钩子 HKC-0001
     hook_type: "ACTION/CHOICE/EVIDENCE/ARRIVAL/DANGER/IDENTITY/EMOTION/CLOSURE"
     waiting_question: "观众下一集等待的具体答案"
     why_care: "这个答案会影响谁的什么利益或关系"
     urgency: "为什么现在就要知道"
     next_episode_first_action: "下一集第一动作如何开始兑现；终局写 NOT_APPLICABLE"
-    payoff_episode: "EP0002；终局自闭合可写 SELF"
+    payoff_episode: "EP0002"  # 终局自闭合可写 SELF
     source_payoff_events: ["EVT-0002"]
 
   EMOTION_CURVE:
@@ -619,7 +619,7 @@ EPISODE_CARD:
   ip_character_ids: ["CHAR-0001"]
   IP_DRAMATIZATION:
     - character_id: "CHAR-0001"
-      ip_version: "IP-V1"
+      ip_version: "v002"
       soul_test: "本集哪次两难选择检验灵魂核"
       affection_beat: "哪次可见行动让观众理解、敬佩、心疼或想追随"
       flaw_consequence: "缺点造成的具体阻力或损失"
@@ -696,7 +696,7 @@ JSON 内字段统一使用小写蛇形命名，含义与逐集卡的大写审稿
 
 任一核心项失败，退回重排，不能用阶段⑤的对白或任何后续镜头包装来掩盖。
 
-## 七、短剧分集结构速查
+## 七、短剧分集结构速查与平台节奏
 
 - **单集最小完整单元**：每集至少包含进入压力、主动目标、首次策略、有效反制、策略变化、可见代价、局部结果和新压力或闭合。只发生谈话、准备、说明、争吵或半个动作，不构成完整一集。
 - **观众理解**：看完后，首次观看者应能用一句话回答——谁想完成什么？什么阻止了他？他如何改变做法？最后什么状态变了？下一步要解决什么？悬念可以隐藏答案，不能隐藏看懂当前行动所必需的前提。
@@ -707,11 +707,11 @@ JSON 内字段统一使用小写蛇形命名，含义与逐集卡的大写审稿
 - **时长**：只有明确要求时才核单集时长。例如约定 60—180 秒时可先试读 90 秒。完整故事单元优先于整齐时长。通过合并重复功能、压缩说明和可视化信息控制负荷，不删因果前提、人物选择和情绪兑现。
 - **长线连续**：每集都要对齐目标、关系、信息、资源、危险和时间。上集的主钩子应在下集开场先得到承接；伏笔可以延迟支付，但必须登记兑现集与来源事件。
 
-## 七·五、平台节奏矩阵与节奏档位
+### 7.1 平台节奏矩阵与节奏档位
 
 > **核心原则：不是所有东西都变快，而是让慢有价值。**
 
-### 7.5.1 节奏档位四档（按项目选择，交主笔核对）
+### 7.2 节奏档位四档（按项目选择，交主笔核对）
 
 按项目需要选择节奏档位，允许局部改变。
 
@@ -724,7 +724,7 @@ JSON 内字段统一使用小写蛇形命名，含义与逐集卡的大写审稿
 
 ⚠️ **横屏/竖屏/21:9 只是画幅选择，不自动等于慢节奏或快节奏**；节奏由平台、目标时长、内容类型和完播目标共同决定。
 
-### 7.5.2 平台时长层级
+### 7.3 平台时长层级
 
 | 时长层级 | 节奏要求 | 写作策略 |
 |---|---|---|
@@ -734,7 +734,7 @@ JSON 内字段统一使用小写蛇形命名，含义与逐集卡的大写审稿
 | 3-10 分钟平台微电影 | 可有电影呼吸，但前 15 秒必须给留人理由 | 慢镜头集中放在情绪峰值前后 |
 | 10-30 分钟微电影 | 允许更完整的铺陈，但每 30-60 秒要有有效推进 | 主题留白保留，重复信息压缩 |
 
-### 7.5.3 呼吸镜头合法条件（★ 关键）
+### 7.4 呼吸镜头合法条件（★ 关键）
 
 慢镜头、空镜、沉默、长停顿、静止画面**只有满足下列至少一项时才保留**：
 
@@ -749,7 +749,7 @@ JSON 内字段统一使用小写蛇形命名，含义与逐集卡的大写审稿
 
 **这一条与「尾帧锚定法」口径一致**——静止必须是为了被截图/强调，不是为了被观看。
 
-### 7.5.4 平台节奏红线（违反即重写）
+### 7.5 平台节奏红线（违反即重写）
 
 ```
 ❌ 开场 3 秒内只有风景、天气、慢走、背影、环境铺垫，且没有悬念或反差
@@ -759,7 +759,7 @@ JSON 内字段统一使用小写蛇形命名，含义与逐集卡的大写审稿
 ❌ 微电影结尾有留白，但没有情绪回响、主题回扣或讨论点
 ```
 
-### 7.5.5 节奏风格速查
+### 7.6 节奏风格速查
 
 | 代号 | 风格 | 定位 | 关键时间法则 |
 |---|---|---|---|

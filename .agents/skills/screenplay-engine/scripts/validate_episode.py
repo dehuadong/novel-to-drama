@@ -18,10 +18,10 @@
           WARN(超参考带，不拦) / FAIL(低于参考带 0.5 倍 = 极端空稿)
     E2  单句台词(常规 12~18 字 / 爆发金句 8~16) 上限 25 字(超长告警,非拦截)   WARN(逐句 >25)
           注: 独白/旁白不按此判(改按 E12 的 os_len/vo_len)
-    E3  场景数 <=2 ([场景] 标记计数)                FAIL(>2)
+    E3  场景数 <=2 (场头或 [场景] 标记计数)                FAIL(>2)
     E4  黄金前3秒: 首个内容行含冲突信号词（②行动型可用「反常动作」词）      FAIL(无)
     E5  开篇禁词(起床/拉窗帘/太阳升起/走在路上等)     WARN
-    E6  断章卡点: 存在【本集断章卡点】且含黑屏/悬念   FAIL(缺)
+    E6  断章卡点: 有本集结束画面或【本集断章卡点】，复听悬念   FAIL(缺)
     E7  情绪流变词: 存在【情绪流变】链条(-> 或 ➔)    WARN(缺)
     E8  复读检测: 主角台词与前集传入(--prev)重复     WARN(重复句)
     E9  对白行数: >= 本档位下限(标准/漫剧 4 行, 长档 8 行)  WARN(不足)
@@ -61,6 +61,7 @@
 """
 import re
 
+SCENE_HEADER = re.compile(r'^(?:\[场景\]|【场景】|#{1,6}\s*场景|(?:#{1,6}\s*)?(?:(?:EP|SEQ)[0-9]+[-_])?SC[0-9]+)\s*[｜|:：]?\s*', re.I)
 _ACT_PFX = ("△", "▲")
 _ACT_RE = re.compile(r"^[△▲]\s*")
 
@@ -70,7 +71,7 @@ def _is_action_line(s: str) -> bool:
 def _is_meta_line(s: str) -> bool:
     if not s:
         return True
-    if s.startswith(("#", ">", "第", "【", "[", "-", "*", "|", "---", "===")):
+    if SCENE_HEADER.match(s) or s.startswith(("出场：", "出场:", "#", ">", "第", "【", "[", "-", "*", "|", "---", "===")):
         return True
     if re.match(r"^\*\*[^*]{1,18}\*\*[：:]", s):
         return True
@@ -208,6 +209,13 @@ def _vo_line(line):
     s = line.strip()
     if not s or s.startswith(("[", "△", "▲", "【", "#", ">", "-", "*")):
         return None
+    named = re.match(r"^[^：:（(]{1,16}[（(]([^）)]+)[）)]\s*[:：]\s*(.+)$",s)
+    if named:
+        style = named[1].upper().replace(".", "")
+        if "内心" in style:
+            return "os", named[2]
+        if "VO" in style:
+            return "vo", named[2]
     m = _VO_LINE_RE.match(s)
     if not m:
         return None
@@ -219,7 +227,7 @@ def _is_dialogue(line):
     s = line.strip()
     if not s or s.startswith(("[", "△", "▲", "【", "#", ">", "-", "*")):
         return None
-    if _vo_line(s):
+    if _vo_line(s) or s.startswith(("出场：","出场:","场景：","场景:")):
         return None
     m = re.match(r"^([\u4e00-\u9fa5A-Za-z0-9]{1,8})(（[^）]*）|\([^)]*\))?\s*[:：]\s*(.+)$", s)
     return m.group(3) if m else None
@@ -302,8 +310,13 @@ def net_band(text, profile):
     return (NET_MIN_ANIME, NET_MAX_ANIME) if is_anime(text) else (NET_MIN, NET_MAX)
 
 
+def page_ending(text):
+    match = re.search(r"^##[ \t]*本[集段]结束[ \t]*\n([\s\S]+)",text,re.M)
+    return match[1].strip() if match else ""
+
+
 def scene_count(text):
-    return len(re.findall(r"^\[场景\]|^【场景】|^##?\s*场景", text, re.M))
+    return sum(bool(SCENE_HEADER.match(line.strip())) for line in text.splitlines())
 
 
 def first_content_lines(text, n=3):
@@ -369,7 +382,7 @@ def validate(text, prev_texts=(), profile="auto", market="domestic", observation
     if sc > _cap:
         fails.append(f"E3 [{profile}] 场景数 {sc} >{_cap}")
     if sc == 0:
-        warns.append("E3 未检出 [场景] 标记，无法核对场景数")
+        warns.append("E3 未检出场头或 [场景] 标记，无法核对场景数")
 
     head = "".join(first_content_lines(text))
     banned_hit = any(w in head for w in OPEN_BAN_WORDS)
@@ -380,7 +393,10 @@ def validate(text, prev_texts=(), profile="auto", market="domestic", observation
         if w in head:
             warns.append(f"E5 开篇疑似废镜头禁词「{w}」")
 
-    if not re.search(r"【本集断章卡点】|\[本集断章", text):
+    if page_ending(text):
+        if observations is not None:
+            observations["ending"] = page_ending(text)
+    elif not re.search(r"【本集断章卡点】|\[本集断章", text):
         fails.append("E6 缺【本集断章卡点】段")
     else:
         seg = re.search(r"【本集断章卡点】(.{0,200})", text, re.S)
@@ -436,6 +452,8 @@ def validate(text, prev_texts=(), profile="auto", market="domestic", observation
     seq = []
     for line in text.splitlines():
         s = line.strip()
+        if s in ("## 本集结束","## 本段结束"):
+            seq.append(("break", s)); continue
         if not s or s.startswith(("#", ">", "[场景", "[人物", "第【", "-", "*", "|")):
             continue
         if s.startswith("【本集断章卡点】") or s.startswith("[本集断章"):
@@ -639,10 +657,10 @@ def validate(text, prev_texts=(), profile="auto", market="domestic", observation
         _s = _raw.strip()
         if not _s:
             continue
-        if _s.startswith(("[场景]", "【场景】")):
+        if SCENE_HEADER.match(_s):
             if cur_sc is not None:
                 scene_blocks.append((cur_sc, cur_first_act or ""))
-            cur_sc = re.sub(r"^(?:\[场景\]|【场景】)\s*[:：]?\s*", "", _s)
+            cur_sc = SCENE_HEADER.sub("", _s)
             cur_first_act = None
             continue
         if _is_action_line(_s):
@@ -750,7 +768,7 @@ def collect_notes(text, profile="auto"):
     nc = net_chars(text)
     lo, _hi = net_band(text, profile)
     m = re.search(r"【本集断章卡点】\s*[:：]?\s*(.*)", text)
-    brk = len(_STRIP_RE.sub("", m.group(1))) if m else 0
+    brk = len(_STRIP_RE.sub("", m.group(1) if m else page_ending(text)))
     if nc <= lo + NEAR_LO and brk < BRK_MIN:
         notes.append("N14 体量 %d 贴近本档下限 %d、断章段仅 %d 字：疑为达标而压掉必要过程或断章过干。"
                      "必要过程不能为卡线而删；若本集本身成立（余波集/快节奏转折集），在交付说明写明理由即可" % (nc, lo, brk))

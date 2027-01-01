@@ -2,7 +2,9 @@
 
 以本次获准的原文或原创前提为准。单场委托只核适用条件。
 
-### 6.1 核心结果
+## 第一部分 · 正式剧本创作与交回
+
+### 1.1 核心结果
 
 把小说内容「剧本化升级」，不是脱离小说重新编故事。正式剧本必须同时满足：
 
@@ -13,17 +15,17 @@
 5. 长剧可分批、分集交付，但批次边界不能改变全剧方向、人物状态、时间线、伏笔或钩子债务。
 6. 每集同时满足连续观看与单集观看：快节奏短剧首场前 10 秒有来源支持的爆点、最小处境、行动问题和 `WHY_NOW`，上一集最后变化直接触发下一集第一动作。
 
-### 6.2 门禁与输入
+### 1.2 门禁与输入
 
-完整主线读取阶段①—④的同版成果：`PROJECT_PROFILE`、`人物设定.md`、`人物索引.json`、`IP_ARC_BINDINGS`、`全剧圣经.md`、`因果依据.json`、`分集总表.md`、`事件分配.json`。
+完整主线读取阶段①—④的同版成果：`材料说明.md`、`人物设定.md`、`人物索引.json`、`IP_ARC_BINDINGS`、`全剧圣经.md`、`因果依据.json`、`分集总表.md`、`事件分配.json`。
 
 若上游版本、人物 ID、事件 ID、集数或钩子账本不一致，先回读对应实物，不能解决则列出冲突位置并暂停受影响部分。不得凭记忆补齐冲突版本。
 
 每集必须完整消费 `episode_thesis`、`one_sentence_recall`、`story_unit`、`comprehension_contract`、`retention_contract`、`emotion_curve`、`timeline`、`ip_dramatization`、`primary_events`、`callbacks` 和 `source_trace`，不能只读取集标题或一句摘要。
 
-`STEPWISE` 只写用户确认的集数或批次。`FULL_SCRIPT_PIPELINE` 同样一次只完成一个连续批次。主笔只交 READY_FOR_04R，按六阶段流程决定何时送审。任何模式都不得绕过审核后的用户质量选择继续写下一批。
+`STEPWISE` 只写用户确认的集数或批次。`FULL_SCRIPT_PIPELINE` 同样一次只完成一个连续批次。主笔只交 READY_FOR_REVIEW，按六阶段流程决定何时送审。任何模式都不得绕过审核后的用户质量选择继续写下一批。
 
-### 6.3 来源权威链与退回规则
+### 1.3 来源权威链与退回规则
 
 事实权威从高到低：`用户提供的小说事实或获准的来源事实、原创设定 > 锁定IP > 锁定故事圣经 > 锁定分集规划 > 当前剧本 > 圆桌意见`。
 
@@ -50,7 +52,7 @@
 
 禁止新增或替换原作的关键身份、能力、秘密、证据、规则、关系、责任、胜负、谜底和结局；禁止用流行套路覆盖原作人物；禁止把「可能、以后、条件成立」擅自写成「已经、现在、必然」。`MUST_KEEP` 与本集 `primary_events` 不得标记 `DELETE_REDUNDANT`。任何删减都要证明因果链、人物动机、伏笔回收、关系变化和后续理解没有断裂。四级比对、删减影响审计与关键台词保护的完整规范见 [source-development.md](source-development.md) 第三、四节。
 
-### 6.4 主笔标准（head-writer-standard）
+### 1.4 主笔标准（head-writer-standard）
 
 短剧主编对「项目能否持续兑现受众承诺并被生产执行」负责，不只是修改几句台词。
 
@@ -72,7 +74,7 @@
 
 **主编不可做的事**：不能用流行套路覆盖原作人物，不能把更高权力或更多财富当作唯一升级，不能把重复羞辱当冲突，不能为制造卡点拖延已经承诺的答案，也不能在剧本锁定后不登记版本就要求下游继续生产。
 
-### 6.5 全剧先行：SERIES_SCRIPT_STRATEGY
+### 1.5 全剧先行：SERIES_SCRIPT_STRATEGY
 
 第一集开写前先创建 `写作策略.md`（写作宪法），锁定：
 
@@ -114,9 +116,9 @@
 
 **批次策略**：推荐每批 3–8 集；单集特别长时缩小批次。每批必须明确入口状态、本批共同推进的弧目标、每集不同的行动问题和冲突机制、本批至少一次真实兑现、出口状态和下一批第一动作、本批承担的伏笔与钩子债务。不得为了「看起来有结尾」提前发明大答案，也不得把本批应支付的局部兑现全部推到下一批。
 
-**长线稳定性抽查**（每批完成后）：主角是否仍由同一核心欲望驱动但策略在变化；**主角能力/认知盲区是否仍成立、认知是否被击穿并改变行为**（`character-development.md` §1.9.1）；缺点是否造成真实后果；**对手是否根据此前输赢调整策略、是否达到能力基线**（[反派能力基线](story-bible.md#反派能力基线)）；关系变化是否累积、是否无故复位；**同一角色对同一对象的称呼是否与 `ADDRESS_LEDGER` 一致、有无无因漂移**（一致性铁律见 `dialogue.md` §1.3；变化必须有事件触发）；世界规则与能力限制是否稳定；**同一公式族（`pressure_pattern × resolution_pattern`）全剧是否 ≤3 次、每 10 集是否 ≤2 次**；**本批是否证明与「首 10 集冲突签名基线」的差异**（`episode-planning.md` §5.8 四条去重铁律）；每三集的冲突机制、情绪回报和结尾钩子是否过度重复；重要伏笔、承诺和关键台词是否按计划支付；最近一批是否仍能用全剧一句话行动线解释其必要性。任一答案为否，先修复最近受影响的最早一集，再向后重审。
+**长线稳定性抽查**（每批完成后）：主角是否仍由同一核心欲望驱动但策略在变化；**主角能力/认知盲区是否仍成立、认知是否被击穿并改变行为**（`character-development.md` 「能力与认知起点」）；缺点是否造成真实后果；**对手是否根据此前输赢调整策略、是否达到能力基线**（[反派能力基线](story-bible.md#反派能力基线)）；关系变化是否累积、是否无故复位；**同一角色对同一对象的称呼是否与 `ADDRESS_LEDGER` 一致、有无无因漂移**（一致性铁律见 `dialogue.md` §1.3；变化必须有事件触发）；世界规则与能力限制是否稳定；**同一公式族（`pressure_pattern × resolution_pattern`）全剧是否 ≤3 次、每 10 集是否 ≤2 次**；**本批是否证明与「首 10 集冲突签名基线」的差异**（`episode-planning.md` §5.8 四条去重铁律）；每三集的冲突机制、情绪回报和结尾钩子是否过度重复；重要伏笔、承诺和关键台词是否按计划支付；最近一批是否仍能用全剧一句话行动线解释其必要性。任一答案为否，先修复最近受影响的最早一集，再向后重审。
 
-### 6.6 场次因果、观众理解与跨批连续性（scene-causality-and-audience）
+### 1.6 场次因果、观众理解与跨批连续性（scene-causality-and-audience）
 
 **完整剧本的最小单位**：每一场必须有人带着具体目标进入，并因对手、规则、环境或关系对象的反应而改变做法。有效场次至少形成：
 
@@ -127,7 +129,7 @@
 **场次因果图**（每场在审稿层记录）：
 
 ```yaml
-scene_id: EP001-SC01
+scene_id: EP0001-SC01
 source_event_ids: ["EVT-0001"]
 objective: "主角要拿回被扣的报名表"
 counter_objective: "老师要逼他公开认错后才归还"
@@ -167,16 +169,16 @@ audience_contract:
 
 **批次和全剧审核**：每批结束连读「上一批末集 + 本批全部集 + 下一批分集卡首集」。全剧完成后按顺序去元数据连读、抽查 `MUST_KEEP` 和主事件唯一落点、检查主钩子支付、检查断裂或复位、检查每三集差异、检查结局兑现开篇承诺。只有逐集、批次、全剧三层均为 `PASS` 才能交给资产阶段。
 
-### 6.7 专业剧本模板：双层交付（professional-script-template）
+### 1.7 专业剧本模板：双层交付（professional-script-template）
 
-分集正文写入剧本.md。对照、因果、核销、创作笔记和交接写在审读依据.md。可复算的状态写在连续性.json。
+分集正文写入剧本.md。对照、因果、核销、创作笔记和交接写在审读依据.md。可复算的状态写在连续性.json。批次回读时，batch.continuity 按集号关联同版文件，script_sha256 绑定该集解析后的全文，entry 和 exit 按同一事实键逐项记录进出状态。电影序列的标题和场头分别写 `# SEQ0001｜工作标题`、`## SEQ0001-SC01｜内·旧仓库·夜`，收尾写 `## 本段结束`。
 
 **A. 干净正式剧本**：`剧本.md`
 
 ```markdown
-# 第001集｜工作标题
+# 第0001集｜工作标题
 
-## EP001-SC01｜内·旧仓库·夜
+## EP0001-SC01｜内·旧仓库·夜
 
 出场：林遥、周叔
 
@@ -190,7 +192,7 @@ audience_contract:
 
 ……
 
-## EP001-SC02｜外·旧仓库后巷·连续
+## EP0001-SC02｜外·旧仓库后巷·连续
 
 出场：林遥、阿青
 
@@ -242,15 +244,15 @@ SOURCE_DIALOGUE_LEDGER:
     source_text_or_semantic_core: "我不是怕输，我怕按你的办法赢。"
     speaker: "林遥"
     scene_context: "拒绝伪造证据"
-    primary_use_episode: EP001
-    primary_use_scene: EP001-SC02
+    primary_use_episode: EP0001
+    primary_use_scene: EP0001-SC02
     action_function: "拒绝交易并承担公开失败"
     adaptation_status: EXACT_ORALIZED
 ```
 
 `adaptation_status` 可为 `EXACT`、`EXACT_ORALIZED`、`SEMANTIC_PRESERVE` 或 `USER_AUTHORIZED_OMISSION`；后两项必须在审稿文件说明语义主干或授权理由。
 
-**SCRIPT_SET_MANIFEST 合同**——顶层至少包含：`schema_version`、`version`、`ip_version`、`story_version`、`episode_plan_version`、`series_script_contract`、`files`、`planned_episode_ids`、`drafted_episode_ids`、`locked_episode_ids`、`source_dialogue_ledger`、`continuity_ledger`、`batches`、`batch_status`、`episodes`、`quality_gates`、`failure_flags`、`open_items`。
+**连续性.json 的剧本集合记录**（按本版所覆盖的集或序列填写，采用状态回查定稿/当前.json）——顶层至少包含：`schema_version`、`version`、`ip_version`、`story_version`、`episode_plan_version`、`series_script_contract`、`files`、`planned_episode_ids`、`drafted_episode_ids`、`locked_episode_ids`、`source_dialogue_ledger`、`continuity_ledger`、`batches`、`batch_status`、`episodes`、`quality_gates`、`failure_flags`、`open_items`。
 
 每个 `episodes.EP0001` 至少包含：`status`、`script_version`、`script_path`、`input_versions`、`duration_target_seconds`、`table_read_seconds`、`batch_id`、`episode_plan_binding`、`source_adaptation_packet`、`deletion_impact_audit`、`scene_causality_map`、`story_unit`、`pressure_contract`、`timeline`、`opening_contract`、`transition_contract`、`ip_bindings`、`dialogue_contract`、`audience_contract`、`editorial_review`、`quality_gates`、`fragmentation_flags`、`failure_flags`。
 
@@ -293,7 +295,7 @@ quality_gates:
 
 对白按[台词与人物表达](dialogue.md)核七维、保护和生成方法。
 
-### 6.9 逐集十道主编工序
+### 1.8 逐集十道主编工序
 
 1. **锁定与原文回读**：复制本集锁定分集承诺，定位全部 `primary_events`、`callbacks`、`source_trace` 和来源关键台词；回读人物进入本集前的状态与下一集兑现要求。
 2. **建立四级比对卡**：`小说原文事实 → 故事圣经事件 → 分集卡承诺 → 剧本场次` 逐项比对，记录来源、功能、改编动作、落入场次和保留结果。任何一级意思不一致先修复，不能用「更有戏」解释跑偏。
@@ -325,7 +327,7 @@ quality_gates:
    【D1~D5 落位核销】每项登记集场、正文行、短引和实际效果。与思考单逐项对读，空缺退回相应场次，改后从第五道重查。
 长剧批次交接见[阶段⑤](six-stage-pipeline.md)。
 
-### 6.11 阶段⑤自检
+### 1.9 阶段⑤自检
 
 **逐集检查**：四级比对全部成立；本集 `STORY_UNIT` 完整；关键台词落点、IP 表演、人物声音和关系变化有正文证据；场次因果连续；桌读时长适合目标时长；集尾先兑现后钩住；主钩子与 `next_episode_first_action` 形成明确下集承接；快节奏短剧首场前 10 秒同时具备爆点、最小人物处境、行动问题和 `WHY_NOW`；上一集最后变化由本集第一动作直接承接，没有状态重置；闪回有可见进入与返回锚点。
 
@@ -335,7 +337,7 @@ quality_gates:
 
 只有逐集、逐批和全剧三层都通过，且全部批次圆桌评审达到 `S/A`，`locked_episode_ids` 才能覆盖全部计划集数，`batch_status` 才能写 `COMPLETE`。
 
-### 6.12 阻断性失败标记
+### 1.10 阻断性失败标记
 
 出现任一未解决标记不得锁稿：
 
@@ -343,15 +345,15 @@ quality_gates:
 
 反碎片化完整标记清单见本篇第 2.5 节反碎片化标记总表；标记只能通过修改正文和账本消除，不能手工清空数组。
 
-### 6.13 交付边界
+### 1.11 交付边界
 
-本批只交 READY_FOR_04R，评审及采用分别核对。
+本批只交 READY_FOR_REVIEW，评审及采用分别核对。
 
-# 第二部分 · 叙事连续性与反碎片化
+## 第二部分 · 叙事连续性与反碎片化
 
 锁稿前按本章逐集与跨集复读。
 
-## 2.1 完整故事单元
+### 2.1 完整故事单元
 
 每集不要求解决全剧主线，但必须完成一个可复述的 `STORY_UNIT`：
 
@@ -369,7 +371,7 @@ STORY_UNIT:
 
 这些字段必须能在正文中指向具体动作、台词和结果。不能把「承担风险」「关系改变」只写在审稿元数据中，正文却没有人失去、拒绝、暴露、负责或改变行动。
 
-## 2.2 CONTINUOUS_SCENE_SPLIT 连续场景拆集
+### 2.2 CONTINUOUS_SCENE_SPLIT 连续场景拆集
 
 同一地点、同一时间、同一目标的一场戏，默认作为一个完整场次或一集处理。只有同时满足以下条件才允许跨集：
 
@@ -380,7 +382,7 @@ STORY_UNIT:
 
 若不满足，标记 `CONTINUOUS_SCENE_SPLIT` 并退回分集合并或重排。
 
-## 2.3 单集独立开场与相邻集过桥
+### 2.3 单集独立开场与相邻集过桥
 
 每集是独立发布的视频，也是连续剧的一环。快节奏短剧首场前 10 秒必须用正在发生的危险、冲突、证据、行动或反常状态，同时建立行动主体、直接困境、本集目标和 `WHY_NOW`；不能要求观众先看上一集简介才能理解。
 
@@ -388,7 +390,7 @@ STORY_UNIT:
 
 每集执行：`STANDALONE_EPISODE_TEST`、`LAST_FRAME_FIRST_ACTION_TEST`、`FLASHBACK_ANCHOR_TEST`（完整定义见第三部分）。
 
-## 2.4 冲突、代价与关系转变
+### 2.4 冲突、代价与关系转变
 
 **方案必须经历抵抗**：人物提出方案后，至少出现一次针对该方案的质疑、阻止、失败、条件交换或现实检验。仅在纸上列步骤、说清道理、对方立即同意，标记 `CHECKLIST_SOLUTION`。
 
@@ -400,7 +402,7 @@ STORY_UNIT:
 
 **情感必须改变行动**：创伤、亲情和爱情不能只用摸道具、闪回或一句宣言代表。情感证据必须影响人物选择、迟疑、隐瞒、牺牲或策略；否则标记 `EMOTION_BY_LABEL`。
 
-## 2.5 反碎片化标记总表
+### 2.5 反碎片化标记总表
 
 出现任一未解决标记时，剧本不得 `LOCKED`：
 
@@ -445,7 +447,7 @@ STORY_UNIT:
 
 标记必须通过改写正文消除，不能在报告中把标记改为空数组而保留原问题。
 
-## 2.6 SOURCE_BOUNDED_CLOSURE 来源受限的闭合
+### 2.6 SOURCE_BOUNDED_CLOSURE 来源受限的闭合
 
 完整故事单元必须闭合行动问题，不必闭合全剧事实谜团。原文只给出「某物可能与失踪亲人有关」时，可以闭合「人物决定封存、公开验证或与谁合作」，不能新增文件、签名、机关或检测结果证明关联成立。
 
@@ -453,7 +455,7 @@ STORY_UNIT:
 
 锁稿时从每个 `local_result` 和钩子反查来源。无法引用 `EVT` 或明确允许的连接推定时，标记 `UNSOURCED_CORE_PAYOFF` 并退回故事圣经或分集阶段。
 
-## 2.7 SOURCE_PRESSURE_CONTRACT 原作压力保真
+### 2.7 SOURCE_PRESSURE_CONTRACT 原作压力保真
 
 来源中的压力不只是一句「有危险」，还包含生效时间、触发条件、对象和后果强度。例如「**三天后的开放日必须展出，否则撤项**」不能改成「**今天停展就立即撤项**」；「资格可能受影响」不能写成「已经取消资格」。为了制造强冲突而缩短期限、升级处分或把风险写成事实，属于篡改主线因果，不属于连接推定。
 
@@ -470,7 +472,7 @@ pressure_contract:
 
 默认只能写 `UNCHANGED`。只有用户明确授权改变该压力时才能写 `USER_AUTHORIZED`，并在项目 `USER_OVERRIDE` 中留痕。发现剧本把「以后/可能/条件成立才发生」改成「现在/一定/已经发生」，标记 `ALTERED_SOURCE_STAKE`，`source_pressure_fidelity` 不得写 `PASS`。
 
-## 2.8 EPISODE_TRANSITION_CONTRACT 时间线与跨集过桥
+### 2.8 EPISODE_TRANSITION_CONTRACT 时间线与跨集过桥
 
 相邻两集必须先核对绝对时间、相对时间和倒计时。上一集若明确「开放日在三天后」，下一集不得写成「时间连续」并直接进入开放日；必须用场头、屏显、环境变化、人物状态或一个有效动作建立「三天后」。相反，上一集若以正在下落的杯子作钩子，下一集不得无说明跳到次日。
 
@@ -487,7 +489,7 @@ timeline:
 
 检查所有屏显时间、人物说出的期限、日夜、服装伤势和流程耗时。可以省略无戏剧价值的过程，不能省略会让因果看似瞬移的时间证据。发现矛盾时标记 `IMPOSSIBLE_TIME_BRIDGE`；修复正文和跨集桥后，`timeline_continuity` 才能写 `PASS`。
 
-## 2.9 METADATA_STRIPPED_READ 去元数据通读
+### 2.9 METADATA_STRIPPED_READ 去元数据通读
 
 锁稿前临时隐藏集头字段、`BEAT` 标题、功能标签、审稿结论和解释性项目符号，只朗读场头、动作、台词、声音与场尾。逐集以及相邻两集连读，回答：
 
@@ -506,7 +508,7 @@ timeline:
 
 任一核心答案为否，`metadata_stripped_read` 不能写 `PASS`。
 
-## 2.10 跨批连续性
+### 2.10 跨批连续性
 
 长剧分批输出时，批次边界不是叙事边界。每一批都维护人物位置、身体与情绪状态、目标、知识和秘密，关系位置，道具归属，时间与倒计时，伏笔状态和钩子债务。
 
@@ -521,9 +523,9 @@ timeline:
 
 不一致时分别标记 `CROSS_BATCH_STATE_DRIFT` 或 `BATCH_CONTEXT_GAP`。每批完成后连读「上一批末集 + 本批全部集 + 下一批分集卡首集」；全部批次完成后执行全剧去元数据通读。
 
-## 2.11 锁稿质量合同
+### 2.11 锁稿质量合同
 
-### C01—C25 正文校核
+#### C01—C25 正文校核
 
 逐项以通过样本和只改一处的失败样本对照，记录场句、结果和修复回查。条件不适用时说明原因。开场十秒仅用于相应节奏目标，不能反推编剧逐秒编排。每行以表内正反例独立试读，另见第 2.12 节合成对照。正例缺少的前后集或口述要在测试输入中给出。不得仅凭节选宣布全套通过。
 
@@ -557,13 +559,13 @@ timeline:
 
 若本集不包含关系转变，`relationship_turn_evidence: PASS` 表示正文没有伪造关系变化；不能使用 `N/A` 绕过检查。若本集没有闪回，`flashback_time_anchor: PASS` 表示没有伪造或遗漏时间跳转，同样不使用 `N/A` 绕过检查。
 
-## 2.12 合成对照
+### 2.12 合成对照
 
 弱版本：角色写出三条方案，对方听完立即同意，两人宣布共同承担风险；为增强结尾，又从道具里弹出一份原文不存在的身份证明。它同时触发 `CHECKLIST_SOLUTION`、`SUDDEN_CONSENSUS`、`UNPAID_COST` 和 `UNSOURCED_CORE_PAYOFF`。
 
 有效版本：角色先封存证据，对方因必须提交材料而准备发送旧方案；角色提出替代方案但被主管拒绝；对方主动删除能保住自己的噱头标题并签名承担延期责任，才换来一次限时验证。关系变化由行动触发，代价已经进入现实流程。
 
-# 第三部分 · 单集独立开场与相邻集过桥契约
+## 第三部分 · 单集独立开场与相邻集过桥契约
 
 本规则解决两个必须同时成立的观看入口：
 
@@ -572,7 +574,7 @@ timeline:
 
 不能用「上集回顾」替代戏剧开场，也不能为了单集可懂重复解释整段前情。最小补课信息必须嵌在正在发生的冲突、选择、证据或危险中。
 
-## 3.1 前 10 秒双入口
+### 3.1 前 10 秒双入口
 
 快节奏短剧首场前 10 秒至少同时提供：
 
@@ -585,7 +587,7 @@ timeline:
 
 不要在开头塞入世界观、人物小传和全剧前情。若删除某条背景后，观众仍能理解本集行动，就不应放入前 10 秒。
 
-## 3.2 STANDALONE_EPISODE_TEST
+### 3.2 STANDALONE_EPISODE_TEST
 
 把本集干净剧本单独交给一名不知道上集内容的观众，只阅读快节奏短剧首场前 10 秒和本集正文。观众必须能回答：
 
@@ -600,7 +602,7 @@ timeline:
 
 单集可懂不等于单集封闭。观众可以不知道全剧谜底，但不能不知道当前行动因果。
 
-## 3.3 LAST_FRAME_FIRST_ACTION_TEST
+### 3.3 LAST_FRAME_FIRST_ACTION_TEST
 
 逐对连读相邻两集，先只看：上一集局部兑现；上一集最后不可逆变化或主钩子；上游锁定的 `next_episode_first_action`；下一集第一场的首个有效动作。
 
@@ -612,7 +614,7 @@ timeline:
 
 允许用 1–3 秒动作、声音或关键短句重叠帮助单集观众进入，但不得完整复播上一集结尾；重复内容必须同时承担新一集的目标建立或策略变化。
 
-## 3.4 时间跳转与闪回
+### 3.4 时间跳转与闪回
 
 相邻集或首场发生时间跳转时，观众必须在正文看见或听见时间证据，不能只在清单里写「闪回」：
 
@@ -624,7 +626,7 @@ timeline:
 
 把「三日前」写成「当日稍早」、把「数日后」写成「连续」、闪回结束后直接切回现在而无提示，标记 `FLASHBACK_TIME_ANCHOR_MISSING` 或 `IMPOSSIBLE_TIME_BRIDGE`。
 
-## 3.5 结构化合同
+### 3.5 结构化合同
 
 每集在 `连续性.json` 写入：
 
@@ -641,9 +643,9 @@ opening_contract:
   status: PASS
 
 transition_contract:
-  previous_episode_id: EP003
+  previous_episode_id: EP0003
   previous_local_payoff: "上集锁定的局部兑现原文"
-  previous_hook_id: HK-EP003
+  previous_hook_id: HK-003  # 从上集 primary_hook_id 原样引用
   planned_first_action: "上集锁定的 next_episode_first_action 原文"
   first_action_evidence_text: "轿身再次猛地侧倾"
   causal_bridge: "上一集第一次侧倾未解决，下一集继续升级并迫使苏棠反制"
@@ -672,6 +674,6 @@ return_to_main_timeline_evidence_text: NOT_APPLICABLE
 
 非第一集的 `previous_local_payoff`、`previous_hook_id` 和 `planned_first_action` 必须逐字绑定上一集锁定分集卡，禁止剧本层同义改写。`source_time_basis` 必须引用小说或事件账本的时间事实，`time_consistency_summary` 必须说明来源、分集与正文是否同日、连续、经过时间、闪回或平行；不能把「三日前」改成「当日稍早」。`first_10_seconds_evidence_text`、`first_action_evidence_text` 和适用的时间锚点必须能在干净剧本正文中找到。
 
-## 3.6 锁稿门
+### 3.6 锁稿门
 
 以下质量门全部为 `PASS` 才能锁稿：`first_10_seconds_hook`、`standalone_episode_comprehension`、`adjacent_episode_bridge`、`flashback_time_anchor`。
