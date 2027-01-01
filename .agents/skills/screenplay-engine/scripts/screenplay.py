@@ -375,15 +375,33 @@ def assemble(req, root):
     elif task == "publish":
         methods[task] = (RESOURCES / "delivery.md").read_text(encoding="utf-8")
     elif task in ("write", "revision"):
-        if task == "write":
+        if task == "write" or "episode" in req:
             writing_context(req, root, data)
             if "batch" in req:
                 batch_read(req, root, data)
-        else:
+        if task == "revision":
+            require("episode" in req or not any(k in req for k in ("batch", "previous", "facts")),
+                    "返修批次与相邻材料需要指定起集")
+            if "before" in req:
+                project = (root / req["project"]).resolve(strict=True)
+                folder = inside(project, "剧本创作")
+                grant, _ = revision_grant(req, folder)
+                data["before"] = review_bodies(req["before"], folder)
+                if "readthrough" in data:
+                    window = data["readthrough"][-len(req["batch"]["drafts"]):]
+                    require({f"EP{int(u['unit']):04d}": u["text"] for u in window} == data["before"],
+                            "返修连读正文与授权旧版不符")
+                data["protect"] = grant.get("protect", {})
+                data["ranges"] = grant.get("ranges", {})
+                data["professional"] = "NOT_EVALUATED"
             methods[task] = (RESOURCES / "revision.md").read_text(encoding="utf-8")
         methods["write"] = (RESOURCES / "script-writing.md").read_text(encoding="utf-8")
         methods["dialogue"] = (RESOURCES / "dialogue.md").read_text(encoding="utf-8")
         methods["shootability"] = (RESOURCES / "shootability.md").read_text(encoding="utf-8")
+        if task == "revision" and req.get("review_last"):
+            require(req.get("before") and req["review_last"] is True and not data["diagnostics"],
+                    "先核本轮前稿、保护和上游，再看意见")
+            data["review_last"] = document(grant["review"], folder)[0]
     elif task in ("dialogue", "shootability"):
         if task == "dialogue":
             # An unclassified brief without a selected excerpt still needs intake.
@@ -582,6 +600,34 @@ def duration(value):
              and value[0] <= value[1]))
 
 
+def check_protection(rules, before, after, flag, constraints=None):
+    require(isinstance(rules, list), "保护项须为数组")
+    for i, rule in enumerate(rules):
+        kind = rule["kind"]
+        require(kind in ("逐字", "语义", "揭示时点"), "未知保护类型")
+        target = rule["quote"]
+        require(present(target) and present(rule.get("speaker")) and isinstance(rule.get("scene"), str),
+                "保护须有场次、说话人和原句")
+
+        def matches(rows):
+            return [r for r in rows if r["scene"] == rule["scene"] and
+                    r["speaker"] == rule["speaker"] and r["words"] == target]
+
+        protected = matches(before)
+        if not protected:
+            flag(f"protect[{i}]", rule, "原句、场次和说话人", "保护原文未定位", "UNKNOWN")
+        elif kind == "逐字":
+            if ([r["separator"] for r in matches(after)] != [r["separator"] for r in protected] or
+                    sum(r["words"] == target for r in after) != sum(r["words"] == target for r in before)):
+                flag(f"protect[{i}]", matches(after), protected, "逐字保护位置或次数不符")
+        else:
+            require(present(rule["constraint"]), "语义及时点保护须说明不可改变的事实或条件")
+            if constraints is not None:
+                constraints.append(rule["constraint"])
+            else:
+                flag(f"protect[{i}]", protected, rule["constraint"], "须逐项回读新稿与前后场", "UNKNOWN")
+
+
 def check(req, root):
     if req.get("task") == "publish":
         return dict(diagnostics=[], revision=identity(req["items"]))
@@ -696,29 +742,7 @@ def check(req, root):
                 flag(field, current, prior, "原句可能互换，逐句复核顺序", "UNKNOWN")
             edits.add(pair)
 
-    rules = req.get("protect", [])
-    require(isinstance(rules, list), "保护项须为数组")
-    for i, rule in enumerate(rules):
-        kind = rule["kind"]
-        require(kind in ("逐字", "语义", "揭示时点"), "未知保护类型")
-        target = rule["quote"]
-        require(present(target) and present(rule.get("speaker")) and isinstance(rule.get("scene"), str),
-                "保护须有场次、说话人和原句")
-
-        def matches(rows):
-            return [r for r in rows if r["scene"] == rule["scene"] and
-                    r["speaker"] == rule["speaker"] and r["words"] == target]
-
-        protected = matches(before)
-        if not protected:
-            flag(f"protect[{i}]", rule, "原句、场次和说话人", "保护原文未定位", "UNKNOWN")
-        elif kind == "逐字":
-            if ([r["separator"] for r in matches(after)] != [r["separator"] for r in protected] or
-                    sum(r["words"] == target for r in after) != sum(r["words"] == target for r in before)):
-                flag(f"protect[{i}]", matches(after), protected, "逐字保护位置或次数不符")
-        else:
-            require(present(rule["constraint"]), "语义及时点保护须说明不可改变的事实或条件")
-            flag(f"protect[{i}]", protected, rule["constraint"], "须逐项回读新稿与前后场", "UNKNOWN")
+    check_protection(req.get("protect", []), before, after, flag)
 
     # A local signature never signs the entire candidate.
     if ("candidate" not in req and policy.get("action") == "沿用" and
@@ -1597,6 +1621,13 @@ def review_request(req, root, command):
     frozen = req["items"] if command == "freeze" else load_json(path)
     require(set(frozen) == set(labels(req, "select")), "送审范围不符")
     bodies = review_bodies(frozen, root)
+    if command == "freeze":
+        check_resubmission(root, folder, frozen)
+    if command == "assemble" and req.get("compare_revision"):
+        require("seat" not in req, "首读不得夹带返修说明")
+        evidence = check_resubmission(root, folder, frozen)
+        require(evidence, "该轮未换稿，无返修回归可对照")
+        return dict(diagnostics=[], bodies=bodies, regression=evidence)
     if command == "freeze" and req.get("apply") is True:
         replace_file(path, encoded(frozen), immutable=True)
     if command == "check":
@@ -1610,34 +1641,147 @@ def review_request(req, root, command):
                 scope_revision=identity(dict(round=folder, items=frozen)))
 
 
+REGRESSION = ("来源", "人物", "故事", "分集", "关键句", "场次因果", "单集理解", "相邻连续",
+              "钩子兑现", "时间状态", "未改场景", "审稿问题")
+
+
+def revision_grant(req, root):
+    old = req["before"]
+    grant = decision(root / req["decision"], "返修", old, identity(old), ("精修", "重写"))
+    require("lines" not in grant["review"], "须回读本轮完整原评")
+    require(set(grant.get("protect", {})) <= old.keys(), "核对保护对象与旧版范围")
+    if grant["value"] == "精修" or "ranges" in grant:
+        require(grant.get("ranges") and set(grant["ranges"]) <= old.keys(), "核对授权行所属对象")
+    folder = grant["review"]["file"].removeprefix("评审/批次/").removesuffix("/审稿意见.md")
+    prefix = review_folder(folder)
+    require(grant["review"]["file"] == prefix + "审稿意见.md" and
+            load_json(inside(root, prefix + "送审清单.json")) == old, "原评与送审旧稿组合不符")
+    return grant, folder
+
+
+def check_revision_ranges(key, original, candidate, spans, counts):
+    """Match each untouched gap, even when an earlier edit changes the line count."""
+    before, after = original.split("\n"), candidate.split("\n")
+    require(isinstance(spans, list) and spans, key + " 缺授权行")
+    if type(spans[0]) is int:
+        spans = [spans]
+    end = 0
+    for span in spans:
+        require(isinstance(span, list) and len(span) == 2, key + " 缺授权行起止")
+        first, last = span
+        require(type(first) is type(last) is int and end < first <= last <= len(before),
+                key + " 核对授权行起止、重叠与顺序")
+        end = last
+    if len(spans) == 1 and not counts:
+        first, last = spans[0]
+        tail = len(before) - last
+        require(len(after) >= first - 1 + tail and before[:first-1] == after[:first-1]
+                and (not tail or before[last:] == after[-tail:]), key + " 越过授权行")
+        return
+    require(isinstance(counts, dict) and set(counts) <= {str(i) for i in range(1, len(before)+1)},
+            key + " 核对行数映射")
+    offset = 0
+    for n, line in enumerate(before, 1):
+        size = counts.get(str(n), 1)
+        require(type(size) is int and size >= 0, f"{key} 第{n}行映射不符")
+        if not any(a <= n <= b for a, b in spans):
+            require(size == 1 and after[offset:offset+1] == [line],
+                    f"{key} 旧稿第{n}行不在授权内，核对候选第{offset+1}行及行数映射")
+        offset += size
+    require(offset == len(after), key + " 离散增删须按原行给 line_counts")
+
+
+def revision_binding(root, folder):
+    review_folder(folder)
+    return inside(root, "评审/返修/" + folder + ".json")
+
+
+def check_resubmission(root, folder, frozen):
+    batch, number = folder.split("/R")
+    if int(number) == 1:
+        return
+    prior = batch + "/R" + str(int(number) - 1).zfill(len(number))
+    manifest = inside(root, review_folder(prior) + "送审清单.json")
+    old = load_json(manifest)
+    if old == frozen:
+        return  # Fresh readers may repeat a contaminated first read without rewriting.
+    binding = revision_binding(root, prior)
+    require(binding.is_file(), "换稿复审缺上轮返修绑定，先核授权、复核与改动对照")
+    saved = load_json(binding)
+    require(saved["candidate"] == frozen and saved["before"] == old, "复审不是获准的同版组合")
+    request = dict(saved["request"], before=old, items=frozen, apply=False)
+    require(saved["grant"]["review"]["file"] == review_folder(prior) + "审稿意见.md" and
+            load_json(root / request["decision"]) == saved["grant"], "核对上轮原评及未变更许可")
+    return revision_request(request, root)["regression"]
+
+
 def revision_request(req, root):
-    """One immutable candidate set per grant, with evidence for unchanged surroundings."""
+    """Verify one actual set of changed scripts. Rechecking never writes a script."""
     old, new = req["before"], req["items"]
     require(old and old.keys() == new.keys(), "返修范围不一致")
-    grant = decision(root / req["decision"], "返修", old, identity(old), ("精修", "重写"))
+    grant, folder = revision_grant(req, root)
+    prefix = review_folder(folder)
+    before = review_bodies(old, root)
     review = document(grant["review"], root)[0]
-    changes = {}
+    scores = load_json(inside(root, prefix + "评分.json"))
+    require(scores["assessment"] == grant["review"], "原评与评分所据版本不符")
+    review_result(scores, root, folder, old, before)
+    after = review_bodies(new, root)
+    changes, constraints = {}, {}
     for k, ref in old.items():
-        a, b = document(ref, root)[0], document(new[k], root)[0]
-        require(ref["version"] != new[k]["version"] and
-                (root / ref["file"]).resolve() != (root / new[k]["file"]).resolve()
-                and "lines" not in ref and "lines" not in new[k], k + " 请保留旧稿另开完整版本")
-        if grant["value"] == "精修":
-            first, last = grant["ranges"][k]
-            before, after = a.split("\n"), b.split("\n")
-            tail = len(before) - last
-            require(type(first) is type(last) is int and 1 <= first <= last <= len(before)
-                    and len(after) >= first - 1 + tail and before[:first-1] == after[:first-1]
-                    and (not tail or before[last:] == after[-tail:]), k + " 精修越过授权行")
-        changes[k] = [digest(a), digest(b)]
-    binding = inside(root, "评审/返修/" + digest(grant["decision_id"]) + ".json")
-    result = encoded(dict(grant=grant, before=old, candidate=new))
+        if ref == new[k]:
+            continue
+        require(ref["version"] != new[k]["version"] and ref["sha256"] != new[k]["sha256"]
+                and new[k]["file"] == "草稿/" + location(k, new[k]["version"]),
+                k + " 保留旧稿，改动另开新版本，未改集复用原引用")
+        if "ranges" in grant:
+            check_revision_ranges(k, before[k], after[k], grant["ranges"].get(k),
+                                  req.get("line_counts", {}).get(k, {}))
+
+        def flag(field, actual, limit, reason, status="FAIL"):
+            raise ValueError(f"{k} {field} {reason}，核对 {limit}")
+
+        checks = []
+        check_protection(grant.get("protect", {}).get(k, []), dialogue(before[k]), dialogue(after[k]), flag, checks)
+        if checks:
+            constraints[k] = checks
+        changes[k] = [ref["sha256"], new[k]["sha256"]]
+    require(changes, "没有产生实际变化，不消耗修改许可")
+    binding = revision_binding(root, folder)
+    output = dict(diagnostics=[], changes=changes, review=review, constraints=constraints,
+                  professional="NOT_EVALUATED")
+    if not req.get("apply") and not binding.exists() and "recheck" not in req:
+        return output
+
+    require("recheck" in req and "comparisons" in req, "提交复审缺复核或改动对照")
+    audit = req["recheck"]
+    require(audit["file"] == prefix + "复核.md" and "lines" not in audit, "须有本轮完整复核")
+    lines = document(audit, root)[0].split("\n")
+    references = audit["regression"]
+    require(set(references) == set(REGRESSION), "逐项定位十二项复核，缺 " +
+            "、".join(sorted(set(REGRESSION) - set(references))))
+    evidence = {}
+    for name, span in references.items():
+        require(isinstance(span, list) and len(span) == 2, f"{name} 尚待解决或缺原文行域：{span}")
+        start, end = span
+        require(type(start) is type(end) is int and 1 <= start <= end <= len(lines),
+                name + " 复核依据行域不符")
+        evidence[name] = "\n".join(lines[start-1:end])
+        require(present(evidence[name]), name + " 缺回归依据")
+    output["regression"] = evidence
+    require(set(req["comparisons"]) == set(changes), "逐个改动版本需附改动对照")
+    for k, diff in req["comparisons"].items():
+        require(diff["file"] == str(Path(new[k]["file"]).with_name("改动对照.md"))
+                and "lines" not in diff, k + " 新稿旁需有完整改动对照")
+        document(diff, root)
+    request = {k: req[k] for k in ("decision", "line_counts", "recheck", "comparisons") if k in req}
+    result = encoded(dict(grant=grant, before=old, candidate=new, request=request, score=identity(scores)))
     if binding.exists():
-        require(binding.read_text(encoding="utf-8") == result, "该授权已用于另一候选，须另获授权")
-    if req.get("apply") is True:
+        require(binding.read_text(encoding="utf-8") == result, "本轮已绑定，核对原决定、评审和唯一候选")
+    if req.get("apply"):
         replace_file(binding, result, immutable=True)
-    return dict(diagnostics=[], changes=changes, review=review, professional="NOT_EVALUATED",
-                binding=dict(file=str(binding.relative_to(root)), sha256=digest(result.strip("\n"))))
+    output["binding"] = dict(file=str(binding.relative_to(root)), sha256=digest(result.strip("\n")))
+    return output
 
 
 def location(key, version):
