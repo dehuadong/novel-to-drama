@@ -162,3 +162,36 @@ class Independent(Project):
         self.assertNotIn("resume", self.call("assemble", 2, **req))
         self.put(name, raw)
         self.assertEqual(self.call("assemble", **req), clean)
+
+    def test_cold_reader_gets_only_assigned_brief_and_whole_script(self):
+        refs = self.install()
+        text = "第二集\nSC01 内\n她推回印泥。\n门闩落下。\n她转身撕了契书。"
+        item = dict(self.put("草稿/分集/EP0002/正文/v001/剧本.md", text), version="v001")
+        args = dict(task="review", round="B0001/R001", select=[B])
+        self.call("freeze", items={B: item}, apply=True, **args)
+        request = dict(args, pipeline=True, idea="作者解释", report={"total": 98})
+        roles = ("故事主编", "商业主编", "核心观众", "新观众", "连看观众")
+        for role in roles:
+            out = self.call("assemble", seat=role, **request)
+            self.assertEqual(out["bodies"], {B: text})
+            self.assertEqual([r for r in roles if r in out["brief"]], [role])
+            self.assertEqual(set(out), {"bodies", "seat", "brief", "instructions", "diagnostics", "mechanical"})
+            self.assertNotIn("作者解释", str(out))
+            self.assertNotIn("98", str(out))
+        self.call("assemble", 2, seat="主笔", **request)
+        path = refs / "roundtable.md"
+        full = path.read_text(encoding="utf-8")
+        path.write_text(full.replace("### EDITOR-01", "### 缺席"), encoding="utf-8")
+        self.call("assemble", 2, seat=role, **request)
+        path.write_text(full, encoding="utf-8")
+        self.assertEqual(self.call("assemble", seat=role, **request), out)
+        writing = refs / "script-writing.md"
+        original = writing.read_text(encoding="utf-8")
+        host = self.call("assemble", **args)
+        self.assertIn("UNPAID_COST", host["recheck"])
+        self.assertIn("full_series_readthrough", host["recheck"])
+        writing.write_text(original.replace("### METADATA_STRIPPED_READ", "### 缺失"), encoding="utf-8")
+        self.call("assemble", 2, **args)
+        self.assertEqual(self.call("assemble", seat=role, **request), out)
+        writing.write_text(original, encoding="utf-8")
+        self.assertEqual(self.call("assemble", **args), host)
