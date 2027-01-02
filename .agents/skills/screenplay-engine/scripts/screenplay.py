@@ -996,69 +996,118 @@ def work_inventory(base, wanted):
 
 
 def work_choices(base, wanted, gaps, state):
-    choices, withdrawn, issues = {}, {}, {}
+    choices, withdrawn, issues, texts = {}, {}, {}, {}
     try:
-        for key in sorted(set(state['items']) | set(state['withdrawals'])):
-            if wanted and key not in wanted:
-                continue
+        keys = set(state['items']) | set(state['withdrawals'])
+        if wanted:
+            keys &= wanted
+        try:
+            texts = verify_group(base,state,keys.intersection(state['items']))
+        except WORK_ERRORS:
+            # A damaged dependency must not hide unrelated, independently readable choices.
+            texts = {}
+        for key in sorted(keys):
             try:
                 row = state['items'].get(key)
-                token = row['receipt'] if row else state['withdrawals'][key]
-                name = state['receipts'][token]
-                proof = load_json(local(base,name))
-                ensure(identity(proof)==token and key in proof['scope'],'决定已变')
                 if row:
-                    ensure(key not in state['pending'],'待复验 '+str(state['pending'].get(key)))
-                    verify_group(base,state,[key])
-                    choices[key] = dict(row,decision=name)
+                    if key not in texts:
+                        texts.update(verify_group(base,state,[key]))
+                    choices[key] = dict(row,decision=state['receipts'][row['receipt']])
                 else:
+                    token = state['withdrawals'][key]
+                    name = state['receipts'][token]
+                    proof = load_json(local(base,name))
+                    ensure(identity(proof)==token and key in proof['scope'],'决定已变')
                     ensure(proof['value']=='撤回','撤回依据不符')
                     withdrawn[key] = dict(decision=name,sha256=proof['previous'][key])
             except WORK_ERRORS as error:
                 issues[key] = f'选稿待核 {error}'
     except WORK_ERRORS as error:
         gaps.append(f'定稿待核 {error}')
-    return choices, withdrawn, issues
+    return choices, withdrawn, issues, texts
 
 
-def work_ref(base,key,ref):
+def work_ref(read,key,ref):
     ensure(not Path(ref['file']).is_absolute(),'工作引用须为项目相对路径')
     if ref['file'].startswith('来源/'):
         ensure(present(ref['version']),'缺来源修订')
     else:
         ensure(ref['file']=='草稿/'+location(key,ref['version']),'工作对象或版本错位')
-    text = actual(base,ref)
+    text = read(ref)
     if re.fullmatch(r'(EP|SEQ)\d{4}',key):
         ensure(matches_unit(text,key),'正文集号不符')
     for part in ref.get('basis',[]):
-        actual(base,part)
+        read(part)
     return text
 
 
-def work_inputs(base,group,choices):
+def work_body(text):
+    return any(line.strip() and not re.match(r'^\s*#{1,6}(?:\s|$)',line) for line in text.splitlines())
+
+
+def work_gaps(read,key,ref,body,continuing):
+    # Check only material needed here. A chosen text remains independently readable.
+    if not work_body(body):
+        yield key+' 缺可复读正文 '+ref['file']
+    required = {'角色':('人物索引.json',), '故事':('改编与容量.md','因果依据.json'),
+                '分集规划':('事件分配.json',)}.get(key,())
+    if continuing and re.fullmatch(r'(EP|SEQ)\d{4}',key):
+        required = ('审读依据.md','连续性.json')
+    for name in required:
+        matches = [part for part in ref.get('basis',[]) if Path(part['file']).name==name]
+        if len(matches)!=1:
+            yield key+' 缺唯一同版依据 '+name
+            continue
+        path = Path(matches[0]['file'])
+        if path.parts[0] in ('定稿','草稿') and path.parent.parts[1:]!=Path(ref['file']).parent.parts[1:]:
+            yield key+' 依据错版 '+name
+            continue
+        content = read(matches[0])
+        if path.suffix=='.json':
+            try:
+                data = json.loads(content)
+            except ValueError:
+                yield key+' 无法解析 '+name
+                continue
+            if not isinstance(data,(dict,list)) or not data:
+                yield key+' 缺实际内容 '+name
+        elif not work_body(content):
+            yield key+' 缺可复读正文 '+name
+
+
+def work_inputs(base,group,choices,chosen_text,read,continuing):
     adopted = group.get('adopted',{})
+    gaps = []
+    full = group['mode']=='FULL_SCRIPT_PIPELINE'
     for key,link in adopted.items():
         if 'receipt' in link:
             ensure(key in choices and choices[key]['receipt']==link['receipt'],'采用的正式选择已失效 '+key)
+            ref = choices[key]
+            if ref['route']!='原件':
+                gaps.extend(work_gaps(read,key,ref,chosen_text[key],continuing or full))
             continue
         ref = link['item']
-        work_ref(base,key,ref)
-        if group['mode']=='FULL_SCRIPT_PIPELINE':
-            check = json.loads(actual(base,link['check']))
+        body = work_ref(read,key,ref)
+        if full:
+            check = json.loads(read(link['check']))
             ensure(check['revision']==identity(ref) and check['result']=='PASS','同版专业校验未通过 '+key)
         else:
             proof = grant(base,link['decision'],'采用',{key:ref})
             ensure(proof['value']=='确认','未确认采用 '+key)
+        if not ref['file'].startswith('来源/'):
+            gaps.extend(work_gaps(read,key,ref,body,continuing or full))
+            if full and not ref.get('basis') and not (present(check.get('evidence')) and check['evidence'] in body):
+                gaps.append(key+' 缺同版专业依据')
         for upstream,revision in ref.get('uses',{}).items():
             ensure(upstream in adopted and identity(adopted[upstream])==revision,'上游已变 '+upstream)
-    return adopted
+    return adopted,gaps
 
 
-def work_point(base,key,point,adopted,rounds):
+def work_point(read,key,point,adopted,rounds):
     target = point.get('target')
     if target:
         if 'file' in target:
-            body = work_ref(base,key,target)
+            body = work_ref(read,key,target)
             if 'position' in point:
                 pos = point['position']
                 scene = pos['scene']
@@ -1084,7 +1133,7 @@ def work_point(base,key,point,adopted,rounds):
     question = point.get('question')
     if question:
         if 'file' in question:
-            question = json.loads(actual(base,question))
+            question = json.loads(read(question))
         subject = {k:v for k,v in point.items() if k!='question'}
         ensure(question['revision']==identity([key,adopted,subject]) and present(question['text'])
                and question['kind'] in ('确认','取舍'),'原题已失效')
@@ -1098,6 +1147,11 @@ def work_point(base,key,point,adopted,rounds):
     if (target and 'file' in target) or 'round' in point:
         return 'IN_PROGRESS',None
     return ('LOCKED' if key in adopted and not target else 'NOT_STARTED'),None
+
+
+def work_error(row,error):
+    row.update(status='BLOCKED' if isinstance(error,(OSError,KeyError,TypeError,AttributeError)) else 'STALE',
+               gap=str(error))
 
 
 def work_view(base,q):
@@ -1120,37 +1174,64 @@ def work_view(base,q):
     data = switched_work(base,state,transition,data)
     groups = [g for g in data.get('groups',[]) if not wanted or wanted.intersection(g['scope'])]
     needed = wanted.union(*(g.get('adopted',{}) for g in groups)) if wanted else set()
-    choices, withdrawn, issues = work_choices(base,needed,gaps,state)
-    scopes = {}
+    choices, withdrawn, issues, chosen_text = work_choices(base,needed,gaps,state)
+    # Share only verified content for this read. Permissions and decisions stay local to each assignment.
+    texts = {}
+    def read(ref):
+        locator = (ref['file'],encoded(ref['lines']) if 'lines' in ref else None,ref['sha256'])
+        if locator not in texts:
+            texts[locator] = actual(base,ref)
+        return texts[locator]
+
+    scopes,assignments = {},[]
     for group in groups:
         scope = group['scope']
         ensure(scope and len(set(scope))==len(scope),'委托范围为空或重复')
-        for key in scope:
-            if wanted and key not in wanted:
-                continue
-            row = dict(decision=group.get('decision'),mode=group.get('mode'),scope=scope)
+        common = dict(decision=group.get('decision'),mode=group.get('mode'),scope=scope)
+        rows = {key: (dict(assignment=len(assignments)) if len(scope)>1 else common)
+                for key in scope if not wanted or key in wanted}
+        if len(scope)>1:
+            assignments.append(common)
+        for key,row in rows.items():
             scopes.setdefault(key,[]).append(row)
-            try:
-                contract = dict(project=project,scope=scope,mode=group['mode'])
-                proof = grant(base,group['decision'],'委托',scope,identity(contract))
-                ensure(present(proof['value']) and group['mode'] in ('STEPWISE','FULL_SCRIPT_PIPELINE'),'委托不明')
-                row.update(permission=proof['value'],decision_revision=identity(proof))
-                if key in group.get('changes',{}):
+        try:
+            contract = dict(project=project,scope=scope,mode=group['mode'])
+            proof = grant(base,group['decision'],'委托',scope,identity(contract))
+            ensure(present(proof['value']) and group['mode'] in ('STEPWISE','FULL_SCRIPT_PIPELINE'),'委托不明')
+            common.update(permission=proof['value'],decision_revision=identity(proof))
+            for key,row in rows.items():
+                if key not in group.get('changes',{}):
+                    continue
+                try:
                     change = group['changes'][key]
-                    decision = grant(base,change,'变更',[key],identity([key,identity(proof)]))
+                    decision = grant(base,change,'变更',[key],identity([key,common['decision_revision']]))
                     ensure(decision['value'] in ('替代','撤回','暂止'),'范围变更不明')
                     row.update(change=change,inactive=decision['value'])
-                    continue
-                adopted = work_inputs(base,group,choices)
+                except WORK_ERRORS as error:
+                    work_error(row,error)
+            active = {k:v for k,v in rows.items() if 'inactive' not in v and 'gap' not in v}
+            if not active:
+                continue
+            adopted,missing = work_inputs(base,group,choices,chosen_text,read,q.get('purpose')=='continue')
+            if missing:
+                common['input_gaps'] = missing
+            common.update(adopted=adopted,selected_inputs={k:choices[k] for k,v in adopted.items() if 'receipt' in v})
+        except WORK_ERRORS as error:
+            for row in rows.values():
+                if 'inactive' not in row and 'gap' not in row:
+                    work_error(row,error)
+            continue
+        for key,row in active.items():
+            try:
                 point = group.get('current',{}).get(key,{})
-                status,question = work_point(base,key,point,adopted,rounds)
-                fixed = {k:choices[k] for k,v in adopted.items() if 'receipt' in v}
-                row.update(adopted=adopted, selected_inputs=fixed,
-                           current={k:v for k,v in point.items() if k!='question'},
-                           status=status,question=question)
+                status,question = work_point(read,key,point,adopted,rounds)
+                row.update(current={k:v for k,v in point.items() if k!='question'},status=status,question=question)
+                if missing:
+                    row['gap'] = '、'.join(missing)
+                    if not question:
+                        row['status'] = 'BLOCKED'
             except WORK_ERRORS as error:
-                row.update(status='BLOCKED' if isinstance(error,(OSError,KeyError,TypeError,AttributeError)) else 'STALE',
-                           gap=str(error))
+                work_error(row,error)
 
     actions = dict(NOT_STARTED='核对首个必要前提',IN_PROGRESS='复读在办实物，核对未完范围',
                    AWAITING_CONFIRMATION='交回同版成果和原题',AWAITING_USER_DECISION='交回原题和选项',
@@ -1187,24 +1268,33 @@ def work_view(base,q):
                             withdrawal=withdrawn.get(key),gaps=missing,allowed=actions[status],forbidden=forbidden)
     if not results:
         gaps.append('缺工作委托与可定位对象，请核项目与受托范围')
-    view = dict(project=project,expected=identity(data),scopes=results,rounds=rounds,gaps=gaps)
+    view = dict(project=project,expected=identity(data),assignments=assignments,scopes=results,rounds=rounds,gaps=gaps)
     return dict(view,revision=identity(view),progress=work_progress(view))
 
 
 def work_progress(view):
     lines = ['# 创作进度', '', '项目 '+(view['project'] or '待核'), *view['gaps']]
+    def describe(group):
+        lines.append(f"- 委托 [{group['mode']}](<{group['decision']}>) "+group.get('inactive',''))
+        for name,link in group.get('adopted',{}).items():
+            ref = group['selected_inputs'].get(name) or link['item']
+            label = '待核工作采用' if group.get('input_gaps') else '工作采用'
+            lines.append(f"- {label} {name} [{ref['version']}](<{ref['file']}>)")
+        if 'permission' in group:
+            lines.append('- 受托条件 '+group['permission'])
+    for number,group in enumerate(view['assignments'],1):
+        lines.extend(['',f"## 委托 {number}"])
+        describe(group)
     for key,item in view['scopes'].items():
         lines.extend(['',f"## {key} · 阶段{item['stage']} · {item['status']}",item['allowed'],*item['gaps'],
                       '禁止 '+'、'.join(item['forbidden'])])
         for group in item['groups']:
-            lines.append(f"- 委托 [{group['mode']}](<{group['decision']}>) "+group.get('inactive',''))
+            if 'assignment' in group:
+                lines.append(f"- 委托 {group['assignment']+1} "+group.get('inactive',''))
+            else:
+                describe(group)
             if group.get('change'):
                 lines.append(f"- [变更依据](<{group['change']}>)")
-            for name,link in group.get('adopted',{}).items():
-                ref = group['selected_inputs'].get(name) or link['item']
-                lines.append(f"- 工作采用 {name} [{ref['version']}](<{ref['file']}>)")
-            if 'permission' in group:
-                lines.append('- 受托条件 '+group['permission'])
             point = group.get('current',{})
             if 'batch' in point:
                 batch = point['batch']

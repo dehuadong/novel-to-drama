@@ -7,9 +7,9 @@ import sys
 
 
 if __package__:
-    from .test_screenplay_publication import Project, PACKAGE, A, B, C, digest
+    from .test_screenplay_publication import Project, PACKAGE, A, B, C, digest, identity
 else:
-    from test_screenplay_publication import Project, PACKAGE, A, B, C, digest
+    from test_screenplay_publication import Project, PACKAGE, A, B, C, digest, identity
 
 
 class Independent(Project):
@@ -825,6 +825,28 @@ class Independent(Project):
         self.assertEqual(tuple(form["dimension_weights"].values()), api["CAPS"])
         self.assertEqual(form["version"], form["batch_id"] + "/" + form["review_round"])
 
+    def test_installed_work_reads_bound_evidence_and_rechecks_changed_text(self):
+        self.install()
+        key = "创意"
+        contract = dict(project="门外",scope=[key],mode="FULL_SCRIPT_PIPELINE")
+        decision = self.proof("委托",[key],"开发创意","委托",identity(contract))
+        path = "草稿/全剧/创意/v001/创意提案.md"
+        text = "信使不知道包已被换，照旧把包交出去。"
+        ref = dict(self.put(path,text),version="v001")
+        def resume(**facts):
+            check = self.put("评审/创意.json",dict(revision=identity(ref),result="PASS",**facts))
+            group = dict(scope=[key],mode=contract["mode"],decision=decision,adopted={key:dict(item=ref,check=check)})
+            self.put("工作依据.json",dict(project=contract["project"],groups=[group]))
+            return self.call("resolve",view="work")["scopes"][key]
+        self.assertEqual(resume()["status"],"BLOCKED")
+        self.assertEqual(resume(evidence="信使看见调包")["status"],"BLOCKED")
+        ready = resume(evidence="信使不知道包已被换")
+        self.assertEqual(ready["status"],"LOCKED")
+        self.put(path,"他看清了调包者。")
+        self.assertEqual(self.call("resolve",view="work")["scopes"][key]["status"],"STALE")
+        self.put(path,text)
+        self.assertEqual(self.call("resolve",view="work")["scopes"][key],ready)
+
     def test_work_resume_installed_without_developer_files(self):
         refs = self.install()
         result = self.call("resolve",view="work")
@@ -832,7 +854,9 @@ class Independent(Project):
         self.assertIn("受托范围", result["progress"])
         request = dict(task="publish",resume_work=True)
         clean = self.call("assemble",**request)
-        self.assertIn("规划百集",clean["methods"]["pipeline"])
+        for evidence in ("目标详卡","前批末集全文","知情时点","使用处复验"):
+            self.assertIn(evidence,clean["methods"]["pipeline"])
+        self.assertIn("purpose=continue",clean["methods"]["publish"])
         self.assertIn("工作依据.json",clean["methods"]["publish"])
         path = refs/"six-stage-pipeline.md"
         body = path.read_text(encoding="utf-8")

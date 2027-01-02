@@ -19,7 +19,7 @@ description: "剧本创作与小说改编专精引擎：执行六阶段编剧链
 
 自动识别输入是完整小说、小说节选、大纲、已有剧本或续接项目；自动识别已有交付物和当前最后锁定阶段，不要让用户手工说明内部阶段编号。模式未确定前只登记来源和识别材料类型，不生成正式 IP。用户已经明确模式时不得重复询问。
 
-用户给项目说“继续”，先按[工作恢复](references/delivery.md)以 resolve 读取 `{"task":"publish","project":".","view":"work"}`。已指明范围才传 select。用 assemble 的 publish 任务加 resume_work=true 读取[项目状态与同版恢复](references/six-stage-pipeline.md)及交回规则。按对象复述有效依据、停点和可做动作。多项并列只问要继续哪项，有未答原题先交回原题。不得按目录、旧对话或进度页直接开写。
+用户给项目说“继续”，先按[工作恢复](references/delivery.md)以 resolve 读取 `{"task":"publish","project":".","view":"work"}`。已指明范围才传 select。用 assemble 的 publish 任务加 resume_work=true 读取[项目状态与同版恢复](references/six-stage-pipeline.md)及交回规则。先区分查阅、续写、送审和交付。接写时在工作查询中加 purpose=continue。共用委托只说明一次，按对象交回适用版本、停点、原题和下一动作。回读同版实物，指出依据怎样影响下一场或本次判断。多项并列只问要继续哪项，有未答原题先交回原题。不得按目录、旧对话或进度页直接开写。
 
 ## 三、来源与事实权威链
 

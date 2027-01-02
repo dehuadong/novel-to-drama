@@ -1,3 +1,5 @@
+from unittest.mock import Mock, patch
+
 if __package__:
     from .test_screenplay_publication import Project, A, B, C, digest, identity, api
 else:
@@ -175,6 +177,104 @@ class WorkRecovery(Project):
 
     def draft(self, key=A, version="v001"):
         return dict(self.put("草稿/"+api["location"](key,version), key+"-SC01\n甲扣住门环。"), version=version)
+
+    def planning(self, text, version="v002", bind=True):
+        folder = "草稿/全剧/分集规划/"+version+"/"
+        ref = dict(self.put(folder+"分集总表.md",text),version=version)
+        events = self.put(folder+"事件分配.json",{A:"观众看见换包，送信人未见。"})
+        if bind:
+            ref["basis"] = [events]
+        return self.checked(ref)
+
+    def checked(self, ref):
+        check = self.put("评审/"+identity(ref)+".json",dict(revision=identity(ref),result="PASS"))
+        return dict(item=ref,check=check)
+
+    def test_one_assignment_one_read_per_query_without_scope_leaks(self):
+        plan = self.planning("观众看到调包，送信人仍照常交付。")
+        other = self.group([C],"另案",mode="FULL_SCRIPT_PIPELINE",adopted={"分集规划":plan})
+        group = self.group([A,B],mode="FULL_SCRIPT_PIPELINE",adopted={"分集规划":plan},
+                           current={B:dict(target=self.draft(B))})
+        self.save(group,other)
+        before = {p:p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        for keys,contracts in [([A],1),([A,B],1),([],2)]:
+            ns = api["work_view"].__globals__
+            with patch.dict(ns,actual=Mock(wraps=api["actual"]),grant=Mock(wraps=api["grant"])):
+                out = self.request("resolve",task="publish",view="work",select=keys)
+                self.assertEqual(ns["grant"].call_count,contracts)
+                paths = [c.args[1]["file"] for c in ns["actual"].call_args_list]
+                for ref in (plan["item"],plan["check"],plan["item"]["basis"][0]):
+                    self.assertEqual(paths.count(ref["file"]),1)
+            self.assertEqual(out["progress"].count("工作采用 分集规划"),contracts)
+            self.assertEqual(out["assignments"][0]["adopted"]["分集规划"],plan)
+            self.assertEqual(out["scopes"][A]["groups"][0]["assignment"],0)
+            self.assertNotIn("adopted",out["scopes"][A]["groups"][0])
+            if keys:
+                self.assertNotIn("另案",out["progress"])
+            if B in out["scopes"]:
+                self.assertEqual(out["scopes"][B]["status"],"IN_PROGRESS")
+        self.assertEqual(before,{p:p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
+        self.put(other["decision"],{})
+        result = self.view()
+        self.assertEqual(result["scopes"][C]["status"],"BLOCKED")
+        self.assertEqual(result["scopes"][B]["status"],"IN_PROGRESS")
+        self.put(plan["item"]["file"],"换版")
+        self.assertEqual(self.view(select=[A])["scopes"][A]["status"],"STALE")
+
+    def test_heading_or_unbound_plan_does_not_lock_even_with_matching_check(self):
+        key = "分集规划"
+        def recover(link):
+            self.save(self.group([key,A],mode="FULL_SCRIPT_PIPELINE",adopted={key:link}))
+            return self.view()
+        for plan,gap in [(self.planning("# 总表\n## 开场"),"缺可复读正文"),
+                         (self.planning("局部梗概","v003",False),"事件分配.json")]:
+            bad = recover(plan)
+            self.assertIn(gap,bad["progress"])
+            for name in (key,A):
+                self.assertEqual(bad["scopes"][name]["status"],"BLOCKED")
+                self.assertIn("继续写作",bad["scopes"][name]["forbidden"])
+        for empty in ({}, [], "缺右括号 {"):
+            item = self.planning("角色只知道眼前的包。")["item"]
+            item["basis"] = [self.put(item["basis"][0]["file"],empty)]
+            bad = recover(self.checked(item))
+            self.assertEqual(bad["scopes"][key]["status"],"BLOCKED")
+            self.assertIn("事件分配.json",bad["progress"])
+        for body in ("# 总表\n观众先看到掉包，信使照旧交付。","包已经换了，他却蒙在鼓里。"):
+            plan = self.planning(body)
+            good = recover(plan)
+            self.assertEqual(good["scopes"][key]["status"],"LOCKED")
+            ref = plan["item"]
+            wrong = self.put("草稿/全剧/分集规划/v001/事件分配.json",{A:"旧版"})
+            self.assertIn("依据错版",recover(self.checked(dict(ref,basis=[wrong])))["progress"])
+            self.assertEqual(recover(plan),good)
+
+    def test_shared_selected_dependency_and_legacy_reading(self):
+        parent = self.source("门外换了包。")
+        self.publish({A:parent,B:self.source("乙未见。",uses={A:parent["sha256"]}),
+                      C:self.source("丙目睹。",uses={A:parent["sha256"]})})
+        ns = api["work_view"].__globals__
+        with patch.dict(ns,verify_item=Mock(wraps=api["verify_item"])):
+            out = self.request("resolve",task="publish",view="work",select=[B,C])
+            self.assertCountEqual([c.args[1] for c in ns["verify_item"].call_args_list],[A,B,C])
+        self.assertEqual(set(out["scopes"]),{B,C})
+        self.assertEqual(self.current(A),["门外换了包。"])
+        self.assertFalse((self.root/"工作依据.json").exists())
+
+    def test_approved_reading_is_distinct_from_continuation(self):
+        draft = self.draft()
+        def use(ref):
+            adopted = {A:dict(item=ref,decision=self.proof("采用",{A:ref},"确认","采用"))}
+            self.save(self.group([A],adopted=adopted))
+        use(draft)
+        self.assertEqual(self.view()["scopes"][A]["status"],"LOCKED")
+        result = self.view(purpose="continue")
+        self.assertEqual(result["scopes"][A]["status"],"BLOCKED")
+        for name in ("审读依据.md","连续性.json"):
+            self.assertIn(name,result["progress"])
+        folder = draft["file"].rsplit("/",1)[0]+"/"
+        use(dict(draft,basis=[self.put(folder+"审读依据.md","扣门后等乙回应。"),
+                              self.put(folder+"连续性.json",{"出口":"甲在门外"})]))
+        self.assertEqual(self.view(purpose="continue")["scopes"][A]["status"],"LOCKED")
 
     def test_views_and_logs_never_appoint_a_draft(self):
         draft = self.draft()
