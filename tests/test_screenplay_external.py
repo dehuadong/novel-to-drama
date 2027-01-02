@@ -30,9 +30,9 @@ def request(text, action="改写", mode="轻度润色", **options):
 
 
 class External(unittest.TestCase):
-    def check(self, req, code=0):
+    def check(self, req, code=0, cwd=None):
         p = subprocess.run([sys.executable, "-I", str(CLI), "check", "-"],
-                           input=json.dumps(req), capture_output=True, encoding="utf-8", timeout=10)
+                           cwd=cwd, input=json.dumps(req), capture_output=True, encoding="utf-8", timeout=10)
         self.assertEqual(p.returncode, code, p.stderr or p.stdout[:700])
         out = json.loads(p.stdout)
         self.assertEqual(out["mechanical"], {0: "PASS", 1: "FAIL", 2: "UNKNOWN"}[code])
@@ -279,3 +279,84 @@ class External(unittest.TestCase):
         req["candidate"]["text"] = LIGHT
         req["decisions"][2]["revision"] = sha(LIGHT)
         self.assertEqual(self.check(req), clean)
+
+    def test_assessment_only_reopens_findings_without_creating_a_candidate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            name = "评审/来稿/EP0002/原二/来稿评估.md"
+            path = root/name
+            path.parent.mkdir(parents=True)
+            report = "原二 第一场第2行说等他，第二场只报天亮，未交代等到谁。向作者核实，禁补相认。"
+            req = dict(task="external",select=["2"],sources=[dict(unit="2",text=ORIGINAL)],
+                       decisions=[decision("action","仅评估")])
+            self.assertTrue(self.check(req)["assessment_only"])
+            self.check(request(LIGHT,"仅评估"),1)
+            self.check(request(ORIGINAL+"\n她上船。","沿用"),1)
+            for text,code in ((report,0),("# 来稿评估",2),(report,0)):
+                path.write_bytes(text.encode())
+                req["assessment"] = dict(file=name,sha256=sha(text),revision=sha(ORIGINAL))
+                result = subprocess.run([sys.executable,"-I",str(CLI),"assemble","-"],cwd=root,
+                                        input=json.dumps(req),capture_output=True,encoding="utf-8",timeout=10)
+                self.assertEqual(result.returncode,code,result.stdout[:400])
+                out = json.loads(result.stdout)
+                if not code:
+                    self.assertEqual(out["assessment"],report)
+                self.assertNotIn("candidate",out)
+                self.assertFalse((root/"草稿").exists())
+
+    def test_scene_signature_after_expansion_and_rejected_bridge(self):
+        first = "她抬眼望向对岸。"
+        bridge = "她把灯举向对岸。"
+        edit = ORIGINAL.replace("云：我",first+"\n云：我").replace("第二场",bridge+"\n第二场")
+        req = request(edit,"只补","原文锁定")
+        req["line_counts"] = {"2":2,"3":2}
+        req["decisions"] += [
+            decision("accept","确认",revision=sha(edit.partition("\n第二场")[0]),scene="第一场 夜"),
+            decision("accept","拒绝",revision=sha("船工：别过河！\n"+bridge),line=3,decision_note="原场无灯")]
+        req["decisions"][-1]["decision_id"] = "拒灯"
+        pending = self.check(req,2)
+        self.assertFalse(pending["signed"])
+        before,refused = pending["ranges"][1:3]
+        self.assertEqual(before["candidate"],[2,3])
+        self.assertEqual(before["policy"]["accept"],"确认")
+        self.assertEqual(refused["decisions"]["accept"],"拒灯")
+        self.assertEqual(refused["retain_original"],"船工：别过河！")
+        self.assertEqual(refused["compare"],[2,4])
+        self.assertEqual(ORIGINAL.splitlines()[refused["compare"][1]-1],"第二场 晨")
+        req["decisions"][-2]["revision"] = sha("\n".join(edit.splitlines()[:3]))
+        self.assertIn("版本",str(self.check(req,2)["diagnostics"]))
+        revised = edit.replace(bridge+"\n","")
+        fresh = request(revised,"只补","原文锁定")
+        self.assertTrue(self.check(fresh)["signed"])
+        fresh["decisions"].append(decision("action","沿用",line=0))
+        self.assertFalse(self.check(fresh,2)["signed"])
+
+    def test_reading_must_travel_with_exact_draft_and_local_reaction_cannot_add_speech(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)/"草稿/分集/EP0002/正文/v002"
+            folder.mkdir(parents=True)
+            reading = ("夜场第2句重音在等，云抬眼、定住、收回，双手空，等人未走。船工劝阻后硬切晨场，"
+                       "留出一夜空白。夜场约六秒含停顿，晨场约两秒，未实测。原话不变，保留等谁的悬念。")
+            path = folder/"审读依据.md"
+            path.write_bytes(reading.encode())
+            script = folder/"剧本.md"
+            edit = ORIGINAL.replace("云：我","云抬眼。\n云：我")
+            req = request(edit,"沿用","原文锁定")
+            req.update(candidate=dict(file=str(script)),reading_basis=dict(file=str(path),sha256=sha(reading)),
+                       line_counts={"2":2})
+            req["decisions"].append(decision("action","只补",line=2))
+            for extra,code in (("云抬眼。",0),("船工：快走。",1),("第三场 午",1),("云抬眼。",0)):
+                body = edit.replace("云抬眼。",extra)
+                script.write_bytes(body.encode())
+                req["decisions"][2]["revision"] = sha(body)
+                req["reading_basis"]["revision"] = sha(body)
+                self.assertEqual(self.check(req,code,tmp)["reading_basis"],reading)
+            path.write_bytes(b"# title")
+            self.check(req,2,tmp)
+            req["reading_basis"]["sha256"] = sha("# title")
+            self.check(req,2,tmp)
+            path.write_bytes(reading.encode())
+            req["reading_basis"]["sha256"] = sha(reading)
+            self.assertTrue(self.check(req,cwd=tmp)["signed"])
+            req["reading_basis"]["file"] = str(folder.parent/"v001"/path.name)
+            self.assertIn("错版",str(self.check(req,2,tmp)["diagnostics"]))

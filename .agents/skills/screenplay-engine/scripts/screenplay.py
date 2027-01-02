@@ -102,12 +102,14 @@ def matches_unit(body,key):
     return True
 
 
-def read_part(ref, folder):
+def read_part(ref, folder, blocks=None):
     ensure(('text' in ref) != ('file' in ref), '指定一份文件或正文')
     raw = (folder / ref['file']).read_bytes() if 'file' in ref else ref['text'].encode()
     key = digest(raw)
     ensure(ref.get('sha256', key) == key, '原件内容已变')
     lines = raw.decode('utf-8-sig').replace('\r\n','\n').replace('\r','\n').split('\n')
+    if blocks is not None and 'part' in ref:
+        blocks[key]=lines
     first,last = ref.get('lines',[1,len(lines)])
     ensure(positive(first) and positive(last) and first <= last <= len(lines),'行区间无效')
     while first <= last and not lines[first-1].strip():
@@ -115,20 +117,69 @@ def read_part(ref, folder):
     while last >= first and not lines[last-1].strip():
         last -= 1
     ensure(first <= last,'正文为空')
-    origin = {key:ref[key] for key in ('name','revision','file','unit','part','parts') if key in ref}
+    origin = {key:ref[key] for key in ('source_id','name','revision','file','unit','part','parts','use','evidence') if key in ref}
     text = '\n'.join(lines[first-1:last])
     origin.setdefault("name",ref.get("file","正文"))
     origin.update(sha256=key, first=first,last=last,fragment_sha256=digest(text))
     return text,origin,len(raw)
 
 
+def adopted_sources(q,root,out):
+    # Use the effective assignment, including withdrawals and shared scopes.
+    key=q['source_for']
+    ensure(key=={'character':'角色','story':'故事'}.get(q.get('task'),key),'取用对象不符')
+    ensure(not {'sources','idea','expected'}.intersection(q),'不能覆盖工作采用的来源')
+    base=local((root/q.get('project','.')).resolve(),'剧本创作')
+    view=work_view(base,dict(project_id=q['project_id'],select=[key],purpose='continue'))
+    scope=view['scopes'][key]
+    ensure(not scope['gaps'] and scope['status'] in ('NOT_STARTED','IN_PROGRESS','LOCKED'),'委托或采用依据待核')
+    group,=[g for g in scope['groups'] if 'inactive' not in g]
+    if 'assignment' in group:
+        group=view['assignments'][group['assignment']]
+    def item(name):
+        link=group['adopted'][name]
+        return link['item'] if 'item' in link else group['selected_inputs'][name]
+    ref=item('来源')
+    ensure(ref['file']=='来源/材料索引.json' and 'lines' not in ref,'缺完整材料索引')
+    index=json.loads(actual(base,ref))
+    ensure(index['project']==view['project'] and isinstance(index['scope'],list) and key in index['scope'],'来源项目或范围不符')
+    brief,=[r for r in ref['basis'] if r['file']=='来源/材料说明.md' and 'lines' not in r]
+    description=actual(base,brief)
+    ensure(work_body(description),'材料说明缺正文')
+    out.update(brief=description,source_version=ref['version'],source_decision=group['decision'])
+    if '创意' in group['adopted']:
+        proposal=item('创意')
+        out.update(idea=actual(base,proposal),idea_version=proposal['version'])
+    if not index['sources']:
+        ensure('idea' in out and not index['expected'] and not q.get('select'),'缺获选前提或指定原件')
+        return
+    expected=list(map(source_label,index['expected']))
+    wanted=list(map(source_label,q.get('select',[]))) or expected
+    ensure(expected and set(wanted)<=set(expected),'超出来源范围')
+    refs=[]
+    versions={}
+    for row in index['sources']:
+        if source_label(row['unit']) in wanted:
+            ensure(all(present(row.get(k)) for k in ('source_id','revision','sha256')),'缺原件标识或版本')
+            version=(row['revision'],row['sha256'])
+            ensure(versions.setdefault(row['source_id'],version)==version,'同一来源存在多个版本')
+            refs.append(row)
+    materials(dict(sources=refs,expected=wanted),base,out)
+    out['coverage']=dict(expected=expected,read=[u['unit'] for u in out['units']])
+    out['open_items']=index.get('open_items',[])
+
+
 def materials(q, root, out):
-    groups = {}
+    if 'source_for' in q:
+        out['units']=[]
+        adopted_sources(q,root,out)
+        return out['units']
+    groups,blocks = {},{}
     selected = list(dict.fromkeys(map(source_label,q.get('select',[]))))
     out.update(units=[], scanned_bytes=0, returned_chars=0)
     for i,item in enumerate(q.get('sources',[]),1):
         try:
-            text,origin,size = read_part(item,root)
+            text,origin,size = read_part(item,root,blocks)
             out['scanned_bytes'] += size
             lines = text.split('\n')
             marks = [(n,unit_number(l)) for n,l in enumerate(lines) if unit_number(l)]
@@ -160,8 +211,15 @@ def materials(q, root, out):
                 ensure(positive(n) and positive(total) and n<=total and total==row.get('parts',1),'分段不一致')
                 ensure(chunks.setdefault(n,part)==part,'同一范围存在不同原文')
                 for prev in origins:
+                    if prev.get('source_id',prev.get('file'))==row.get('source_id',row.get('file')):
+                        ensure(prev.get('revision')==row.get('revision'),'原件修订冲突')
                     if prev['sha256']==row['sha256'] and prev.get('part')!=row.get('part'):
                         ensure(prev['last']<row['first'] or row['last']<prev['first'],'分段重叠')
+                        ensure(prev['last']<row['first'],'分段顺序错误')
+                        if n!=prev.get('part',1)+1:
+                            continue
+                        gap=blocks[row['sha256']][prev['last']:row['first']-1]
+                        ensure(not any(line.strip() for line in gap),'分段之间缺正文')
                 origins.append(row)
             ensure(len(chunks)==total,'缺少分段')
             body = '\n'.join(chunks.values())
@@ -246,7 +304,14 @@ def assembly(q,out,root):
         section(methods['pipeline'],'### 恢复时如何裁定停点')
         section(methods['publish'],'## 工作恢复与交回','## 选稿与恢复算法')
     if task=='external':
-        keys = {x['key'] for x in q.get('decisions',[]) if not q.get('select') or x['scope']=='*' or x['scope'] in q['select']}
+        if 'assessment' in q:
+            unit,=out['units']
+            ensure(q['assessment']['revision']==unit['sha256'],'评估与原稿错版')
+            assessment=actual(root,q['assessment'])
+            ensure(work_body(assessment),'来稿评估缺正文')
+            out['assessment']=assessment
+        selected=set(map(source_label,q.get('select',[])))
+        keys = {x['key'] for x in q.get('decisions',[]) if not selected or x['scope']=='*' or source_label(x['scope']) in selected}
         if 'permission' in keys or q.get('dialogue'):
             include('dialogue')
         elif 'accept' in keys or q.get('protect'):
@@ -266,7 +331,7 @@ def assembly(q,out,root):
         if task=='write' or 'episode' in q:
             previous(q,out,root)
             if 'before' in out and 'readthrough' in out: ensure([x['text'] for x in out['readthrough']][-len(out['before']):]==list(out['before'].values()),'返修错版')
-    if task in ('story','character') and q.get('pipeline'):
+    if task in ('story','character') and (q.get('pipeline') or 'source_for' in q):
         include('source')
     if task=='story':
         c = section(book('character'),'### ★ WORLD_ANCHOR_CARD','### VISUAL_IDENTITY_SYSTEM')
@@ -1784,7 +1849,20 @@ def external(q,out,body):
     a,b=src.splitlines(),body.splitlines()
     old,scenes,_=parse_page(src,[])
     choices=q['decisions']
-    counts=q.get('line_counts',{})
+    counts=dict(q.get('line_counts',{}))
+    relevant=[d for d in choices if source_label(d['scope']) in ('*',unit['unit'])]
+    local_rules=any('line' in d or 'scene' in d for d in relevant)
+    if (not counts and not local_rules and len(b)>len(a)
+            and any(d['key']=='action' and d['value']=='只补' for d in relevant)):
+        # Attach leading performance notes to the following original, trailing notes to the last.
+        start=0
+        for i,line in enumerate(a,1):
+            try:
+                end=b.index(line,start)+1
+            except ValueError:
+                break
+            counts[str(i)]=(end if i<len(a) else len(b))-start
+            start=end
     regions=out['ranges']=[]
     pos=1
     for i in range(1,len(a)+1):
@@ -1795,14 +1873,13 @@ def external(q,out,body):
     policies={}
     def issue(field,reason,status='UNKNOWN'):
         issues.append(diagnostic('external',field,reason,'获准范围与原句','核实用户选择',status))
-    for d in choices:
+    for d in relevant:
         key,v=d['key'],d['value']
         scope=source_label(d['scope'])
-        if scope not in ('*',unit['unit']):
-            continue
         n=d.get('line')
         scene=d.get('scene')
-        if n and scene and scenes[n]!=scene or scene and scene not in scenes.values():
+        if ('line' in d and (not positive(n) or n>len(a)) or
+                'scene' in d and (not scene or scene not in scenes.values() or n and scenes[n]!=scene)):
             issue('decisions','原场不符')
             return
         ix=(scope,scene,n,key)
@@ -1816,7 +1893,8 @@ def external(q,out,body):
                 lo,hi=regions[n-1]['candidate']
                 basis='\n'.join(b[lo-1:hi])
             elif scene:
-                basis='\n'.join(line for j,line in enumerate(b,1) if scenes.get(j)==scene)
+                basis='\n'.join(line for i,r in enumerate(regions,1) if scenes[i]==scene
+                                for lo,hi in [r['candidate']] for line in b[lo-1:hi])
         if d['revision']!=digest(basis) or key=='accept' and scope=='*':
             issue('decisions',key+' 版本或范围不符')
             return
@@ -1829,8 +1907,13 @@ def external(q,out,body):
     if not any(d['key']=='action' for d in ordered):
         issue('decisions','缺少处理选择')
         return
+    if any(d['key']=='action' and d['value']=='仅评估' for d in ordered) and 'candidate' in q:
+        issue('action','仅评估不得交候选','FAIL')
+        return
     if 'candidate' not in q:
-        if policy.get('action')=='沿用':
+        if policy.get('action')=='仅评估' and all(d['value']=='仅评估' for d in ordered if d['key']=='action'):
+            out['assessment_only']=True
+        elif policy.get('action')=='沿用' and all(d['value']=='沿用' for d in ordered if d['key']=='action'):
             out['reuse_original']=True
         else:
             issue('action','无可核候选')
@@ -1842,11 +1925,14 @@ def external(q,out,body):
             t=d['value']
             if not (positive(t) or t=='自然' or isinstance(t,list) and len(t)==2 and all(map(positive,t)) and t[0]<=t[1]):
                 issue('duration',t,'FAIL')
-    local_rules=any('line' in d or 'scene' in d for d in ordered)
     if local_rules and len(b)!=pos-1:
         issue('line_counts','缺少行数对应')
         return
+    if policy.get('action')=='沿用' and len(b)!=pos-1:
+        issue('action','沿用范围外有变动','FAIL')
     if policy.get('action')=='只补':
+        if len(b)!=pos-1:
+            issue('line_counts','补充行未对齐','FAIL')
         rest=iter(b)
         if not all(line in rest for line in a) or [a[x['line']-1] for x in old]!=[b[x['line']-1] for x in out['candidate_lines']]:
             issue('action','原文有改动','FAIL')
@@ -1869,8 +1955,10 @@ def external(q,out,body):
         if act=='沿用':
             violation=not same
         elif act=='只补':
-            if local_rules:
-                violation=a[i-1] not in chunk or any(j in new_lines and i not in old_lines for j in range(lo,hi+1))
+            violation=(a[i-1] not in chunk or
+                       sum(j in new_lines for j in range(lo,hi+1))!=int(i in old_lines) or
+                       sum(bool(SCENE.match(line.strip().lstrip('#').strip())) for line in chunk)
+                       !=int(bool(SCENE.match(a[i-1].strip().lstrip('#').strip()))))
         elif act!='改写':
             issue('action',act)
             return
@@ -1890,6 +1978,11 @@ def external(q,out,body):
             ensure(selected['permission'].get('boundary'),'缺改编边界')
         else:
             ensure(mode=='导演式影视化改编','缺改写许可')
+        if not same:
+            region.update(scene=scenes[i],decisions={k:d['decision_id'] for k,d in selected.items()},
+                          compare=[max(1,i-1),min(len(a),i+1)])
+            if grid.get('accept')!='确认':
+                region['retain_original']=a[i-1]
         if violation:
             issue(f'original:{i}','超出许可','FAIL')
     if policy.get('accept')!='确认' or any(x['policy'].get('accept')!='确认' for x in regions):
@@ -1907,6 +2000,13 @@ def check_page(q,out,root):
     rows,scenes,active=parse_page(body,out['diagnostics'])
     out.update(dialogue_hints=dialogue_hints(rows,body),candidate_lines=rows,candidate_sha256=digest(body),candidate=body)
     if ext:
+        if 'reading_basis' in q:
+            folder=Path(q['candidate']['file']).parent
+            ensure(Path(q['reading_basis']['file'])==folder/'审读依据.md','审读依据与候选错版')
+            ensure(q['reading_basis']['revision']==out['candidate_sha256'],'审读依据与正文错版')
+            reading=actual(root,q['reading_basis'])
+            ensure(work_body(reading),'审读依据缺正文')
+            out['reading_basis']=reading
         external(q,out,body)
         if 'policy' not in out or 'candidate' not in q:
             return
@@ -1966,9 +2066,9 @@ def execute(op,q,root):
         elif (task=='review' and op=='check') or op in ('publish','freeze','revise','export','recover') or task=='publish' and op!='assemble':
             out=project_operation(op,q,root)
         else:
-            if 'idea' in q:
+            if 'idea' in q and 'source_for' not in q:
                 out['idea']=q['idea']
-            if q.get('sources') or 'expected' in q or op=='resolve':
+            if q.get('sources') or 'expected' in q or 'source_for' in q or op=='resolve':
                 materials(q,root,out)
             if 'facts' in q:
                 inspect_facts(op,q,out,root)
