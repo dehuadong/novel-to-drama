@@ -898,6 +898,7 @@ def verify_plan(read,row,plan,items):
             ensure(len(refs)==1 and 'lines' not in refs[0],key+' 缺同版上游绑定 '+version)
 
     ensure(plan.get('version')==row['version'],'事件分配与总表错版')
+    ensure({'planning_contract','episode_ids','files'}<=plan.keys(),'事件分配缺规划约定、单元范围或详卡绑定')
     contract=plan['planning_contract']
     count=contract['exact_episode_count']
     if contract.get('user_requested_episode_count') is not None:
@@ -945,7 +946,8 @@ def verify_item(base,k,row,proof,read,items,*,publishing=False,continuing=False)
                 if publishing:
                     ensure(Path(ref['file']).parent==Path(row['file']).parent,'事件分配未绑定到总表所在版本')
                 plan=json.loads(read(ref))
-                if publishing or continuing or 'planning_contract' in plan:
+                # Previously selected collections can carry embedded cards without a separate file map.
+                if publishing or continuing or 'files' in plan:
                     verify_plan(read,row,plan,items)
     path=selection_path(k,row)
     if k.startswith(('EP','SEQ')) and '/' not in k:

@@ -333,6 +333,7 @@ class SelectionBoundary(Project):
             ("错版",dict(allocation,version="v001"),"错版"),
             ("漏上游",dict(allocation,story_version="v005"),"故事"),
             ("缩小",dict(allocation,planning_contract=dict(exact_episode_count=1,user_requested_episode_count=2)),"指定范围"),
+            ("无详卡映射",{k:v for k,v in allocation.items() if k!="files"},"详卡绑定"),
             ("空绑定",dict(allocation,files={}),A),
             ("假覆盖",dict(allocation,episode_ids=[A,A],planning_contract=dict(exact_episode_count=2)),B),
             ("卡错位",dict(allocation,files={A:dict(card,version="v003")}),A),
