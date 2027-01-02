@@ -102,6 +102,32 @@ def _pair_rows(root, data, workline, artifact):
             "record_sha256": artifact["record_sha256"], "payload": payload}
 
 
+def record_key(row):
+    """Only a formal video segment has a unit-local number."""
+    from production_records import UNIT
+    key = (row["scope"]["workline"], row["id"])
+    if row.get("kind") != "generation_segment" or row["payload"].get("execution_draft"):
+        return key
+    filename = row["source_locator"].get("path", "").rsplit("/", 1)[-1]
+    match = re.fullmatch(rf"({UNIT})-video\.md", filename)
+    parent = row["payload"].get("director_segment_ref")
+    if match and (parent is None or isinstance(parent, dict) and parent.get("unit") == match[1]):
+        return (*key, match[1])
+    return key
+
+
+def _register_row(index, row):
+    key = record_key(row)
+    bucket = index.setdefault(key[:2], {})
+    unit = key[2] if len(key) == 3 else None
+    if bucket.get(unit) is row:
+        return key  # several unit views may share the same inventory
+    if unit in bucket or None in bucket or (unit is None and bucket):
+        raise ConfigError("DUPLICATE_RECORD", str(key))
+    bucket[unit] = row
+    return key
+
+
 def records(config, workline, *, grants=None, include_reviews=False, state_override=None, check_panels=False):
     from production_records import workline as check_workline, validate_links
     check_workline(workline)
@@ -110,7 +136,7 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
         raise ConfigError("PROJECT_SCOPE_MISMATCH",workline)
     state = checked_state(data, state_override if state_override is not None else
                           read_json(inside(root, data["state_file"])), root, workline)
-    result, diagnostics, seen = [], [], set()
+    result, diagnostics, seen = [], [], {}
     if grants is None:
         grants = {}
     for artifact in state["artifacts"]:
@@ -121,10 +147,7 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
             continue
         grants[(artifact["workline"], artifact["artifact_id"])] = shared
         for row in _pair_rows(root, data, workline, artifact):
-            key = (artifact["workline"], row["id"])
-            if key in seen:
-                raise ConfigError("DUPLICATE_RECORD", str(key))
-            seen.add(key)
+            _register_row(seen, row)
             result.append(row)
     from production_decisions import director_contract
     if director_contract(data) and any(p["phase"]=="P11" and p["lifecycle"]=="accepted" for p in state["phases"]):
@@ -170,12 +193,13 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
     # A diagnostic view can resolve an external endpoint without treating its
     # episode as a local deliverable or replaying the other episode's tasks.
     support = getattr(state, "support", ())
-    lookup = result + [r for r in support if (r["scope"]["workline"], r["id"]) not in seen]
+    local_keys = {record_key(r) for r in result}
+    lookup = result + [r for r in support if record_key(r) not in local_keys]
     grants.update(getattr(state, "support_grants", {}))
-    current = {(r["scope"]["workline"], r["id"]): set() for r in lookup} if check_panels else None
+    current = {record_key(r): set() for r in lookup} if check_panels else None
     invalid = set()
     for row in result:
-        key = (row["scope"]["workline"], row["id"])
+        key = record_key(row)
         for ref, declared in _declared_refs(row):
             if is_script_ref(ref, data["production_project_id"]):
                 continue
@@ -194,7 +218,7 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
                 diagnostics.append({"code": "STALE_REFERENCE", "id": row["id"], "ref": ref})
             elif current is not None:
                 if ref["scope"].get("workline") and ref.get("record_id"):
-                    current[key].add((ref["scope"]["workline"], ref["record_id"]))
+                    current[key].update(record_key(target) for target in targets)
                 else:
                     invalid.add(key)
             if "selector" in ref:
@@ -436,13 +460,11 @@ def _selection(units, requested):
 
 def _dependencies(roots, resolve, project, units, grants):
     """Walk only consumed records. A narrative edge is evidence, not a build dependency."""
-    def key(r):
-        return r["scope"]["workline"], r["id"]
     pending = list(roots)
     visited, graph, issues = {}, {}, []
     while pending:
         row = pending.pop()
-        owner = key(row)
+        owner = record_key(row)
         if owner in visited:
             continue
         visited[owner] = row
@@ -472,7 +494,7 @@ def _dependencies(roots, resolve, project, units, grants):
                     issues.append(dict(code=problem, id=row["id"], ref=ref))
                     continue
                 if not neighbor:
-                    graph[owner].add(key(target))
+                    graph[owner].add(record_key(target))
                 pending.append(target)
     _check_cycles(graph)
     return list(visited.values()), issues
@@ -541,7 +563,7 @@ class ReadScope:
                 raise ConfigError("NO_AUTHORIZED_CONTENT", uid)
         self.views = {}
         self.issues = []
-        roots, cache, grants = {}, {}, {}
+        roots, cache, grants = set(), {}, {}
         coverage_rows = []
         registered = {(a["workline"], a["artifact_id"]): a for a in state["artifacts"]}
 
@@ -565,7 +587,7 @@ class ReadScope:
                 return [], getattr(exc, "code", "UNREADABLE")
             return reference_targets(ref, data["production_project_id"], candidates)
 
-        all_rows = {}
+        all_rows, registered_roots = {}, {}
         for uid in keys:
             view = AuditView(state, wl, due, uid, len(units) > 1)
             self.views[uid] = view
@@ -591,19 +613,17 @@ class ReadScope:
             for row in selected:
                 if scene and _scene_of(row) != scene and row["kind"] not in ("inventory", "style"):
                     continue
-                if (wl, row["id"]) in roots and roots[wl, row["id"]] is not row:
-                    raise ConfigError("DUPLICATE_RECORD", row["id"])
-                roots[wl, row["id"]] = row
+                roots.add(_register_row(registered_roots, row))
                 seeds.append(row)
             reached, missing = _dependencies(seeds, resolve, data["production_project_id"], list(units), grants)
             if record_id and not seeds:
                 raise ConfigError("MISSING_INPUT", record_id)
             view.support = [r for r in reached if r["scope"]["workline"] != wl or _unit_of(r, units) not in (None, uid)]
             view.support_grants = grants
-            all_rows.update(((r["scope"]["workline"], r["id"]), r) for r in reached)
+            all_rows.update((record_key(r), r) for r in reached)
             self.issues.extend(missing)
         self.grants = grants
-        self.roots = set(roots)
+        self.roots = roots
         self.rows = list(all_rows.values())
         inventory = next((r["payload"] for r in coverage_rows if r["kind"] == "inventory"), {})
         mapping = inventory.get("scene_unit_map", {})
@@ -630,7 +650,7 @@ class ReadScope:
                                     first_line=spans[0][0], last_line=spans[-1][1], spans=spans)
         lines = script["content"].splitlines(keepends=True)
         self.script = dict(script, content="".join("".join(lines[a-1:b]) for a, b in spans))
-        dependencies = [r for r in self.rows if (r["scope"]["workline"], r["id"]) not in roots]
+        dependencies = [r for r in self.rows if record_key(r) not in roots]
         needed = {(_unit_of(r, units), _scene_of(r)) for r in dependencies if r["scope"]["workline"] == wl}
         for uid in {u for u, _ in needed if u} - set(keys):
             if uid not in units:
@@ -839,10 +859,10 @@ def _panel_dependencies(rows, workline, current, invalid, diagnostics):
     _check_cycles({key: current[key] for key in reachable})
 
 
-def build_graph(rows, project, diagnostics, edge_selectors=None, *, grants=None):
+def build_graph(rows, project, diagnostics, edge_selectors=None, *, grants=None, unit_segments=False):
     """Only explicit build dependencies participate in cycle detection."""
     def key(row):
-        return row["scope"]["workline"], row["id"]
+        return record_key(row) if unit_segments else (row["scope"]["workline"], row["id"])
     graph = {key(row): set() for row in rows}
     for row in rows:
         for ref, shared in _declared_refs(row):

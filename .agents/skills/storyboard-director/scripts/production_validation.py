@@ -763,13 +763,10 @@ def candidate_checks(root, manifest, review, rows, mode):
 
 def final_execution_check(data, root, state, workline, rows, manifests):
     """Use only the registered source projection and the later unit's own ledger."""
-    import json
-    from audit_contract import catalog
+    from audit_contract import catalog, cross_reviews
     from production_compile import registered_seams
     from production_decisions import director_contract
     from production_package import audit_execution_edges
-    from production_project import strict_object, reject_constant
-    from production_records import markdown_index
     from production_state import ConfigError, inside, read_script
 
     scope = manifests[0]["scope"]
@@ -791,12 +788,7 @@ def final_execution_check(data, root, state, workline, rows, manifests):
             raise ConfigError("BOUNDARY_UNVERIFIED", "缺授权集或同版正式执行段")
         for unit in units:
             field = f"交付/{workline}/分集登记/{unit}.md"
-            lines, _, fences = markdown_index(inside(root, field).read_text(encoding="utf-8"), field)
-            for start, end, _ in fences:
-                lines[start:end+1] = [""] * (end-start+1)
-            incoming[unit] = [json.loads(line.split(" · ", 1)[1], object_pairs_hook=strict_object,
-                                        parse_constant=reject_constant)
-                              for line in lines if line.startswith("跨集复核 · ")]
+            incoming[unit] = cross_reviews(inside(root, field).read_text(encoding="utf-8"))
         field = "execution_seams"
         diagnostics = []
         seams = registered_seams(data, root, state, rows, scope, diagnostics, read_script(root, data)["content"])

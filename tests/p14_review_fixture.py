@@ -5,12 +5,12 @@ from production_records import locator_text
 
 def review_sections(root, artifacts, manifest, items, *, episode=False):
     sources = {}
-    ids = {ref["record_id"] for ref in manifest["artifact_refs"]}
+    ids = {(ref["artifact_id"], ref["record_id"]) for ref in manifest["artifact_refs"]}
     for art in artifacts:
         if art["phase_anchor"] == "N2D-P14":
             continue
         for item in json.loads((root/art["record_path"]).read_text())["records"]:
-            if item["id"] in ids:
+            if (art["artifact_id"], item["id"]) in ids:
                 sources.setdefault(item["kind"], []).append((art,item))
     kinds = (["storyboard","image_target","generation_segment","storyboard","generation_segment",
               "reference_plan","soundscape","bgm_cue","generation_segment"] if episode else

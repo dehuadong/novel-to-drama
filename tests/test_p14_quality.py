@@ -136,6 +136,63 @@ class Quality(unittest.TestCase):
             path.write_bytes(backup)
             self.assertEqual(run(3).returncode, 0)
 
+    def test_h1_registered_units_preserve_local_numbers_through_audit(self):
+        from test_production_audit import AuditTests, WL, UNITS, audit
+        from production_project import ReadScope, _register_row
+        from production_state import ConfigError
+        write = integration._write_pair
+
+        def repeated(root, phase, kind, artifact, filename, records, md_text, *args, **kwargs):
+            # Keep previews globally unique. Only execution numbers restart.
+            if UNITS[1] in filename:
+                def local(s):
+                    return s.replace("PREVIS-SEG", "PREVIS-B-SEG").replace(
+                        "SEG000003", "SEG000001").replace("SEG000004", "SEG000002")
+                records = json.loads(local(json.dumps(records)))
+                md_text = local(md_text)
+            return write(root, phase, kind, artifact, filename, records, md_text, *args, **kwargs)
+
+        with patch.object(integration, "_write_pair", repeated):
+            case = self.fixture(AuditTests)
+        case.complete()
+        case.join(case.cross)
+        before = case.first.read_bytes()
+        first, second = audit.audit(case.path)["reports"]
+        self.assertEqual(first["issues"] + second["issues"], [])
+        self.assertEqual([len(first["edges"]), len(second["edges"])], [1, 2])
+        cross = second["edges"][-1]
+        self.assertTrue(cross["cross"])
+        self.assertEqual(first["backlinks"], [dict(unit=UNITS[1], id=cross["pair"]["id"])])
+        self.assertEqual(case.first.read_bytes(), before)
+        for side, unit in zip(("left", "right"), UNITS):
+            self.assertTrue(cross[side]["path"].endswith(unit+"-video.md"))
+        scoped = ReadScope(case.path, WL, ",".join(UNITS), phase="P14")
+        videos = [r for r in scoped.rows if r["kind"] == "generation_segment"]
+        self.assertEqual(len(videos), 4)
+        same = sorted([r for r in videos if r["id"] == "SEG000001"], key=lambda r: r["source_locator"]["path"])
+        nodes = [order[0] for order in case.orders]
+        report = dict(edges=[], issues=[])
+        self.assertEqual(audit.edges(report, same, [], dict(ordered_nodes=nodes, pairs=[edge(*nodes)]), True), same)
+        self.assertEqual(report["edges"][0]["exit"], same[0]["payload"]["exit_state_ref"])
+        self.assertEqual(report["edges"][0]["entry"], same[1]["payload"]["entry_state_ref"])
+        for row in same:
+            compiled, _ = compile_registered("video", case.path, WL, row["source_locator"]["artifact_id"], row["id"])
+            self.assertEqual([s["path"] for s in compiled["sources"] if s["path"].endswith("-video.md")],
+                             [row["source_locator"]["path"]])
+        for bad in (dict(same[0]), dict(same[1], kind="previs_prompt"),
+                    dict(same[1], payload=dict(same[1]["payload"], execution_draft=True)),
+                    dict(same[1], payload=dict(same[1]["payload"], director_segment_ref=dict(unit=UNITS[0])))):
+            for left, right in ((same[0], bad), (bad, same[0])):
+                index = {}
+                _register_row(index, left)
+                with self.assertRaises(ConfigError) as caught:
+                    _register_row(index, right)
+                self.assertEqual(caught.exception.code, "DUPLICATE_RECORD")
+        case.join(case.cross)
+        failed = audit.audit(case.path)["reports"]
+        self.assertIn("BOUNDARY_PAIR_DUPLICATE", str(failed[1]["issues"]))
+        self.assertNotIn("backlinks", failed[0])
+
     def test_plan_before_self_consistent_edges(self):
         case = self.fixture(integration.P10P11P12IntegrationTests)
         data, invoke, _ = case._delivery_fixture(double=True)
