@@ -272,3 +272,86 @@ class Source(unittest.TestCase):
                 self.assertIn(boundary.name, str(error["diagnostics"]))
                 boundary.write_text(original, encoding="utf-8")
                 self.assertEqual(methods, self.run_cli(dict(request, mode=mode), command="assemble")["methods"])
+
+    def stage_one(self, sources, expected, premise=None, **notes):
+        base = self.source / "剧本创作"
+        def put(name, data):
+            path = base / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            text = data if isinstance(data, str) else json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2)
+            path.write_bytes(text.encode())
+            return dict(file=name, sha256=hashlib.sha256(text.encode()).hexdigest())
+        def grant(key, items, name):
+            revision = json.dumps(items, ensure_ascii=False, sort_keys=True, indent=2)
+            return put("来源/决定/"+name+".json", dict(key=key, source="user", decision_id=name,
+                       decided_at="合成日期", evidence="仅隔离样本", scope=sorted(items.get("scope", items)),
+                       revision=hashlib.sha256(revision.encode()).hexdigest(), value="确认"))["file"]
+        contract = dict(project="雪-A", scope=["角色","故事"], mode="STEPWISE")
+        brief = put("来源/材料说明.md","《雪》 雪-A · 为家庭观众写横屏短剧，只取雪日问答，保留称谓和揭示顺序。")
+        index = put("来源/材料索引.json", dict(project="雪-A", scope=contract["scope"], sources=sources,
+                                          expected=expected, **notes))
+        refs = {"来源":dict(index, version="校本二", basis=[brief])}
+        if premise:
+            for version, text in (("v001",premise),("v002","改成宫廷比武")):
+                item = put(f"草稿/全剧/创意/{version}/创意提案.md",text)
+                refs.setdefault("创意",dict(item,version=version))
+        adopted = {k:dict(item=v,decision=grant("采用",{k:v},k)) for k,v in refs.items()}
+        group = dict(scope=contract["scope"],mode=contract["mode"],decision=grant("委托",contract,"雪"),adopted=adopted)
+        put("工作依据.json",dict(project="雪-A",groups=[group]))
+        return dict(task="character",source_for="角色",project_id="雪-A")
+
+    def test_adopted_premise_survives_restart_without_inheriting_a_namesake_or_newer_draft(self):
+        premise = "孩子想让祖父记起雪夜，越追问越怕他忘了自己。"
+        req = self.stage_one([],[],premise)
+        out = self.run_cli(req,command="assemble")
+        self.assertEqual((out["idea"],out["idea_version"],out["units"]),(premise,"v001",[]))
+        for change in (dict(project_id="雪-B"),dict(idea="另稿"),dict(source_for="故事")):
+            self.assertNotIn("idea_version",self.run_cli(dict(req,**change),2,"assemble"))
+        for name in ("来源/决定/创意.json","来源/决定/雪.json","来源/材料说明.md","来源/材料索引.json"):
+            path = self.source/"剧本创作"/name
+            original = path.read_bytes()
+            path.write_bytes(b'{"revoked":true}')
+            self.assertNotIn("idea",self.run_cli(req,2,"assemble"))
+            path.write_bytes(original)
+            self.assertEqual(out,self.run_cli(req,command="assemble"))
+
+    def test_novel_cross_block_evidence_mixed_excerpts_and_gaps(self):
+        # 《世说新语·言语》咏雪条，按自然段重排，最后才明示兄女身份。
+        rows = ["谢太傅寒雪日内集，与儿女讲论文义。","俄而雪骤，公欣然曰：“白雪纷纷何所似？”",
+                "兄子胡儿曰：“撒盐空中差可拟。”","兄女曰：“未若柳絮因风起。”",
+                "公大笑乐。","即公大兄无奕女，左将军王凝之妻也。"]
+        raw = "\n".join(rows)
+        self.save("咏雪.txt",raw)
+        ref = dict(file="../咏雪.txt",source_id="言语",unit="咏雪",revision="校本一",
+                   sha256=hashlib.sha256(raw.encode()).hexdigest(),parts=2)
+        blocks = [dict(ref,part=1,lines=[1,3]),dict(ref,part=2,lines=[4,6])]
+        req = self.stage_one(blocks,["咏雪"])
+        for task,key in (("character","角色"),("story","故事")):
+            out = self.run_cli(dict(req,task=task,source_for=key),command="assemble")
+            unit, = out["units"]
+            self.assertEqual(unit["text"],raw)
+            self.assertEqual([(x["source_id"],x["first"],x["last"]) for x in unit["origins"]],
+                             [("言语",1,3),("言语",4,6)])
+            self.assertIn("保留称谓",out["brief"])
+            self.assertIn("四级来源比对",out["methods"]["source"])
+        three = [dict(ref,part=i,parts=3,lines=[2*i-1,2*i],use="称谓与揭示",evidence=rows[2*i-1])
+                 for i in range(1,4)]
+        req = self.stage_one(three,["咏雪"])
+        recovered, = self.run_cli(req,command="assemble")["units"]
+        self.assertEqual([r["evidence"] for r in recovered["origins"]],rows[1::2])
+        for bad in (dict(lines=[5,6]),dict(revision="另版"),dict(part=3,parts=3)):
+            req = self.stage_one([blocks[0],dict(blocks[1],**bad)],["咏雪"])
+            self.assertFalse(self.run_cli(req,2,"assemble")["units"])
+        line = "转述称兄女先答，待核"
+        note = dict(unit="口述",source_id="消息甲",revision="一",text=line,
+                    sha256=hashlib.sha256(line.encode()).hexdigest())
+        req = self.stage_one([dict(blocks[0],parts=1),note],["咏雪","口述"],open_items=["先答者冲突，后段未授权"])
+        both = self.run_cli(req,command="assemble")
+        self.assertEqual(both["units"][1]["text"],line)
+        self.assertIn("冲突",both["open_items"][0])
+        local = self.run_cli(dict(req,select=["咏雪"]),command="assemble")
+        self.assertEqual(local["coverage"],dict(expected=["咏雪","口述"],read=["咏雪"]))
+        self.assertNotIn("王凝之",local["units"][0]["text"])
+        self.run_cli(dict(req,select=["续篇"]),2,"assemble")
+        self.save("咏雪.txt",raw.replace(rows[1],""))
+        self.assertNotIn("咏雪",self.run_cli(req,2,"assemble")["coverage"]["read"])
