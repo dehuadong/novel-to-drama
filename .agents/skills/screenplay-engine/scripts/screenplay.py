@@ -241,6 +241,10 @@ def assembly(q,out,root):
             or task=='dialogue' and not q.get('mode') and not q.get('sources') and not q.get('facts')):
         include('external')
     include(task)
+    if task=='publish' and q.get('resume_work'):
+        include('pipeline','## 项目状态与同版恢复','## 阶段①')
+        section(methods['pipeline'],'### 恢复时如何裁定停点')
+        section(methods['publish'],'## 工作恢复与交回','## 选稿与恢复算法')
     if task=='external':
         keys = {x['key'] for x in q.get('decisions',[]) if not q.get('select') or x['scope']=='*' or x['scope'] in q['select']}
         if 'permission' in keys or q.get('dialogue'):
@@ -869,11 +873,294 @@ def writer(base,apply):
         lock.rmdir()
 
 
+WORK_ERRORS = (ValueError, KeyError, OSError, TypeError, AttributeError, IndexError)
+
+
+def work_inventory(base, wanted):
+    # Directory entries locate candidates but never appoint a version.
+    drafts, rounds, gaps = {}, {}, []
+    for pattern in ('全剧/*/*/*.md', '分集/*/*/*/*.md'):
+        for path in sorted(local(base,'草稿').glob(pattern)):
+            parts = path.relative_to(base/'草稿').parts
+            key = parts[1] + ('/方案' if parts[2]=='方案' else '')
+            if wanted and key not in wanted:
+                continue
+            try:
+                name = '草稿/'+location(key,parts[-2])
+                if name==str(path.relative_to(base).as_posix()) and local(base,name).is_file():
+                    drafts.setdefault(key,[]).append(dict(file=name,version=parts[-2]))
+            except WORK_ERRORS as error:
+                gaps.append(f'{key} 候选待核 {error}')
+    for path in sorted(local(base,'评审/批次').glob('*/*')):
+        r = '/'.join(path.parts[-2:])
+        try:
+            manifest = round_path(base,r)/'送审清单.json'
+            items = load_json(local(base,manifest))
+            if wanted and isinstance(items,dict) and items and not wanted.intersection(items):
+                continue
+            snap = snapshot(base,r,items)
+            rounds[r] = dict(scope=sorted(items), revision=snap['scope_revision'],
+                             file=str(manifest.relative_to(base)))
+        except WORK_ERRORS as error:
+            gaps.append(f'评审/批次/{r} 轮次待核 {error}')
+    return drafts, rounds, gaps
+
+
+def work_choices(base, wanted, gaps):
+    # Reuse the selection receipts even when the disposable current index is gone.
+    choices, withdrawn, issues = {}, {}, {}
+    try:
+        backup = local(base,'定稿/选择依据.json')
+        index = local(base,'定稿/当前.json')
+        if not backup.exists() and not index.exists():
+            return choices, withdrawn, issues
+        state = load_json(backup if backup.exists() else index)
+        ensure(state.pop('checksum')==identity(state),'选择依据校验失败')
+        if backup.exists() and index.exists():
+            try:
+                current = load_json(index)
+                checksum = current.pop('checksum')
+                ensure(checksum==identity(current),'索引待恢复')
+            except WORK_ERRORS:
+                current = state
+            ensure(current==state,'当前与选择依据冲突，先核对原选择')
+        for key in sorted(set(state['items']) | set(state['withdrawals'])):
+            if wanted and key not in wanted:
+                continue
+            try:
+                row = state['items'].get(key)
+                token = row['receipt'] if row else state['withdrawals'][key]
+                name = state['receipts'][token]
+                proof = load_json(local(base,name))
+                ensure(identity(proof)==token and key in proof['scope'],'决定已变')
+                if row:
+                    ensure(key not in state['pending'],'待复验 '+str(state['pending'].get(key)))
+                    verify_item(base,key,row,proof)
+                    choices[key] = dict(row,decision=name)
+                else:
+                    ensure(proof['value']=='撤回','撤回依据不符')
+                    withdrawn[key] = dict(decision=name,sha256=proof['previous'][key])
+            except WORK_ERRORS as error:
+                issues[key] = f'选稿待核 {error}'
+    except WORK_ERRORS as error:
+        gaps.append(f'定稿待核 {error}')
+    return choices, withdrawn, issues
+
+
+def work_ref(base,key,ref):
+    ensure(not Path(ref['file']).is_absolute(),'工作引用须为项目相对路径')
+    if ref['file'].startswith('来源/'):
+        ensure(present(ref['version']),'缺来源修订')
+    else:
+        ensure(ref['file']=='草稿/'+location(key,ref['version']),'工作对象或版本错位')
+    text = actual(base,ref)
+    if re.fullmatch(r'(EP|SEQ)\d{4}',key):
+        ensure(matches_unit(text,key),'正文集号不符')
+    for part in ref.get('basis',[]):
+        actual(base,part)
+    return text
+
+
+def work_inputs(base,group,choices):
+    adopted = group.get('adopted',{})
+    for key,link in adopted.items():
+        if 'receipt' in link:
+            ensure(key in choices and choices[key]['receipt']==link['receipt'],'采用的正式选择已失效 '+key)
+            continue
+        ref = link['item']
+        work_ref(base,key,ref)
+        if group['mode']=='FULL_SCRIPT_PIPELINE':
+            check = json.loads(actual(base,link['check']))
+            ensure(check['revision']==identity(ref) and check['result']=='PASS','同版专业校验未通过 '+key)
+        else:
+            proof = grant(base,link['decision'],'采用',{key:ref})
+            ensure(proof['value']=='确认','未确认采用 '+key)
+        for upstream,revision in ref.get('uses',{}).items():
+            ensure(upstream in adopted and identity(adopted[upstream])==revision,'上游已变 '+upstream)
+    return adopted
+
+
+def work_point(base,key,point,adopted,rounds):
+    target = point.get('target')
+    if target:
+        if 'file' in target:
+            body = work_ref(base,key,target)
+            if 'position' in point:
+                pos = point['position']
+                scene = pos['scene']
+                ensure(re.fullmatch(re.escape(key)+r'-SC[0-9]{2,}',scene) and body.count(scene)==1,'场号待核')
+                part = re.split(r'(?m)^(?:EP|SEQ)\d+-SC\d+',body.split(scene,1)[1],1)[0]
+                ensure(present(pos['last']) and part.count(pos['last'])==1 and present(pos['remaining']),
+                       '断点与正文不符')
+        else:
+            version_number(target['version'])
+            ensure('position' not in point,'缺断点正文')
+    else:
+        ensure('position' not in point,'缺在办对象')
+    for name,revision in (target or {}).get('uses',{}).items():
+        ensure(name in adopted and identity(adopted[name])==revision,'在办上游已变 '+name)
+    if 'batch' in point:
+        batch = point['batch']
+        ensure(re.fullmatch(r'B(?!0000)\d{4}',batch['id']) and batch['first']<=key<=batch['last']
+               and batch['first'][:-4]==key[:-4]==batch['last'][:-4],'批次边界不符')
+    if 'round' in point:
+        r = point['round']
+        ensure(r in rounds and key in rounds[r]['scope'] and rounds[r]['revision']==point['revision']
+               and r.split('/')[0]==point['batch']['id'],'轮次待核 '+r)
+    question = point.get('question')
+    if question:
+        if 'file' in question:
+            question = json.loads(actual(base,question))
+        subject = {k:v for k,v in point.items() if k!='question'}
+        ensure(question['revision']==identity([key,adopted,subject]) and present(question['text'])
+               and question['kind'] in ('确认','取舍'),'原题已失效')
+        if 'options' in question:
+            ensure(isinstance(question['options'],dict),'选项须逐项定位')
+        if question['kind']=='确认':
+            ensure(target and 'file' in target,'缺待确认成果')
+        else:
+            ensure(question['options'] and all(present(v) for v in question['options'].values()),'缺原选项')
+        return ('AWAITING_CONFIRMATION' if question['kind']=='确认' else 'AWAITING_USER_DECISION'),question
+    if (target and 'file' in target) or 'round' in point:
+        return 'IN_PROGRESS',None
+    return ('LOCKED' if key in adopted and not target else 'NOT_STARTED'),None
+
+
+def work_view(base,q):
+    selected = q.get('select',[])
+    ensure(isinstance(selected,list) and all(present(k) for k in selected),'范围须为对象列表')
+    wanted = set(selected)
+    work = local(base,'工作依据.json')
+    data = load_json(work) if work.exists() else {}
+    project = data.get('project')
+    if work.exists():
+        ensure(present(project) and isinstance(data['groups'],list),'工作依据缺项目或委托')
+    ensure('project_id' not in q or project==q['project_id'],'项目标识不符')
+    drafts, rounds, gaps = work_inventory(base,wanted)
+    groups = [g for g in data.get('groups',[]) if not wanted or wanted.intersection(g['scope'])]
+    needed = wanted.union(*(g.get('adopted',{}) for g in groups)) if wanted else set()
+    choices, withdrawn, issues = work_choices(base,needed,gaps)
+    scopes = {}
+    for group in groups:
+        scope = group['scope']
+        ensure(scope and len(set(scope))==len(scope),'委托范围为空或重复')
+        for key in scope:
+            if wanted and key not in wanted:
+                continue
+            row = dict(decision=group.get('decision'),mode=group.get('mode'),scope=scope)
+            scopes.setdefault(key,[]).append(row)
+            try:
+                contract = dict(project=project,scope=scope,mode=group['mode'])
+                proof = grant(base,group['decision'],'委托',scope,identity(contract))
+                ensure(present(proof['value']) and group['mode'] in ('STEPWISE','FULL_SCRIPT_PIPELINE'),'委托不明')
+                row.update(permission=proof['value'],decision_revision=identity(proof))
+                if key in group.get('changes',{}):
+                    change = group['changes'][key]
+                    decision = grant(base,change,'变更',[key],identity([key,identity(proof)]))
+                    ensure(decision['value'] in ('替代','撤回','暂止'),'范围变更不明')
+                    row.update(change=change,inactive=decision['value'])
+                    continue
+                adopted = work_inputs(base,group,choices)
+                point = group.get('current',{}).get(key,{})
+                status,question = work_point(base,key,point,adopted,rounds)
+                fixed = {k:choices[k] for k,v in adopted.items() if 'receipt' in v}
+                row.update(adopted=adopted, selected_inputs=fixed,
+                           current={k:v for k,v in point.items() if k!='question'},
+                           status=status,question=question)
+            except WORK_ERRORS as error:
+                row.update(status='BLOCKED' if isinstance(error,(OSError,KeyError,TypeError,AttributeError)) else 'STALE',
+                           gap=str(error))
+
+    actions = dict(NOT_STARTED='核对首个必要前提',IN_PROGRESS='复读在办实物，核对未完范围',
+                   AWAITING_CONFIRMATION='交回同版成果和原题',AWAITING_USER_DECISION='交回原题和选项',
+                   LOCKED='按获准用途读取',STALE='回源复验变更',BLOCKED='补核缺口')
+    results = {}
+    for key in sorted(wanted or set(scopes)|set(drafts)|set(choices)|set(withdrawn)|set(issues)|
+                      {k for r in rounds.values() for k in r['scope']}):
+        rows = scopes.get(key,[])
+        live = [row for row in rows if 'inactive' not in row]
+        missing = [issues[key]] if key in issues else []
+        if len(live)>1:
+            status = 'BLOCKED'
+            missing.append(f'{key} 委托重叠，本次按哪一项委托继续？')
+        elif live:
+            status = live[0]['status']
+            if status=='NOT_STARTED' and key in drafts and not live[0]['current'].get('target'):
+                status = 'BLOCKED'
+                missing.append('已有候选，缺在办目标或采用依据')
+            if 'gap' in live[0]:
+                missing.append(live[0]['gap'])
+        else:
+            status = 'BLOCKED'
+            missing.append('缺有效工作委托，仅查阅可证材料')
+        forbidden = ['代答或自动选稿','未经授权交付']
+        if status not in ('NOT_STARTED','IN_PROGRESS','LOCKED'):
+            forbidden.append('继续写作')
+        if key not in choices:
+            forbidden.append('按正式稿取用')
+        stage = {'来源':'①','创意':'①','角色':'②','故事':'③','分集规划':'④','写作':'⑤'}.get(
+            key,'④' if key.endswith('/方案') else '⑤')
+        if any('round' in row.get('current',{}) for row in live):
+            stage = '⑥'
+        results[key] = dict(stage=stage,status=status,groups=rows,candidates=drafts.get(key,[]),chosen=choices.get(key),
+                            withdrawal=withdrawn.get(key),gaps=missing,allowed=actions[status],forbidden=forbidden)
+    if not results:
+        gaps.append('缺工作委托与可定位对象，请核项目与受托范围')
+    view = dict(project=project,expected=identity(data),scopes=results,rounds=rounds,gaps=gaps)
+    return dict(view,revision=identity(view),progress=work_progress(view))
+
+
+def work_progress(view):
+    lines = ['# 创作进度', '', '项目 '+(view['project'] or '待核'), *view['gaps']]
+    for key,item in view['scopes'].items():
+        lines.extend(['',f"## {key} · 阶段{item['stage']} · {item['status']}",item['allowed'],*item['gaps'],
+                      '禁止 '+'、'.join(item['forbidden'])])
+        for group in item['groups']:
+            lines.append(f"- 委托 [{group['mode']}](<{group['decision']}>) "+group.get('inactive',''))
+            if group.get('change'):
+                lines.append(f"- [变更依据](<{group['change']}>)")
+            for name,link in group.get('adopted',{}).items():
+                ref = group['selected_inputs'].get(name) or link['item']
+                lines.append(f"- 工作采用 {name} [{ref['version']}](<{ref['file']}>)")
+            if 'permission' in group:
+                lines.append('- 受托条件 '+group['permission'])
+            point = group.get('current',{})
+            if 'batch' in point:
+                batch = point['batch']
+                lines.append(f"- {point.get('round',batch['id'])} · {batch['first']} 至 {batch['last']}")
+            if 'target' in point:
+                target = point['target']
+                lines.append('- 在办 '+(f"[{target['version']}](<{target['file']}>)" if 'file' in target
+                                       else target['version']))
+            if 'position' in point:
+                pos = point['position']
+                lines.append(f"- {pos['scene']} · 上次写到「{pos['last']}」，待补{pos['remaining']}")
+            question = group.get('question')
+            if question:
+                lines.append('- '+question['text'])
+                lines.extend(f"  - {n} {option}" for n,option in question.get('options',{}).items())
+        lines.append(f"- 候选 {len(item['candidates'])} 份，正式选择 {int(bool(item['chosen']))} 份")
+        for ref in item['candidates']:
+            lines.append(f"- 候选 [{ref['version']}](<{ref['file']}>)")
+        if item['chosen']:
+            ref = item['chosen']
+            lines.append(f"- 正式 [{ref['version']}](<{ref['file']}>)")
+        if item['withdrawal']:
+            lines.append(f"- [撤回依据](<{item['withdrawal']['decision']}>)")
+    for r,ref in view['rounds'].items():
+        lines.append(f"- [{r} 送审清单](<{ref['file']}>)")
+    return '\n'.join(lines)+'\n'
+
+
 def project_operation(op,q,root):
     base=local((root/q.get('project','.')).resolve(),'剧本创作')
     ensure(type(q.get('apply',False)) is bool,'apply 必须为布尔值')
     apply=q.get('apply') is True
     out=dict(diagnostics=[],professional='NOT_EVALUATED',applied=False)
+    if q.get('view')=='work':
+        ensure(op=='resolve' and q['task']=='publish' and not apply,'工作查询仅允许只读 resolve')
+        out.update(work_view(base,q))
+        return out
     with writer(base,apply):
         if op=='revise':
             revise(base,q,out)
@@ -1311,7 +1598,9 @@ def execute(op,q,root):
     try:
         if task=='review' and 'seat' in q:
             ensure(op=='assemble' and q.get('round'),'首读必须指明冻结轮次')
-        if op=='assemble' and task=='review' and q.get('round'):
+        if q.get('view')=='work':
+            out=project_operation(op,q,root)
+        elif op=='assemble' and task=='review' and q.get('round'):
             reviewer(q,out,root)
         elif (task=='review' and op=='check') or op in ('publish','freeze','revise','export','recover') or task=='publish' and op!='assemble':
             out=project_operation(op,q,root)
