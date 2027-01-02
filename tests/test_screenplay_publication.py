@@ -164,6 +164,7 @@ class Publication(Project):
                 self.call("publish", 2, items={B: draft}, expected=self.rev, apply=True,
                           decision=self.proof("尚未" + str(value), {B: draft}))
         self.assertEqual(self.current(B), [body])
+        self.call("resolve", 2, select=[B], purpose="continue")
         self.assertEqual((self.root / source["file"]).read_text(encoding="utf-8"), text)
         (self.root / "定稿/分集/EP0002/正文/v002/剧本.md").write_text("改字", encoding="utf-8")
         self.call("resolve", 2, select=[B])
@@ -293,3 +294,154 @@ class Publication(Project):
         self.assertEqual(self.current(B), ["收契。"])
         self.publish({A: self.source("毁契。", "v002", joint=[B]), B: next_b}, "改约")
         self.assertEqual(self.current(A, B), ["毁契。", "拒收。"])
+
+
+class SelectionBoundary(Project):
+    def plan(self, version, content):
+        folder = f"草稿/全剧/分集规划/{version}/"
+        local = self.put(folder+"事件分配.json", {A:content})
+        external = self.put("来源/规划前提.md","守住旧承诺")
+        return dict(self.put(folder+"分集总表.md",content), route="上游",version=version,
+                    basis=[local,external])
+
+    def test_version_set_and_fixed_external_reference(self):
+        item = self.plan("v001","甲留下")
+        key = "分集规划"
+        omitted = {key:dict(item,basis=item["basis"][1:])}
+        self.call("publish",2,items=omitted,decision=self.proof("缺附件",omitted),apply=True,expected=self.rev)
+        self.assertFalse((self.root/"定稿").exists())
+        self.publish({key:item})
+        saved = self.call("recover")["items"][key]
+        self.assertEqual(saved["basis"][0]["file"],"定稿/全剧/分集规划/v001/事件分配.json")
+        self.assertEqual(saved["basis"][1],item["basis"][1])
+        (self.root/item["basis"][0]["file"]).unlink()
+        self.assertEqual(self.current(key),["甲留下"])
+        path = self.root/saved["basis"][0]["file"]
+        original = path.read_bytes()
+        path.write_bytes(b"{}")
+        self.call("resolve",2,select=[key])
+        path.write_bytes(original)
+        self.assertEqual(self.current(key),["甲留下"])
+        self.assertFalse((path.parent/"规划前提.md").exists())
+
+    def test_stage_readback_and_navigation_failure(self):
+        key = "分集规划"
+        self.publish({key:self.plan("v001","旧")})
+        patchset = {key:self.plan("v002","新")}
+        args = dict(items=patchset,expected=self.rev,apply=True,decision=self.proof("选新",patchset))
+        real = api["replace_file"]
+        def corrupt(path,body):
+            real(path,"{}" if path.name=="事件分配.json" else body)
+        with patch.dict(api["publication"].__globals__,replace_file=corrupt):
+            with self.assertRaisesRegex(ValueError,"暂存读回"):
+                self.request("publish",**args)
+        self.assertEqual(self.current(key),["旧"])
+        self.assertFalse((self.root/"定稿/全剧/分集规划/v002").exists())
+        def stop(path,body):
+            if path.name=="查阅.md":
+                raise OSError("中断")
+            real(path,body)
+        with patch.dict(api["publication"].__globals__,replace_file=stop):
+            result = self.request("publish",**args)
+        self.assertEqual(result["stale_views"],["定稿/查阅.md"])
+        self.assertEqual(self.current(key),["新"])
+        self.assertTrue(self.call("publish",**args)["repeated"])
+        (self.root/"定稿/查阅.md").unlink()
+        self.call("recover",apply=True)
+        self.assertIn("v002",(self.root/"定稿/查阅.md").read_text(encoding="utf-8"))
+
+    def test_work_and_choice_switch_together_only_by_explicit_decision(self):
+        self.publish({A:self.source("旧稿")})
+        contract = dict(project="项目甲",scope=[A],mode="STEPWISE")
+        assignment = self.proof("委托",[A],"指定单元续写","委托",identity(contract))
+        work = dict(project="项目甲",groups=[dict(scope=[A],mode="STEPWISE",decision=assignment)])
+        self.put("工作依据.json",work)
+        new = {A:self.source("新稿","v002")}
+        def choose(name,expected):
+            return dict(items=new,expected=self.rev,apply=True,decision=self.proof(
+                name,new,expected_work=expected,adopt={A:assignment}))
+        self.call("publish",2,**choose("已过期","旧摘要"))
+        self.assertEqual(self.current(A),["旧稿"])
+        args = choose("共同选择",identity(work))
+        real = api["replace_file"]
+        for stop_at,expected in [("当前.json","旧稿"),("工作依据.json","新稿")]:
+            def stop(path,body):
+                if path.name==stop_at:
+                    raise OSError("中断")
+                real(path,body)
+            with patch.dict(api["publication"].__globals__,replace_file=stop):
+                with self.assertRaises(OSError):
+                    self.request("publish",**args)
+            self.assertEqual(self.current(A),[expected])
+            before = self.call("resolve",view="work")
+            row = before["scopes"][A]
+            self.assertEqual(row["status"],"LOCKED" if expected=="新稿" else "NOT_STARTED")
+            self.call("recover",apply=True)
+            self.assertEqual(self.call("resolve",view="work"),before)
+            self.assertFalse((self.root/"定稿/.待切换.json").exists())
+        self.assertTrue(self.call("publish",**args)["repeated"])
+        self.assertEqual(row["groups"][0]["adopted"][A]["receipt"],row["chosen"]["receipt"])
+        self.rev = self.call("recover")["revision"]
+        self.publish({A:self.source("另选","v003")},"只选")
+        self.assertEqual(self.call("resolve",view="work")["scopes"][A]["status"],"STALE")
+
+    def test_independent_acceptance_does_not_split_a_joint_obligation(self):
+        self.publish({A:self.source("路旁"),B:self.source("交契",joint=[C]),C:self.source("接契")})
+        self.publish({A:self.source("桥下","v002")},"独立变更")
+        proposed = {C:self.source("拒收","v002")}
+        fail = self.call("publish",2,items=proposed,decision=self.proof("只改收契",proposed),
+                         expected=self.rev,apply=True)
+        self.assertIn(B,str(fail["diagnostics"]))
+        self.assertEqual(self.current(A,B,C),["桥下","交契","接契"])
+        self.publish({B:self.source("收回契约","v002",joint=[C]),**proposed},"联动")
+        self.assertEqual(self.current(B,C),["收回契约","拒收"])
+        (self.root/proposed[C]["file"]).unlink()
+        self.call("resolve",2,select=[B])
+        self.assertEqual(self.current(A),["桥下"])
+
+    def test_original_labels_and_detached_delivery_after_withdrawal(self):
+        original = self.source("旧承诺","作者校订/第七版",exportable=True)
+        self.publish({A:original})
+        read = self.call("resolve",select=[A])
+        self.assertEqual(read["units"][0]["version"],"作者校订/第七版")
+        permit = self.proof("导出",[A],"允许","导出",read["export_revision"])
+        self.call("export",select=[A],bundle="F0001",decision=permit,apply=True)
+        snapshot = self.root/"交付/F0001/EP0001.md"
+        saved = snapshot.read_bytes()
+        self.publish({A:self.source("新承诺","作者八稿")},"选八")
+        self.publish({A:None},"撤回",value="撤回",previous={A:digest("新承诺")})
+        self.publish({B:self.source("无关段落")},"仅另集")
+        (self.root/"定稿/当前.json").unlink()
+        self.call("recover",apply=True)
+        self.call("resolve",2,select=[A])
+        self.assertEqual(self.current(B),["无关段落"])
+        self.assertEqual(snapshot.read_bytes(),saved)
+        self.assertTrue(self.call("resolve",view="work")["scopes"][A]["withdrawal"])
+
+    def test_same_body_continuation_requires_the_bound_evidence(self):
+        text = "SC01 夜\n甲：来。"
+        source = self.put("来源/初稿.md",text)
+        body = text.replace("来。","过来。")
+        decisions = [dict(key=k,value=v,scope="2",revision=digest(s),decision_id=k,
+                          source="user",decided_at="2026-01-02",evidence="模拟 "+k)
+                     for k,v,s in [("action","改写",text),("permission","轻度润色",text),
+                                   ("accept","确认",body)]]
+        auth = self.put("评审/授权.json",dict(sources=[dict(file=source["file"],unit="2")],
+                                          select=["2"],protect=[],decisions=decisions))
+        folder = "草稿/分集/EP0002/正文/v002/"
+        review = self.put(folder+"审读依据.md","原句加一个方向词，获准后复读。")
+        continuity = self.put(folder+"连续性.json",dict(人物="甲",状态="等乙过来"))
+        item = dict(self.put(folder+"剧本.md",body),route="润色",version="v002",
+                    authorization=auth,basis=[source,review,continuity])
+        self.publish({B:item})
+        clean = self.call("resolve",select=[B],purpose="continue")
+        ref = clean["units"][0]["basis"][-1]
+        self.assertEqual(ref["file"],"定稿/分集/EP0002/正文/v002/连续性.json")
+        path = self.root/ref["file"]
+        content = path.read_bytes()
+        path.unlink()
+        self.call("resolve",2,select=[B],purpose="continue")
+        self.put(ref["file"],dict(人物="乙",状态="已离开"))
+        self.call("resolve",2,select=[B],purpose="continue")
+        path.write_bytes(content)
+        self.assertEqual(self.call("resolve",select=[B],purpose="continue"),clean)
