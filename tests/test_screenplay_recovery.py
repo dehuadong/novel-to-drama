@@ -336,3 +336,51 @@ class WorkRecovery(Project):
                                     batch=dict(id="B0001",first=A,last=C))
         self.save(group)
         self.assertIn("轮次待核",self.view()["progress"])
+
+
+class CommitRecovery(Project):
+    def test_old_revision_retry_requires_reread_and_cannot_replace_a_bound_decision(self):
+        base = self.rev
+        one = {A:self.source("甲移步")}
+        two = {B:self.source("乙等候")}
+        stale = self.proof("并行",two,expected=base)
+        self.publish(one)
+        for expected in (base,self.rev):
+            self.call("publish",2,items=two,decision=stale,expected=expected,apply=True)
+        actual = self.call("recover")
+        self.assertEqual(set(actual["items"]),{A})
+        retry = dict(items=two,expected=actual["revision"],apply=True,
+                     decision=self.proof("对照后确认",two,expected=actual["revision"]))
+        first = self.call("publish",**retry)
+        before = {f:f.read_bytes() for f in self.root.rglob("*") if f.is_file()}
+        again = self.call("publish",**retry)
+        self.assertEqual(again["revision"],first["revision"])
+        self.assertTrue(again["repeated"])
+        self.assertEqual(before,{f:f.read_bytes() for f in self.root.rglob("*") if f.is_file()})
+        self.assertEqual(len(self.call("recover")["items"]),2)
+
+    def test_damaged_checksum_and_missing_receipt_never_promote_a_newer_file(self):
+        self.publish({A:self.source("旧承诺")})
+        clean = self.call("recover")
+        path = self.root/"定稿/当前.json"
+        original = path.read_bytes()
+        changed = api["load_json"](path)
+        changed["items"][A]["version"]="v999"
+        self.put("定稿/当前.json",changed)
+        self.put("定稿/分集/EP0001/正文/v999/剧本.md","无决定")
+        self.call("resolve",2,select=[A])
+        self.assertEqual(self.call("recover",apply=True),clean)
+        self.assertEqual(path.read_bytes(),original)
+        self.assertEqual(self.current(A),["旧承诺"])
+
+    def test_original_authorized_excerpt_and_actual_parent(self):
+        ref = self.put("来源/合订.md","旧序\n甲说好。\n余文")
+        source = dict(file=ref["file"],route="原件",version="手校稿",lines=[2,2],sha256=digest("甲说好。"))
+        self.publish({A:source,B:self.source("乙应声。",uses={A:source["sha256"]}),C:self.source("远处风声。")})
+        self.assertEqual(self.current(A),["甲说好。"])
+        self.put(ref["file"],"旧序\n甲拒绝。\n余文")
+        self.call("resolve",2,select=[B])
+        self.assertIsNone(self.call("resolve",view="work",select=[B])["scopes"][B]["chosen"])
+        self.assertEqual(self.current(C),["远处风声。"])
+        self.put(ref["file"],"旧序\n甲说好。\n余文")
+        self.assertEqual(self.current(B),["乙应声。"])
