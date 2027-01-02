@@ -95,7 +95,7 @@
 
 ### 必须读取的输入
 
-读取 `材料说明.md`、目标受众、目标集数或时长要求、`人物索引.json`、`IP_ARC_BINDINGS`、`因果依据.json`、`ADAPTATION_BLUEPRINT`、`SERIES_CAPACITY_REPORT`、`HOOK_CANDIDATE_LEDGER`、`WORLDVIEW_VALUE_BIBLE`、事件/人物/规则账本、信息矩阵、伏笔回收账本和来源追踪。
+按②③交接卡读锁定的人物设定、全剧圣经和改编与容量。核对 `材料说明.md`、目标受众、目标集数或时长要求、`人物索引.json`、`IP_ARC_BINDINGS`、`因果依据.json`、`ADAPTATION_BLUEPRINT`、`SERIES_CAPACITY_REPORT`、`HOOK_CANDIDATE_LEDGER`、`WORLDVIEW_VALUE_BIBLE`、事件/人物/规则账本、信息矩阵、伏笔回收账本和来源追踪。
 
 ## 三、九遍策划流程
 
@@ -784,10 +784,10 @@ JSON 内字段统一使用小写蛇形命名，含义与逐集卡的大写审稿
 
 ## 八、固定交付：分集总表.md
 
-写入分集总表.md、事件分配.json 和各集分集详卡，交接附在总表。
+在 `草稿/全剧/分集规划/版本/` 写分集总表.md 和事件分配.json。每集详卡独立写入 `草稿/分集/集号/方案/版本/分集方案.md`，交接卡附在总表。
 
-- `分集总表.md`：范围、容量、开篇爬坡、大弧和全部逐集卡。
-- `事件分配.json`：阶段⑤与校验消费的唯一结构化清单。
+- `分集总表.md`：范围、容量、开篇爬坡、大弧和全部逐集卡的入口。
+- `事件分配.json`：阶段⑤与校验消费的唯一结构化清单。`files` 按集号定位实际详卡路径和版本。
 - `VIEWER_RETENTION_MAP`：逐集一句话复述、观众所得、情绪兑现、等待问题、在意理由与兑现位置。
 - `EVENT_COVERAGE`：全部事件的主归属、回看、压缩、合并和延后记录。
 - `HOOK_PAYOFF_LEDGER`：主钩子种下、等待问题、在意理由、承诺集、兑现方式和状态。

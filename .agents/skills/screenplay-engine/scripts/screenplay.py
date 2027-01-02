@@ -281,7 +281,26 @@ def assembly(q,out,root):
             if 'resume' in q:
                 ensure(all(ref.get(k) for k in ('unit','revision','sha256')),'恢复依据不全')
                 pending,origin,_ = read_part(ref,root)
-                out['resume'] = dict(unit=ref['unit'],origin=origin,text=pending)
+                restored = dict(unit=ref['unit'],origin=origin,text=pending)
+                if Path(ref.get('file','')).name=='项目状态.json':
+                    base=local((root/q.get('project','.')).resolve(),'剧本创作')
+                    ensure(root/ref['file']==local(base,'项目状态.json') and 'lines' not in ref,'须读本项目完整状态')
+                    state=json.loads(pending)
+                    ensure(state['task']==task and state['unit']==ref['unit'],'任务或在办范围已变')
+                    if task=='write' and positive(q.get('episode',1)):
+                        ensure(source_label(state['unit'])==str(q.get('episode',1)),'续写集号不符')
+                    pending=state.get('question','')
+                    ensure(present(pending) or present(state.get('next')),'缺停点或原题')
+                    inputs=dict(state.get('inputs',{}))
+                    if state.get('draft'):
+                        inputs['在写稿']=state['draft']
+                    texts={}
+                    for name,path in inputs.items():
+                        texts[name]=read_part(dict(file=local(base,path)),base)[0]
+                    if '前集' in texts and 'previous' in out:
+                        ensure(texts['前集']==out['previous']['text'],'前集版本不符')
+                    restored.update(text=pending or state['next'],state=state,inputs=texts)
+                out['resume']=restored
             flow = book('pipeline')
             at = dict(source=0,external=0,character=1,story=2,plan=3,write=4,dialogue=4,shootability=4,review=5,revision=5,publish=5)[task]
             full = q.get('pipeline') and not pending
