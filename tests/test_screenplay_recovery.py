@@ -233,6 +233,12 @@ class WorkRecovery(Project):
             for name in (key,A):
                 self.assertEqual(bad["scopes"][name]["status"],"BLOCKED")
                 self.assertIn("继续写作",bad["scopes"][name]["forbidden"])
+        for empty in ({}, [], "缺右括号 {"):
+            item = self.planning("角色只知道眼前的包。")["item"]
+            item["basis"] = [self.put(item["basis"][0]["file"],empty)]
+            bad = recover(self.checked(item))
+            self.assertEqual(bad["scopes"][key]["status"],"BLOCKED")
+            self.assertIn("事件分配.json",bad["progress"])
         for body in ("# 总表\n观众先看到掉包，信使照旧交付。","包已经换了，他却蒙在鼓里。"):
             plan = self.planning(body)
             good = recover(plan)

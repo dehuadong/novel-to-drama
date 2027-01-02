@@ -1041,21 +1041,38 @@ def work_ref(read,key,ref):
     return text
 
 
-def work_gaps(key,ref,body,continuing):
-    # Check only the bound materials needed for this use. Reading a chosen text stays independent.
-    if not any(line.strip() and not re.match(r'^\s*#{1,6}(?:\s|$)',line) for line in body.splitlines()):
+def work_body(text):
+    return any(line.strip() and not re.match(r'^\s*#{1,6}(?:\s|$)',line) for line in text.splitlines())
+
+
+def work_gaps(read,key,ref,body,continuing):
+    # Check only material needed here. A chosen text remains independently readable.
+    if not work_body(body):
         yield key+' 缺可复读正文 '+ref['file']
     required = {'角色':('人物索引.json',), '故事':('改编与容量.md','因果依据.json'),
                 '分集规划':('事件分配.json',)}.get(key,())
     if continuing and re.fullmatch(r'(EP|SEQ)\d{4}',key):
         required = ('审读依据.md','连续性.json')
-    paths = [Path(part['file']) for part in ref.get('basis',[])]
     for name in required:
-        matches = [path for path in paths if path.name==name]
+        matches = [part for part in ref.get('basis',[]) if Path(part['file']).name==name]
         if len(matches)!=1:
             yield key+' 缺唯一同版依据 '+name
-        elif matches[0].parts[0] in ('定稿','草稿') and matches[0].parent.parts[1:]!=Path(ref['file']).parent.parts[1:]:
+            continue
+        path = Path(matches[0]['file'])
+        if path.parts[0] in ('定稿','草稿') and path.parent.parts[1:]!=Path(ref['file']).parent.parts[1:]:
             yield key+' 依据错版 '+name
+            continue
+        content = read(matches[0])
+        if path.suffix=='.json':
+            try:
+                data = json.loads(content)
+            except ValueError:
+                yield key+' 无法解析 '+name
+                continue
+            if not isinstance(data,(dict,list)) or not data:
+                yield key+' 缺实际内容 '+name
+        elif not work_body(content):
+            yield key+' 缺可复读正文 '+name
 
 
 def work_inputs(base,group,choices,chosen_text,read,continuing):
@@ -1067,7 +1084,7 @@ def work_inputs(base,group,choices,chosen_text,read,continuing):
             ensure(key in choices and choices[key]['receipt']==link['receipt'],'采用的正式选择已失效 '+key)
             ref = choices[key]
             if ref['route']!='原件':
-                gaps.extend(work_gaps(key,ref,chosen_text[key],continuing or full))
+                gaps.extend(work_gaps(read,key,ref,chosen_text[key],continuing or full))
             continue
         ref = link['item']
         body = work_ref(read,key,ref)
@@ -1078,7 +1095,7 @@ def work_inputs(base,group,choices,chosen_text,read,continuing):
             proof = grant(base,link['decision'],'采用',{key:ref})
             ensure(proof['value']=='确认','未确认采用 '+key)
         if not ref['file'].startswith('来源/'):
-            gaps.extend(work_gaps(key,ref,body,continuing or full))
+            gaps.extend(work_gaps(read,key,ref,body,continuing or full))
             if full and not ref.get('basis') and not (present(check.get('evidence')) and check['evidence'] in body):
                 gaps.append(key+' 缺同版专业依据')
         for upstream,revision in ref.get('uses',{}).items():
