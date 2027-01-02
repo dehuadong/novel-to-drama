@@ -389,12 +389,44 @@ class WorkRecovery(Project):
         self.put(items[A]["file"],"替换内容")
         self.assertIn("轮次待核",self.view()["progress"])
 
+    def test_old_bound_collection_reads_without_republishing_or_guessing(self):
+        for embedded in (False,True):
+            with self.subTest(embedded=embedded):
+                self.read_collection(embedded)
+
+    def read_collection(self,embedded):
+        key = "分集规划"
+        old = dict(self.put("定稿/全剧/分集规划/v001/分集总表.md",
+                            "第一集：甲按约交契，乙收契后方可追债。"),
+                   route="上游",version="v001",basis=[self.put("来源/旧约.md","先交后收")])
+        if embedded:
+            old["basis"].append(self.put("草稿/全剧/分集规划/v001/事件分配.json",
+                dict(version="v001",planning_contract=dict(exact_episode_count=1),
+                     episode_ids=[A],episodes={A:dict(primary_events=["交契"])})))
+        decision = self.proof("已选择合卷",{key:old})
+        token = identity(api["load_json"](self.root/decision))
+        state = dict(items={key:dict(old,receipt=token)},receipts={token:decision},pending={},
+                     withdrawals={},versions={},revision=identity([self.rev,token]),last=token)
+        self.put("定稿/当前.json",dict(state,checksum=identity(state)))
+        self.put("草稿/全剧/分集规划/v009/分集总表.md","新稿未获准。")
+        before = {p:p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        self.assertEqual(self.call("recover")["items"][key]["basis"],old["basis"])
+        self.assertEqual(self.current(key),["第一集：甲按约交契，乙收契后方可追债。"])
+        self.assertEqual(before,{p:p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
+
+        if embedded:
+            self.put(old["basis"][-1]["file"],{})
+            self.call("resolve",2,select=[key])
+
     def test_plan_working_selection_candidate_and_broken_proof(self):
         key = "分集规划"
         def plan(v):
             path = "草稿/"+api["location"](key,v)
             return dict(self.put(path,"第四集以归还信物开场 "+v),version=v)
-        selected = dict(plan("v001"),route="上游",basis=[self.put("来源/故事.md","归还信物")])
+        card = dict(self.put("草稿/"+api["location"](A+"/方案","v002"),"首集丢失信物。"),version="v002")
+        events = self.put("草稿/全剧/分集规划/v001/事件分配.json",
+                          dict(version="v001",episode_ids=[A],files={A:card},planning_contract=dict(exact_episode_count=1)))
+        selected = dict(plan("v001"),route="上游",basis=[self.put("来源/故事.md","归还信物"),events])
         self.publish({key:selected})
         work = plan("v002")
         plan("v003")
