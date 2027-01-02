@@ -525,7 +525,7 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
                        batch_id=None, formal=False):
     """Read the frozen, registered professional text directly and keep its registered shape."""
     from pathlib import Path
-    from production_project import records, shared_with, build_graph, _declared_refs, is_script_ref
+    from production_project import record_key, records, shared_with, build_graph, _declared_refs, is_script_ref
     from production_records import locator_text, digest
     from production_state import inside
     if formal or batch_id is not None:
@@ -554,15 +554,15 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
             uid = row["source_locator"]["path"].split("/")[-1].split("-")[0]
             confirmed = resolve_execution_model(data,active.get("decisions",[]),active,workline,unit=uid)
             validate_execution_reference(row["payload"],confirmed)
-    graph = build_graph(rows,data["production_project_id"],[])
-    closure={(workline,row["id"])}
+    graph = build_graph(rows, data["production_project_id"], [], unit_segments=True)
+    closure={record_key(row)}
     pending=list(closure)
     while pending:
         for dep in graph.get(pending.pop(),()):
             if dep not in closure:
                 closure.add(dep)
                 pending.append(dep)
-    relevant=[r for r in rows if (r["scope"]["workline"],r["id"]) in closure]
+    relevant=[r for r in rows if record_key(r) in closure]
     ids={r["id"] for r in relevant}
     blocking=[d for d in diagnostics if d.get("id") in ids and d["code"] in
               ("CROSS_WORKLINE_REFERENCE","UNRESOLVED_REFERENCE","STALE_REFERENCE","REFERENCE_ARTIFACT_MISMATCH","AMBIGUOUS_REFERENCE",
@@ -872,9 +872,10 @@ def batch_compile_view(config, wl, artifact, record, batch_id):
     grant = grants.get(batch_id)
     if not grant or grant["scope"]["workline"] != wl or grant["value"]["purpose"] != "produce":
         raise ConfigError("BATCH_AUTHORIZATION_REQUIRED", str(batch_id))
+    from production_project import record_key
     selection = bound_batch(config, grant)
     rows = [r for r in selection.rows if r["id"] == record and r["scope"]["workline"] == wl
-            and r["source_locator"]["artifact_id"] == artifact and (wl, record) in selection.roots
+            and r["source_locator"]["artifact_id"] == artifact and record_key(r) in selection.roots
             and r["source_locator"]["record_path"].startswith(f'records/{wl}/{grant["scope"]["phase"]}/')]
     from production_contract import definitions, outputs_for
     tid = grant["value"]["task"]

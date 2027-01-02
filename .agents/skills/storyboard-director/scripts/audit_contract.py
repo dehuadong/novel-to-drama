@@ -696,22 +696,33 @@ def variants(report, common, rows):
 
 
 def edges(report, segments, edits, review, cross=False):
-    from production_package import audit_edges
+    from production_package import audit_edges, _ref_piece
     errors = audit_edges(segments, review, edits, segments[0]["scope"])
     for error in errors:
         finding(report, "P14", error["code"], error, owner="ai-production-prompt-development")
     if errors:
         return []
-    by_id = {r["id"]: r for r in segments}
-    ordered = [by_id[node["record_id"]] for node in review["ordered_nodes"]]
+    by_ref = {_ref_piece(dict(scope=r["scope"], artifact_id=r["source_locator"]["artifact_id"],
+                              record_id=r["id"], **r["version"])): r for r in segments}
+    ordered = [by_ref[_ref_piece(node)] for node in review["ordered_nodes"]]
     for pair in review["pairs"]:
-        left, right = [by_id[pair[k]["record_id"]] for k in ("from_ref", "to_ref")]
+        left, right = [by_ref[_ref_piece(pair[k])] for k in ("from_ref", "to_ref")]
         report["edges"].append(dict(cross=cross, pair=pair, left=left["source_locator"],
                                     right=right["source_locator"], exit=left["payload"]["exit_state_ref"],
                                     entry=right["payload"]["entry_state_ref"]))
         if pair["judgment"] != "passed":
             finding(report, "P14", "BOUNDARY_REVIEW_PENDING", pair["id"], "UNVERIFIED")
     return ordered
+
+
+def cross_reviews(text):
+    from production_project import strict_object, reject_constant
+    from production_records import markdown_index
+    lines, _, fences = markdown_index(text, "跨集复核")
+    for start, end, _ in fences:
+        lines[start:end+1] = [""] * (end-start+1)
+    return [json.loads(line.split(" · ", 1)[1], object_pairs_hook=strict_object, parse_constant=reject_constant)
+            for line in lines if line.startswith("跨集复核 · ")]
 
 
 def seam(report, previous, current, text, edits, root):
@@ -721,9 +732,11 @@ def seam(report, previous, current, text, edits, root):
     left, right = previous[-1], current[0]
     nodes = [dict(scope=r["scope"], artifact_id=r["source_locator"]["artifact_id"],
                   record_id=r["id"], **r["version"]) for r in (left, right)]
-    from production_project import strict_object, reject_constant
-    pairs = [json.loads(line.split(" · ", 1)[1], object_pairs_hook=strict_object, parse_constant=reject_constant) for line in text.splitlines()
-             if line.startswith("跨集复核 · ")]
+    try:
+        pairs = cross_reviews(text)
+    except ValueError as exc:
+        finding(report, "P14", "INVALID_BOUNDARY_PAIR", str(exc))
+        return
     if not edges(report, [left, right], edits, dict(ordered_nodes=nodes, pairs=pairs), True):
         return
     from production_records import locator_text
@@ -882,7 +895,7 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
             finding(report, "P14", "P14_DELIVERY_UNIT_MISMATCH", uid)
         if not segments and "P12" in due:
             finding(report, "P12", "MISSING_SEGMENTS", uid)
-        elif len(segments) > 1 and len(manifests) == 1:
+        elif segments and len(manifests) == 1 and (len(segments) > 1 or "continuity_review" in manifests[0]["payload"]):
             current = edges(report, segments, edits, manifests[0]["payload"].get("continuity_review"))
         elif len(segments) == 1:
             current = segments
@@ -890,6 +903,14 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
             finding(report, "P14", "BOUNDARY_UNVERIFIED", "边界未核，仅核本集", "UNVERIFIED")
         elif i:
             seam(report, previous, current, text or "", edits, root)
+            if report["edges"] and report["edges"][-1]["cross"]:
+                reports[-2]["backlinks"] = [dict(unit=uid, id=report["edges"][-1]["pair"]["id"])]
+        else:
+            try:
+                if cross_reviews(text or ""):
+                    finding(report, "P14", "BOUNDARY_PAIR_NOT_ADJACENT", rel)
+            except ValueError as exc:
+                finding(report, "P14", "INVALID_BOUNDARY_PAIR", str(exc))
         previous = current
     return reports, view, local
 
@@ -1028,6 +1049,8 @@ def audit(path, wl=None, uid=None, phase=None, selected=None, apply=False, previ
                 raise Error("PREVIEW_CHANGED", rel)
             summary = dict(report, tasks=[dict(task=t["task"], methods=_snapshot(t["methods"]),
                                                budget=t["budget"]) for t in report["tasks"]])
+            # A backlink is derived from the next ledger, never a new local receipt.
+            summary.pop("backlinks", None)
             marker = "复核摘要 · " + _snapshot(summary)
             latest = docs[rel].rsplit("\n### ", 1)[-1]
             command = f'--workline {wl} --unit {uid}' if uid else '--all'
@@ -1101,7 +1124,7 @@ def self_test():
 
 
 def audit_selection(path, wl, requested, scene, phase):
-    from production_project import ReadScope
+    from production_project import ReadScope, record_key
     from production_validation import check_selection
     from production_contract import check_record
     from production_runtime import load_registered_modules
@@ -1116,7 +1139,7 @@ def audit_selection(path, wl, requested, scene, phase):
         report = dict(unit=unit, scene=scene, objects=[], issues=[], tasks=[], workline=wl)
         for row in scope.rows:
             loc = row["source_locator"]
-            if (row["scope"]["workline"], row["id"]) not in scope.roots:
+            if record_key(row) not in scope.roots:
                 continue
             try:
                 check_record(path, path.parent, wl, view, row, scope.script)
