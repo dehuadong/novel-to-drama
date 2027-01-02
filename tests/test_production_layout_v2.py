@@ -327,6 +327,42 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(self.publish([], False, 1)["code"], "EXTERNAL_INPUT_NOT_AUTHORIZED")
         self.assertEqual(before, self.snapshot())
 
+    def test_startup_rejects_same_bytes_through_file_or_directory_link(self):
+        folder = self.base / "source"
+        folder.mkdir()
+        script = folder / "script.md"
+        (self.root / "script.md").rename(script)
+        for path in (self.config, self.state):
+            data = json.loads(path.read_text())
+            data["script_input"]["path"] = "../source/script.md"
+            if path == self.config:
+                data["script_input"]["external_read_only"] = True
+            dump(path, data)
+        self.assertFalse(self.publish([], apply=False)["result"]["applied"])
+        moved = self.base / "original.md"
+        script.rename(moved)
+        other = self.base / "same.md"
+        other.write_bytes(moved.read_bytes())
+
+        def rejected():
+            before = self.snapshot()
+            self.assertEqual(self.publish([], False, 1)["code"], "SCRIPT_INPUT_SYMLINK")
+            self.assertEqual(before, self.snapshot())
+
+        for target in (moved, other):
+            script.symlink_to(target)
+            rejected()
+            script.unlink()
+        moved.rename(script)
+        real = folder.rename(self.base / "moved")
+        folder.symlink_to(real, target_is_directory=True)
+        rejected()
+        folder.unlink()
+        real.rename(folder)
+        result = self.publish([], apply=False)["result"]
+        self.assertFalse(result["applied"])
+        self.assertEqual(result["changed_artifacts"], [])
+
     def test_basis_interruption_restores_both_files(self):
         from unittest.mock import patch
         from test_task_contract import fixture
