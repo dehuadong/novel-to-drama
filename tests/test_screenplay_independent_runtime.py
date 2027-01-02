@@ -824,3 +824,23 @@ class Independent(Project):
         self.assertEqual(tuple(scores["gates"]), api["GATES"])
         self.assertEqual(tuple(form["dimension_weights"].values()), api["CAPS"])
         self.assertEqual(form["version"], form["batch_id"] + "/" + form["review_round"])
+
+    def test_work_resume_installed_without_developer_files(self):
+        refs = self.install()
+        result = self.call("resolve",view="work")
+        self.assertFalse(self.root.exists())
+        self.assertIn("受托范围", result["progress"])
+        request = dict(task="publish",resume_work=True)
+        clean = self.call("assemble",**request)
+        self.assertIn("规划百集",clean["methods"]["pipeline"])
+        self.assertIn("工作依据.json",clean["methods"]["publish"])
+        path = refs/"six-stage-pipeline.md"
+        body = path.read_text(encoding="utf-8")
+        path.write_text(body.replace("## 项目状态与同版恢复","## 缺段"),encoding="utf-8")
+        failed = self.call("assemble",2,**request)
+        self.assertIn("项目状态与同版恢复",failed["diagnostics"][0]["actual"])
+        path.write_text(re.sub(r"(?s)(### 恢复时如何裁定停点).*?(?=## 阶段①)",r"\1\n\n",body),
+                        encoding="utf-8")
+        self.call("assemble",2,**request)
+        path.write_text(body,encoding="utf-8")
+        self.assertEqual(self.call("assemble",**request),clean)

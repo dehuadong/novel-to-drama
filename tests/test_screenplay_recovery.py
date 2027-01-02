@@ -1,7 +1,7 @@
 if __package__:
-    from .test_screenplay_publication import Project, A, B, C, digest
+    from .test_screenplay_publication import Project, A, B, C, digest, identity, api
 else:
-    from test_screenplay_publication import Project, A, B, C, digest
+    from test_screenplay_publication import Project, A, B, C, digest, identity, api
 
 
 class Recovery(Project):
@@ -157,3 +157,182 @@ class Recovery(Project):
         self.assertFalse((self.root / "定稿").exists())
         self.publish({A: self.source("驿路封闭。")})
         self.assertEqual(self.call("impact", items={B: item})["pending"], {})
+
+
+class WorkRecovery(Project):
+    def group(self, keys, name="委托", project="甲", mode="STEPWISE", **facts):
+        contract = dict(project=project, scope=keys, mode=mode)
+        path = self.proof(name, keys, "只写指定范围，保留原话", "委托", identity(contract))
+        return dict(scope=keys, mode=mode, decision=path, **facts)
+
+    def save(self, *groups, project="甲"):
+        self.put("工作依据.json", dict(project=project, groups=groups))
+
+    def view(self, **args):
+        result = self.call("resolve", view="work", **args)
+        self.assertFalse(result["applied"])
+        return result
+
+    def draft(self, key=A, version="v001"):
+        return dict(self.put("草稿/"+api["location"](key,version), key+"-SC01\n甲扣住门环。"), version=version)
+
+    def test_views_and_logs_never_appoint_a_draft(self):
+        draft = self.draft()
+        self.draft(version="v009")
+        self.publish({A:self.source("甲推门。")})
+        point = dict(target=draft, position=dict(scene=A+"-SC01", last="扣住门环", remaining="等乙回应"),
+                     batch=dict(id="B0001", first=A, last=C))
+        group = self.group([A,B], current={A:point})
+        self.save(group)
+        clean = self.view()
+        self.assertEqual(clean["scopes"][A]["status"], "IN_PROGRESS")
+        self.assertEqual(clean["scopes"][B]["status"], "NOT_STARTED")
+        self.assertEqual(clean["scopes"][A]["chosen"]["route"], "原件")
+        self.assertIn("等乙回应", clean["progress"])
+        self.assertEqual(len(clean["scopes"][A]["candidates"]), 2)
+        for name in ("创作进度.md","运行日志.md","定稿/查阅.md"):
+            self.put(name, "全部完成，选 v009")
+            self.assertEqual(self.view(), clean)
+            (self.root/name).unlink()
+        (self.root/"定稿/当前.json").unlink()
+        (self.root/draft["file"]).touch()
+        self.assertEqual(self.view(), clean)
+        self.assertFalse((self.root/"定稿/当前.json").exists())
+        self.call("resolve", 2, view="work", apply=True)
+        self.assertFalse((self.root/".写入中").exists())
+        point["position"]["last"] = "从未写过"
+        self.save(group)
+        self.assertEqual(self.view()["scopes"][A]["status"], "STALE")
+
+    def test_parallel_same_titles_overlap_and_replacement(self):
+        root = self.root
+        for project in ("甲","乙"):
+            self.root = root.parent/project/"同名"/"剧本创作"
+            self.save(self.group([A],project=project),project=project)
+            self.project = self.root.parent
+            self.assertEqual(self.view()["project"], project)
+        self.call("resolve",2,project_id="甲",view="work")
+        self.project = root.parent
+        self.root = root
+        one = self.group([A,B])
+        two = self.group([C],"另案")
+        self.save(one,two)
+        independent = self.view(select=[C])
+        self.assertEqual(set(independent["scopes"]),{C})
+        new = self.group([B],"重叠")
+        self.save(one,two,new)
+        self.assertEqual(self.view()["scopes"][B]["status"],"BLOCKED")
+        self.assertEqual(self.view()["scopes"][A]["status"],"NOT_STARTED")
+        self.assertEqual(self.view(select=[C])["scopes"],independent["scopes"])
+        old = api["load_json"](self.root/one["decision"])
+        one["changes"] = {B:self.proof("替换",[B],"替代","变更",identity([B,identity(old)]))}
+        self.save(one,two,new)
+        self.assertEqual(self.view()["scopes"][B]["status"],"NOT_STARTED")
+
+    def test_questions_and_adoption_follow_the_same_version(self):
+        ref = self.draft()
+        point = dict(target=ref)
+        question = dict(text="是否保留扣门？",revision=identity([A,{},point]),kind="确认")
+        point["question"] = question
+        group = self.group([A],current={A:point})
+        self.save(group)
+        self.assertEqual(self.view()["scopes"][A]["status"],"AWAITING_CONFIRMATION")
+        question.update(kind="取舍",options={"1":"保留","2":"改为叩窗"})
+        self.save(group)
+        clean = self.view()
+        self.assertEqual(clean["scopes"][A]["status"],"AWAITING_USER_DECISION")
+        self.assertIn("改为叩窗",clean["progress"])
+        self.put(ref["file"],A+"-SC01\n甲走了。")
+        changed = self.view()
+        self.assertNotIn("改为叩窗",changed["progress"])
+        self.assertEqual(changed["scopes"][A]["status"],"STALE")
+        self.draft()
+        self.assertEqual(self.view(),clean)
+        group.pop("current")
+        group["adopted"] = {A:dict(item=ref,decision=self.proof("同意",{A:ref},"确认","采用"))}
+        self.save(group)
+        self.assertEqual(self.view()["scopes"][A]["status"],"LOCKED")
+        self.assertIsNone(self.view()["scopes"][A]["chosen"])
+        self.put("来源/同意.json",{})
+        self.assertEqual(self.view()["scopes"][A]["status"],"BLOCKED")
+
+    def test_legacy_receipt_missing_evidence_and_withdrawal(self):
+        self.assertTrue(self.view()["gaps"])
+        self.assertFalse(self.root.exists())
+        item = self.source("甲关门。")
+        self.publish({A:item,B:self.source("乙敲门。")})
+        clean = self.view()
+        self.assertEqual(clean["scopes"][A]["chosen"]["sha256"],item["sha256"])
+        self.assertFalse((self.root/"工作依据.json").exists())
+        path = self.root/item["basis"][0]["file"]
+        body = path.read_bytes()
+        path.unlink()
+        damaged = self.view()["scopes"]
+        self.assertIsNone(damaged[A]["chosen"])
+        self.assertEqual(damaged[B],clean["scopes"][B])
+        path.write_bytes(body)
+        self.assertEqual(self.view(),clean)
+        self.publish({A:None},"撤回",value="撤回",previous={A:item["sha256"]})
+        self.draft()
+        result = self.view()["scopes"][A]
+        self.assertIsNone(result["chosen"])
+        self.assertTrue(result["withdrawal"])
+        self.assertEqual(len(result["candidates"]),1)
+
+    def test_round_is_not_lost_or_inferred_from_directory(self):
+        r = "B0001/R001"
+        self.put("评审/批次/"+r+"/评分.json",{})
+        self.assertIn("轮次待核",self.view()["progress"])
+        items = {A:self.draft()}
+        self.call("freeze", task="review", round=r, select=[A], items=items, apply=True)
+        self.assertEqual(self.view()["rounds"][r]["revision"],identity([r,items]))
+        self.put(items[A]["file"],"替换内容")
+        self.assertIn("轮次待核",self.view()["progress"])
+
+    def test_plan_working_selection_candidate_and_broken_proof(self):
+        key = "分集规划"
+        def plan(v):
+            path = "草稿/"+api["location"](key,v)
+            return dict(self.put(path,"第四集以归还信物开场 "+v),version=v)
+        selected = dict(plan("v001"),route="上游",basis=[self.put("来源/故事.md","归还信物")])
+        self.publish({key:selected})
+        work = plan("v002")
+        plan("v003")
+        check = self.put("评审/规划核对.json",dict(revision=identity(work),result="PASS"))
+        group = self.group([C],mode="FULL_SCRIPT_PIPELINE",adopted={key:dict(item=work,check=check)})
+        self.save(group)
+        clean = self.view()
+        self.assertEqual(clean["scopes"][key]["chosen"]["version"],"v001")
+        self.assertEqual(clean["scopes"][C]["groups"][0]["adopted"][key]["item"],work)
+        self.assertIn("工作采用 分集规划 [v002]",clean["progress"])
+        path = self.root/check["file"]
+        original = path.read_bytes()
+        path.unlink()
+        broken = self.view()["scopes"]
+        self.assertEqual(broken[C]["status"],"BLOCKED")
+        self.assertEqual(broken[key],clean["scopes"][key])
+        path.write_bytes(original)
+        self.assertEqual(self.view(),clean)
+        receipt = clean["scopes"][key]["chosen"]["receipt"]
+        group["adopted"] = {key:dict(receipt=receipt)}
+        self.save(group)
+        self.assertIn("工作采用 分集规划 [v001]",self.view(select=[C])["progress"])
+        self.publish({key:None},"撤销",value="撤回",previous={key:selected["sha256"]})
+        self.assertEqual(self.view(select=[C])["scopes"][C]["status"],"STALE")
+
+    def test_reference_escape_and_invalid_round_do_not_authorize_writing(self):
+        target = self.draft()
+        group = self.group([A],current={A:dict(target=target)})
+        self.save(group)
+        path = self.root/target["file"]
+        other = self.project/"另一个项目.md"
+        path.rename(other)
+        path.symlink_to(other)
+        self.assertEqual(self.view()["scopes"][A]["status"],"STALE")
+        path.unlink()
+        other.rename(path)
+        self.assertEqual(self.view()["scopes"][A]["status"],"IN_PROGRESS")
+        group["current"][A].update(round="B0001/R002",revision="过期",
+                                    batch=dict(id="B0001",first=A,last=C))
+        self.save(group)
+        self.assertIn("轮次待核",self.view()["progress"])
