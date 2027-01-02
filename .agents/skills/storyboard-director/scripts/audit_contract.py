@@ -1049,6 +1049,8 @@ def audit(path, wl=None, uid=None, phase=None, selected=None, apply=False, previ
                 raise Error("PREVIEW_CHANGED", rel)
             summary = dict(report, tasks=[dict(task=t["task"], methods=_snapshot(t["methods"]),
                                                budget=t["budget"]) for t in report["tasks"]])
+            # A backlink is derived from the next ledger, never a new local receipt.
+            summary.pop("backlinks", None)
             marker = "复核摘要 · " + _snapshot(summary)
             latest = docs[rel].rsplit("\n### ", 1)[-1]
             command = f'--workline {wl} --unit {uid}' if uid else '--all'

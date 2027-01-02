@@ -155,9 +155,12 @@ class Quality(unittest.TestCase):
         with patch.object(integration, "_write_pair", repeated):
             case = self.fixture(AuditTests)
         case.complete()
-        case.join(case.cross)
+        pending = audit.audit(case.path)
+        audit.audit(case.path, apply=True, preview_id=pending["preview_id"])
         before = case.first.read_bytes()
-        first, second = audit.audit(case.path)["reports"]
+        case.join(case.cross)
+        preview = audit.audit(case.path)
+        first, second = audit.audit(case.path, apply=True, preview_id=preview["preview_id"])["reports"]
         self.assertEqual(first["issues"] + second["issues"], [])
         self.assertEqual([len(first["edges"]), len(second["edges"])], [1, 2])
         cross = second["edges"][-1]
