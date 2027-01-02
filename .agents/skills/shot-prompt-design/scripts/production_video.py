@@ -921,7 +921,11 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
         if item.get("continuity_mode") == "extension" and has_range and isinstance(src_duration, int) and end != src_duration:
             diagnostics.append(_diag("EXTENSION_RANGE_MUST_COVER_SOURCE", f"reference_plan[{index}].source", ref=row.get("id")))
         sm, tm = re.fullmatch(r"SEG(\d{6})", str(row.get("id"))), re.fullmatch(r"SEG(\d{6})", str(segment.get("id")))
-        if not sm or not tm or int(sm.group(1)) >= int(tm.group(1)):
+        # Unit-local execution numbers restart. Registered joins check the roster, including open ends.
+        origin = row["payload"].get("director_segment_ref") or {}
+        target = segment.get("director_segment_ref") or {}
+        cross_unit = origin.get("unit") and target.get("unit") and origin["unit"] != target["unit"]
+        if not sm or not tm or (not cross_unit and int(sm.group(1)) >= int(tm.group(1))):
             diagnostics.append(_diag("SOURCE_SEGMENT_NOT_PRIOR", f"reference_plan[{index}].source.ref", ref=row.get("id")))
 
     errors = [item for item in diagnostics if item["severity"] == "error"]
@@ -2251,7 +2255,7 @@ def _execution_wiring(video, wiring, table, rows, figures, prose):
     pending = [f["key"] for f in facts if f["plan"]["media_type"] != "text"
                and f["plan"]["status"] != "mounted"]
     return dict(segment=wiring["segment_ref"], parent=parent, interval=segment["director_interval"],
-                pending=pending,
+                pending=pending, incoming=wiring.get("incoming"), wiring_ref=segment.get("reference_plan_ref"),
                 occurrences=wiring["panel_map"], references=facts, omitted=reasons)
 
 
@@ -3686,6 +3690,119 @@ def director_execution(boards, unit, selection, *, reviews=None):
         pid = record["director_segment_ref"]["record_id"]
         titles[sid] = f'{sid}｜导演段 {pid} · 执行 {record["execution_order"]}/{totals[pid]}'
     return dict(plan_revision=version,segments=result,titles=titles,model_key=selection["key"])
+
+
+def _seam_check(ok, key, field, actual, expected):
+    if not ok:
+        raise ConfigError("P12_SEAM_INVALID", f"{key} {field}，应为 {expected}", diagnostic=dict(
+            gate_id="P12_SEAM_INVALID", evidence=key, field=field, actual=actual, limit=expected,
+            reason="执行端点与同版接线或出入口不符", responsible_owner="shot-prompt-design",
+            requirement_source="shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06",
+            required_method="回两端源镜、实际段及接线核实起势与取样，修后复验相邻边"))
+
+
+def _execution_edge(previous, row, left, right):
+    from production_state import _snapshot
+    endpoints = [{k: n[k] for k in ("ref", "parent", "interval", "revision")} for n in (left, right)]
+    key = _snapshot([row["scope"], "execution", *endpoints])
+    before, after = previous["payload"], row["payload"]
+    last, first = before["ordered_spans"][-1], after["ordered_spans"][0]
+    incoming = right["wiring"].get("incoming")
+    _seam_check(isinstance(incoming, dict) and incoming.get("from_ref") == left["ref"]
+                and incoming.get("layer", "execution") == "execution"
+                and incoming.get("strategy") in ("tail_frame", "hard_cut", "reset")
+                and all(isinstance(incoming.get(k), str) and incoming[k].strip()
+                        for k in ("basis", "opening", "preserve", "discard")),
+                key, "incoming", incoming, [left["ref"], "独立起势、保留、舍弃与依据"])
+    split = left["parent"] == right["parent"]
+    if split:
+        _seam_check(left["interval"][1] == right["interval"][0], key, "director_interval",
+                    right["interval"], left["interval"][1])
+    outgoing, entry = before["exit"], after["entry"]
+    strategy = incoming["strategy"]
+    media = [f["plan"] for f in right["wiring"]["references"] if "source" in f["plan"]]
+    frames = [i for i in media if i["continuity_mode"] == "first_frame"]
+    for item in media:
+        src = item["source"]["ref"]
+        if src.get("artifact_id") != right["ref"]["artifact_id"] or item in frames:
+            _seam_check(_same_ref_target(src, left["ref"]), key, "source", src, left["ref"])
+    if strategy == "tail_frame":
+        _seam_check(len(frames) == 1 and frames[0]["source"].get("tail_frame") is True
+                    and frames[0]["status"] == "mounted" and frames[0].get("mount_evidence")
+                    and outgoing.get("instances") == entry.get("instances")
+                    and outgoing.get("scene_ref", outgoing.get("scene_id")) ==
+                    entry.get("scene_ref", entry.get("scene_id")),
+                    key, "tail_frame", frames, "同版已挂有效末帧及一致入口")
+    else:
+        _seam_check(not frames, key, "first_frame", frames, "独立起势")
+    if strategy == "reset":
+        _seam_check(not any(m["continuity_mode"] == "extension" for m in media),
+                    key, "extension", strategy, "跳时换地独立重建入口")
+        instances = entry.get("instances", {})
+        _seam_check(incoming.get("scene_ref") == entry.get("scene_ref") and entry.get("scene_ref")
+                    and incoming.get("instances") == sorted(instances),
+                    key, "reset", incoming, [entry.get("scene_ref"), sorted(instances)])
+    elif strategy == "hard_cut":
+        shared = incoming.get("shared_event")
+        _seam_check(isinstance(shared, str) and shared.strip(), key, "shared_event", shared, "共同事件和视点变化")
+    # Event IDs are scene-local. A shared incident may be identified explicitly across scenes.
+    def occurrences(p):
+        return {(s["shot_ref"].split("-SH")[0], e["id"]) for s in p["ordered_spans"]
+                if not s.get("reuse") for e in s["events"]}
+    old, new = occurrences(before), occurrences(after)
+    common = incoming.get("event_id")
+    if common is not None:
+        _seam_check(any(i == common for _, i in old) and not any(i == common for _, i in new),
+                    key, "event_id", common, "前段已发生，后段只承接结果")
+    _seam_check(not old.intersection(new), key, "events", sorted(old & new), "事件不重复执行")
+    return dict(id=key, layer="execution", unit=right["parent"]["unit"], split=split, strategy=strategy,
+                left=dict(left, span=last, state=outgoing), right=dict(right, span=first, state=entry),
+                semantic_status="NEEDS_REVIEW")
+
+
+def execution_seams(units, videos, read_execution, focus=None):
+    """Join registered, verified projections in roster order. Never bridge a missing unit."""
+    groups = {unit: [] for unit in units}
+    for row in videos:
+        p = row["payload"]
+        unit = p["director_segment_ref"]["unit"]
+        _seam_check(unit in groups, row["id"], "unit", unit, "授权集序")
+        groups[unit].append(row)
+    edges, opened, cache = [], [], {}
+
+    def node(row):
+        if id(row) not in cache:
+            wiring = read_execution(row)  # replays parent projection, protections, panels and receipts
+            p = row["payload"]
+            ref = wiring["segment"]
+            _seam_check(_ref_points_to(ref, row) and not p.get("execution_draft"), row["id"],
+                        "segment", ref, "当前正式执行段")
+            cache[id(row)] = dict(ref=ref, parent=p["director_segment_ref"], interval=p["director_interval"],
+                                  revision=p["plan_revision"], locator=row["source_locator"], wiring=wiring)
+        return cache[id(row)]
+
+    previous = None
+    for index, (unit, group) in enumerate(groups.items()):
+        if not group:
+            if previous and (focus is None or previous is focus):
+                opened.append(dict(side="to", known=node(previous)["ref"], missing_unit=unit))
+            previous = None
+            continue
+        group.sort(key=lambda r: r["payload"]["order"])
+        if focus is None or group[0] is focus:
+            node(group[0])  # a single execution also needs a verified projection
+        if not index and (focus is None or group[0] is focus):
+            first_plan = node(group[0])["wiring"]
+            _seam_check(not first_plan.get("incoming")
+                        and not any("source" in f["plan"] for f in first_plan["references"]),
+                        unit, "incoming", first_plan.get("incoming"), "授权起点无前段")
+        if previous is None and unit != units[0] and (focus is None or group[0] is focus):
+            opened.append(dict(side="from", known=node(group[0])["ref"], missing_unit=units[index-1]))
+        for row in group:
+            if previous and (focus is None or focus is previous or focus is row):
+                edges.append(_execution_edge(previous, row, node(previous), node(row)))
+            previous = row
+    return dict(edges=edges, open_ends=opened)
 
 
 def verified_execution(boards, unit, selection, videos):

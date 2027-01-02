@@ -8,6 +8,8 @@
 
 沿用 video 与配对 generation_segment，order 和实际 SEG 按单元请求顺序，execution_order 在各父段从 1 计。director_interval 为父段内毫秒区间。director_segment_ref 带 scope、unit、phase=P11、kind=director_segment、artifact_id、storyboard_id、record_id、revision、director_revision。同号不互代，下游 segment_id 只指 P12。照返回 titles 如“SEG000002｜导演段 SEG000001 · 执行 2/2”定位，草稿正文单行“仅执行映射草稿 [14000,27000)”，配对保存返回的 segments 对应值加 execution_draft=true。草稿不可编译或签收。plan_revision 绑定导演版本、决定、模型模式、适配版及实际区间与相位。正文摘要另核，误绑只修接线。
 
+按授权集序逐集复算已冻结父段的完整覆盖。段内换镜只记镜行。每增加一次合法细分，增加一对相邻执行段，原父段两侧的连接改指实际首末段。沿用两侧父引用回查导演候选。不得跨过未交单元，缺一端只报开放。相邻段无论是否换镜都按 N2D-P12-M06 比对出口与入口。任一端改版、重分或媒体替换后回查前后两边，旧引用随原版留存，不得移作当前证据。
+
 从原稿每次发言查到镜、生成段及该段引用的声音事件。拆句须连续读回同一人原句，跨镜延续同一事件只核一次。核对时长和动作同步，再由事件回查原文。漏句修回最早缺失的镜或事件，复核关联段及后期去向。
 
 ## 职责

@@ -207,7 +207,10 @@ def validate_audio(data):
         bridge = payload.get("bridge") if isinstance(payload, dict) else None
         if not isinstance(bridge, dict) or bridge.get("mode") == "hard_cut":
             continue
-        signature = (row.get("scope", {}).get("workline"), payload.get("from_span"), payload.get("to_span"), bridge.get("mode"))
+        if bridge_structure_errors(payload):
+            continue
+        signature = tuple((bridge[k]["segment_ref"]["artifact_id"], bridge[k]["segment_ref"]["record_id"])
+                          for k in ("from", "to")) + (bridge["mode"],)
         if signature in seen_bridges:
             diagnostics.append(_diag("SOUND_BRIDGE_DUPLICATE_BINDING", f"records[{index}].bridge", str(signature)))
         seen_bridges[signature] = index
@@ -381,6 +384,108 @@ def validate_audio_bridges(payload, indexed_records):
             elif event.get("payload", {}).get("owner") not in (None, "post"):
                 diagnostics.append(_diag("SOUND_BRIDGE_OWNER_CONFLICT", loc + ".sound_event_ref", str(event.get("payload", {}).get("owner"))))
     return diagnostics
+
+
+def _sound_check(location, ok, field, actual, expected, owner="audio-editing-design"):
+    if not ok:
+        diag = _handoff_error("P13_SEAM_INVALID", location, field, actual, expected)
+        diag.update(responsible_owner=owner, reason="声源、声窗或相邻边不符",
+                    requirement_source="audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04",
+                    required_method="回两端发声事实、执行时窗和后期剪辑点复核，重验原边")
+        raise ConfigError(diag["code"], location + " " + field, diagnostic=diag)
+
+
+def seam_audio(seams, rows):
+    """Resolve the audio of actual neighbours without judging a finished mix."""
+    from functools import partial
+    result, used, emitted, endpoints = [], set(), {}, {}
+    for edge in seams["edges"]:
+        key = edge["id"]
+        check = partial(_sound_check, key)
+        scope = edge["left"]["ref"]["scope"]
+
+        decision = edge["right"]["wiring"]["incoming"].get("sound_bridge")
+        check(isinstance(decision, dict) and type(decision.get("required")) is bool
+              and isinstance(decision.get("basis"), str) and decision["basis"].strip(),
+              "sound_bridge", decision, "需桥、无桥或静默的具体依据")
+        events = {}
+        for side, name in (("from", "left"), ("to", "right")):
+            ref = edge[name]["ref"]
+            segment = _audio_target(ref, "generation_segment", rows, scope)
+            check(segment, side, ref, "当前执行段", "shot-prompt-design")
+            endpoints[id(segment)] = key
+            p = segment["payload"]
+            events[side] = []
+            for link in p["sound_refs"]:
+                row = _audio_target(link, "sound_event", rows, scope)
+                check(row, side + ".sound_refs", link, "同版声音事件", "shot-prompt-design")
+                event = row["payload"]
+                window = event["interval"]
+                shot = event.get("shot_ref") or event["source_ref"]
+                occurrences = [s for s in p["ordered_spans"] if s["shot_ref"] == shot]
+                check(occurrences, side + ".shot_ref", shot, "事件所属源镜", "storyboard-development")
+                start, end = window["start_ms"], window["end_ms"]
+                check(event["owner"] in ("post", "generation"), side + ".owner", event["owner"], "唯一声音归属")
+                check(window["domain"] in ("segment", "segment:" + segment["id"])
+                      and any(s["local_interval"]["start_ms"] <= start < end <= s["local_interval"]["end_ms"]
+                              for s in occurrences), side + ".interval", window, occurrences, "shot-prompt-design")
+                if event["owner"] == "generation":
+                    identity = (link["artifact_id"], link["record_id"])
+                    check(not any(e["ref"] == link for e in events[side]) and emitted.setdefault(identity, ref) == ref,
+                          side + ".sync", link, "同一同步事件只生成一次", "shot-prompt-design")
+                events[side].append(dict(ref=link, shot=shot, owner=event["owner"], interval=window,
+                                         source=event["source_ref"], locator=row["source_locator"]))
+
+        evidence = dict(decision=decision, events=events, listening="NOT_EVALUATED")
+        if decision["required"]:
+            link = decision.get("edit_link_ref")
+            edit = _audio_target(link, "edit_link", rows, scope)
+            check(edit and edit["scope"] == scope, "edit_link_ref", link, "同版后期剪辑记录")
+            data = edit["payload"]
+            bridge = data.get("bridge")
+            check(isinstance(bridge, dict) and not bridge_structure_errors(data) and bridge["mode"] != "hard_cut"
+                  and not validate_audio_bridges({"records": [edit]}, rows), "bridge", bridge, "有效双端声桥")
+            for side, name in (("from", "left"), ("to", "right")):
+                point = bridge[side]
+                ref = edge[name]["ref"]
+                check(_audio_target(point["segment_ref"], "generation_segment", rows, scope) is
+                      _audio_target(ref, "generation_segment", rows, scope), side + ".segment_ref",
+                      point["segment_ref"], ref)
+                event = _audio_target(point["sound_event_ref"], "sound_event", rows, scope)
+                actual = next((e for e in events[side] if e["owner"] == "post" and
+                               _audio_target(e["ref"], "sound_event", rows, scope) is event), None)
+                check(actual and actual["shot"] == point["shot_ref"], side + ".sound_event_ref",
+                      point["sound_event_ref"], events[side])
+                a, b = point["window"]["start_ms"], point["window"]["end_ms"]
+                cut = edge[name]["interval"]
+                check(actual["interval"]["start_ms"] <= a < b <= actual["interval"]["end_ms"]
+                      and (b == cut[1] - cut[0] if side == "from" else a == 0),
+                      side + ".window", point["window"], actual["interval"])
+                if (side, bridge["mode"]) in (("from", "j_cut"), ("to", "l_cut")):
+                    field = "lead_ms" if side == "from" else "tail_ms"
+                    check(bridge[field] <= b-a, field, bridge[field], b-a)
+            origins = {"j_cut": ("to",), "l_cut": ("from",)}.get(bridge["mode"], ("from", "to"))
+            check(_audio_target(data["sound_event_ref"], "sound_event", rows, scope) in
+                  [_audio_target(bridge[k]["sound_event_ref"], "sound_event", rows, scope) for k in origins],
+                  "sound_event_ref", data["sound_event_ref"], origins)
+            used.add(id(edit))
+            evidence.update(bridge=bridge, locator=edit["source_locator"])
+        else:
+            check("edit_link_ref" not in decision, "sound_bridge", decision, "无桥不挂接")
+        result.append(dict(edge, audio=evidence))
+
+    # A structured bridge touching the reviewed executions cannot disappear behind a no-bridge claim.
+    for row in rows:
+        if row["kind"] != "edit_link" or id(row) in used:
+            continue
+        bridge = row["payload"].get("bridge")
+        if not bridge or bridge_structure_errors(row["payload"]) or bridge["mode"] == "hard_cut":
+            continue
+        for side in ("from", "to"):
+            target = _audio_target(bridge[side]["segment_ref"], "generation_segment", rows, row["scope"])
+            if id(target) in endpoints:
+                _sound_check(endpoints[id(target)], False, "edit_link", row["id"], "与实际相邻边一致的声桥")
+    return dict(seams, edges=result)
 
 
 def _segment_data(row):

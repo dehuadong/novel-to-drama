@@ -282,3 +282,180 @@ class PackageBridgeResolutionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExecutionEdgeTests(unittest.TestCase):
+    """Two units restart their local segment numbers. The artifacts disambiguate them."""
+
+    def setUp(self):
+        from production_video import execution_seams
+        from production_audio import seam_audio
+        from production_state import ConfigError
+        self.error = ConfigError
+        self.rows, self.videos, self.plans = [], [], {}
+        scope = dict(project="fixture", workline="line")
+        self.units = ["EP0001", "EP0002"]
+
+        def register(artifact, ident, kind, **body):
+            row = dict(scope=scope, kind=kind, id=ident, source_locator=dict(artifact_id=artifact),
+                       version=dict(revision="r2"), payload=dict(id=ident, kind=kind, **body))
+            self.rows.append(row)
+            return dict(scope=scope, artifact_id=artifact, record_id=ident, revision="r2")
+
+        states = [dict(scene_ref="garden", instances=dict(bag="held")),
+                  dict(scene_ref="garden", instances=dict(bag="held")),
+                  dict(scene_ref="garden", instances=dict(bag="held")),
+                  dict(scene_ref="study", instances=dict(lamp="desk", paper="sleeve"))]
+        previous = None
+        for i, state in enumerate(states):
+            unit = self.units[i//2]
+            number = i%2 + 1
+            sid, shot = f"SEG{number:06}", f"SC{i+1:06}-SH0001"
+            span = dict(shot_ref=shot, phase_refs=["p"], events=[],
+                        local_interval=dict(domain="segment", start_ms=0, end_ms=3000))
+            if i == 1:
+                span["events"].append(dict(id="fall", local_ms=200))
+            ref = register(unit, sid, "generation_segment", order=number, planned_generation_duration_ms=3000,
+                           planning_contract="director_segments_v1", director_interval=[0, 3000],
+                           director_segment_ref=dict(unit=unit, record_id=sid, director_revision="d1"),
+                           entry=state, exit=state, plan_revision="exec-1", ordered_spans=[span], sound_refs=[])
+            self.videos.append(self.rows[-1])
+            plan = dict(segment=ref, references=[])
+            self.plans[unit, sid] = plan
+            if previous:
+                plan["incoming"] = dict(from_ref=previous, basis="动作承接", preserve="包未离手", discard="原机位",
+                                        opening="听者转头", strategy="hard_cut", shared_event="落地只发生一次",
+                                        sound_bridge=dict(required=False, basis="室外脚步止于门外"))
+            previous = ref
+
+        self.read = lambda r: self.plans[r["source_locator"]["artifact_id"], r["id"]]
+        self.cross = self.read(self.videos[2])["incoming"]
+        self.cross["event_id"] = "fall"
+        self.reset = self.read(self.videos[3])["incoming"]
+        self.reset.update(strategy="reset", scene_ref="study", instances=["lamp", "paper"],
+                          opening="案灯下纸已入袖", preserve="纸仍在袖内", discard="园中站位")
+        self.edges = lambda: execution_seams(self.units, self.videos[::-1], self.read)
+        self.check = lambda: seam_audio(self.edges(), self.rows)
+        points = {}
+        for side, i, a, b in [("from", 1, 2500, 3000), ("to", 2, 0, 600)]:
+            row = self.videos[i]
+            shot = row["payload"]["ordered_spans"][0]["shot_ref"]
+            def event(name, owner, start, end):
+                link = register("sound", name, "sound_event", owner=owner, source_ref=shot,
+                                interval=dict(domain="segment", start_ms=start, end_ms=end))
+                row["payload"]["sound_refs"].append(link)
+                return link
+            if i == 1:
+                event("impact", "generation", 200, 400)
+            points[side] = dict(segment_ref=self.read(row)["segment"], shot_ref=shot,
+                                sound_event_ref=event("step-"+side, "post", a, b),
+                                window=dict(domain="segment:"+row["id"], start_ms=a, end_ms=b))
+        self.bridge = dict(mode="j_cut", owner="post", lead_ms=500, **points)
+        link = register("mix", "steps", "edit_link", from_span=self.videos[1]["id"], to_span=self.videos[2]["id"],
+                        sound_event_ref=points["to"]["sound_event_ref"], bridge=self.bridge)
+        self.cross["sound_bridge"] = dict(required=True, basis="闷响止后脚步先入听者视角", edit_link_ref=link)
+
+    def reject(self, obj, key, value):
+        original = obj.copy()
+        obj[key] = value
+        try:
+            with self.assertRaises(self.error) as caught:
+                self.check()
+            self.assertTrue(caught.exception.diagnostic["field"])
+        finally:
+            obj.clear()
+            obj.update(original)
+        self.assertEqual(len(self.check()["edges"]), 3)
+
+    def test_projection_history_reset_and_open_end(self):
+        import copy
+        before = copy.deepcopy(self.check())
+        edges = before["edges"]
+        self.assertEqual([e["unit"] for e in edges], ["EP0001", "EP0002", "EP0002"])
+        self.assertEqual(len({e["id"] for e in edges}), 3)
+        self.assertEqual(edges[1]["audio"]["events"]["from"][0]["ref"]["record_id"], "impact")
+        self.reject(self.cross, "from_ref", dict(self.cross["from_ref"], revision="old"))
+        self.reject(self.cross, "strategy", "candidate")
+        self.reject(self.cross, "layer", "director")
+        self.reject(self.reset, "instances", ["lamp", "paper", "attendant"])
+        self.reject(self.reset, "scene_ref", "garden")
+        self.reject(self.videos[2]["payload"]["ordered_spans"][0], "events", [dict(id="fall", local_ms=0)])
+        self.videos[1]["payload"]["plan_revision"] = "exec-2"
+        changed = self.check()["edges"]
+        self.assertNotEqual(changed[1]["id"], edges[1]["id"])
+        self.assertEqual(changed[2]["id"], edges[2]["id"])
+        self.videos = self.videos[:2]
+        self.assertEqual(len(self.edges()["edges"]), 1)
+        self.assertEqual(self.edges()["open_ends"][0]["missing_unit"], "EP0002")
+
+    def test_bridge_sources_windows_and_sync(self):
+        self.reject(self.cross["sound_bridge"], "edit_link_ref", None)
+        self.reject(self.cross["sound_bridge"], "required", False)
+        self.reject(self.reset["sound_bridge"], "basis", "")
+        self.reject(self.bridge, "lead_ms", 501)
+        left = self.videos[1]["payload"]
+        self.reject(left, "sound_refs", left["sound_refs"] + left["sound_refs"][:1])
+        self.reject(self.bridge["to"]["window"], "end_ms", 601)
+        self.reject(self.cross, "sound_bridge", dict(required=False, basis="本段静默"))
+        self.reject(self.bridge["to"], "segment_ref", self.read(self.videos[0])["segment"])
+        self.reject(self.bridge["from"]["window"], "end_ms", 2999)
+        self.reject(self.bridge["to"]["sound_event_ref"], "revision", "old")
+        self.reject(self.bridge["from"], "sound_event_ref", self.bridge["to"]["sound_event_ref"])
+        self.reject(self.videos[2]["payload"], "sound_refs", [])
+        edit = self.rows[-1]["payload"]
+        self.reject(edit, "sound_event_ref", self.bridge["from"]["sound_event_ref"])
+        edit["sound_event_ref"] = self.bridge["from"]["sound_event_ref"]
+        self.bridge.update(mode="l_cut", tail_ms=600)
+        del self.bridge["lead_ms"]
+        self.assertEqual(self.check()["edges"][1]["audio"]["bridge"]["mode"], "l_cut")
+        self.reject(self.bridge, "tail_ms", 601)
+        self.reject(self.bridge["to"]["window"], "start_ms", 1)
+
+    def test_tail_frame_only_for_same_state_and_same_source(self):
+        import hashlib
+        import json
+        import tempfile
+        from production_video import _media, _continuity_media
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        clip = b"synthetic source v2"
+        still = b"\x89PNG\r\n\x1a\n0000IHDRfixtureIDATframeIEND0000"
+        (root / "clip").write_bytes(clip)
+        (root / "frame").write_bytes(still)
+        digest, image = (hashlib.sha256(raw).hexdigest() for raw in (clip, still))
+        self.videos[0]["payload"]["output_media"] = dict(
+            media_id="take2", media_type="video", path="clip", duration_ms=3000, sha256=digest,
+            last_frame_ms=2960, last_frame_sha256=image)
+        plan = self.read(self.videos[1])
+        incoming = plan["incoming"]
+        incoming["strategy"] = "tail_frame"
+        source = dict(ref=incoming["from_ref"], tail_frame=True, media_id="take2", start_ms=2960, end_ms=2960)
+        proof = dict(segment_id=self.videos[1]["id"], segment_ref=plan["segment"], media_type="image",
+                     ref=incoming["from_ref"], source=copy.deepcopy(source), sha256=image, source_sha256=digest)
+        binding = dict(segment_id=proof["segment_id"], logical_id="still", local_token="@图片7")
+        frame = dict(continuity_mode="first_frame", status="mounted", source=source, media_type="image",
+                     logical_id="still", actual_slot="@图片1", mount_evidence="receipt",
+                     media_evidence=dict(proof, path="frame", review=dict(
+                         reviewer="fixture", finding="草地承托", sha256=image)))
+        receipt = dict(proof, **binding, actual_slot="@图片1", receipt_id="confirmed")
+        (root / "receipt").write_text(json.dumps(receipt))
+        plan["references"] = [dict(plan=frame)]
+        read = self.read
+
+        def verified(row):
+            if row is self.videos[1]:
+                _media(root, row["id"], source["ref"], frame, [binding], "seedance25", segment_ref=plan["segment"])
+                _continuity_media(root, row["id"], frame, self.rows)
+            return read(row)
+        self.read = verified
+        self.assertEqual(self.check()["edges"][0]["strategy"], "tail_frame")
+        self.reject(frame, "status", "planned")
+        self.reject(frame["source"], "ref", dict(incoming["from_ref"], revision="old"))
+        self.reject(frame["source"], "tail_frame", False)
+        self.reject(self.videos[1]["payload"], "entry", dict(scene_ref="road"))
+        (root / "clip").write_bytes(b"replacement")
+        with self.assertRaises(self.error):
+            self.check()
+        (root / "clip").write_bytes(clip)
+        self.assertEqual(len(self.check()["edges"]), 3)
