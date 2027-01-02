@@ -299,10 +299,106 @@ class Publication(Project):
 class SelectionBoundary(Project):
     def plan(self, version, content):
         folder = f"草稿/全剧/分集规划/{version}/"
-        local = self.put(folder+"事件分配.json", {A:content})
+        card_version = "v003" if version=="v001" else "v004"
+        card = dict(self.put("草稿/"+api["location"](A+"/方案",card_version),content),version=card_version)
+        local = self.put(folder+"事件分配.json",dict(version=version,episode_ids=[A],files={A:card},
+                                                planning_contract=dict(exact_episode_count=1)))
         external = self.put("来源/规划前提.md","守住旧承诺")
         return dict(self.put(folder+"分集总表.md",content), route="上游",version=version,
                     basis=[local,external])
+
+    def test_plan_evidence_before_switch_and_card_recheck(self):
+        key = "分集规划"
+        self.publish({key:self.plan("v001","等候")})
+        index = self.root/"定稿/当前.json"
+        before = index.read_bytes()
+        row = self.plan("v002","乙接契后再答复。")
+        ref = row["basis"][0]
+        allocation = api["load_json"](self.root/ref["file"])
+        card = allocation["files"][A]
+        def reject(label, proposal, expected):
+            patchset = {key:proposal}
+            out = self.call("publish",2,items=patchset,expected=self.rev,apply=True,
+                            decision=self.proof(label,patchset,expected=self.rev))
+            self.assertIn(expected,str(out["diagnostics"]))
+            self.assertEqual(index.read_bytes(),before)
+            self.assertEqual(self.current(key),["等候"])
+        reduced = dict(row,basis=row["basis"][1:])
+        reject("只报上游",reduced,"未绑定")
+        (self.root/ref["file"]).unlink()
+        reject("漏附件",reduced,"事件分配.json")
+        foreign = self.put("来源/事件分配.json",allocation)
+        reject("错位",dict(row,basis=[foreign,*row["basis"][1:]]),"总表所在版本")
+        for label,data,reason in [
+            ("错版",dict(allocation,version="v001"),"错版"),
+            ("漏上游",dict(allocation,story_version="v005"),"故事"),
+            ("缩小",dict(allocation,planning_contract=dict(exact_episode_count=1,user_requested_episode_count=2)),"指定范围"),
+            ("空绑定",dict(allocation,files={}),A),
+            ("假覆盖",dict(allocation,episode_ids=[A,A],planning_contract=dict(exact_episode_count=2)),B),
+            ("卡错位",dict(allocation,files={A:dict(card,version="v003")}),A),
+        ]:
+            row["basis"][0] = self.put(ref["file"],data)
+            reject(label,row,reason)
+        row["basis"][0] = self.put(ref["file"],allocation)
+        path = self.root/card["file"]
+        original = path.read_bytes()
+        path.unlink()
+        reject("缺详卡",row,A)
+        path.write_text("换卡",encoding="utf-8")
+        reject("卡被替换",row,A)
+        path.write_bytes(original)
+        story = self.put("草稿/全剧/故事/v005/全剧圣经.md","先接契，再答复。")
+        row["basis"].append(story)
+        row["basis"][0] = self.put(ref["file"],dict(allocation,story_version="v005"))
+        self.publish({key:row},"完整",expected=self.rev)
+        self.put(story["file"],"先答复，后接契。")
+        self.call("resolve",2,select=[key])
+        self.put(story["file"],"先接契，再答复。")
+        self.assertEqual(self.current(key),["乙接契后再答复。"])
+        path.unlink()
+        self.call("resolve",2,select=[key])
+        path.write_bytes(original)
+        self.assertEqual(self.current(key),["乙接契后再答复。"])
+
+    def test_shared_choice_reads_once_without_trusting_another_excerpt(self):
+        from unittest.mock import Mock
+        source = self.put("来源/上下场.md","甲交契。\n乙收契。")
+        basis = self.put("来源/受理.md","只保留原话。")
+        items = {key:dict(file=source["file"],lines=[n,n],version="手校本",route="原件",
+                          sha256=digest(line),basis=[basis])
+                 for n,(key,line) in enumerate([(A,"甲交契。"),(B,"乙收契。")],1)}
+        self.publish(items)
+        ns = api["publication"].__globals__
+        for op in ("resolve","recover"):
+            reads = []
+            original = Path.read_text
+            def observe(path,*args,**kwargs):
+                reads.append(path.name)
+                return original(path,*args,**kwargs)
+            with patch.object(Path,"read_text",observe),patch.dict(ns,actual=Mock(wraps=api["actual"])):
+                out = self.request(op,task="publish",select=[A,B])
+                self.assertEqual([u["text"] for u in out["units"]],["甲交契。","乙收契。"])
+                for name in ("选用.json","上下场.md","受理.md"):
+                    self.assertEqual(reads.count(name),1)
+                self.assertEqual(ns["actual"].call_count,3)
+        self.put(source["file"],"甲交契。\n乙拒收。")
+        self.assertEqual(self.current(A),["甲交契。"])
+        self.call("resolve",2,select=[A,B])
+
+    def test_one_sided_joint_withdrawal_and_release(self):
+        self.publish({A:self.source("送契",joint=[B]), B:self.source("收契"), C:self.source("休市")})
+        before = self.rev
+        for key,line in [(A,"送契"),(B,"收契")]:
+            for item in (None,self.source("不再交契","v002")):
+                patchset = {key:item}
+                decision = self.proof("单侧",patchset,"撤回" if item is None else "确认",previous={key:digest(line)})
+                fail = self.call("publish",2,expected=before,items=patchset,decision=decision,apply=True)
+                for side in (A,B):
+                    self.assertIn(side,str(fail["diagnostics"]))
+                self.assertEqual(self.call("recover")["revision"],before)
+        self.publish({A:self.source("契已作废","v002"),B:self.source("另行结算","v002")},"双方解除")
+        self.publish({B:None},"独立撤回",value="撤回",previous={B:digest("另行结算")})
+        self.assertEqual(self.current(A,C),["契已作废","休市"])
 
     def test_version_set_and_fixed_external_reference(self):
         item = self.plan("v001","甲留下")
@@ -433,7 +529,29 @@ class SelectionBoundary(Project):
         continuity = self.put(folder+"连续性.json",dict(人物="甲",状态="等乙过来"))
         item = dict(self.put(folder+"剧本.md",body),route="润色",version="v002",
                     authorization=auth,basis=[source,review,continuity])
-        self.publish({B:item})
+        for missing in (review,continuity):
+            path = self.root/missing["file"]
+            saved = path.read_bytes()
+            reduced = {B:dict(item,basis=[ref for ref in item["basis"] if ref!=missing])}
+            for present in (True,False):
+                if not present:
+                    path.unlink()
+                out = self.call("publish",2,items=reduced,expected=self.rev,apply=True,
+                                decision=self.proof("完整正文",reduced,expected=self.rev))
+                self.assertIn(path.name,str(out["diagnostics"]))
+                self.assertIn("未绑定" if present else "缺唯一",str(out["diagnostics"]))
+                self.assertFalse((self.root/"定稿/当前.json").exists())
+            path.write_bytes(saved)
+        wrong = self.put(folder.replace("v002","v001")+"连续性.json",dict(人物="甲",状态="等乙过来"))
+        path = self.root/continuity["file"]
+        saved = path.read_bytes()
+        path.unlink()
+        bad = {B:dict(item,basis=[source,review,wrong])}
+        out = self.call("publish",2,items=bad,expected=self.rev,apply=True,
+                        decision=self.proof("同文旧件",bad,expected=self.rev))
+        self.assertIn("错版",str(out["diagnostics"]))
+        path.write_bytes(saved)
+        self.publish({B:item},expected=self.rev)
         clean = self.call("resolve",select=[B],purpose="continue")
         ref = clean["units"][0]["basis"][-1]
         self.assertEqual(ref["file"],"定稿/分集/EP0002/正文/v002/连续性.json")

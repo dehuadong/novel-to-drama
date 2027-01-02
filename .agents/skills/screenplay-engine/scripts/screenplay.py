@@ -512,11 +512,30 @@ def local(base,name):
     return path
 
 
-def actual(base,ref):
+def actual(base,ref,files=None):
     path=local(base,ref['file'])
-    body=read_part(dict(file=path,**({'lines':ref['lines']} if 'lines' in ref else {})),base)[0]
+    if files is None:
+        source=dict(file=path)
+    else:
+        if path not in files:
+            files[path]=path.read_text(encoding='utf-8-sig')
+        source=dict(text=files[path])
+    if 'lines' in ref:
+        source['lines']=ref['lines']
+    body=read_part(source,base)[0]
     ensure(digest(body)==ref['sha256'],'实物已变 '+str(path))
     return body
+
+
+def selection_reader(base):
+    # One validation pass only. Never carry cached input across a commit boundary.
+    files,parts={},{}
+    def read(ref):
+        key=(ref['file'],encoded(ref['lines']) if 'lines' in ref else None,ref['sha256'])
+        if key not in parts:
+            parts[key]=actual(base,ref,files)
+        return parts[key]
+    return read
 
 
 def load_json(path):
@@ -774,6 +793,7 @@ def adopt_selection(base,data,state,proof):
     """A user may explicitly adopt selected keys in an existing commission."""
     ensure(identity(data)==proof['expected_work'],'工作依据旧修订冲突')
     token = identity(proof)
+    permissions = {}
     ensure(proof['adopt'] and set(proof['adopt'])<=set(proof['scope']),'工作采用范围不符')
     for key,decision in proof['adopt'].items():
         matches = [g for g in data['groups'] if g['decision']==decision]
@@ -781,7 +801,9 @@ def adopt_selection(base,data,state,proof):
         group = matches[0]
         scope = group['scope']
         contract = dict(project=data['project'],scope=scope,mode=group['mode'])
-        permission = grant(base,decision,'委托',scope,identity(contract))
+        if decision not in permissions:
+            permissions[decision] = grant(base,decision,'委托',scope,identity(contract))
+        permission = permissions[decision]
         ensure(present(permission['value']) and group['mode'] in ('STEPWISE','FULL_SCRIPT_PIPELINE'),'委托不明')
         ensure(key in scope and key not in group.get('changes',{}),'工作范围无效')
         group.setdefault('adopted',{})[key] = dict(receipt=token)
@@ -862,12 +884,69 @@ def analyze(old,patch,out):
     return merged
 
 
-def verify_item(base,k,row,proof):
-    body=actual(base,row)
-    ensure(row.get('basis') or row['route']=='原件','缺选稿依据')
-    for ref in row.get('basis',[]):
-        actual(base,ref)
+def verify_plan(read,row,plan,items):
+    for field,key in (('ip_version','角色'),('story_version','故事')):
+        if field not in plan:
+            continue
+        version=plan[field]
+        path=location(key,version)
+        if key in row.get('uses',{}):
+            parent=items.get(key,{})
+            ensure(parent.get('version')==version and parent.get('sha256')==row['uses'][key],key+' 上游绑定错版')
+        else:
+            refs=[part for part in row['basis'] if part['file'] in ('草稿/'+path,'定稿/'+path)]
+            ensure(len(refs)==1 and 'lines' not in refs[0],key+' 缺同版上游绑定 '+version)
+
+    ensure(plan.get('version')==row['version'],'事件分配与总表错版')
+    contract=plan['planning_contract']
+    count=contract['exact_episode_count']
+    if contract.get('user_requested_episode_count') is not None:
+        ensure(contract['user_requested_episode_count']==count,'分集规划与用户指定范围不符')
+    ids=plan['episode_ids']
+    ensure(positive(count) and isinstance(ids,list) and len(ids)==count,'分集规划单元数与约定不符')
+    prefix='SEQ' if ids[0].startswith('SEQ') else 'EP'
+    expected=[f'{prefix}{i:04d}' for i in range(1,count+1)]
+    ensure(ids==expected,'分集规划编号重复、缺漏或错序 '+str(sorted(set(expected)^set(ids))))
+    cards=plan['files']
+    ensure(isinstance(cards,dict),'分集规划缺逐卡引用')
+    ensure(set(cards)==set(ids),'详卡未绑定或越界 '+str(sorted(set(ids)^set(cards))))
+    for unit in ids:
+        card=cards[unit]
+        ensure(isinstance(card,dict) and {'file','sha256','version'}<=card.keys(),unit+' 详卡引用不完整')
+        path=location(unit+'/方案',card['version'])
+        ensure(card['file'] in ('草稿/'+path,'定稿/'+path) and 'lines' not in card,unit+' 详卡错位或错版')
+        ensure(work_body(read(card)),unit+' 详卡缺正文')
+
+
+def verify_item(base,k,row,proof,read,items,*,publishing=False,continuing=False):
+    body=read(row)
     route=row['route']
+    basis=row.get('basis',[])
+    if route!='原件':
+        # Old standalone approvals bind the text only. They never authorize a handoff.
+        standalone=('expected' not in proof and k not in proof.get('adopt',{})
+                    and not row.get('uses') and not row.get('requires')
+                    and (k=='角色' or route in ('送审','润色'))
+                    and all(part['file'].startswith('来源/') for part in basis))
+        if publishing and route in ('润色','送审') and not standalone:
+            for part in basis:
+                path=Path(part['file'])
+                if path.name in ('审读依据.md','连续性.json'):
+                    ensure(path.parent==Path(row['file']).parent,k+' 正文依据错版 '+path.name)
+        if continuing or (publishing and not standalone):
+            gaps=list(work_gaps(read,k,row,body,True))
+            ensure(not gaps,'、'.join(gaps))
+        ensure(basis,'缺选稿依据 '+k)
+    for ref in basis:
+        read(ref)
+    if k=='分集规划' and route=='上游':
+        for ref in basis:
+            if Path(ref['file']).name=='事件分配.json':
+                if publishing:
+                    ensure(Path(ref['file']).parent==Path(row['file']).parent,'事件分配未绑定到总表所在版本')
+                plan=json.loads(read(ref))
+                if publishing or continuing or 'planning_contract' in plan:
+                    verify_plan(read,row,plan,items)
     path=selection_path(k,row)
     if k.startswith(('EP','SEQ')) and '/' not in k:
         ensure(matches_unit(body,k),'正文集号不符')
@@ -876,20 +955,20 @@ def verify_item(base,k,row,proof):
     else:
         ensure(row['file'] in ('草稿/'+path,'定稿/'+path),'版本路径不符')
         if route=='送审':
-            manifest=json.loads(actual(base,row['manifest']))
-            report=json.loads(actual(base,row['review']))
+            manifest=json.loads(read(row['manifest']))
+            report=json.loads(read(row['review']))
             r='/'.join(row['review']['file'].split('/')[2:4])
             ensure(row['manifest']['file']==f'评审/批次/{r}/送审清单.json' and manifest[k]['sha256']==digest(body) and manifest[k]['version']==row['version'],'送审错版')
             score=review_batch(base,r,manifest,report)
             row['grade']=score['grade']
             if report['mode']!='独立':
-                actual(base,row['exception'])
+                read(row['exception'])
                 ex=grant(base,row['exception']['file'],'降级替代',manifest,report['scope_revision'])
                 ensure(report['mode']=='模拟预审' and ex['value']=='允许模拟预审','模拟需另行授权')
             if score['risk_acceptance_required']:
                 ensure(proof['value']=='接受风险' and proof['grades'][k]==row['grade'] and present(proof['risk']),'风险未接受')
         elif route=='润色':
-            auth=json.loads(actual(base,row['authorization']))
+            auth=json.loads(read(row['authorization']))
             ensure(auth['select']==[str(int(k[-4:]))],'回签范围错误')
             check={'diagnostics':[]}
             for src in auth['sources']:
@@ -1367,7 +1446,7 @@ def selection_path(key,row):
     return location(key,row['version'])
 
 
-def prepare_version(base,key,row,copies):
+def prepare_version(base,key,row,copies,read):
     """Bind owned files to the destination. Leave cross-object evidence in place."""
     if row['route']=='原件':
         return
@@ -1385,17 +1464,13 @@ def prepare_version(base,key,row,copies):
             continue
         ensure('lines' not in ref and path.name not in owned,'本版实物须唯一且完整')
         owned.add(path.name)
-        text = actual(base,ref)
+        text = read(ref)
         ref['file'] = (dest.parent/path.name).as_posix()
         target = local(base,ref['file'])
         if target.exists():
             ensure(actual(base,ref)==text,'同版实物冲突')
         else:
             copies[target] = text
-    for name in ('人物索引.json','改编与容量.md','因果依据.json','事件分配.json',
-                 '审读依据.md','连续性.json','改动对照.md'):
-        if local(base,source.parent/name).exists():
-            ensure(name in owned,'本版旁件未绑定 '+name)
 
 
 def commit_selection(base,state,out,copies,before,proof,work):
@@ -1431,24 +1506,36 @@ def commit_selection(base,state,out,copies,before,proof,work):
             raise
 
 
-def verify_group(base,state,keys):
-    """Check the actual dependency closure without making independent units read the whole project."""
+def verify_group(base,state,keys,*,read=None,recover=False,continuing=False):
+    """Verify shared dependencies once, but check each key against its own authority."""
     items=state['items']
     todo=list(keys)
-    texts={}
+    texts,proofs={},{}
+    read=read or selection_reader(base)
+    reverse={}
+    if not recover and todo:
+        for key,row in items.items():
+            for mate in row.get('joint',[]):
+                reverse.setdefault(mate,[]).append(key)
     while todo:
         key=todo.pop()
         if key in texts:
             continue
-        ensure(key in items and key not in state['pending'],'缺件或待复验 '+key)
+        ensure(key in items and (recover or key not in state['pending']),'缺件或待复验 '+key)
         row=items[key]
-        proof=load_json(local(base,state['receipts'][row['receipt']]))
-        ensure(identity(proof)==row['receipt'] and key in proof['scope'],'决定已变 '+key)
-        texts[key]=verify_item(base,key,row,proof)
-        todo.extend(row.get('uses',{}))
-        todo.extend(row.get('requires',{}))
-        todo.extend(row.get('joint',[]))
-        todo.extend(k for k,v in items.items() if key in v.get('joint',[]))
+        token=row['receipt']
+        if token not in proofs:
+            proof=load_json(local(base,state['receipts'][token]))
+            ensure(identity(proof)==token,'决定已变 '+key)
+            proofs[token]=proof
+        proof=proofs[token]
+        ensure(key in proof['scope'],'决定范围不符 '+key)
+        texts[key]=verify_item(base,key,row,proof,read,items,continuing=continuing and key in keys)
+        if not recover:
+            todo.extend(row.get('uses',{}))
+            todo.extend(row.get('requires',{}))
+            todo.extend(row.get('joint',[]))
+            todo.extend(reverse.get(key,[]))
     return texts
 
 
@@ -1457,6 +1544,8 @@ def publication(base,op,q,out):
     ensure(not q.get('completed') or state['receipts'],'缺原选择依据')
     before=identity(state)
     old=state['items']
+    read=selection_reader(base)
+    continuing=q.get('purpose')=='continue'
     if op in ('publish','impact'):
         patch=q['items']
         ensure(patch,'空范围')
@@ -1469,7 +1558,7 @@ def publication(base,op,q,out):
         for key,row in patch.items():
             if row:
                 for mate in row.get('joint',[]):
-                    ensure(mate!=key and mate in merged,'共同义务缺少 '+mate)
+                    ensure(mate!=key and mate in merged,key+' 共同义务缺少 '+mate)
         p=grant(base,q['decision'],'定稿',patch)
         token=identity(p)
         if state.get('last') == token:
@@ -1477,7 +1566,7 @@ def publication(base,op,q,out):
             ensure(identity(load_json(saved)) == token, '原选择依据已变')
             for key,item in patch.items():
                 if item:
-                    verify_item(base,key,old[key],p)
+                    verify_item(base,key,old[key],p,read,old,continuing=continuing)
             out.update(repeated=True,revision=state['revision'])
             return
         ensure(not transition,'上次切换待恢复，请先 recover')
@@ -1485,8 +1574,8 @@ def publication(base,op,q,out):
                '过期选择，请重读当前组合 '+state['revision'])
         ensure(q['decision'] not in state['receipts'].values(),'决定路径不可改写')
         upstream = {parent for row in patch.values() if row for field in ('uses','requires')
-                    for parent in row.get(field,{}) if parent not in patch}
-        verify_group(base,state,upstream)
+                    for parent in row.get(field,{})}
+        verify_group(base,state,upstream-set(patch),read=read,continuing=True)
         state['receipts'][token]=q['decision']
         copies={}
         for k,row in patch.items():
@@ -1496,10 +1585,17 @@ def publication(base,op,q,out):
                 continue
             ensure(p['value'] in ('确认','接受风险'),'未确认')
             row=dict(row)
-            verify_item(base,k,row,p)
+            if row['route']!='原件':
+                folder=Path('草稿')/Path(location(k,row['version'])).parent
+                bound={Path(ref['file']) for ref in row.get('basis',[])}
+                for name in ('人物索引.json','改编与容量.md','因果依据.json','事件分配.json',
+                             '审读依据.md','连续性.json','改动对照.md'):
+                    if local(base,folder/name).exists():
+                        ensure(folder/name in bound,k+' 本版旁件未绑定 '+name)
+            verify_item(base,k,row,p,read,merged,publishing=True,continuing=continuing or k in upstream)
             path=selection_path(k,row)
             ensure(state['versions'].setdefault(path,row['sha256'])==row['sha256'],'版本号已占用')
-            prepare_version(base,k,row,copies)
+            prepare_version(base,k,row,copies,read)
             merged[k]=dict(row,receipt=token)
             state['withdrawals'].pop(k,None)
         state.update(items=merged,last=token,pending=out['pending'],revision=identity([state['revision'],token]))
@@ -1516,31 +1612,21 @@ def publication(base,op,q,out):
         for k,name in q['moves'].items():
             old[k]['file']=name
     if op=='recover':
-        for token in state['withdrawals'].values():
+        for token in set(state['withdrawals'].values()):
             ensure(identity(load_json(local(base,state['receipts'][token])))==token,'撤回证明已变')
         keys=sorted(old)
     else:
         keys=sorted(q['select']) if op=='export' else list(q['select'])
         ensure(keys and sorted(q.get('expected_units',keys))==sorted(keys) and not set(keys).intersection(state['pending']),'缺集或存在待核项')
-    bodies={} if op=='recover' else verify_group(base,state,keys)
+    bodies=verify_group(base,state,keys,read=read,recover=op=='recover',continuing=continuing)
     out.update(units=[],scanned_bytes=0)
     for k in keys:
         row=old[k]
-        if op=='recover':
-            p=load_json(local(base,state['receipts'][row['receipt']]))
-            ensure(identity(p)==row['receipt'] and k in p['scope'],'决定已变')
-            bodies[k]=verify_item(base,k,row,p)
         text=bodies[k]
         out['scanned_bytes']+=len(text.encode())
         unit=dict(unit=k,text=text,version=row['version'],sha256=row['sha256'])
         if q.get('purpose')=='continue' and row['route']!='原件' and re.fullmatch(r'(EP|SEQ)\d{4}',k):
             unit['basis']=row['basis']
-            for name in ('审读依据.md','连续性.json'):
-                refs=[ref for ref in row['basis'] if Path(ref['file']).name==name]
-                ensure(len(refs)==1,k+' 缺少唯一同版续写依据 '+name)
-                path=Path(refs[0]['file'])
-                if path.parts[0] in ('定稿','草稿'):
-                    ensure(path.parent.parts[1:]==Path(row['file']).parent.parts[1:],k+' 续写依据错版 '+name)
         if q.get('rolling') and re.fullmatch(r'(EP|SEQ)(?!0000)[0-9]{4}',k):
             extract=runpy.run_path(str(Path(__file__).with_name('rolling_checkpoint.py')))['extract_ep_summary']
             unit['rolling']=extract(int(k[-4:]),text)
