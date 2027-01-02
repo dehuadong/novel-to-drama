@@ -761,6 +761,90 @@ def candidate_checks(root, manifest, review, rows, mode):
                            candidate="EVIDENCE_CHECKED", media=mode == "media")]
 
 
+def final_execution_check(data, root, state, workline, rows, manifests):
+    """Use only the registered source projection and the later unit's own ledger."""
+    import json
+    from audit_contract import catalog
+    from production_compile import registered_seams
+    from production_decisions import director_contract
+    from production_package import audit_execution_edges
+    from production_project import strict_object, reject_constant
+    from production_records import markdown_index
+    from production_state import ConfigError, inside, read_script
+
+    scope = manifests[0]["scope"]
+    videos = [r for r in rows if r["scope"] == scope and r["kind"] == "generation_segment"]
+    if not director_contract(data) and not any(r["payload"].get("director_segment_ref") for r in videos):
+        return []
+    gate = "P14_EXECUTION_EDGES"
+    field = "continuity_review"
+    try:
+        units = list(catalog(data, state, workline)[0])
+        reviews, incoming = {}, {}
+        for manifest in manifests:
+            ids = manifest["payload"]["unit_ids"]
+            if len(ids) != 1 or not isinstance(ids[0], str) or ids[0] in reviews or ids[0] not in units:
+                raise ConfigError("P14_DELIVERY_UNIT_MISMATCH", str(ids))
+            reviews[ids[0]] = manifest["payload"].get("continuity_review")
+        if (root is None or not videos or set(units) != reviews.keys()
+                or any(not r["payload"].get("director_segment_ref") for r in videos)):
+            raise ConfigError("BOUNDARY_UNVERIFIED", "缺授权集或同版正式执行段")
+        for unit in units:
+            field = f"交付/{workline}/分集登记/{unit}.md"
+            lines, _, fences = markdown_index(inside(root, field).read_text(encoding="utf-8"), field)
+            for start, end, _ in fences:
+                lines[start:end+1] = [""] * (end-start+1)
+            incoming[unit] = [json.loads(line.split(" · ", 1)[1], object_pairs_hook=strict_object,
+                                        parse_constant=reject_constant)
+                              for line in lines if line.startswith("跨集复核 · ")]
+        field = "execution_seams"
+        diagnostics = []
+        seams = registered_seams(data, root, state, rows, scope, diagnostics, read_script(root, data)["content"])
+        if any(d.get("severity") == "error" for d in diagnostics):
+            raise ConfigError("BOUNDARY_UNVERIFIED", str(diagnostics))
+        result = audit_execution_edges(units, videos, rows, seams, reviews, incoming)
+        return [dict(id=gate, status="PASS", **result)]
+    except (OSError, ValueError) as exc:
+        code = getattr(exc, "code", "BOUNDARY_UNVERIFIED")
+        diagnostic = dict(field=field, actual=str(exc), limit="授权范围同版两端、接线、声音及后集登记",
+                          evidence=field, responsible_owner="storyboard-director", reason=code,
+                          requirement_source="N2D-P14-M05", required_method="回责任源补证后复核全范围")
+        diagnostic.update(getattr(exc, "diagnostic", {}), gate_id=gate, detail=str(exc), code=code)
+        return [dict(id=gate, status="UNVERIFIED", diagnostic=diagnostic)]
+
+
+def media_evidence(root, manifest, item, rows):
+    """Verify the reviewed files and their identity. Viewing and listening remain human findings."""
+    from production_state import inside
+    from production_records import digest
+    from production_video import _ref_points_to
+    refs = item.get("media_refs")
+    videos = [r for r in rows if r["kind"] == "generation_segment" and r["scope"] == manifest["scope"]
+              and any(_ref_points_to(ref, r) for ref in manifest["payload"]["artifact_refs"])]
+    if root is None or not videos or not isinstance(refs, list) or len(refs) != len(videos):
+        return False
+    for row in videos:
+        matches = [m for m in refs if isinstance(m, dict) and _ref_points_to(m.get("segment_ref"), row)]
+        output = row["payload"].get("output_media")
+        if len(matches) != 1 or not isinstance(output, dict):
+            return False
+        proof = matches[0]
+        if (output.get("media_type") != "video" or type(output.get("duration_ms")) is not int
+                or output["duration_ms"] <= 0 or proof.get("media_id") != output.get("media_id")
+                or proof.get("sha256") != output.get("sha256")
+                or proof["segment_ref"].get("sha256", row["version"]["sha256"]) != row["version"]["sha256"]
+                or any(not isinstance(proof.get(k), str) or not proof[k].strip()
+                       for k in ("media_id", "viewing", "listening"))):
+            return False
+        try:
+            raw = inside(root, output.get("path")).read_bytes()
+        except (OSError, ValueError):
+            return False
+        if not raw or digest(raw) != proof.get("sha256"):
+            return False
+    return True
+
+
 def delivery_review_checks(data, state, workline, rows, *, root=None):
     """Bind user disposition to this line's frozen manifest/review pairs."""
     from production_decisions import decision_for, phase_scope
@@ -783,7 +867,7 @@ def delivery_review_checks(data, state, workline, rows, *, root=None):
             and isinstance(value, dict) and value.get("records") == frozen
             and value.get("target") in ("text_only", "media")):
         mode = value["target"]
-    checks = []
+    checks = final_execution_check(data, root, state, workline, rows, manifests)
 
     def unresolved(code, row, field, actual, expected):
         gate = "P14_SIGNOFF"
@@ -814,8 +898,15 @@ def delivery_review_checks(data, state, workline, rows, *, root=None):
                 linked.append(review)
         if len(linked) != 1:
             unresolved("P14_REVIEW_LINK", manifest, "manifest_ref", len(linked), 1)
-        elif root is not None:
-            checks.extend(candidate_checks(root, manifest, linked[0], rows, mode))
+        else:
+            if root is not None:
+                checks.extend(candidate_checks(root, manifest, linked[0], rows, mode))
+            if mode == "media":
+                for item in linked[0]["payload"]["items"]:
+                    if (isinstance(item, dict) and item.get("criterion_id") == "DLV-09"
+                            and item.get("status") == "verified" and not media_evidence(root, manifest, item, rows)):
+                        unresolved("P14_MEDIA_UNVERIFIED", linked[0], "DLV-09.media_refs",
+                                   item.get("media_refs"), "逐段同版视频、观看和听审依据")
         if manifest["payload"]["unverified_items"]:
             unresolved("P14_UNVERIFIED_ITEMS", manifest, "unverified_items",
                        manifest["payload"]["unverified_items"], [])

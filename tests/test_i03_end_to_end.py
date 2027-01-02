@@ -241,7 +241,35 @@ class I03WenxiChainTests(unittest.TestCase):
         grant["value"]["target"] = "media"
         self.assertEqual(codes(), {"P14_ITEM_PENDING"})
         media.update(status="verified", evidence="测试样本 r1 已听审，记录 09")
-        self.assertEqual(checks()[0]["media"], "review_evidence")
+        self.assertEqual(codes(), {"P14_MEDIA_UNVERIFIED"})
+        from production_validation import media_evidence
+        from production_records import digest
+        manifest = next(r for r in rows if r["kind"] == "delivery_manifest")
+        video = next(r for r in rows if r["kind"] == "generation_segment")
+        ref = next(r for r in manifest["payload"]["artifact_refs"] if r["record_id"] == video["id"])
+        path = self.root/"take"
+        path.write_bytes(b"synthetic video fixture")
+        sha = digest(path.read_bytes())
+        video["payload"]["output_media"] = dict(media_type="video", media_id="take", path="take",
+                                                duration_ms=3000, sha256=sha)
+        proof = dict(segment_ref=ref, media_id="take", sha256=sha, viewing="抬眼后切", listening="杯响一次")
+        media["media_refs"] = [proof]
+        def checked():
+            return media_evidence(self.root, manifest, media, rows)
+        self.assertTrue(checked())
+        for field, bad in (("segment_ref", dict(ref, revision="old")), ("listening", ""), ("viewing", " "),
+                           ("media_id", "other"), ("sha256", "old")):
+            original, proof[field] = proof[field], bad
+            self.assertFalse(checked())
+            proof[field] = original
+            self.assertTrue(checked())
+        path.write_bytes(b"other take")
+        self.assertFalse(checked())
+        path.unlink()
+        self.assertFalse(checked())
+        only_package = [r for r in rows if r["kind"] != "delivery_review"]
+        self.assertIn("P14_REVIEW_LINK", [c["diagnostic"]["code"] for c in
+                      delivery_review_checks(data, self.state, WL, only_package)])
         grant["value"]["target"] = "text_only"
         grant["scope"]["workline"] = "other"
         self.assertIn("USER_DECISION_RECORD_REQUIRED", codes())

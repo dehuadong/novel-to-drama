@@ -95,7 +95,8 @@ def validate_continuity_review(review, catalog, scope):
         return [_diagnostic("INVALID_CONTINUITY_REVIEW", "continuity_review")]
     order = review.get("ordered_nodes")
     pairs = review.get("pairs")
-    if not isinstance(order, list) or len(order) < 2:
+    if not isinstance(order, list) or not order or (
+            len(order) == 1 and sum(_entry_kind(e) == "generation_segment" for e in catalog) != 1):
         diagnostics.append(_diagnostic("CONTINUITY_ORDER_REQUIRED", "continuity_review.ordered_nodes"))
         order = []
     if not isinstance(pairs, list):
@@ -104,7 +105,7 @@ def validate_continuity_review(review, catalog, scope):
 
     def neighbors(index):
         start = max(0, index - 1)
-        return _endpoints(order[start], order[start + 1])
+        return _endpoints(order[start], order[start + 1] if len(order) > 1 else None)
 
     node_keys = []
     for index, node in enumerate(order):
@@ -194,6 +195,10 @@ def validate_continuity_review(review, catalog, scope):
                 # P13 also permits ordinary edits without a bridge and explicit hard cuts.
                 actual = payload.get("bridge")
                 if not isinstance(actual, dict) or actual.get("mode") == "hard_cut" or bridge_structure_errors(payload):
+                    diagnostics.append(pair_error("BOUNDARY_SOUND_BRIDGE_BROKEN", f"{loc}.sound_bridge.edit_link_ref", str(pair_id)))
+                elif (edit_ref.get("sha256", entry.get("sha256")) != entry.get("sha256")
+                      or any(_ref_piece(actual[side]["segment_ref"]) != _ref_piece(endpoint)
+                             for side, endpoint in (("from", from_ref), ("to", to_ref)))):
                     diagnostics.append(pair_error("BOUNDARY_SOUND_BRIDGE_BROKEN", f"{loc}.sound_bridge.edit_link_ref", str(pair_id)))
     for left, right in expected:
         count = seen.get((left, right), 0)
@@ -693,12 +698,101 @@ def audit_edges(segments, review, edits, scope):
     diagnostics = validate_continuity_review(review, catalog, scope)
     if diagnostics:
         return diagnostics
-    order = review["ordered_nodes"]
-    for node in order + [p[k] for p in review["pairs"] for k in ("from_ref", "to_ref")]:
-        actual = _catalog_entry_for(node, catalog)
-        if node.get("sha256", actual["sha256"]) != actual["sha256"]:
-            diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_VERSION_MISMATCH", node["record_id"]))
+    # A consistent reversal of both submitted lists must not define its own order.
+    parents = [r["payload"].get("director_segment_ref") for r in segments]
+    if parents and all(parents) and len({p["unit"] for p in parents}) == 1:
+        segments = sorted(segments, key=lambda r: r["payload"]["order"])
+    if all(parents):
+        keys = [_ref_piece(ref(row)) for row in segments]
+        if [_ref_piece(n) for n in review["ordered_nodes"]] != keys:
+            diagnostics.append(_diagnostic("BOUNDARY_PLAN_MISMATCH", "continuity_review.ordered_nodes"))
+        if [(_ref_piece(p["from_ref"]), _ref_piece(p["to_ref"])) for p in review["pairs"]] != list(zip(keys, keys[1:])):
+            diagnostics.append(_diagnostic("BOUNDARY_PLAN_MISMATCH", "continuity_review.pairs"))
     return diagnostics
+
+
+def audit_execution_edges(units, videos, rows, seams, reviews, incoming):
+    """Rebuild adjacency from the roster and registered projections before reading P14 claims."""
+    from production_audio import seam_audio
+    from production_state import _snapshot
+
+    def reject(code, field, actual, expected, owner="ai-production-prompt-development"):
+        raise ConfigError(code, field, diagnostic=dict(field=field, actual=actual, limit=expected,
+            responsible_owner=owner, reason=code, evidence=field,
+            required_method="回责任源核同版双端、接线及声音，再重验后集登记和原边",
+            requirement_source="N2D-P14-M05"))
+
+    groups = {unit: [] for unit in units}
+    for row in videos:
+        unit = row["payload"]["director_segment_ref"]["unit"]
+        if unit not in groups:
+            reject("BOUNDARY_SCOPE_MISMATCH", row["id"], unit, units)
+        groups[unit].append(row)
+    if seams["open_ends"] or not all(groups.values()):
+        reject("BOUNDARY_UNVERIFIED", "open_ends", seams["open_ends"], units, "shot-prompt-design")
+    edits = [r for r in rows if r["kind"] == "edit_link"]
+    ordered, pairs, backlinks = [], [], {}
+    scope = videos[0]["scope"]
+
+    def ref(row):
+        return dict(scope=row["scope"], artifact_id=row["source_locator"]["artifact_id"],
+                    record_id=row["id"], **row["version"])
+
+    def verify(unit, group, review):
+        errors = audit_edges(group, review, edits, scope)
+        if errors:
+            first = errors[0]
+            reject(first["code"], unit+"."+first["location"], first, [ref(r) for r in group])
+        pairs.extend(review["pairs"])
+
+    for unit, group in groups.items():
+        group.sort(key=lambda r: r["payload"]["order"])
+        order = [r["payload"]["order"] for r in group]
+        if order != list(range(1, len(group)+1)):
+            reject("BOUNDARY_PLAN_MISMATCH", unit+".order", order, "连续执行段序", "shot-prompt-design")
+        if ordered:
+            ends = [ordered[-1], group[0]]
+            verify(unit, ends, dict(ordered_nodes=list(map(ref, ends)), pairs=incoming.get(unit, [])))
+        elif incoming.get(unit):
+            reject("BOUNDARY_PAIR_NOT_ADJACENT", unit, incoming[unit], [])
+        review = reviews.get(unit)
+        if len(group) > 1 or review is not None:
+            verify(unit, group, review)
+        ordered.extend(group)
+
+    if len(seams["edges"]) != len(ordered)-1:
+        reject("BOUNDARY_NODE_COVERAGE", "execution.edges", len(seams["edges"]), len(ordered)-1)
+    for left, right, edge, pair in zip(ordered, ordered[1:], seams["edges"], pairs):
+        endpoints = []
+        for side, row, index in (("left", left, -1), ("right", right, 0)):
+            p, node = row["payload"], edge[side]
+            endpoint = dict(ref=node["ref"], parent=p["director_segment_ref"],
+                            interval=p["director_interval"], revision=p["plan_revision"])
+            if (not _boundary_ref_ok(node["ref"]) or _ref_piece(node["ref"]) != _ref_piece(ref(row))
+                    or node["ref"].get("sha256", row["version"].get("sha256")) != row["version"].get("sha256")
+                    or any(node[k] != v for k, v in endpoint.items())
+                    or node["span"] != p["ordered_spans"][index] or node["state"] != p["exit" if index else "entry"]
+                    or node["wiring"]["segment"] != node["ref"]):
+                reject("BOUNDARY_ENDPOINT_VERSION_MISMATCH", pair["id"]+"."+side, node["ref"], ref(row),
+                       "shot-prompt-design")
+            if node["wiring"].get("pending"):
+                reject("BOUNDARY_UNVERIFIED", pair["id"]+"."+side+".pending",
+                       node["wiring"]["pending"], [], "shot-prompt-design")
+            endpoints.append(endpoint)
+        key = _snapshot([scope, "execution", *endpoints])
+        before, after = [e["parent"]["unit"] for e in endpoints]
+        if edge["unit"] != after or edge["layer"] != "execution" or edge["id"] != key or pair["id"] != key:
+            reject("BOUNDARY_PLAN_MISMATCH", after+".pairs.id", [pair["id"], edge["id"]], key)
+        if pair["judgment"] != "passed":
+            reject("BOUNDARY_REVIEW_PENDING", key+".judgment", pair["judgment"], "passed")
+        if before != after:
+            backlinks[before] = dict(unit=after, id=key)
+    checked = seam_audio(seams, rows)
+    for edge, pair in zip(checked["edges"], pairs):
+        if pair["sound_bridge"] != edge["audio"]["decision"]:
+            reject("BOUNDARY_SOUND_BRIDGE_BROKEN", pair["id"]+".sound_bridge", pair["sound_bridge"],
+                   edge["audio"]["decision"], "audio-editing-design")
+    return dict(ordered_nodes=list(map(ref, ordered)), pairs=pairs, backlinks=backlinks)
 
 
 def delivery_navigation(text, manifest, audit, rows):

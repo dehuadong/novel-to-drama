@@ -388,6 +388,116 @@ class ExecutionEdgeTests(unittest.TestCase):
         self.assertEqual(len(self.edges()["edges"]), 1)
         self.assertEqual(self.edges()["open_ends"][0]["missing_unit"], "EP0002")
 
+    def final_fixture(self):
+        from test_production_audit import edge
+        pairs = []
+        for e in self.check()["edges"]:
+            pairs.append(dict(edge(e["left"]["ref"], e["right"]["ref"]),
+                              id=e["id"], sound_bridge=e["audio"]["decision"]))
+        reviews = {unit: dict(ordered_nodes=[pairs[i]["from_ref"], pairs[i]["to_ref"]], pairs=[pairs[i]])
+                   for unit, i in zip(self.units, (0, 2))}
+        return copy.deepcopy((reviews, {self.units[1]: [pairs[1]]}))
+
+    def test_h1_rebuild_and_same_size_mutations(self):
+        from production_package import audit_execution_edges
+        from production_state import ConfigError
+        a, b = self.units
+        reviews, incoming = self.final_fixture()
+        def audit():
+            return audit_execution_edges(self.units, self.videos[::-1], self.rows, self.edges(), reviews, incoming)
+        result = audit()
+        self.assertEqual(len(result["pairs"]), 3)
+        self.assertEqual(result["backlinks"], {a: dict(unit=b, id=incoming[b][0]["id"])})
+        self.assertEqual([r["artifact_id"] for r in result["ordered_nodes"]], [a, a, b, b])
+        for change in ("delete", "duplicate", "reverse", "skip", "early", "stale", "both", "wrong-key"):
+            with self.subTest(change=change):
+                reviews, incoming = self.final_fixture()
+                cross = incoming[b][0]
+                if change == "delete":
+                    incoming.clear()
+                elif change == "duplicate":
+                    incoming[b] = reviews[a]["pairs"]
+                elif change == "reverse":
+                    cross.update(from_ref=cross["to_ref"], to_ref=cross["from_ref"])
+                elif change == "skip":
+                    cross["from_ref"] = reviews[a]["ordered_nodes"][0]
+                elif change == "early":
+                    incoming[a] = incoming.pop(b)
+                elif change == "stale":
+                    cross["from_ref"] = dict(cross["from_ref"], revision="r1")
+                elif change == "both":
+                    reviews[a]["ordered_nodes"].reverse()
+                    left, right = reviews[a]["ordered_nodes"]
+                    reviews[a]["pairs"][0].update(from_ref=left, to_ref=right)
+                else:
+                    cross["id"] = "old"
+                with self.assertRaises(ConfigError) as caught:
+                    audit()
+                self.assertIn("field", caught.exception.diagnostic)
+                reviews, incoming = self.final_fixture()
+                self.assertEqual(audit(), result)
+        single = dict(ordered_nodes=result["ordered_nodes"][:1], pairs=[])
+        from production_video import execution_seams
+        self.assertEqual(audit_execution_edges([a], self.videos[:1], self.rows,
+                         execution_seams([a], self.videos[:1], self.read), {a: single}, {})["pairs"], [])
+
+    def test_h1_later_ledger_only_and_no_fenced_evidence(self):
+        import json
+        import tempfile
+        from unittest.mock import patch
+        from production_validation import final_execution_check
+        from test_production_acceptance_gates_728 import user_decision
+        reviews, incoming = self.final_fixture()
+        a, b = self.units
+        scope = self.videos[0]["scope"]
+        data = dict(production_project_id="fixture", script_input=dict(revision="s1"))
+        grant = user_decision("units", "delivery_units", dict(scope="all", units=[
+            dict(id=u, range=u) for u in self.units]), dict(scope, revision="s1"))
+        manifests = [dict(scope=scope, payload=dict(unit_ids=[u], continuity_review=reviews[u]))
+                     for u in self.units]
+        state = dict(decisions=[grant], range="all")
+        with tempfile.TemporaryDirectory() as folder, patch("production_state.read_script", return_value={"content": ""}), \
+                patch("production_compile.registered_seams", side_effect=lambda *args: self.edges()):
+            root = Path(folder)
+            first, second = [root/f"交付/line/分集登记/{u}.md" for u in self.units]
+            first.parent.mkdir(parents=True)
+            first.write_text("# 前集\n", encoding="utf-8")
+            line = "跨集复核 · "+json.dumps(incoming[b][0])+"\n"
+            def check():
+                return final_execution_check(data, root, state, "line", self.rows, manifests)[0]
+            for body in ("", line*2, "```\n"+line+"```\n", "跨集复核 · {"):
+                second.write_text(body, encoding="utf-8")
+                self.assertEqual(check()["status"], "UNVERIFIED")
+            second.write_text(line, encoding="utf-8")
+            self.assertEqual(check()["backlinks"][a]["id"], incoming[b][0]["id"])
+            first.write_text(line, encoding="utf-8")
+            self.assertEqual(check()["diagnostic"]["code"], "BOUNDARY_PAIR_NOT_ADJACENT")
+
+    def test_h4_final_reopens_sources_and_review(self):
+        from production_package import audit_execution_edges
+        from production_state import ConfigError
+        reviews, incoming = self.final_fixture()
+        def audit():
+            return audit_execution_edges(self.units, self.videos, self.rows, self.edges(), reviews, incoming)
+        cross = incoming[self.units[1]][0]
+        left = self.videos[1]["payload"]
+        for obj, key, bad, code in (
+                (cross, "judgment", "needs_review", "BOUNDARY_REVIEW_PENDING"),
+                (cross, "sound_bridge", dict(required=False, basis="硬切"), "BOUNDARY_SOUND_BRIDGE_BROKEN"),
+                (cross["sound_bridge"]["edit_link_ref"], "revision", "old", "BOUNDARY_SOUND_BRIDGE_BROKEN"),
+                (self.cross["sound_bridge"], "edit_link_ref", None, "P13_SEAM_INVALID"),
+                (self.reset["sound_bridge"], "basis", "", "P13_SEAM_INVALID"),
+                (self.bridge["to"]["sound_event_ref"], "revision", "old", "P13_SEAM_INVALID"),
+                (left, "sound_refs", left["sound_refs"] + left["sound_refs"][:1], "P13_SEAM_INVALID")):
+            with self.subTest(key=key):
+                original, obj[key] = obj[key], bad
+                with self.assertRaises(ConfigError) as caught:
+                    audit()
+                self.assertEqual(caught.exception.code, code)
+                self.assertIn("responsible_owner", caught.exception.diagnostic)
+                obj[key] = original
+                self.assertEqual(len(audit()["pairs"]), 3)
+
     def test_bridge_sources_windows_and_sync(self):
         self.reject(self.cross["sound_bridge"], "edit_link_ref", None)
         self.reject(self.cross["sound_bridge"], "required", False)
