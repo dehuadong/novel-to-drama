@@ -151,3 +151,63 @@ class PriorSegmentSourceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExecutionSplitTests(unittest.TestCase):
+    def test_frozen_parent_replayed_before_splitting_and_rejoining(self):
+        from test_board_plan import BoardPlanTests
+        from production_storyboard import director_plan
+        from production_video import director_execution, verified_execution, execution_seams
+        from production_state import ConfigError
+        harness = BoardPlanTests()
+        harness.setUp()
+        self.addCleanup(harness.doCleanups)
+        board, unit = harness.source([27000, 12000]), harness.unit
+        body = board["payload"]
+        shot = body["ordered_shots"][0]
+        shot.update(resume_ms=[14000], phase_windows=[dict(phase_ref="phase-1", start_ms=0, end_ms=27000)],
+                    resume_evidence={"14000": dict(basis="遮挡", action="过门", focus="门框",
+                                                  motion="向右", sound="脚步不断", constraint="不退回")})
+        body.update(director_plan([board], unit, revision="r1")["scenes"][unit])
+
+        def project(limit):
+            model = dict(capabilities=dict(max_duration_seconds=limit), key="fixture", video_model={},
+                         adapter_revision="a", decision_revision="d")
+            plan = director_execution([board], unit, model)
+            rows, wiring, previous = [], {}, None
+            for sid, p in plan["segments"].items():
+                ref = dict(scope=board["scope"], artifact_id="video", record_id=sid, revision="v1")
+                rows.append(dict(id=sid, scope=board["scope"], kind="generation_segment", payload=p,
+                                 version=dict(revision="v1"), source_locator=dict(artifact_id="video")))
+                wiring[sid] = dict(segment=ref, references=[], incoming=dict(
+                    from_ref=previous, strategy="hard_cut", basis="遮挡", preserve="方向", discard="上一机位",
+                    opening="门外续步", shared_event="过门"))
+                if previous is None:
+                    del wiring[sid]["incoming"]
+                previous = ref
+
+            def replay():
+                verified_execution([board], unit, model, rows)
+                return execution_seams([unit], rows, lambda r: wiring[r["id"]])["edges"]
+            return rows, replay
+
+        _, original = project(30)
+        history = original()
+        self.assertEqual(len(history), 1)
+        rows, replay = project(15)
+        edges = replay()
+        self.assertEqual([e["split"] for e in edges], [True, False])
+        self.assertEqual(edges[1]["left"]["parent"], history[0]["left"]["parent"])
+        self.assertNotIn(history[0]["id"], [e["id"] for e in edges])
+        for at in (13999, 14001):
+            rows[1]["payload"]["director_interval"][0] = at
+            with self.assertRaises(ConfigError):
+                replay()
+            rows[1]["payload"]["director_interval"][0] = 14000
+            self.assertEqual(replay(), edges)
+        shot["protected"] = [dict(start_ms=13000, end_ms=15000)]
+        with self.assertRaises(ConfigError):
+            replay()
+        del shot["protected"]
+        self.assertEqual(replay(), edges)
+        self.assertEqual(original(), history)

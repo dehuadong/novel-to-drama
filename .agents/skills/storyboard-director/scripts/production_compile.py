@@ -496,6 +496,31 @@ def registered_prompt(source, row, figure=None, *, rows=(), root=None, readings=
     return prompt
 
 
+def registered_seams(data, root, state, rows, scope, diagnostics, script, focus=None, current=None):
+    from audit_contract import catalog
+    from production_state import inside
+    from production_video import execution_seams, validate_registered_delivery
+    videos = [r for r in rows if r["scope"] == scope and r["kind"] == "generation_segment"
+              and r["payload"].get("director_segment_ref")]
+    if not videos:
+        return dict(edges=[], open_ends=[])
+    wl = scope["workline"]
+    units = list(catalog(data, state, wl)[0])
+
+    def read_execution(row):
+        if row is focus:
+            return current["reference_usage"]["execution"]
+        path = inside(root, row["source_locator"]["path"])
+        prompt = registered_prompt(path.read_text(encoding="utf-8"), row, rows=rows, root=root)
+        checked = registered_video_payload(row, rows, data, prompt, diagnostics,
+                                           decisions=state.get("decisions", []), state=state)
+        delivery = validate_registered_delivery(root, data, state, wl, row, prompt, rows, script,
+                                                board_context=checked["board_context"], final=False)
+        return delivery["reference_usage"]["execution"]
+
+    return execution_seams(units, videos, read_execution, focus)
+
+
 def compile_registered(kind, config, workline, artifact, record, *, state_override=None, current_job=None, draft_video=False,
                        batch_id=None, formal=False):
     """Read the frozen, registered professional text directly and keep its registered shape."""
@@ -626,8 +651,11 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
         result["p12_contract"] = validate_registered_delivery(
             root, data, state, workline, row, prompt, rows, script_record.get("content"),
             board_context=result.pop("board_context"), final=not draft_video)
+        if row["payload"].get("director_segment_ref"):
+            result["execution_seams"] = registered_seams(data, root, state, rows, row["scope"], diagnostics,
+                                                         script_record.get("content"), row, result["p12_contract"])
     if kind == "audio":
-        from production_audio import validate_audio_sources
+        from production_audio import validate_audio_sources, seam_audio
         p13_rows = [r for r in rows if r.get("kind") in
                     {"soundscape", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"}]
         audio_payload = {"schema_version": 1, "scope": row["scope"], "records": p13_rows}
@@ -637,6 +665,8 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
                 "%s@%s: %s" % (d.get("code"), d.get("location", ""), d.get("detail", ""))
                 for d in audio_check["diagnostics"]))
         result["audio_validation"] = audio_check
+        seams = registered_seams(data, root, state, rows, row["scope"], diagnostics, script_record.get("content"))
+        result["execution_seams"] = seam_audio(seams, rows)
         if record in readings:
             result["reading_evidence"] = readings[record]["evidence"]
     if kind == "package":
