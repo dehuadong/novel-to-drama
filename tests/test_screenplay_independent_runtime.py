@@ -726,11 +726,14 @@ class Independent(Project):
             "plan": ("隔着窄窗递长剑或大托盘", "收拢捆好的黑伞", "持握部位 + 开合状态 + 物理落点"),
             "external": ("全部接受", "部分驳回", "全部驳回", "逐条驳回"),
             "dialogue": ("通道 | 写法 | 受声道配额限制 | 用法", "11 字", "31 字", "不计次数也不计字数"),
-            "review": ("HG-SCRIPT-2026-07-23", "真实反馈，不捧杀", "panel_disagreements", "hard_gate_results"),
+            "review": ("SCRIPT_LEVEL_POTENTIAL_NOT_PERFORMANCE_PREDICTION", "真实反馈，不捧杀", "panel_disagreements", "hard_gate_results"),
             "publish": ("严禁改剧名", "严禁改主角姓名", "严禁推翻原世界观外壳"),
         }.items():
             with self.subTest(task=task):
                 data = self.call("assemble", task=task, idea="核对可用材料")
+                if task == "review":
+                    for removed in ("HG-SCRIPT-2026-07-23", "market_benchmark", "hongguo_script_potential", "同赛道剧本层"):
+                        self.assertNotIn(removed, data["methods"][task])
                 for detail in details:
                     self.assertIn(detail, data["methods"][task])
 
