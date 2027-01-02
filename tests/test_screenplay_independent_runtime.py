@@ -824,3 +824,49 @@ class Independent(Project):
         self.assertEqual(tuple(scores["gates"]), api["GATES"])
         self.assertEqual(tuple(form["dimension_weights"].values()), api["CAPS"])
         self.assertEqual(form["version"], form["batch_id"] + "/" + form["review_round"])
+
+    def test_resume_from_stage_files_with_newer_unselected_draft(self):
+        refs = self.install()
+        flow = (refs / "six-stage-pipeline.md").read_text(encoding="utf-8")
+        state = json.loads(flow.split("## 项目状态与同版恢复",1)[1].split("```json\n",1)[1].split("```",1)[0])
+        files = state["inputs"]
+        self.put(files["分集总表"], "第4集拒船，第5集还债。")
+        self.put(files["详卡"], "拒绝上船，退回船钱。")
+        self.put(files["详卡"].replace("v001","v002"), "改为跳上船。")
+        old = "第三集\n他把船钱塞到她手里。"
+        self.put(files["前集"], old)
+        state["draft"] = "草稿/分集/EP0004/正文/v002/剧本.md"
+        self.put(state["draft"], "第四集\n她摊开手。")
+        ref = self.put("项目状态.json", state)
+        ref.update(file="剧本创作/项目状态.json",unit="EP0004",revision="停笔")
+        prior = dict(sources=[dict(text=old)],sha256=digest(old))
+        req = dict(task="write",episode=4,previous=prior,resume=ref)
+        clean = self.call("assemble",**req)["resume"]
+        self.assertEqual(clean["inputs"]["详卡"], "拒绝上船，退回船钱。")
+        self.assertEqual(clean["inputs"]["在写稿"], "第四集\n她摊开手。")
+        self.assertEqual(clean["inputs"]["前集"],old)
+        self.assertFalse((self.root / "定稿").exists())
+        self.call("assemble",2,**dict(req,resume=dict(ref,unit="EP0005")))
+        self.call("assemble",2,**dict(req,resume=dict(ref,lines=[1,1])))
+        self.put(files["前集"], old+"她上了船。")
+        self.assertIn("前集版本",str(self.call("assemble",2,**req)["diagnostics"]))
+        self.put(files["前集"],old)
+        (self.root / files["详卡"]).unlink()
+        self.assertNotIn("resume",self.call("assemble",2,**req))
+        self.put(files["详卡"], "拒绝上船，退回船钱。")
+        self.assertEqual(self.call("assemble",**req)["resume"],clean)
+
+    def test_project_question_precedes_next_and_never_becomes_a_new_decision(self):
+        self.install()
+        menu = self.call("assemble",task="plan",mode="STEPWISE")["planning"]["question"]
+        state = dict(project="雪",mode="STEPWISE",task="plan",unit="全剧",question=menu,
+                     stages={"④":"AWAITING_CONFIRMATION"},next="等待集数选择")
+        ref = self.put("项目状态.json",state)
+        ref.update(file="剧本创作/项目状态.json",unit="全剧",revision="排集")
+        req = dict(task="plan",resume=ref,reply="2")
+        out = self.call("assemble",**req)
+        self.assertEqual(out["resume"]["text"],menu)
+        self.assertEqual(out["planning"]["question"],"请告诉我想制作的总集数，例如：60集")
+        self.put("项目状态.json",dict(state,task="review",question="接受还是返修？"))
+        self.assertNotIn("resume",self.call("assemble",2,**req))
+        self.assertFalse((self.root / "定稿").exists())
