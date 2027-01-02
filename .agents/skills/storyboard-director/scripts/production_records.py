@@ -2220,9 +2220,15 @@ def publish_pairs(config_path, new, staging, apply=False, *, migrate=False):
                     for artifact in new["artifacts"]:
                         read_pair(root, artifact)
                 expected = next_config if final else config_bytes
+                try:
+                    current_script = script_path(root, data)
+                except Error as exc:
+                    if exc.code != "SCRIPT_INPUT_SYMLINK":
+                        raise
+                    raise Error("PUBLICATION_CONFLICT", str(path)) from exc
                 if (_destination(root, path.name).read_bytes() != expected or
                         _destination(root, state_file.name).read_bytes() != state_bytes or
-                        script_path(root, data) != script_file or script_file.read_bytes() != snapshot):
+                        current_script != script_file or script_file.read_bytes() != snapshot):
                     fail("PUBLICATION_CONFLICT", path)
 
             result = {"state": new, "applied": False, "changed_artifacts": [a["artifact_id"] for a in changed]}

@@ -109,7 +109,12 @@ def _input(root, data):
         if ref != candidate[1]:
             raise Error("STATE_SCOPE_MISMATCH", "script")
         return candidate[2:]
-    src = (root / ref["path"]).resolve()
+    # resolve() erases evidence of a link already in place at startup.
+    source = root / ref["path"]
+    for component in (*reversed(source.parents), source):
+        if component.is_symlink():
+            raise Error("SCRIPT_INPUT_SYMLINK", str(component))
+    src = source.resolve()
     if not src.is_relative_to(root) and ref.get("external_read_only") is not True:
         raise Error("EXTERNAL_INPUT_NOT_AUTHORIZED", str(src))
     return src, None
